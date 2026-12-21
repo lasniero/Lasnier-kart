@@ -30,12 +30,14 @@ const Jeu = (() => {
     bus = new Autobus(); scene.add(bus.racine);
     pompier = new Pompier(scene, ville.porte);
     pietons = new Pietons(scene, 74); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); boucane = new Boucane(scene); confettis = new Confettis(scene);
-    feux = new Feux(scene, Ville.FEUX); trafic = new Trafic(scene); travers = new Travers(scene); ruelle = new CharRuelle(scene); police = new Police(scene); autoArret = new AutoArret(scene); velos = new VelosBixi(scene);
+    feux = new Feux(scene, Ville.FEUX); trafic = new Trafic(scene); travers = new Travers(scene); ruelle = new CharRuelle(scene); police = new Police(scene, rendu); autoArret = new AutoArret(scene); velos = new VelosBixi(scene);
     equipe(choix); police.bus = bus; bus.police = police;
     Object.assign(kart, { L: 1.95, demi: .72, long: 1 }); Object.assign(bus, { L: BUS.L, demi: BUS.l / 2, long: BUS.L / 2 }); Object.assign(pompier, { L: 11.8, demi: 1.25, long: 6 }); Object.assign(police, { long: 2.55 });
     // les p'tits dessins sur la barre du trajet : l'église, le Green Stop, le parc
     for (const [id, d] of [["t-eglise", 92], ["t-stop", 278], ["t-parc", Route.cum[1]]]) $(id).style.left = ((d / Route.total) * 100).toFixed(1) + "%";
     progres(.95); taille(); remets();
+    // on prépare tout de suite les matériaux (l'auto de police est cachée au départ) pour pas que ça accroche quand elle arrive
+    try { if (rendu.compile) rendu.compile(scene, camera); } catch (e) { /* tant pis, ça se fera au premier affichage */ }
   }
   // Ta monture, pis les deux autres comme adversaires, sur la ligne de départ : un à gauche, un à droite.
   function equipe(m) {

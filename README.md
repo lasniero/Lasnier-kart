@@ -23,7 +23,8 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 - Au départ, un char sort de la première ruelle à gauche.
 - Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
 - Un camion ou un autobus qui te frappe de face te fait reculer par la force de l'impact.
-- Après Jolicoeur, la police du SPVM (une Charger blanche avec la bande bleue, 15-3) arrive en sens inverse avec la sirène pis dépasse dans ta voie (l'autobus se tasse pour la laisser passer). Ensuite, elle est stationnée en plein devant le Singh Horton, proche du coin, pis les deux gros policiers sont sur le trottoir à manger des gros beignes roses.
+- Après Jolicoeur, la police du SPVM arrive en sens inverse avec la sirène pis dépasse dans ta voie (l'autobus se tasse pour la laisser passer). Ensuite, elle est stationnée en plein devant le Singh Horton, proche du coin, pis les deux gros policiers sont sur le trottoir à manger des gros beignes roses.
+- L'auto de police est en style réaliste, pas cartoon comme les autres chars : une vraie Charger blanche (peinture lustrée, vitres teintées, roues d'acier noires avec le capuchon chromé, feu d'en arrière d'un bord à l'autre, gyrophares rouge pis bleu) avec la livrée des photos : la bande bleue qui monte dans la porte d'en arrière, POLICE, Montréal, 15-3, 9-1-1. Le POLICE sur le capot est écrit du bon sens (sur la vraie, il est à l'envers pour se lire dans le miroir).
 - Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« bikexi » écrit sur le panneau rouge du panier, comme sur les vrais).
 - Pas de voix : ce que le monde dit est écrit dans les bulles, toujours du bon sens.
 
@@ -54,6 +55,7 @@ Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adre
 | `js/pompiers.js` | Le camion échelle de la caserne 33 : la porte, la sortie, la sirène, le bloc avec l'autobus |
 | `js/pietons.js` | Le monde sur les trottoirs pis aux traverses |
 | `js/course.js` | Le tracé aller-retour, les trois montures (kart, bikexi, quadriporteur), l'écriture « bikexi » pis les deux adversaires |
+| `js/police.js` | L'auto de police du SPVM en style réaliste : la forme de la Charger, la peinture, les vitres, les roues, les feux pis la livrée |
 | `js/trafic.js` | Les feux de Jolicoeur, les chars, les vélos, le char de ruelle, la police, les BIXI |
 | `js/effets.js` | Cônes orange, poussière, boucane des pneus, confettis |
 | `js/son.js` | Moteur, klaxon, sirènes, voix, pneus qui crient, la toune du départ pis le p'tit reel, tout généré en direct |

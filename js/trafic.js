@@ -293,55 +293,11 @@ class CharRuelle {
 
 // ------------------------------------------------------------------ le char de police 15-3
 function texteDecal(txt, w, h, col, taille) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = col; g.font = "700 " + taille + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2 + 2); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
-function fabriquePolice() {
-  // La Charger blanche de la police de Montréal, comme sur les photos : capot long, coffre court, roues d'acier noires,
-  // pare-buffle, barre de gyrophares, feux d'en arrière d'un bord à l'autre. Les bandes bleues sont dans livreePolice().
-  const f = new Forge(), bl = teinte("#f5f6f8"), blF = teinte("#dde1e8"), vitre = teinte("#232a3b"), N = teinte("#17181d"), Ng = teinte("#2c2e36"), L = 5.1, l = 1.92;
-  f.bombe(0, .64, 0, l, .66, L, .22, blF, { haut: bl, n: 2 });                                  // la caisse
-  f.bombe(0, 1.0, 1.55, 1.5, .08, 1.7, .25, bl);                                                 // le bombé du capot
-  f.bombe(0, 1.2, -.38, 1.64, .46, 2.4, .28, vitre, { haut: bl, n: 2 });                        // les vitres (le toit est blanc)
-  f.bombe(0, 1.43, -.45, 1.42, .06, 1.7, .2, bl);
-  f.boite(-.78, .44, L / 2 - .06, .78, .74, L / 2 + .02, N); f.boite(-.8, .58, L / 2 + .02, .8, .61, L / 2 + .04, Ng); f.boite(-.02, .44, L / 2 + .02, .02, .74, L / 2 + .04, Ng); // la grille
-  for (const x of [-.6, .6]) f.boite(x - .24, .76, L / 2 - .08, x + .24, .84, L / 2 + .01, teinte("#fff8dd"));   // les phares minces
-  f.boite(-.88, .3, L / 2 - .1, .88, .44, L / 2 + .06, N);
-  for (const x of [-.42, .42]) { f.boite(x - .04, .34, L / 2 + .06, x + .04, .86, L / 2 + .26, N); } f.boite(-.5, .48, L / 2 + .2, .5, .56, L / 2 + .28, N); f.boite(-.5, .74, L / 2 + .2, .5, .82, L / 2 + .28, N); // le pare-buffle
-  f.boite(-.86, .82, -L / 2 - .03, .86, .92, -L / 2 + .04, teinte("#ff2f3a"));                    // le feu d'en arrière, d'un bord à l'autre
-  f.boite(-.9, .3, -L / 2 - .06, .9, .52, -L / 2 + .14, N);
-  for (const x of [-1, 1]) f.boite(x * .97 - .05, .98, .72, x * .97 + .05, 1.08, .9, N);          // les rétroviseurs
-  for (const x of [-1, 1]) for (const z of [-1.5, 1.55]) { f.empile(x * .84, .37, z, 0, 1, 1, 1, 0, -x * Math.PI / 2); f.tour(0, 0, 0, [[.37, -.13], [.37, .11], [.23, .15]], 12, N); f.tour(0, 0, 0, [[.23, .15], [.08, .16]], 12, Ng); f.tour(0, 0, 0, [[.08, .16], [0, .17]], 8, teinte("#b8bec9")); f.depile(); }
-  f.boite(-.68, 1.46, -.42, .68, 1.53, -.14, N); // la base de la barre de gyrophares
-  return f;
-}
-// Les bandes de la police de Montréal (photos) : une bande bleue en bas des portes qui remonte en angle dans la porte d'en arrière
-// pis couvre le bas de la vitre d'en arrière, une fine ligne bleu pâle en dessous, POLICE en bleu sur la porte d'en avant, le numéro
-// en blanc sur le bleu d'en arrière pis en bleu sur l'aile d'en avant, 9-1-1 sur le pare-chocs. Pas d'écusson ni de logo de la Ville.
-// avantGauche : vrai pour le côté qu'on voit avec le devant de l'auto à gauche (les lettres sont toujours à l'endroit).
-function livreePolice(avantGauche) {
-  const W = 1024, H = 160, k = 200, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  const X = (z) => (avantGauche ? (2.56 - z) : (z + 2.56)) * k, Y = (y) => (1.06 - y) * k;
-  const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([z, y], i) => (i ? g.lineTo(X(z), Y(y)) : g.moveTo(X(z), Y(y)))); g.closePath(); g.fill(); };
-  const BLEU = "#1f4fae", PALE = "#4f9be8";
-  // la bande bleue : le bas des portes, la montée en angle, pis le haut de l'aile d'en arrière (par-dessus la roue)
-  poly([[1.02, .56], [-.52, .56], [-1.0, .78], [-2.46, .78], [-2.46, .96], [-1.06, .96], [-.92, .9], [-.7, .9], [-.36, .71], [1.02, .71]], BLEU);
-  poly([[1.02, .5], [-.62, .5], [-1.08, .72], [-1.12, .72], [-.66, .53], [1.02, .53]], PALE);              // la ligne bleu pâle
-  poly([[-1.98, .72], [-2.46, .72], [-2.46, .75], [-1.98, .75]], PALE);
-  for (const [z, w] of [[-2.08, .045], [-2.2, .045]]) poly([[z, .78], [z - w, .78], [z - w - .12, .96], [z - .12, .96]], "#ffffff"); // les deux fines lignes blanches en arrière
-  const txt = (t, z, y, h, col, poids = 800) => { g.fillStyle = col; g.font = poids + " " + Math.round(h * k) + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, X(z), Y(y)); };
-  txt("POLICE", .5, .84, .19, BLEU); txt("Montréal", .45, .635, .075, "#ffffff", 600);
-  txt("15-3", -1.62, .87, .15, "#ffffff"); txt("15-3", 2.05, .86, .075, BLEU); txt("9-1-1", -2.33, .6, .055, BLEU);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
-}
 class Police {
-  constructor(scene) {
+  constructor(scene, rendu) {
     this.racine = new THREE.Group(); scene.add(this.racine);
-    const m = new THREE.Mesh(fabriquePolice().geometrie(false), MAT_UNI()); m.castShadow = true; this.racine.add(m);
-    this.feuR = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x5a1418 })); this.feuR.position.set(-.33, 1.595, -.28);
-    this.feuB = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x14205a })); this.feuB.position.set(.33, 1.595, -.28); this.racine.add(this.feuR, this.feuB);
-    // les bandes pis les lettres, un dessin par côté pour que les lettres soient toujours à l'endroit
-    for (const x of [-1, 1]) { const a = new THREE.Mesh(new THREE.PlaneGeometry(5.12, .8), new THREE.MeshLambertMaterial({ map: livreePolice(x > 0), transparent: true, alphaTest: .05 })); a.position.set(x * .966, .66, 0); a.rotation.y = x * Math.PI / 2; this.racine.add(a); }
-    const tN = texteDecal("15-3", 256, 96, "#1f4fae", 88);
-    // (pas de numéro sur le toit : vu d'en avant ou d'en arrière, il serait toujours à l'envers d'un bord)
-    const coffre = new THREE.Mesh(new THREE.PlaneGeometry(.7, .26), new THREE.MeshLambertMaterial({ map: tN, transparent: true })); coffre.rotation.y = Math.PI; coffre.position.set(0, .66, -2.62); this.racine.add(coffre);
+    // la Charger du SPVM en style réaliste (police.js), d'après les photos
+    const ch = chargerRealiste(rendu); this.racine.add(ch.racine); this.feuR = ch.feuR; this.feuB = ch.feuB; this.roues = ch.roues; this.roule = 0;
     // Les deux policiers, bien gros, debout sur le trottoir collé sur la rue (un en avant de l'auto, un en arrière, pour qu'on les voie
     // au complet), face à la rue, qui mangent chacun un gros beigne rose. La boîte de beignes est sur le capot.
     this.flics = new THREE.Group(); this.racine.add(this.flics); this.bras = [];
@@ -367,7 +323,7 @@ class Police {
       const d = beigne(); d.position.set(0, -.6, .26); bras.add(d); corps.add(bras); this.bras.push({ bras, ph: k * 1.9 });
     });
     const boite = new Forge(); boite.boite(-.34, 0, -.25, .34, .12, .25, teinte("#f4efe6"), { haut: teinte("#e02b2f") });
-    const bt = new THREE.Group(); bt.add(new THREE.Mesh(boite.geometrie(false), MAT_UNI())); bt.position.set(0, 1.02, 1.75); this.flics.add(bt);
+    const bt = new THREE.Group(); bt.add(new THREE.Mesh(boite.geometrie(false), MAT_UNI())); bt.position.set(0, CH_DESSUS(1.75) + .004, 1.75); bt.rotation.x = Math.atan((CH_DESSUS(1.65) - CH_DESSUS(1.85)) / .2); this.flics.add(bt); // sur le capot
     for (const [bx, bz] of [[-.16, -.1], [.16, -.1], [-.16, .13], [.16, .13]]) { const d = beigne(); d.scale.setScalar(.75); d.rotation.x = -Math.PI / 2; d.position.set(bx, .17, bz); bt.add(d); }
     this.remets();
   }
@@ -410,7 +366,8 @@ class Police {
     }
     // gyrophares
     const on = this.etat !== "attend", p = this.sirene ? (temps * 4.4) % 1 : (temps * 1.1) % 1;
-    this.feuR.material.color.setHex(on && p < .5 ? 0xff2020 : 0x5a1418); this.feuB.material.color.setHex(on && p >= .5 ? 0x2f5bff : 0x14205a);
+    this.feuR.material.emissive.setHex(on && p < .5 ? 0xff1c1c : 0x000000); this.feuB.material.emissive.setHex(on && p >= .5 ? 0x2a58ff : 0x000000);
+    this.roule += this.v * dt; for (const r of this.roues) r.rotation.x = this.roule / CHARGER.rRoue; // les roues tournent
     if (this.etat === "beignes") for (const b of this.bras) { const k = Math.max(0, Math.sin(temps * 1.5 + b.ph)); b.bras.rotation.x = -k * 1.75; }
   }
   volume(x, z) { return this.sirene ? .13 * Math.max(0, 1 - Math.hypot(this.x - x, this.z - z) / 220) ** 1.4 : 0; }
