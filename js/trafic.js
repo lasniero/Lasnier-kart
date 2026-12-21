@@ -229,7 +229,7 @@ class Travers {
       if (dist / T < 9.5) continue; // pas encore : on part quand il faut rouler à peu près à 9,5 m/s pour arriver en même temps
       this.coupe[k] = true; B.actif = true; B.racine.visible = true; B.vu = true; B.coupe = k + 1; this.lance(B, k === 0 ? -1 : 1, dist / T); break;
     }
-    const surMonk = o.monk || [];
+    const surMonk = o.monk || [], Pp = o.police, policeVient = Pp && Pp.sirene && Pp.racine.visible && Pp.s > 318 && Pp.s < 390;
     for (const c of tous) {
       if (c.mode) { this.majTourne(c, dt, tous.concat(surMonk)); continue; }
       if (c.tombe > 0) { c.tombe -= dt; c.v = 0; c.m.rotation.z = Math.min(1.35, (2.6 - c.tombe) * 3); this.place(c); continue; }
@@ -244,7 +244,7 @@ class Travers {
           else if (besoin >= Tb - .5) voulu = 14;
           if (ligne <= 0) voulu = Math.max(voulu, 7); // rendue dans l'intersection : elle traverse, elle reste pas plantée au milieu
         } else { voulu = 9; if (reste < -12 || T <= 0) B.coupe = reste < -12 ? 0 : B.coupe; }
-      } else if (!feux.joliVert) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); }
+      } else if (!feux.joliVert || policeVient) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); } // au rouge, ou la police s'en vient : on attend à la ligne
       for (const a of tous.concat(o.monk)) {
         if (a === c) continue;
         if (a.dir === c.dir) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 30) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - a.L / 2 - c.L / 2 - 1.8)) + a.v * .8); }
@@ -382,12 +382,27 @@ class Police {
       if (this.etat === "arrive") { const tL = tete.i === 0 ? (m - tete.s) / Math.max(4, tete.v) : 0; voulu = tL > .2 ? borne((this.s - m) / tL, 6, 22) : 22; }
       // dans la voie d'en face pour dépasser le char arrêté, pis on y reste (à contresens) jusqu'au Singh Horton
       // dans la voie d'en face (à contresens) quand le premier est devant chez Ping; si l'autobus s'en vient dans cette voie-là, on passe au ras de la ligne du centre
-      const B = this.bus, busDevant = B && B.racine.visible && !B.detour && B.sens > 0 && B.s < this.s + 3 && B.s > this.s - 75;
-      const cible = this.s < m + 34 ? (busDevant ? .15 : 1.9) : -2.85, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
+      const B = this.bus, busDevant = B && B.racine.visible && !B.detour && B.sens > 0 && B.s < this.s + 3 && B.s > this.s - 75, vois = this.voisins || [];
+      // les coureurs (nous autres pis les deux autres) qui s'en viennent en face dans la voie où on est à contresens : on passe au ras de la ligne du centre
+      const enFace = vois.some((o) => (o.coureur || o.joueur) && o.s < this.s && this.s - o.s < 45 && o.lat > -.8);
+      // dans notre voie, au ras de la ligne du centre : les chars tassés sur le bord ont la place
+      const cible = this.s < m + 34 ? (busDevant || enFace ? .15 : 1.9) : -1.6, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
       if (busDevant && Math.abs(B.lat - this.lat) < 2.3 && B.s < this.s) voulu = Math.min(voulu, Math.max(0, (this.s - B.s - 8) * 1.2)); // pas encore la place : on attend
+      // On passe à travers de personne : ce qui est devant dans notre largeur (chars, vélos, autobus, coureurs, piétons), on freine.
+      { const fx = Math.sin(this.cap), fz = Math.cos(this.cap); let g = 99;
+        for (const o of vois) {
+          if (o === this || o.x == null) continue;
+          const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx), w = (o.demi || o.rayon || .9) + this.demi + (o.coureur || o.joueur ? 1 : .3);
+          if (av > 0 && av < 36 && la < w) g = Math.min(g, av - (o.L ? o.L / 2 : o.long || 1) - this.L / 2 - 1.2);
+        }
+        if (g < 36) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 9 * Math.max(0, g)))); }
       if (this.s < m - 2) this.etat = "fonce";
       // on se stationne le long du trottoir, en plein devant le Singh Horton, proche du coin de Jolicoeur (jamais dans l'autobus arrêté plus loin)
-      if (this.s < 350) { this.lat += borne(5.45 - this.lat, -dt * 2.2, dt * 2.2); voulu = Math.min(voulu, Math.max(this.lat > 5 ? 0 : 1.2, (this.s - 318.6) * .9 + .5)); }
+      if (this.s < 350) { // on se tasse sur le bord seulement quand y a personne à côté (les vélos de la bande cyclable, entre autres)
+        const cote = vois.some((o) => o !== this && o.s != null && !o.pieton && Math.abs(o.s - this.s) < this.L / 2 + (o.L ? o.L / 2 : 1) + 1 && o.lat > this.lat + .3 && o.lat < 6.6);
+        if (!cote) this.lat += borne(5.45 - this.lat, -dt * 2.2, dt * 2.2);
+        voulu = Math.min(voulu, Math.max(this.lat > 5 || cote ? 0 : 1.2, (this.s - 318.6) * .9 + .5));
+      }
       if (busDevant && B.s < this.s && this.s - B.s < 11.5) voulu = 0;
       this.v += borne(voulu - this.v, -10 * dt, 5 * dt); this.s -= this.v * dt; this.vs = -this.v;
       if (this.s <= 319.2 && this.lat > 5.28) { this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.dLat = 0; }

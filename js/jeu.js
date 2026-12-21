@@ -25,7 +25,7 @@ const Jeu = (() => {
     ville = Ville.batir(scene, (p) => progres(.1 + p * .7));
     Obstacles.charge(Ville.murs, Ville.ronds);
     for (const m of ORDRE_MONTURES) { MODS[m] = fabriqueMonture(m, ville.mats.ens); scene.add(MODS[m].racine); }
-    kart = new Kart(MODS[choix]);
+    kart = new Kart(MODS[choix]); kart.joueur = true; // la police (pis les autres) savent que c'est nous
     ville.mats.ens.map.needsUpdate = true; // la plaque pis la fleur de lys viennent d'être ajoutées à la feuille
     bus = new Autobus(); scene.add(bus.racine);
     pompier = new Pompier(scene, ville.porte);
@@ -48,6 +48,23 @@ const Jeu = (() => {
     if (kart.x !== undefined) kart.dessine(temps);
   }
   function choisit(m) { if (!ORDRE_MONTURES.includes(m) || etat !== "titre") return; equipe(m); try { localStorage.setItem("monk-monture", m); } catch (e) { /* pas grave */ } }
+  // La caméra rentre jamais dans un char, l'auto de police, un autobus ou le camion (de l'intérieur, on voit au travers :
+  // ça avait l'air transparent). Rend la fraction libre du segment kart → caméra (1 = rien dans le chemin).
+  let vehiculesCam = [];
+  function rayonRoulants(x0, z0, x1, z1) {
+    let t = 1; const dx = x1 - x0, dz = z1 - z0;
+    for (const o of vehiculesCam) {
+      if (!o || o === kart || o.coureur || o.cyclo || o.x == null || Math.hypot(o.x - x0, o.z - z0) > 16) continue;
+      const c = Math.cos(o.cap || 0), sn = Math.sin(o.cap || 0), hL = (o.L ? o.L / 2 : o.long || 1) + .35, hD = (o.demi || o.rayon || .9) + .35, px = x0 - o.x, pz = z0 - o.z;
+      let t0 = 0, t1 = 1, dedans = true;
+      for (const [p, d, h] of [[px * sn + pz * c, dx * sn + dz * c, hL], [px * c - pz * sn, dx * c - dz * sn, hD]]) {
+        if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) { dedans = false; break; } continue; }
+        let a = (-h - p) / d, b = (h - p) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) { dedans = false; break; }
+      }
+      if (dedans) t = Math.min(t, t0);
+    }
+    return t;
+  }
   function remets() { kart.remets(S_DEPART - 1.1, 2.95); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 };
     if (feux) { feux.remets(); trafic.remets(); travers.remets(); ruelle.remets(); police.remets(); autoArret.remets(); velos.remets(); for (const c of coureurs) c.remets(); } confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
 
@@ -205,11 +222,11 @@ const Jeu = (() => {
     tete = { i: Route.point(lead.d).i, s: lead.s, v: lead.v };
     feux.maj(dt, tete, [{ i: progK.i, s: kart.s, v: (kart.vs || 0) * (progK.i === 0 ? 1 : -1) }].concat(coureurs.filter((c) => !c.fini).map((c) => ({ i: Route.point(c.d).i, s: c.s, v: c.v }))));
     const monk = [kart, ...coureurs, bus, ...pompier.morceaux(), police, autoArret, ruelle].filter((o) => (o === police ? police.racine.visible : (o.actif ?? true))), tous = monk.concat(trafic.tous(), travers.liste());
-    bus.voisins = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
+    bus.voisins = tous; vehiculesCam = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
     trafic.maj(dt, { kart, vehicules: tous, feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
-    travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs });
+    travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs, police });
     ruelle.maj(dt, tete, tous);
-    police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21);
+    police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21);
     const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue()), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
     if (etat !== "titre") { velos.maj(dt, kart, evenement); trafic.frappeVelos(kart, evenement); travers.frappeVelos(kart, evenement); }
@@ -233,7 +250,7 @@ const Jeu = (() => {
       let d = kart.cap - camCap; d = Math.atan2(Math.sin(d), Math.cos(d)); camCap += d * (1 - Math.exp(-dt * 5.4));
       const fini = etat === "fini", av = borne(Math.abs(kart.avance) / REGL.vmax, 0, 1.1), f = fini ? adouci(borne(finDepuis / 3, 0, 1)) : 0, tourne = fini ? f * 2.55 : etat === "compte" ? 2.7 * adouci(borne((compte - .9) / (DECOMPTE - .9), 0, 1)) : 0, cap = camCap + tourne, cam = MONTURES[kart.sorte].cam;
       const veut = (port ? 3.9 : 3.3) + cam.d + av * .6 - f * .5, h = (port ? cam.hp : cam.h) - f * .6, sx = Math.sin(cap), cx = Math.cos(cap);
-      const k = Obstacles.rayon(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4)), dm = k < 1 ? Math.max(1.3, veut * k - .25) : veut; camDist += (dm - camDist) * (1 - Math.exp(-dt * (dm < camDist ? 18 : 3.5)));
+      const k = Math.min(Obstacles.rayon(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4)), rayonRoulants(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4))), dm = k < 1 ? Math.max(1.3, veut * k - .25) : veut; camDist += (dm - camDist) * (1 - Math.exp(-dt * (dm < camDist ? 18 : 3.5)));
       const s = secousse * .22, al = () => (Math.random() - .5) * s; cz.set(kart.x - sx * camDist + al(), kart.y * .6 + h * (.72 + .28 * Math.min(1, camDist / veut)) + al(), kart.z - cx * camDist + al());
       // à l'arrivée, le kart se tasse à gauche (ou en haut) pour laisser la place au panneau
       const loin = (port ? 3.6 : 4.2) * (1 - Math.min(1, Math.abs(tourne))), cote = port ? 0 : f * 1.35 * Math.min(1, L / H / 1.9), bas = port ? f * .95 : 0;
