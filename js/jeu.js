@@ -203,7 +203,7 @@ const Jeu = (() => {
     let lead = { d: progK.d, s: kart.s, v: Math.abs(kart.avance) };
     for (const c of coureurs) { c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = c.v * Route.point(c.d).ds; c.L = 1.7; c.demi = c.rayon; c.long = .85; if (c.d > lead.d) lead = { d: c.d, s: c.s, v: c.v }; }
     tete = { i: Route.point(lead.d).i, s: lead.s, v: lead.v };
-    feux.maj(dt, tete);
+    feux.maj(dt, tete, [{ i: progK.i, s: kart.s, v: (kart.vs || 0) * (progK.i === 0 ? 1 : -1) }].concat(coureurs.filter((c) => !c.fini).map((c) => ({ i: Route.point(c.d).i, s: c.s, v: c.v }))));
     const monk = [kart, ...coureurs, bus, ...pompier.morceaux(), police, autoArret, ruelle].filter((o) => (o === police ? police.racine.visible : (o.actif ?? true))), tous = monk.concat(trafic.tous(), travers.liste());
     bus.voisins = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
     trafic.maj(dt, { kart, vehicules: tous, feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });

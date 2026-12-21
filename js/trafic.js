@@ -27,16 +27,16 @@ class Feux {
   get joliVert() { return this.etat === "rouge"; }
   get pietonsMonk() { return this.etat === "rouge"; }    // on traverse Monk quand Monk est au rouge
   get pietonsJoli() { return this.etat === "vert"; }
-  // Le feu tourne au rouge quand le premier de la course s'en vient : à l'aller pis au retour.
-  maj(dt, tete) {
-    this.t += dt;
-    if (this.etat === "vert") {
-      // un brin d'avance : quand le premier arrive au coin, ce qui attendait sur Jolicoeur est déjà en train de traverser
-      if (!this.fait[0] && tete.i === 0 && tete.s > 222) { this.fait[0] = true; this.passe("jaune"); }
-      else if (!this.fait[1] && tete.i === Route.seg.length - 1 && tete.s < 456) { this.fait[1] = true; this.passe("jaune"); }
-    } else if (this.etat === "jaune" && this.t > 3) this.passe("rouges1");
+  // Chaque fois qu'un coureur s'en vient au coin (nous autres ou un des deux autres, à l'aller comme au retour), le feu
+  // tourne : rouge pour Monk, vert pour Jolicoeur. Ça fait que ça passe sur Jolicoeur quand on arrive. Le rouge dure tant
+  // qu'un coureur est dans le bout avant le coin (32 s au plus : arrêté à la ligne, on finit par avoir notre vert).
+  maj(dt, tete, coureurs = []) {
+    this.t += dt; const der = Route.seg.length - 1;
+    this.vientQuelquun = coureurs.some((r) => r.v > -1 && ((r.i === 0 && r.s > 222 && r.s < 334) || (r.i === der && r.s < 456 && r.s > 327)));
+    if (this.etat === "vert") { if (this.vientQuelquun && this.t > 6) this.passe("jaune"); } // au moins 6 s de vert pour Monk, que les files se vident
+    else if (this.etat === "jaune" && this.t > 3) this.passe("rouges1");
     else if (this.etat === "rouges1" && this.t > 1) this.passe("rouge");
-    else if (this.etat === "rouge" && this.t > 16) this.passe("jauneJ");
+    else if (this.etat === "rouge" && ((this.t > 16 && !this.vientQuelquun) || this.t > 32)) this.passe("jauneJ");
     else if (this.etat === "jauneJ" && this.t > 2.6) this.passe("rouges2");
     else if (this.etat === "rouges2" && this.t > 1) this.passe("vert");
   }
@@ -214,7 +214,7 @@ class Travers {
     const ref = kartPres || !(o.coureurs || []).length ? null : (o.coureurs || []).reduce((a, b) => (Math.abs(b.s - 331) < Math.abs(a.s - 331) ? b : a));
     const aller = ref ? Route.point(ref.d).i === 0 : !P0 || P0.i === 0, dirVers = aller ? 1 : -1;
     const attendent = (dir) => tous.filter((c) => c.dir === dir && c !== this.bus && (c.lat - (dir > 0 ? -2 : 2)) * dir < 0).length;
-    if (pres && (!feux.joliVert || feux.t < 13)) for (const k of [0, 1]) {
+    if (pres && (!feux.joliVert || feux.t < 13 || feux.vientQuelquun)) for (const k of [0, 1]) {
       this.minuterie[k] -= dt; if (this.minuterie[k] > 0) continue; this.minuterie[k] = (feux.joliVert ? 2.2 : 1.4) + R() * 1.5;
       const dir = k ? 1 : -1, bout = dir > 0 ? -118 : 118; if (tous.some((c) => c.dir === dir && Math.abs(c.lat - bout) < 13)) continue;
       if (!feux.joliVert && attendent(dir) >= 3) continue;
@@ -242,6 +242,7 @@ class Travers {
           const ligne = ((c.dir > 0 ? -14.4 : 14.4) - nez) * c.dir, besoin = c.v < 6 ? Math.sqrt(2 * reste / 4) : reste / c.v; // trop de bonne heure : elle attend à sa ligne d'arrêt
           if (ligne > 0 && besoin < Tb - .5) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ligne - .3)));
           else if (besoin >= Tb - .5) voulu = 14;
+          if (ligne <= 0) voulu = Math.max(voulu, 7); // rendue dans l'intersection : elle traverse, elle reste pas plantée au milieu
         } else { voulu = 9; if (reste < -12 || T <= 0) B.coupe = reste < -12 ? 0 : B.coupe; }
       } else if (!feux.joliVert) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); }
       for (const a of tous.concat(o.monk)) {

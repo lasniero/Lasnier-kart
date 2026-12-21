@@ -106,7 +106,7 @@ class Pietons {
         if (p.role === "traverse") { // attend son feu, traverse, attend de l'autre bord, revient
           const ok = feux ? (p.axe === "monk" ? feux.pietonsMonk : feux.pietonsJoli) : false;
           const L2 = p.axe === "monk" ? 17.2 : 12.2;
-          if ((p.t <= 0 && p.sensT > 0) || (p.t >= 1 && p.sensT < 0)) { p.attente -= dt; if (ok && p.attente <= 0 && (feux.t < 9)) { p.attente = 0; marche = 1; p.t += p.sensT * .001; } }
+          if ((p.t <= 0 && p.sensT > 0) || (p.t >= 1 && p.sensT < 0)) { p.attente -= dt; if (ok && p.attente <= 0 && (feux.t < 9 || (p.axe === "monk" && feux.vientQuelquun))) { p.attente = 0; marche = 1; p.t += p.sensT * .001; } }
           else { marche = 1; p.t = borne(p.t + (p.sensT * p.v * dt) / L2, 0, 1); if (p.t <= 0 || p.t >= 1) { p.sensT *= -1; p.attente = 1 + Math.random() * 3; } }
           if (p.axe === "monk") { p.s = p.pos; p.lat = melange(8.6, -8.6, p.t); } else { p.lat = p.pos; p.s = melange(325.1, 337.3, p.t) + (p.pos > 0 ? .3 : -.3); }
           p.enMarche = marche;

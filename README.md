@@ -17,7 +17,7 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 - Au départ, les trois sont sur la ligne d'arrêt, les deux feux de Jacques-Hertel sont rouges; une p'tite toune, 3-2-1, pis les feux virent au vert : GO!
 
 - Des chars pis des vélos circulent dans les deux sens, en masse. Les deux autres coureurs brûlent les feux rouges pis zigzaguent entre les chars pour avancer.
-- Au coin de Jolicoeur, quand les coureurs s'en viennent, des chars pis des vélos attendent leur vert sur Jolicoeur; au vert, ils traversent, pis des chars tournent sur Monk vers les coureurs (dans la voie d'en face : gare quand tu dépasses). Des piétons traversent Monk. Ça ralentit tout le monde, les deux autres coureurs aussi.
+- Au coin de Jolicoeur, chaque fois qu'un coureur arrive (toi ou un des deux autres, à l'aller comme au retour), le feu est rouge pour Monk pis vert pour Jolicoeur : les chars pis les vélos passent sur Jolicoeur, pis des chars tournent sur Monk vers les coureurs (dans la voie d'en face : gare quand tu dépasses). Des piétons traversent Monk. Ça ralentit tout le monde, les deux autres coureurs aussi. Si t'attends à la ligne, ton vert finit par arriver.
 - L'autobus 37 arrive sur Jolicoeur juste quand tu arrives au coin pis te coupe le chemin : à l'aller (il vient de l'ouest) pis au retour (de l'est).
 - Au parc Garneau, la rue est barrée vers le sud (chevalets « RUE BARRÉE » pis pancarte « DÉTOUR » comme sur les photos) : à gauche, le tour du parc; au retour, tu passes entre la pancarte pis les chevalets. L'autobus 36 pis les chars font le même détour.
 - Au départ, un char sort de la première ruelle à gauche.
