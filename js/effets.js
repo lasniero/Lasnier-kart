@@ -1,0 +1,62 @@
+"use strict";
+// Les p'tits extras : cônes orange qu'on peut varger, bouffées de poussière, confettis de l'arrivée.
+
+class Cones {
+  constructor(scene, places) {
+    const f = new Forge(), o = teinte("#ff6a1a"), b = teinte("#ffffff"), n = teinte("#2b2d47");
+    f.boite(-.27, 0, -.27, .27, .06, .27, n, { haut: o });
+    f.tour(0, 0, 0, [[.21, .06, o], [.165, .26, o]], 12, o); f.tour(0, 0, 0, [[.165, .26], [.125, .42]], 12, b); f.tour(0, 0, 0, [[.125, .42], [.1, .53]], 12, o); f.tour(0, 0, 0, [[.1, .53], [.075, .63]], 12, b); f.tour(0, 0, 0, [[.075, .63], [.045, .76], [0, .77]], 12, o);
+    this.liste = places.map((p) => ({ x0: p.x, z0: p.z }));
+    this.m = new THREE.InstancedMesh(f.geometrie(false), new THREE.MeshLambertMaterial({ vertexColors: true }), this.liste.length);
+    this.m.frustumCulled = false; this.m.castShadow = true; scene.add(this.m);
+    this.M = new THREE.Matrix4(); this.V = new THREE.Vector3(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(); this.U = new THREE.Vector3(1, 1, 1);
+    this.remets();
+  }
+  remets() { for (const c of this.liste) { c.x = c.x0; c.z = c.z0; const q = Trajet.projette(c.x, c.z); c.sol = Ville.sousRoues(q.s, q.lat).h; c.y = c.sol; c.vx = c.vy = c.vz = c.rx = c.rz = c.ry = c.wx = c.wz = 0; c.vole = false; c.couche = false; } this.ecris(); }
+  ecris() { this.liste.forEach((c, i) => { this.V.set(c.x, c.y, c.z); this.E.set(c.rx, c.ry, c.rz, "YXZ"); this.M.compose(this.V, this.Q.setFromEuler(this.E), this.U); this.m.setMatrixAt(i, this.M); }); this.m.instanceMatrix.needsUpdate = true; }
+  maj(dt, kart, evenement) {
+    let bouge = false;
+    for (const c of this.liste) {
+      const dx = c.x - kart.x, dz = c.z - kart.z, d = Math.hypot(dx, dz), v = Math.hypot(kart.vx, kart.vz);
+      if (d < .95 && v > .8 && c.y < .7) {
+        const k = .75 + Math.random() * .5; c.vx = kart.vx * k + (dx / (d || 1)) * (1.5 + v * .22); c.vz = kart.vz * k + (dz / (d || 1)) * (1.5 + v * .22); c.vy = 2.4 + v * .24; c.wx = (Math.random() - .3) * 14; c.wz = (Math.random() - .5) * 16;
+        c.x += (dx / (d || 1)) * (.97 - d); c.z += (dz / (d || 1)) * (.97 - d); if (!c.vole) evenement("cone", v); c.vole = true;
+      }
+      if (!c.vole) continue;
+      bouge = true; c.vy -= 17 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.rx += c.wx * dt; c.rz += c.wz * dt;
+      Obstacles.degage(c.x, c.z, .24, (nx, nz, p) => { c.x += nx * p; c.z += nz * p; const q = c.vx * nx + c.vz * nz; if (q < 0) { c.vx -= nx * q * 1.5; c.vz -= nz * q * 1.5; } });
+      const sol = c.sol + .17; // couché sur le côté
+      if (c.y < sol) { c.y = sol; if (c.vy < -1.6) { c.vy *= -.38; c.wx *= .6; c.wz *= .6; } else c.vy = 0; const g = Math.exp(-dt * 3.4); c.vx *= g; c.vz *= g; c.wx *= g; c.wz *= g; c.rx += (Math.PI / 2 * Math.sign(Math.sin(c.rx) || 1) - Math.atan2(Math.sin(c.rx), Math.cos(c.rx))) * Math.min(1, dt * 6); if (Math.hypot(c.vx, c.vz) < .12 && c.vy === 0) c.vole = false; }
+    }
+    if (bouge) this.ecris();
+  }
+}
+
+class Bouffees {
+  constructor(scene, n = 36) {
+    const f = new Forge(); f.boule(0, 0, 0, 1, 1, 1, teinte("#f2ead8"), BLANC, 7, 5);
+    this.p = Array.from({ length: n }, () => ({ v: 0 })); this.i = 0; this.m = new THREE.InstancedMesh(f.geometrie(false), new THREE.MeshLambertMaterial({ vertexColors: true }), n); this.m.frustumCulled = false; scene.add(this.m); this.c = new THREE.Color(); for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c); this.maj(0);
+  }
+  souffle(x, y, z, vx, vz, t, col) { const i = this.i++ % this.p.length, p = this.p[i]; Object.assign(p, { x, y, z, vx: vx + (Math.random() - .5), vz: vz + (Math.random() - .5), vy: .7 + Math.random() * .8, v: 1, d: 1.7 + Math.random(), t }); this.c.set(col); this.m.setColorAt(i, this.c); this.m.instanceColor.needsUpdate = true; }
+  maj(dt) {
+    const e = this.m.instanceMatrix.array; e.fill(0);
+    this.p.forEach((p, i) => { if (p.v <= 0) return; p.v -= dt * p.d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const k = Math.max(0, p.t * Math.sin(Math.min(1, (1 - p.v) * 1.15 + .12) * Math.PI)), o = i * 16; e[o] = e[o + 5] = e[o + 10] = k; e[o + 12] = p.x; e[o + 13] = p.y; e[o + 14] = p.z; e[o + 15] = 1; });
+    this.m.instanceMatrix.needsUpdate = true;
+  }
+}
+
+class Confettis {
+  constructor(scene, n = 170) {
+    const f = new Forge(); f.quad([-.09, -.06, 0], [.09, -.06, 0], [.09, .06, 0], [-.09, .06, 0], BLANC);
+    this.n = n; this.p = []; this.actif = false; this.m = new THREE.InstancedMesh(f.geometrie(false), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), n); this.m.frustumCulled = false; this.m.visible = false; scene.add(this.m);
+    const c = new THREE.Color(), q = ["#ff5fa0", "#ffd034", "#3d8ff0", "#34c08a", "#ff7a3c", "#ffffff", "#9a5cf0"]; for (let i = 0; i < n; i++) { c.set(q[i % 7]); this.m.setColorAt(i, c); }
+    this.M = new THREE.Matrix4(); this.V = new THREE.Vector3(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(); this.U = new THREE.Vector3(1, 1, 1);
+  }
+  lance(x, z) { this.actif = true; this.m.visible = true; this.x = x; this.z = z; this.p = Array.from({ length: this.n }, () => ({ x: x + (Math.random() - .5) * 15, y: 4 + Math.random() * 9, z: z + (Math.random() - .5) * 15, v: 1.2 + Math.random() * 1.3, a: Math.random() * 6, b: Math.random() * 6, w: 3 + Math.random() * 6 })); }
+  arrete() { this.actif = false; this.m.visible = false; }
+  maj(dt, x, z) {
+    if (!this.actif) return;
+    this.p.forEach((p, i) => { p.y -= p.v * dt; p.a += p.w * dt; p.x += Math.sin(p.a * .5 + p.b) * dt * .8; if (p.y < .1) { p.y = 9 + Math.random() * 3; p.x = x + (Math.random() - .5) * 15; p.z = z + (Math.random() - .5) * 15; } this.V.set(p.x, p.y, p.z); this.E.set(p.a, p.b, p.a * .7); this.M.compose(this.V, this.Q.setFromEuler(this.E), this.U); this.m.setMatrixAt(i, this.M); });
+    this.m.instanceMatrix.needsUpdate = true;
+  }
+}

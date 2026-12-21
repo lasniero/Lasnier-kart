@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Lasnier Kart · Boulevard Monk</title>
+<meta name="claude:search" content="Jeu de kart 3D en Three.js sur le vrai boulevard Monk, à Ville-Émard (Montréal), de la rue Jacques-Hertel au parc Garneau. Rues et bâtiments tirés d'OpenStreetMap, en style cartoon : église Notre-Dame-du-Perpétuel-Secours, Green Stop et son graffiti, Singh Horton, autobus 36 et piétons. Se joue au doigt sur iPhone avec quatre boutons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7fd0ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lasnier Kart">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --encre: #2b2d47; --jaune: #ffcc1f; --jaune-f: #e79a00; --bleu: #2468ee; --rouge: #ee2f3a; --vert: #1fae5f; --creme: #fffdf5;
+    --titre: "Lilita One", "Arial Rounded MT Bold", "Arial Black", sans-serif;
+    --texte: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", system-ui, sans-serif;
+    --b: clamp(70px, 21vmin, 108px);
+    --hg: max(12px, env(safe-area-inset-left)); --hd: max(12px, env(safe-area-inset-right)); --hh: max(10px, env(safe-area-inset-top)); --hb: max(14px, env(safe-area-inset-bottom));
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #8fd6ff; color: var(--encre); font-family: var(--texte); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  .cache { display: none !important; }
+  #scene, #manettes, #bulles { position: absolute; inset: 0; }
+  #scene canvas { display: block; width: 100%; height: 100%; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; touch-action: manipulation; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  .contour { color: #fff; font-family: var(--titre); text-shadow: -2px -2px 0 var(--encre), 2px -2px 0 var(--encre), -2px 2px 0 var(--encre), 2px 2px 0 var(--encre), 0 -3px 0 var(--encre), 0 3px 0 var(--encre), -3px 0 0 var(--encre), 3px 0 0 var(--encre), 0 5px 0 var(--encre); }
+
+  /* tableau de bord */
+  #hud { position: absolute; inset: 0; pointer-events: none; }
+  #cadran { position: absolute; left: var(--hg); top: var(--hh); line-height: 1; }
+  #chrono { font-size: clamp(28px, 8vmin, 44px); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  #kmh { font-size: clamp(16px, 4.4vmin, 24px); margin-top: 8px; }
+  #vitesse { font-size: 1.6em; font-variant-numeric: tabular-nums; }
+  #outils { position: absolute; right: var(--hd); top: var(--hh); display: flex; gap: 10px; pointer-events: auto; }
+  #outils button { width: 46px; height: 46px; border-radius: 50%; background: var(--creme); border: 3px solid var(--encre); box-shadow: 0 3px 0 var(--encre); display: grid; place-items: center; }
+  #outils button:active { transform: translateY(3px); box-shadow: none; }
+  #outils svg { width: 24px; height: 24px; }
+  #b-son .barre { display: none; } #b-son.muet .barre { display: block; } #b-son.muet .ondes { display: none; }
+  #b-plein .ferme { display: none; } #b-plein.dedans .ferme { display: block; } #b-plein.dedans .ouvre { display: none; }
+  #trajet { position: absolute; left: 50%; top: calc(var(--hh) + 14px); width: min(40vw, 380px); height: 14px; transform: translateX(-50%); background: var(--encre); border-radius: 9px; border: 3px solid var(--encre); box-shadow: inset 0 0 0 20px #8d93b4; }
+  #trajet::before { content: ""; position: absolute; left: 8px; right: 8px; top: 3px; border-top: 3px dashed var(--jaune); }
+  #trajet svg { position: absolute; top: -13px; width: 30px; height: 30px; margin-left: -15px; overflow: visible; }
+  #curseur { position: absolute; top: -8px; left: 0; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--rouge); border: 4px solid #fff; box-shadow: 0 0 0 3px var(--encre); }
+  #hud.libre #trajet, #hud.libre #chrono { display: none; }
+  #legende { position: absolute; left: 50%; top: calc(var(--hh) + 44px); transform: translateX(-50%); width: max-content; max-width: 88vw; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 10px; background: #fff; border: 3px solid var(--encre); border-radius: 6px; padding: 3px 13px 5px; box-shadow: 0 3px 0 var(--encre); animation: pancarte .35s cubic-bezier(.2, 1.5, .5, 1); }
+  #legende b { font: 400 18px/1.2 var(--titre); }
+  #legende span { font-size: 14px; font-weight: 600; }
+  @keyframes pancarte { from { transform: translateX(-50%) translateY(-40px) rotate(-3deg); opacity: 0; } }
+
+  /* les quatre boutons */
+  #manettes { touch-action: none; }
+  .groupe { position: absolute; bottom: calc(var(--hb) + 4px); display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+  #g-dir { left: var(--hg); } #g-ped { right: var(--hd); }
+  .pad { width: var(--b); height: var(--b); border-radius: 50%; display: grid; place-items: center; background: rgba(255, 253, 245, .86); border: 4px solid var(--encre); box-shadow: 0 7px 0 var(--encre); transition: transform .05s, box-shadow .05s; }
+  .pad svg { width: 52%; height: 52%; } .pad span { font: 400 calc(var(--b) * .25)/1 var(--titre); color: #fff; letter-spacing: .02em; }
+  #b-gaz { width: calc(var(--b) * 1.22); height: calc(var(--b) * 1.22); background: var(--vert); } #b-gaz span { font-size: calc(var(--b) * .38); }
+  #b-frein { background: var(--rouge); }
+  .pad.pese { transform: translateY(6px); box-shadow: 0 1px 0 var(--encre); filter: brightness(1.14); } #g-dir .pad.pese { background: var(--jaune); }
+
+  /* bulles des piétons */
+  #bulles { pointer-events: none; }
+  #bulles div { position: absolute; left: 0; top: 0; background: #fff; border: 3px solid var(--encre); border-radius: 18px; padding: 5px 12px 6px; font: 400 clamp(15px, 3.9vmin, 21px)/1.1 var(--titre); white-space: nowrap; transform-origin: 50% 100%; }
+  #bulles div::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 13px; height: 13px; background: #fff; border: solid var(--encre); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg) skew(12deg, 12deg); }
+
+  #compte { position: absolute; left: 50%; top: 40%; font-size: clamp(90px, 34vmin, 190px); transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; }
+  #compte.go { color: var(--jaune); font-size: clamp(64px, 21vmin, 130px); } #compte.saute { animation: saute .8s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes saute { from { transform: translate(-50%, -50%) scale(.2) rotate(-14deg); opacity: 0; } 45% { opacity: 1; } to { transform: translate(-50%, -50%) scale(1) rotate(-3deg); } }
+
+  /* écran titre */
+  #titre { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: calc(var(--hh) + 5vh) var(--hd) calc(var(--hb) + 34px) var(--hg); text-align: center; }
+  #logo { transform: rotate(-3deg); }
+  #logo h1 { font-weight: 400; font-size: clamp(56px, 20vmin, 132px); line-height: .88; }
+  #logo h1 em { font-style: normal; color: var(--jaune); }
+  #logo div { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  #plaque { background: #fff; border: 3px solid var(--encre); border-radius: 5px; padding: 6px 12px 7px; box-shadow: 0 4px 0 var(--encre); font: 400 clamp(20px, 5.9vmin, 40px)/1 var(--titre); letter-spacing: .03em; display: flex; align-items: baseline; gap: .35em; margin-top: 8px; }
+  #plaque small { font-size: .56em; }
+  .gros { font: 400 clamp(25px, 7.4vmin, 40px)/1 var(--titre); background: var(--jaune); color: var(--encre); border: 4px solid var(--encre); border-radius: 999px; padding: .5em 1.2em .58em; box-shadow: 0 7px 0 var(--encre); }
+  .gros:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--encre); }
+  #bas { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  #bas p { font-weight: 700; font-size: 15px; line-height: 1.35; background: rgba(255, 253, 245, .94); border-radius: 10px; padding: 6px 12px; max-width: 24em; }
+  #credit { position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--hb); width: max-content; font-size: 12px; font-weight: 600; background: rgba(255, 253, 245, .9); border-radius: 8px; padding: 3px 9px; } #credit a { color: #134a9e; }
+  #tourne { display: none; } @media (orientation: portrait) { #tourne { display: inline; } }
+
+  /* arrivée : le panneau laisse la place au kart */
+  #fin { position: absolute; background: var(--creme); border: 4px solid var(--encre); border-radius: 22px; box-shadow: 0 9px 0 var(--encre); padding: 18px 22px 20px; text-align: center; animation: boum .45s cubic-bezier(.2, 1.5, .4, 1); left: var(--hg); right: var(--hd); bottom: calc(var(--hb) + 12px); }
+  @keyframes boum { from { scale: .5; opacity: 0; } }
+  #fin h2 { font: 400 25px/1.1 var(--titre); text-wrap: balance; } #f-temps { font: 400 58px/1 var(--titre); color: var(--bleu); font-variant-numeric: tabular-nums; margin: 8px 0 4px; } #f-record { font-weight: 800; } #f-mot { font-size: 17px; margin: 8px 0 16px; }
+  #fin .rang { display: flex; flex-direction: column; gap: 10px; align-items: center; } #fin .gros { font-size: 25px; } .lien { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 11px 10px; }
+
+  #chargement { position: absolute; inset: 0; background: #7fd0ff linear-gradient(#49b0f5, #c9f0ff 70%, #8fe04f 70%); display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+  #chargement p { font-size: clamp(24px, 7vmin, 38px); line-height: 1.1; max-width: 18em; } #jauge { width: min(60vw, 300px); height: 22px; border: 4px solid var(--encre); border-radius: 14px; background: #fff; overflow: hidden; } #jauge i { display: block; height: 100%; width: 4%; background: var(--jaune); transition: width .2s; }
+  #chargement .gros { display: none; } .panne #jauge { display: none; } #chargement.panne .gros { display: block; } .panne p { font-size: 22px; }
+
+  @media (orientation: portrait) {
+    #g-ped { flex-direction: column-reverse; align-items: flex-end; gap: 14px; } #b-frein { margin-right: calc(var(--b) * .55); }
+    #trajet { top: calc(var(--hh) + 80px); width: 78vw; } #legende { top: calc(var(--hh) + 108px); } #compte { top: 34%; }
+  }
+  @media (orientation: landscape) {
+    #titre { align-items: flex-start; justify-content: center; gap: 4vh; text-align: left; padding: max(0px, env(safe-area-inset-top)) 0 calc(env(safe-area-inset-bottom, 0px) + 18px) max(26px, 4vw, calc(env(safe-area-inset-left, 0px) + 12px)); }
+    #logo div { justify-content: flex-start; } #bas { align-items: flex-start; flex-direction: column-reverse; gap: 4vh; } #credit { left: auto; right: var(--hd); transform: none; }
+    #fin { left: auto; right: max(5vw, var(--hd)); bottom: auto; top: 50%; transform: translateY(-50%); width: min(46vw, 400px); }
+  }
+  @media (orientation: landscape) and (max-height: 480px) { #fin { padding: 12px 20px 10px; } #fin h2 { font-size: 22px; } #f-temps { font-size: 48px; margin: 5px 0 2px; } #f-mot { font-size: 15px; margin: 4px 0 10px; } #fin .rang { gap: 6px; } #bas p { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { #legende, #fin, #compte.saute { animation: none; } }
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<div id="bulles" aria-hidden="true"><div class="cache"></div><div class="cache"></div><div class="cache"></div><div class="cache"></div></div>
+
+<div id="manettes" class="cache">
+  <div class="groupe" id="g-dir">
+    <div class="pad" id="b-gauche" role="button" aria-label="Gauche"><svg viewBox="0 0 40 40"><path d="M29 5 8 20l21 15z" fill="#2b2d47" stroke="#2b2d47" stroke-width="5" stroke-linejoin="round"/></svg></div>
+    <div class="pad" id="b-droite" role="button" aria-label="Droite"><svg viewBox="0 0 40 40"><path d="M11 5l21 15-21 15z" fill="#2b2d47" stroke="#2b2d47" stroke-width="5" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="groupe" id="g-ped">
+    <div class="pad" id="b-frein" role="button" aria-label="Freiner, puis reculer"><span>Frein</span></div>
+    <div class="pad" id="b-gaz" role="button" aria-label="Accélérer"><span>Gaz</span></div>
+  </div>
+</div>
+
+<div id="hud" class="cache">
+  <div id="cadran"><div id="chrono" class="contour">0:00,0</div><div id="kmh" class="contour"><span id="vitesse">0</span> km/h</div></div>
+  <div id="trajet" aria-hidden="true">
+    <svg style="left:18%" viewBox="0 0 30 30"><path d="M5 27V15l10-7 10 7v12z M15 8V1 M12 3.5h6" fill="#d9d2ee" stroke="#2b2d47" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 27v-6a3 3 0 0 1 6 0v6z" fill="#2468ee"/></svg>
+    <svg style="left:60%" viewBox="0 0 30 30"><path d="M10 3h10l7 7v10l-7 7H10l-7-7V10z" fill="#12a05c" stroke="#2b2d47" stroke-width="2.6"/><path d="M8.5 8.500h13" stroke="none"/><text x="15" y="18.600" font-size="8.500" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">STOP</text></svg>
+    <svg style="left:100%" viewBox="0 0 30 30"><path d="M15 28v-9" stroke="#7a4a2a" stroke-width="5"/><path d="M15 2c6 0 8 4 8 6 4 1 5 10-2 11H9C2 18 3 9 7 8c0-2 2-6 8-6z" fill="#5fc73c" stroke="#2b2d47" stroke-width="2.600"/></svg>
+    <i id="curseur"></i>
+  </div>
+  <div id="legende" class="cache" role="status"><b id="l-nom"></b><span id="l-mot"></span></div>
+  <div id="outils">
+    <button id="b-recommence" aria-label="Recommencer la course"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2d47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.300-5.200"/><path d="M4.500 3v5h5"/></svg></button>
+    <button id="b-plein" aria-label="Plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2d47" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path class="ouvre" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="ferme" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+    <button id="b-son" aria-label="Couper le son"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2d47" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="#2b2d47"/><path class="ondes" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.500a8 8 0 0 1 0 11"/><path class="barre" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </div>
+</div>
+
+<div id="compte" class="contour cache" aria-live="assertive"></div>
+
+<main id="titre" class="cache">
+  <div id="logo"><h1 class="contour">LASNIER</h1><div><h1 class="contour"><em>KART</em></h1><span id="plaque"><small>BOUL.</small>MONK</span></div></div>
+  <div id="bas">
+    <p>De Jacques-Hertel au parc Garneau : 500&nbsp;m de vraie rue.<span id="tourne"> Couche ton téléphone, c'est plus l'fun.</span> <span id="t-record"></span></p>
+    <button id="b-partir" class="gros">Envoye, roule!</button>
+    <div id="credit">Carte : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+  </div>
+</main>
+
+<div id="fin" class="cache" role="dialog" aria-labelledby="f-titre">
+  <h2 id="f-titre">T'es rendu au parc Garneau!</h2>
+  <div id="f-temps"></div><div id="f-record"></div><p id="f-mot"></p>
+  <div class="rang"><button id="b-encore" class="gros">Recommencer</button><button id="b-rouler" class="lien">Continuer à rouler</button></div>
+</div>
+
+<div id="chargement" role="status"><p id="ch-mot" class="contour">On bâtit Ville-Émard…</p><div id="jauge"><i id="j-plein"></i></div><button class="gros" onclick="location.reload()">Réessayer</button></div>
+
+<script>
+  // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
+  (async () => {
+    const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
+    const JEU = ["carte", "outils", "textures", "ville", "kart", "autobus", "pompiers", "pietons", "effets", "son", "jeu"];
+    const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
+    const jauge = (p) => { document.getElementById("j-plein").style.width = 4 + p * 96 + "%"; }, panne = (m) => { document.getElementById("ch-mot").textContent = m; document.getElementById("chargement").classList.add("panne"); };
+    const police = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('40px "Lilita One"', "ÉMARD36"), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : null;
+    for (const u of TROIS) { try { await charge(u); } catch (e) { /* on essaye la suivante */ } if (window.THREE) break; }
+    if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
+    jauge(.05);
+    try { for (const f of JEU) await charge("js/" + f + ".js"); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
+    catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }
+  })();
+</script>
+</body>
+</html>

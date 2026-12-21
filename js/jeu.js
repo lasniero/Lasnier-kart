@@ -1,0 +1,193 @@
+"use strict";
+// Le jeu : écrans, boutons tactiles, caméra, déroulement de la course.
+
+const Jeu = (() => {
+  const $ = (id) => document.getElementById(id), montre = (id, v) => $(id).classList.toggle("cache", !v);
+  const PAS = 1 / 90, cmd = { gaz: false, frein: false, gauche: false, droite: false }, vide = { gaz: false, frein: false, gauche: false, droite: false };
+  let rendu, scene, camera, soleil, ville, kart, bus, pompier, pietons, cones, bouffees, confettis;
+  let etat = "titre", temps = 0, chrono = 0, compte = 0, reste = 0, dernier = 0, record = null, secousse = 0, camCap = 0, camDist = 5, legende = 0, finDepuis = 0, plan = -1, planT = 0, vitesseVue = -1, zone30 = false, poussiere = 0, pogne = 0, klaxons = 0, test = false;
+  try { record = parseFloat(localStorage.getItem("monk-record")) || null; } catch (e) { /* pas grave */ }
+
+  // ------------------------------------------------------------------ mise en place
+  function construit(progres) {
+    rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap;
+    $("scene").appendChild(rendu.domElement);
+    rendu.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); erreur("L'affichage 3D a planté. Recharge la page, ça va r'partir."); });
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd3f0ff, 130, 500); camera = new THREE.PerspectiveCamera(60, 1, .12, 1400);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74)); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(soleil, soleil.target);
+    Object.assign(soleil.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 300 }); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .05;
+    ville = Ville.batir(scene, (p) => progres(.1 + p * .7));
+    Obstacles.charge(Ville.murs, Ville.ronds);
+    kart = new Kart(ville.mats.ens); scene.add(kart.m.racine);
+    ville.mats.ens.map.needsUpdate = true; // la plaque pis la fleur de lys viennent d'être ajoutées à la feuille
+    bus = new Autobus(); scene.add(bus.racine);
+    pompier = new Pompier(scene, ville.porte);
+    pietons = new Pietons(scene, 46); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); confettis = new Confettis(scene);
+    progres(.95); taille(); remets();
+  }
+  function remets() { kart.remets(S_DEPART - 4.4, 1.6); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
+
+  // ------------------------------------------------------------------ taille de l'écran et fluidité
+  const ratios = [2, 1.7, 1.4, 1.15, 1, .85]; let cran = 0, L = 1, H = 1; const mesure = { t: 0, n: 0, avant: 0, fige: false };
+  // La toile suit toujours la grandeur de l'écran (on vérifie à chaque image : l'iPhone avertit pas toujours quand on le tourne).
+  function taille() {
+    const e = $("scene"); L = Math.max(1, e.clientWidth); H = Math.max(1, e.clientHeight);
+    while (cran < ratios.length - 1 && ratios[cran] > (window.devicePixelRatio || 1) + .05) cran++;
+    rendu.setPixelRatio(Math.min(ratios[cran], window.devicePixelRatio || 1)); rendu.setSize(L, H, false); camera.aspect = L / H; camera.updateProjectionMatrix(); placeBoutons();
+  }
+  const verifieTaille = () => { const e = $("scene"); if (e.clientWidth !== L || e.clientHeight !== H) taille(); };
+  // Plein écran, là où le navigateur le permet (iPad, Android, ordi). Sur iPhone, voir « Ajouter à l'écran d'accueil ».
+  const pleinPossible = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const enPlein = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function pleinEcran(oui) {
+    try {
+      const d = document.documentElement;
+      if (oui && !enPlein()) { const r = d.requestFullscreen ? d.requestFullscreen({ navigationUI: "hide" }) : d.webkitRequestFullscreen && d.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+      else if (!oui && enPlein()) { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); }
+    } catch (e) { /* refusé : on reste comme on est */ }
+  }
+  // Si l'appareil a d'la misère, on baisse la résolution un cran à la fois (et on revient si ça sert à rien).
+  function fluidite(dt) {
+    if (mesure.fige || dt > .2) return; mesure.t += dt; if (++mesure.n < 100) return; const m = mesure.t / mesure.n; mesure.t = mesure.n = 0;
+    if (mesure.avant && m > mesure.avant * .88) { cran = Math.max(0, cran - 1); mesure.fige = true; taille(); return; }
+    mesure.avant = 0; if (m > 1 / 48 && cran < ratios.length - 1) { mesure.avant = m; cran++; taille(); }
+  }
+
+  // ------------------------------------------------------------------ les quatre boutons (multi-doigts, pis on peut glisser d'un à l'autre)
+  const doigts = new Map(), boutons = []; let zoneB = [];
+  function placeBoutons() { zoneB = boutons.map((b) => { const r = b.el.getBoundingClientRect(); return { b, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; }); }
+  function litDoigts() {
+    for (const k in cmd) cmd[k] = false;
+    for (const d of doigts.values()) { let mieux = null, q = 1.42; for (const z of zoneB) { const e = Math.hypot(d.x - z.x, d.y - z.y) / z.r; if (e < q) { q = e; mieux = z; } } if (mieux) cmd[mieux.b.nom] = true; }
+    for (const b of boutons) b.el.classList.toggle("pese", cmd[b.nom]);
+  }
+  function brancheBoutons() {
+    for (const nom of ["gauche", "droite", "frein", "gaz"]) boutons.push({ nom, el: $("b-" + nom) });
+    const m = $("manettes"), bouge = (e) => { if (doigts.has(e.pointerId)) { doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); litDoigts(); } }, leve = (e) => { doigts.delete(e.pointerId); litDoigts(); };
+    m.addEventListener("pointerdown", (e) => { e.preventDefault(); Son.demarre(); placeBoutons(); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { m.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } litDoigts(); });
+    m.addEventListener("pointermove", bouge); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) m.addEventListener(t, leve);
+    for (const t of ["touchstart", "touchmove", "touchend"]) m.addEventListener(t, (e) => { e.preventDefault(); if (t === "touchend") Son.demarre(); }, { passive: false });
+    for (const t of ["contextmenu", "gesturestart", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
+    const lache = () => { doigts.clear(); litDoigts(); }; window.addEventListener("blur", lache); document.addEventListener("visibilitychange", () => { lache(); dernier = 0; Son.pause(document.hidden); });
+    window.addEventListener("resize", () => { taille(); setTimeout(verifieTaille, 300); });
+    if (window.ResizeObserver) new ResizeObserver(verifieTaille).observe($("scene"));
+    for (const t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => { $("b-plein").classList.toggle("dedans", enPlein()); setTimeout(verifieTaille, 100); });
+    if (!pleinPossible()) $("b-plein").classList.add("cache");
+    const clic = (id, f) => $(id).addEventListener("click", (e) => { e.preventDefault(); Son.demarre(); f(); });
+    clic("b-partir", depart); clic("b-encore", depart); clic("b-recommence", depart); clic("b-rouler", () => { montre("fin", false); montre("manettes", true); montre("hud", true); $("hud").classList.add("libre"); etat = "libre"; confettis.arrete(); placeBoutons(); });
+    clic("b-son", () => { Son.silence(!Son.muet); sonVu(); }); sonVu();
+    clic("b-plein", () => pleinEcran(!enPlein()));
+  }
+  function sonVu() { $("b-son").classList.toggle("muet", Son.muet); $("b-son").setAttribute("aria-label", Son.muet ? "Remettre le son" : "Couper le son"); }
+
+  // ------------------------------------------------------------------ déroulement
+  function depart() {
+    if (pleinPossible() && matchMedia("(pointer: coarse)").matches) pleinEcran(true);
+    Son.demarre(); Son.musique(true); remets(); etat = "compte"; compte = 3.6; reste = 4; montre("titre", false); montre("fin", false); montre("hud", true); montre("manettes", true); $("hud").classList.remove("libre"); placeBoutons(); ecrisChrono(); document.body.classList.add("course");
+  }
+  function arrivee() {
+    etat = "fini"; finDepuis = 0; klaxons = 0; ecrisChrono(); Son.joue("bravo"); Son.musique(false); confettis.lance(kart.x, kart.z); montre("manettes", false); doigts.clear(); litDoigts();
+    const neuf = !record || chrono < record; if (neuf) { record = chrono; try { localStorage.setItem("monk-record", String(chrono)); } catch (e) { /* pas grave */ } }
+    $("f-temps").textContent = joli(chrono); $("f-record").textContent = neuf ? "Nouveau record!" : "Ton record : " + joli(record);
+    $("f-mot").textContent = chrono < 33.5 ? "T'as-tu pogné un ticket, toé?" : chrono < 38 ? "Pas pire pantoute!" : chrono < 52 ? "Tranquille, la famille." : "Même la 36 t'a clanché.";
+  }
+  const joli = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ":" + (s < 10 ? "0" : "") : "") + s.toFixed(2).replace(".", ",") + (m ? "" : " s"); };
+  function ecrisChrono() { const m = Math.floor(chrono / 60), s = chrono - m * 60; $("chrono").textContent = m + ":" + (s < 10 ? "0" : "") + s.toFixed(1).replace(".", ","); }
+
+  // Les coins à remarquer
+  const REPERES = [[16, "Boulevard Monk", "Ville-Émard"], [76, "Notre-Dame-du-Perpétuel-Secours", "Asteure, c'est le Théâtre Paradoxe"], [150, "Caserne 33", "Tasse-toé, les pompiers sortent!"], [262, "Le Green Stop", "Watche le graffiti dans' ruelle!"], [303, "Singh Horton", "Un p'tit café avec ça?"], [424, "Monk Café", ""], [446, "Parc Garneau", "Envoye, t'achèves!"]];
+  let legendeT = 0; function ditLegende(a, b) { $("l-nom").textContent = a; $("l-mot").textContent = b; $("l-mot").classList.toggle("cache", !b); montre("legende", true); legendeT = 2.6; }
+
+  // Bulles des piétons
+  const bulles = [], MOTS = { peur: ["Heille!!", "Ayoye!", "Tabarnouche!", "Wô minute!", "C't'un trottoir, ça!", "Voyons donc!", "Es-tu malade, toé?", "Câline de bine!"], tasse: ["Tasse-toé d'là!", "C't'un trottoir, ça!", "Heille, l'smatte!", "Parke-toé ailleurs!"], passe: ["Enweye, champion!", "Y'est pressé, lui!", "C't'une zone 30!", "Belle machine!", "Salut mon chum!", "Ralentis donc!"], };
+  let numBulle = 0;
+  function parle(p, sorte) { if (sorte === "peur") Son.joue("hop"); if (etat !== "course" && etat !== "libre") return; if (bulles.length >= 3) { if (sorte !== "peur") return; bulles.shift(); } const M = MOTS[sorte]; bulles.push({ p, t: 1.7, mot: M[(Math.random() * M.length) | 0], n: numBulle++ % 4 }); }
+  const vP = { v: null };
+  function dessineBulles(dt) {
+    const els = $("bulles").children, pris = new Set(); vP.v = vP.v || new THREE.Vector3();
+    for (let i = bulles.length - 1; i >= 0; i--) { const b = bulles[i]; b.t -= dt; if (b.t <= 0) { bulles.splice(i, 1); continue; } const v = vP.v.set(b.p.x, b.p.yy + 2.15 * b.p.k, b.p.z).project(camera), el = els[b.n]; if (v.z > 1 || Math.abs(v.x) > 1.05 || pris.has(b.n)) continue; pris.add(b.n); if (el.textContent !== b.mot) el.textContent = b.mot; const w = Math.min(130, L * .2); el.style.transform = `translate(${borne((v.x * .5 + .5) * L, w * .6, L - w * .6).toFixed(1)}px,${Math.max(54, (.5 - v.y * .5) * H).toFixed(1)}px) translate(-50%,-100%) scale(${Math.min(1, (1.7 - b.t) * 9, b.t * 8).toFixed(2)})`; el.classList.remove("cache"); }
+    for (let i = 0; i < 4; i++) if (!pris.has(i)) els[i].classList.add("cache");
+  }
+
+  function evenement(nom, v) {
+    if (nom === "mur") { Son.joue("mur", v); secousse = Math.min(.5, v * .035); for (let i = 0; i < 4; i++) bouffees.souffle(kart.x + Math.sin(kart.cap) * .75, .3, kart.z + Math.cos(kart.cap) * .75, (Math.random() - .5) * 4, (Math.random() - .5) * 4, .22, "#ffffff"); } else if (nom === "klaxon") { if (etat !== "fini" || klaxons++ < 1) Son.joue("klaxon"); } else if (nom === "pompiers") { /* la sirène part toute seule */ } else { Son.joue(nom, v); if (nom === "nid") secousse = .12; }
+  }
+
+  // ------------------------------------------------------------------ un pas de temps
+  function pas(dt) {
+    temps += dt; let c = vide;
+    if (etat === "compte") { compte -= dt; const n = Math.ceil(compte); if (n !== reste && n <= 3) { reste = n; const el = $("compte"); el.textContent = n > 0 ? n : "ENVOYE!"; el.classList.remove("saute", "cache"); el.classList.toggle("go", n <= 0); void el.offsetWidth; el.classList.add("saute"); Son.joue(n > 0 ? "bip" : "go"); } if (compte <= 0) etat = "course"; } else if (compte > -1 && etat !== "titre") { compte -= dt; if (compte <= -1) montre("compte", false); }
+    if (etat === "course" || etat === "libre") c = cmd; else if (etat === "fini") { finDepuis += dt; c = { gaz: false, frein: kart.avance > .5, gauche: kart.lat > 2.4 && kart.avance > 5, droite: kart.lat < .6 && kart.avance > 5 }; if (c.frein && kart.avance < 9 && finDepuis < 1.2) c.frein = false; if (finDepuis > 2.2 && Math.abs(kart.avance) < .4 && kart.vy === 0 && Math.sin(finDepuis * 5) > .97) kart.vy = 2.3; // y saute de joie
+      if (finDepuis > 1.5 && $("fin").classList.contains("cache")) { montre("fin", true); montre("hud", false); } }
+    if (etat === "course") chrono += dt;
+    if (etat !== "titre") {
+      kart.avanceTemps(dt, c, evenement);
+      const gx = kart.x, gz = kart.z;
+      for (const vh of [bus, pompier]) for (const d of [.42, -.42]) vh.degage(kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz; if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement(vh === bus ? "klaxon" : "corne"); } } });
+      kart.garde(gx, gz);
+    }
+    bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement); pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
+    // poussière : gazon, dérapage, grosse accélération
+    const v = Math.abs(kart.avance), g = Math.abs(kart.glisse); poussiere -= dt;
+    if (poussiere <= 0 && v > 3 && (kart.surface === "gazon" || g > 2.6 || (cmd.gaz && v < 6 && etat === "course"))) { poussiere = .045; const f = kart.cap, s = Math.random() < .5 ? -1 : 1, x = kart.x - Math.sin(f) * .62 - Math.cos(f) * .55 * s, z = kart.z - Math.cos(f) * .62 + Math.sin(f) * .55 * s; bouffees.souffle(x, kart.y + .1, z, kart.vx * .25, kart.vz * .25, kart.surface === "gazon" ? .22 : .17, kart.surface === "gazon" ? "#c8e89a" : "#f3f0f7"); }
+    bouffees.maj(dt); secousse = Math.max(0, secousse - dt * 1.3);
+    if (etat === "course") {
+      while (legende < REPERES.length && kart.s > REPERES[legende][0]) { const r = REPERES[legende++]; ditLegende(r[1], r[2]); if (legende === 2) Son.joue("cloche"); }
+      if (!zone30 && kart.kmh > 45 && kart.s > 44 && kart.s < 72) { zone30 = true; ditLegende("C't'une zone 30, champion", "Tu clanches à " + Math.round(kart.kmh) + " km/h"); }
+      if (kart.s >= S_ARRIVEE) arrivee();
+    }
+    // pogné dans un mur : on lui dit quoi faire
+    pogne = cmd.gaz && (etat === "course" || etat === "libre") && v < .8 ? pogne + dt : Math.max(0, pogne - dt * 3); if (pogne > 1.5) { pogne = -4; ditLegende("T'es pogné?", "Pèse sur Frein pour reculer"); }
+    if (legendeT > 0) { legendeT -= dt; if (legendeT <= 0) montre("legende", false); }
+    cameraSuit(dt);
+  }
+
+  // ------------------------------------------------------------------ caméra
+  const oeil = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 };
+  const PLANS = [ // écran titre : p'tit tour du quartier [s, lat, h] -> [s, lat, h] en regardant [s, lat, h], durée
+    [[7.2, -.3, 1.05], [6.1, 2.9, .95], [2.6, 1.6, .5], 6.5], [[64, -3.6, 3], [80, -5.4, 4.6], [105, 17, 12.5], 7], [[278, 2.4, 2.5], [287, -.6, 2.6], [303, -11.2, 3.6], 6], [[349, -6.5, 2.6], [337, -4, 4], [314, 12, 6.4], 6], [[452, 5.2, 3.2], [470, 3.6, 3.8], [500, -3, 3.6], 6]];
+  function cameraSuit(dt) {
+    const port = L / H < 1, cz = camera.position;
+    let fov;
+    if (etat === "titre") {
+      planT -= dt; if (planT <= 0 || plan < 0) { plan = (plan + 1) % PLANS.length; planT = PLANS[plan][3]; }
+      const [a, b, r, d] = PLANS[plan], t = 1 - planT / d, p = Trajet.point(melange(a[0], b[0], t), melange(a[1], b[1], t)), q = Trajet.point(r[0], r[1]), y = melange(a[2], b[2], t), dist = Math.hypot(q.x - p.x, q.z - p.z);
+      const vise = Math.atan2(q.x - p.x, q.z - p.z) + (port ? 0 : .3); // couché : le sujet à droite, le titre à gauche
+      cz.set(p.x, y, p.z); camera.lookAt(p.x + Math.sin(vise) * dist, r[2] + (port ? dist * .04 : 0), p.z + Math.cos(vise) * dist); fov = port ? 74 : 52;
+    } else {
+      let d = kart.cap - camCap; d = Math.atan2(Math.sin(d), Math.cos(d)); camCap += d * (1 - Math.exp(-dt * 5.4));
+      const fini = etat === "fini", av = borne(Math.abs(kart.avance) / REGL.vmax, 0, 1.1), f = fini ? adouci(borne(finDepuis / 3, 0, 1)) : 0, tourne = fini ? f * 2.55 : etat === "compte" ? Math.max(0, compte - .9) * .95 : 0, cap = camCap + tourne;
+      const veut = (port ? 3.9 : 3.3) + av * .6 - f * .5, h = (port ? 1.85 : 1.5) - f * .6, sx = Math.sin(cap), cx = Math.cos(cap);
+      const k = Obstacles.rayon(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4)), dm = k < 1 ? Math.max(1.3, veut * k - .25) : veut; camDist += (dm - camDist) * (1 - Math.exp(-dt * (dm < camDist ? 18 : 3.5)));
+      const s = secousse * .22, al = () => (Math.random() - .5) * s; cz.set(kart.x - sx * camDist + al(), kart.y * .6 + h * (.72 + .28 * Math.min(1, camDist / veut)) + al(), kart.z - cx * camDist + al());
+      // à l'arrivée, le kart se tasse à gauche (ou en haut) pour laisser la place au panneau
+      const loin = (port ? 3.6 : 4.2) * (1 - Math.min(1, Math.abs(tourne))), cote = port ? 0 : f * 1.35 * Math.min(1, L / H / 1.9), bas = port ? f * .95 : 0;
+      camera.lookAt(kart.x + sx * loin - cx * cote, kart.y * .7 + melange(port ? .2 : .58, .5, f) - bas, kart.z + cx * loin + sx * cote); fov = (port ? 80 : 62) + av * av * 8;
+    }
+    if (Math.abs(camera.fov - fov) > .02) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    ville.dome.position.set(cz.x, 0, cz.z); ville.nuages.position.x = Math.sin(temps * .008) * 26;
+    // le soleil suit, calé sur la grille de l'ombre pour pas que ça scintille
+    const cible = etat === "titre" ? cz : { x: kart.x, z: kart.z }, cap = etat === "titre" ? Math.atan2(camera.position.x, 1) : camCap, av = etat === "titre" ? 0 : 20, X = cible.x + Math.sin(cap) * av, Z = cible.z + Math.cos(cap) * av, D = [.483, .79, -.378], G = 88 / 2048, n = Math.hypot(...D), [dx, dy, dz] = D.map((e) => e / n), rl = Math.hypot(dz, dx), rx = dz / rl, rz = -dx / rl, ux = dy * rz, uy = dz * rx - dx * rz, uz = -dy * rx;
+    const a = Math.round((X * rx + Z * rz) / G) * G, b = Math.round((X * ux + Z * uz) / G) * G, e = X * dx + Z * dz, tx = rx * a + ux * b + dx * e, ty = uy * b + dy * e, tz = rz * a + uz * b + dz * e; soleil.target.position.set(tx, ty, tz); soleil.position.set(tx + dx * 150, ty + dy * 150, tz + dz * 150);
+  }
+
+  function dessine(dt) {
+    kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); rendu.render(scene, camera);
+    Son.sirene(pompier.volume(kart.x, kart.z), temps);
+    if (etat === "course") ecrisChrono();
+    const v = Math.round(kart.kmh); if (v !== vitesseVue) { vitesseVue = v; $("vitesse").textContent = v; }
+    $("curseur").style.left = borne(((kart.s - S_DEPART) / (S_ARRIVEE - S_DEPART)) * 100, 0, 100).toFixed(2) + "%";
+    Son.moteur(borne(Math.abs(kart.avance) / REGL.vmax, 0, 1), cmd.gaz && etat !== "titre", Math.abs(kart.glisse) / 8, etat !== "titre"); Son.maj();
+  }
+  function boucle(t) {
+    if (test) return; requestAnimationFrame(boucle); if (document.hidden) { dernier = 0; return; }
+    const dt = dernier ? (t - dernier) / 1000 : 1 / 60; dernier = t; verifieTaille(); fluidite(dt); let r = Math.min(.08, dt); accumule += r; while (accumule >= PAS) { pas(PAS); accumule -= PAS; } dessine(r);
+  }
+  let accumule = 0;
+  function erreur(m) { $("ch-mot").textContent = m; $("chargement").classList.add("panne"); montre("chargement", true); }
+  function lance(progres) { brancheBoutons(); construit(progres); if (record) $("t-record").textContent = "Ton record : " + joli(record); montre("chargement", false); montre("titre", true); if (!test) requestAnimationFrame(boucle); }
+  // Prise pour les essais automatiques
+  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get pompier() { return pompier; }, get pietons() { return pietons; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
+  return { lance, erreur, essai };
+})();
