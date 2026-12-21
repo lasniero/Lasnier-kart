@@ -16,12 +16,16 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 
 - Au départ, les trois sont sur la ligne d'arrêt, les deux feux de Jacques-Hertel sont rouges; une p'tite toune, 3-2-1, pis les feux virent au vert : GO!
 
-- Des chars pis des vélos circulent dans les deux sens; au coin de Jolicoeur, le feu passe au rouge, pis les chars, les vélos, les piétons pis l'autobus 37 traversent.
+- Des chars pis des vélos circulent dans les deux sens, en masse. Les deux autres coureurs brûlent les feux rouges pis zigzaguent entre les chars pour avancer.
+- Au coin de Jolicoeur, quand les coureurs s'en viennent, des chars pis des vélos attendent leur vert sur Jolicoeur; au vert, ils traversent, pis des chars tournent sur Monk vers les coureurs (dans la voie d'en face : gare quand tu dépasses). Des piétons traversent Monk. Ça ralentit tout le monde, les deux autres coureurs aussi.
+- L'autobus 37 arrive sur Jolicoeur juste quand tu arrives au coin pis te coupe le chemin : à l'aller (il vient de l'ouest) pis au retour (de l'est).
+- Au parc Garneau, la rue est barrée vers le sud (chevalets « RUE BARRÉE » pis pancarte « DÉTOUR » comme sur les photos) : à gauche, le tour du parc; au retour, tu passes entre la pancarte pis les chevalets. L'autobus 36 pis les chars font le même détour.
 - Au départ, un char sort de la première ruelle à gauche.
 - Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
 - Un camion ou un autobus qui te frappe de face te fait reculer par la force de l'impact.
-- Après Jolicoeur, la police (15-3) arrive en sens inverse avec la sirène, dépasse dans ta voie; au retour, elle est stationnée devant le Singh Horton pis les deux polices mangent des beignes roses.
+- Après Jolicoeur, la police du SPVM (une Charger blanche avec la bande bleue, 15-3) arrive en sens inverse avec la sirène pis dépasse dans ta voie (l'autobus se tasse pour la laisser passer). Ensuite, elle est stationnée en plein devant le Singh Horton, proche du coin, pis les deux gros policiers sont sur le trottoir à manger des gros beignes roses.
 - Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« bikexi » écrit sur le panneau rouge du panier, comme sur les vrais).
+- Pas de voix : ce que le monde dit est écrit dans les bulles, toujours du bon sens.
 
 ## Plein écran
 

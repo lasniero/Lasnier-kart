@@ -175,7 +175,7 @@ function fabriqueMonture(sorte, matEns) {
 }
 
 class Coureur {
-  constructor(scene, sorte, mod) {
+  constructor(scene, sorte, mod) { this.coureur = true;
     this.sorte = sorte; this.p = MONTURES[sorte]; this.mod = mod; this.racine = mod.racine; if (!this.racine.parent) scene.add(this.racine);
     this.eGrille = 0; this.remets();
   }
@@ -193,38 +193,58 @@ class Coureur {
   maj(dt, ctx) {
     this.roule = ctx.course ? 1 : 0;
     // arrivé : on continue un bout passé la ligne pis on se tasse à droite, pour pas bloquer l'arrivée des autres
-    if (this.fini) { this.v = Math.max(0, this.v - 6 * dt); this.d += this.v * dt; this.eVoulu = 2.6; this.e += borne(this.eVoulu - this.e, -dt * 1.6, dt * 1.6); this.place(dt); this.anime(dt); return; }
+    if (this.fini) { this.v = Math.min(Math.max(0, this.v - 6 * dt), Math.max(0, (Route.total + 8.5 - this.d) * 1.6)); this.d += this.v * dt; this.eVoulu = 2.6; this.e += borne(this.eVoulu - this.e, -dt * 1.6, dt * 1.6); this.place(dt); this.anime(dt); return; }
     if (!ctx.course) { this.place(dt); this.anime(dt); return; }
     this.temps += dt;
-    // vitesse voulue : le max, l'élastique (on lâche pas le joueur trop loin), les virages, le feu rouge, ce qu'il y a devant
+    // vitesse voulue : le max, l'élastique (on lâche pas le joueur trop loin), les virages, ce qu'il y a devant
     let vmax = IA.vmax * (ctx.dKart > 60 ? .9 : ctx.dKart < -35 ? 1.12 : 1) * (this.vrille > 0 ? 0 : 1);
     const vr = Route.virage(this.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 5.2 : vr.angle > .7 ? 7 : 10; vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * 5.5 * Math.max(0, vr.dist - 2))); }
-    const seg = Route.point(this.d).i;
-    if (ctx.feuRouge) {
-      if (seg === 0 && this.s < 321.6) vmax = Math.min(vmax, Math.sqrt(2 * 6 * Math.max(0, 320.4 - this.s)));
-      if (seg === Route.seg.length - 1 && this.s > 342.4) vmax = Math.min(vmax, Math.sqrt(2 * 6 * Math.max(0, this.s - 343.6)));
-    }
+    const seg = Route.point(this.d).i; // pas d'arrêt au feu rouge : les coureurs passent pareil, en zigzaguant
     // devant : le plus proche dans le corridor
-    const fx = Math.sin(this.cap), fz = Math.cos(this.cap); let gene = null;
+    // le sens de la rue ici (pas celui du nez du bolide : en zigzaguant, il pointe de travers)
+    const r0 = Route.point(this.d), r1 = Route.point(this.d + 1.5), q0 = Trajet.point(r0.s, r0.lat), q1 = Trajet.point(r1.s, r1.lat), qn = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1;
+    const fx = (q1.x - q0.x) / qn, fz = (q1.z - q0.z) / qn; let gene = null;
     for (const o of ctx.obstacles) {
-      if (o === this) continue;
-      const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx);
-      if (av > 0 && av < 26 && la < (o.demi || 1) + this.rayon + .35) { const g = av - (o.long || 2.2) - 1.2; if (!gene || g < gene.g) gene = { g, o, va: (o.vx || 0) * fx + (o.vz || 0) * fz }; }
+      if (o === this || (o.pieton && this.impatient)) continue; // trop attendu les piétons : on passe pareil (y revolent)
+      const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, dr = dz * fx - dx * fz, la = Math.abs(dr), cor = (o.demi || 1) + this.rayon + .35, lg = o.long || (o.L ? o.L / 2 : 2.2);
+      if (av > 0 && av < 26 && la < cor) { const g = av - lg - 1.2; if (!gene || g < gene.g) gene = { g, o, va: (o.vx || 0) * fx + (o.vz || 0) * fz }; continue; }
+      // ce qui traverse (la circulation de Jolicoeur, un char qui sort) : si ça va être dans notre chemin quand on va y être, on freine
+      const vla = (o.vz || 0) * fx - (o.vx || 0) * fz, vav = (o.vx || 0) * fx + (o.vz || 0) * fz;
+      if (av > -2 && av < 30 && la >= cor && Math.abs(vla) > .5 && Math.sign(vla) === -Math.sign(dr)) {
+        const tIn = (la - cor) / Math.abs(vla), tOut = (la + cor + 2 * (o.L ? o.L / 2 : 2)) / Math.abs(vla), aIn = av + (vav - this.v) * tIn;
+        if (tIn < 2.4 && aIn > -lg - 1 && aIn < 4 + this.v * .6) { const g = av - lg - 1.6; if (!gene || g < gene.g) gene = { g, o, va: 0, tOut }; }
+      }
     }
     if (gene) vmax = Math.min(vmax, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, gene.g)) + Math.max(0, gene.va * .9)));
-    // dépasser par la voie d'en face si on est pogné derrière quelque chose de lent sur Monk
-    const surMonk = seg === 0 || seg === Route.seg.length - 1;
-    if (gene && surMonk && gene.g < 9 && gene.va < this.v + 1 && this.d > 40) {
-      this.attend += dt;
-      if (this.attend > .8 && !this.depasse) {
-        const voie = -5.7, libre = ctx.obstacles.every((o) => { if (o === this) return true; const p = Route.point(this.d, voie), q = Trajet.point(p.s, p.lat), dx = o.x - q.x, dz = o.z - q.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx); return !(av > -6 && av < 34 && la < 2.4); });
-        if (libre) { this.depasse = 3.2; this.eVoulu = voie; }
+    if (gene && gene.o.pieton && this.v < 2.5) this.attPieton = (this.attPieton || 0) + dt; else if (this.v > 5) this.attPieton = 0;
+    this.impatient = (this.attPieton || 0) > 2.5;
+    // Zigzaguer : si quelque chose nous ralentit, on prend la voie (sur toute la largeur de la rue) où c'est le plus libre devant.
+    const surMonk = seg === 0 || seg === Route.seg.length - 1, s = this.s;
+    let choix = surMonk ? [-5, -3.4, -1.7, 0, 1] : [-1.9, 0, 1.9];
+    if (seg === Route.seg.length - 1 && s > 456 && s < 490) choix = [-1.7, 0, 1]; // au retour, on passe entre la pancarte de détour pis les barres
+    const libre = (e) => {
+      let m = 40; const dE = e - this.e;
+      for (const o of ctx.obstacles) {
+        if (o === this) continue; const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz; if (av < -6 || av > 40) continue;
+        const dr = dz * fx - dx * fz, va = (o.vx || 0) * fx + (o.vz || 0) * fz, w = (o.demi || 1) + this.rayon + .3, lg = o.long || (o.L ? o.L / 2 : 2.2);
+        // à côté de nous, entre ici pis la voie visée : on peut pas y aller
+        if (Math.abs(dE) > .3 && av > -lg - 2.5 && av < lg + 3 && Math.abs(dr) > w * .6 && dr * dE > 0 && Math.abs(dr) < Math.abs(dE) + w) return -99;
+        if (av < -2 || Math.abs(dr - dE) > w || va > this.v + .5) continue;
+        m = Math.min(m, av - lg - 1 + (va < 0 ? va * 1.6 : 0));
       }
-    } else this.attend = 0;
-    if (this.depasse > 0) { this.depasse -= dt; if (this.depasse <= 0) this.eVoulu = this.p.e; }
-    else if (this.d < 55) this.eVoulu = this.eGrille; // au départ, chacun garde sa ligne
-    else if (!surMonk) this.eVoulu = 0; else this.eVoulu = this.p.e;
-    this.e += borne(this.eVoulu - this.e, -dt * 2.2, dt * 2.2);
+      return m;
+    };
+    if (this.d < 55) this.eVoulu = this.eGrille; // au départ, chacun garde sa ligne
+    else {
+      if (!choix.includes(this.eVoulu)) this.eVoulu = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a));
+      this.revise = (this.revise || 0) - dt;
+      if (this.revise <= 0) {
+        this.revise = .25; const ici = libre(this.eVoulu);
+        if (ici < 30) { let mieux = this.eVoulu, note = ici; for (const e of choix) { const n = libre(e) - 1.5 * Math.abs(e - this.e); if (n > note + 3) { note = n; mieux = e; } } this.eVoulu = mieux; }
+        else { const pref = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a)); if (pref !== this.eVoulu && libre(pref) >= 30) this.eVoulu = pref; }
+      }
+    }
+    const vl = Math.max(.9, Math.min(3.2, this.v * .36)); this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl); // de côté, jamais trop raide
     this.v += borne(vmax - this.v, -9 * dt, IA.accel * dt * (1 - Math.min(.6, this.v / 30)));
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
     this.d += this.v * dt; this.place(dt); this.anime(dt);

@@ -30,7 +30,8 @@ class Pietons {
     // Le fan-club au départ (c'est là aussi qu'on arrive)
     for (const [s0, n, c] of [[10.5, 3, 1], [11, 3, -1]]) for (let i = 0; i < n; i++) { const s = s0 + i * 1.15 + R() * .4, l = c * (8.15 + (i % 2) * .85 + R() * .3); if (libre(s, l)) ajoute(s, l, s, s, "fan"); }
     // Le monde qui traverse à Jolicoeur : Monk (quand Monk est au rouge) pis Jolicoeur (quand Monk est au vert)
-    for (const [axe, pos, k] of [["monk", 324.2, 0], ["monk", 324.6, 1], ["monk", 339.4, 0], ["monk", 339.9, 1], ["joli", 11.8, 0], ["joli", 11.3, 1], ["joli", -11.8, 0], ["joli", -11.3, 1]]) {
+    for (const [axe, pos, k] of [["monk", 324.2, 0], ["monk", 324.6, 1], ["monk", 323.7, 0], ["monk", 325.1, 1], ["monk", 339.4, 0], ["monk", 339.9, 1], ["monk", 338.9, 1], ["monk", 340.4, 0],
+      ["joli", 11.8, 0], ["joli", 11.3, 1], ["joli", -11.8, 0], ["joli", -11.3, 1]]) {
       const p = ajoute(axe === "monk" ? pos : 324.9, axe === "monk" ? 8.6 : pos, 0, 1, "traverse"); p.axe = axe; p.pos = pos; p.t = k; p.sensT = k ? -1 : 1; p.attente = R() * 2; p.v = 1.15 + R() * .35;
     }
     for (const p of L) p.teintes = { torse: teinte(p.manteau), bras: teinte(p.manteau), tete: teinte(p.peau), jambes: teinte(p.pantalon), coiffe: teinte(p.coiffe === "cheveux" ? p.poil : choix(manteaux)), sac: teinte(choix(["#ffffff", "#e0c090", "#7cc142", "#ff9ec4"])) };
@@ -52,7 +53,17 @@ class Pietons {
     e[o] = c * k; e[o + 1] = 0; e[o + 2] = -s * k; e[o + 3] = 0; e[o + 4] = s * sa; e[o + 5] = ca; e[o + 6] = c * sa; e[o + 7] = 0; e[o + 8] = s * ca; e[o + 9] = -sa; e[o + 10] = c * ca; e[o + 11] = 0;
     e[o + 12] = p.x + (c * lx + s * lz) * k; e[o + 13] = p.yy + ly * k; e[o + 14] = p.z + (c * lz - s * lx) * k; e[o + 15] = 1;
   }
-  maj(dt, kart, fete, parle, centre, feux, evenement) {
+  // Ceux qui sont dans la rue Monk en train de traverser : les coureurs les voient pis ralentissent (ou les frappent).
+  dansLaRue() {
+    const r = [];
+    for (const p of this.liste) {
+      if (p.role !== "traverse" || p.axe !== "monk" || p.vol || Math.abs(p.lat) > 7) continue;
+      const q = Trajet.point(p.s, p.lat), q2 = Trajet.point(p.s, p.lat - p.sensT), d = Math.hypot(q2.x - q.x, q2.z - q.z) || 1, w = p.enMarche ? p.v : 0;
+      r.push({ x: q.x, z: q.z, s: p.s, lat: p.lat, demi: .35, long: .3, L: .6, rayon: .35, vx: ((q2.x - q.x) / d) * w, vz: ((q2.z - q.z) / d) * w, pieton: true });
+    }
+    return r;
+  }
+  maj(dt, kart, fete, parle, centre, feux, evenement, coureurs = []) {
     this.t += dt; const v = Math.hypot(kart.vx, kart.vz); for (const k in this.m) this.m[k].count = 0;
     const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap);
     this.liste.forEach((p, i) => {
@@ -66,6 +77,11 @@ class Pietons {
             kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement && evenement("pieton", v); p.parle = 6; parle(p, "sacre"); break;
           }
         }
+      }
+      // ---- un des deux autres coureurs leur rentre dedans : même affaire, pis lui aussi ralentit
+      if (!p.vol && p.couche <= 0 && p.role === "traverse") for (const c of coureurs) {
+        if (c.fini || Math.abs(p.s - c.s) > 4 || c.v < 1.6) continue; const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z;
+        if (Math.hypot(p.x - c.x, p.z - c.z) < .95) { const a = c.cap + (Math.random() - .5) * .9; p.vol = true; p.vx = Math.sin(a) * c.v * .6; p.vz = Math.cos(a) * c.v * .6; p.vy = 3.2 + c.v * .3; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + c.v * .45); c.v *= .45; p.parle = 6; parle(p, "sacre"); break; }
       }
       if (p.vol) { // dans les airs
         p.vy -= 13 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.bascule += p.wb * dt;
@@ -93,6 +109,7 @@ class Pietons {
           if ((p.t <= 0 && p.sensT > 0) || (p.t >= 1 && p.sensT < 0)) { p.attente -= dt; if (ok && p.attente <= 0 && (feux.t < 9)) { p.attente = 0; marche = 1; p.t += p.sensT * .001; } }
           else { marche = 1; p.t = borne(p.t + (p.sensT * p.v * dt) / L2, 0, 1); if (p.t <= 0 || p.t >= 1) { p.sensT *= -1; p.attente = 1 + Math.random() * 3; } }
           if (p.axe === "monk") { p.s = p.pos; p.lat = melange(8.6, -8.6, p.t); } else { p.lat = p.pos; p.s = melange(325.1, 337.3, p.t) + (p.pos > 0 ? .3 : -.3); }
+          p.enMarche = marche;
           if (marche) p.ph += dt * p.v * 5.4;
         }
       }

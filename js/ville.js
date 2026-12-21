@@ -426,46 +426,90 @@ const Ville = (() => {
   // ---------------------------------------------------- les façades spéciales
   const Speciaux = {
     // Le Singh Horton : rouge et brun, avec le café géant sur le coin
+    // Le Singh Horton, fait comme le vrai Tim Hortons du coin (photos Street View) : lettres rouges attachées
+    // sur la brique, auvent rayé rouge pis gris charbon, vitrines aux cadres blancs, base grise.
+    // À côté, l'épicerie avec ses trois auvents vert pâle pis leurs vraies écritures.
     singh(A, b, L, H, code) {
       if (code !== "M" && code !== "R") return false;
       mur(A, L, H, teinte(b.c));
-      const u = A.uni, brun = teinte("#6b3320"), rouge = teinte("#e02b2f"), creme = teinte("#fff1d6"), coinDroit = code === "R", w = 12.6, x0 = coinDroit ? L - w : 0;
-      etages(A, { id: 4, t: "#fff1d6" }, L, 3.9, 2, hasard(code === "M" ? 5 : 8), true);
-      u.boite(0, 0, 0, L, .7, .12, teinte("#8d8fae")); u.boite(x0, .7, 0, x0 + w, 3.1, .12, brun);
-      for (let i = 0; i < 3; i++) { A.deco.panneau(x0 + .35 + i * 4.1, .32, .14, 3.85, 2.45, BLANC, uvDeco("vSingh")); auvent(A, x0 + .25 + i * 4.1, 4.05, 2.5, 3.1, 1.35, rouge, creme); }
-      u.boite(x0 + .3, 3.2, 0, x0 + w - .3, 5.02, .34, brun, { haut: teinte("#9a5a38") });
-      const uv = uvSingh || (uvSingh = Enseignes.dessine(680, 103, (g) => { g.scale(680 / 900, 103 / 136);
-        g.fillStyle = "#6b3320"; g.fillRect(0, 0, 900, 136); g.fillStyle = "#e02b2f"; rond(g, 10, 8, 880, 88, 20); g.fill(); g.strokeStyle = "#fff1d6"; g.lineWidth = 5; rond(g, 17, 15, 866, 74, 15); g.stroke();
-        texteAjuste(g, "SINGH HORTON", 450, 53, 780, 70, { col: "#fff1d6", trait: "#7a1418", ep: 10 }); texteAjuste(g, "CAFÉ  •  BEIGNES  •  SOUPE DU JOUR", 450, 116, 700, 27, { col: "#ffcf9a" }); }));
-      A.ens.panneau(x0 + .45, 3.28, .35, w - .9, 1.66, BLANC, uv);
-      if (code === "M") { // l'autre bout : une devanture ordinaire, sans enseigne (on invente rien)
-        const m0 = w + .3, ml = L - m0 - .3; u.boite(m0, .7, 0, m0 + ml, 3.1, .12, teinte("#e7e3dc"));
-        for (let i = 0; i < 2; i++) A.deco.panneau(m0 + .2 + (i * ml) / 2, .3, .14, ml / 2 - .4, 2.45, BLANC, uvDeco("v0"));
-        { // grosse enseigne qui dépasse, pour la voir venir de loin
-          const s = Enseignes.dessine(264, 200, (g, l, h) => { g.fillStyle = "#3d1a10"; rond(g, 0, 0, l, h, 26); g.fill(); g.fillStyle = "#e02b2f"; rond(g, 7, 7, l - 14, h - 14, 20); g.fill(); g.strokeStyle = "#fff1d6"; g.lineWidth = 6; rond(g, 17, 17, l - 34, h - 34, 13); g.stroke(); texteAjuste(g, "SINGH", l / 2, 70, 206, 70, { col: "#fff1d6", trait: "#7a1418", ep: 10 }); texteAjuste(g, "HORTON", l / 2, 130, 206, 56, { col: "#fff1d6", trait: "#7a1418", ep: 10 }); g.fillStyle = "#6b3320"; g.fillRect(44, 160, l - 88, 12); });
-          const x = x0 + w + .1, y = 5.5, h = 2.15, z0 = .45, z1 = z0 + 2.84; u.boite(x - .08, y + h - .02, 0, x + .08, y + h + .12, z1, brun); u.boite(x - .08, y + .2, 0, x + .08, y + .32, z0 + .1, brun);
-          A.ens.quad([x + .09, y, z1], [x + .09, y, z0], [x + .09, y + h, z0], [x + .09, y + h, z1], BLANC, s); A.ens.quad([x - .09, y, z0], [x - .09, y, z1], [x - .09, y + h, z1], [x - .09, y + h, z0], BLANC, s);
-        }
+      const u = A.uni, rouge = teinte("#e2474e"), charbon = teinte("#4b4547"), blanc = teinte("#f2f2ee"), gris = teinte("#9a9ca3"), alu = teinte("#c3c7ce"), noir = teinte("#2a2b30"), appui = teinte("#d6d3cc");
+      u.boite(-.05, H - .3, 0, L + .05, H + .1, .2, teinte("#6b3320"));
+      if (code === "R") { // côté Jolicoeur, près du coin : la vitrine avec son petit auvent rayé, la boîte grise, pis la porte avec ses marches
+        etages(A, { id: 4, t: "#f2f2ee" }, L, 3.9, 2, hasard(8), true);
+        socle(A, L - 7.6, L, .6, .1, gris, [[L - 2.53, L - 1.37]]);
+        vitrine(A, L - 7.1, .75, 3.6, 1.85, 2, blanc);
+        auvent(A, L - 6.8, 2.7, 2.7, 3.3, .95, rouge, charbon); u.boite(L - 4.1, 2.75, 0, L - 2.8, 3.3, .55, teinte("#3a3c42"));
+        porte(A, L - 2.45, 1, 2.45, alu); for (let m = 0; m < 2; m++) u.boite(L - 2.75, 0, .1, L - 1.15, .17 * (2 - m), .45 + m * .32, teinte("#b9b7b1"));
+        return true;
       }
-      u.boite(-.05, H - .3, 0, L + .05, H + .1, .2, brun);
+      // les deux étages : fenêtres aux cadres blancs, à leurs places sur les photos (doubles, simples pis étroites)
+      for (const yF of [4.95, 8.25]) for (const [x, w, nom] of [[1, 1.3, "large2"], [3.6, .6, "f2"], [5.5, 1.4, "large2"], [9, 2.6, "large"], [13, 3, "large"], [17.2, 1.4, "large2"], [L - 3.4, .62, "f0"], [L - 1.4, .62, "f1"]])
+        fenetre(A, nom, x, yF, w, 1.25, appui);
+      // le Singh Horton (0 à 7,25 m, au coin de Jolicoeur)
+      socle(A, 0, 7.25, .55, .1, gris, [[1.77, 3.28]]);
+      vitrine(A, .45, .55, 1.3, 2.05, 1, blanc);
+      porte(A, 1.85, 1.35, 2.6, blanc);
+      vitrine(A, 3.3, .55, 3.8, 2.05, 4, blanc);
+      auvent(A, .05, 7.15, 2.65, 3.3, 1.05, rouge, charbon);
+      const uv = uvSinghScript(); // les lettres attachées : une couche foncée en arrière pour l'épaisseur, la rouge en avant
+      A.ens.panneau(.4, 3.33, .07, 6.2, 1.18, [.56, .32, .32], uv); A.ens.panneau(.35, 3.37, .13, 6.2, 1.18, BLANC, uv);
+      u.boite(7.25, 2.75, 0, 8.15, 3.3, .55, teinte("#3a3c42")); // la boîte grise entre le café pis l'épicerie
+      // l'épicerie
+      const g0 = 8.15, g1 = L - .95, k = (g1 - g0) / 15, X = (m) => g0 + m * k;
+      socle(A, g0, L, .5, .1, gris, [[X(10.2) - .1, X(10.2) + 1.6 * k + .1], [L - .9, L - .1]]);
+      [uvMarche1(), uvMarche2(), uvMarche3()].forEach((uvA, n) => {
+        const a = X(n * 5) + (n ? .04 : 0), w = 5 * k - .08; auventTexte(A, a, w, 2.6, 3.62, .6, uvA, teinte("#a3dc92"));
+        for (const f of [1 / 6, .5, 5 / 6]) lampe(A, a + w * f, 3.72, alu);
+      });
+      vitrine(A, X(.15), .5, 4.75 * k, 2.15, 3, alu);
+      vitrine(A, X(5.15), .5, 3.15 * k, 2.15, 2, alu); vitrine(A, X(9.05), .5, 1.85 * k, 2.15, 1, alu); // un pilier de brique entre les deux
+      porte(A, X(10.2), 1.6 * k, 2.6, blanc, 2); A.ens.panneau(X(10.2) + .5 * k, 2.66, .07, .6 * k, .2, BLANC, uvNumero("6145"));
+      vitrine(A, X(11.95), .5, 2.9 * k, 2.15, 2, alu);
+      u.boite(L - .85, 0, .02, L - .15, 2.4, .09, noir); u.boite(L - .9, 2.4, 0, L - .1, 2.5, .1, noir); // la porte noire au bout
       return true;
     },
-    // Le Green Stop, 4 étages, balcons, et le graffiti du stop vert dans la ruelle
+    // Le Green Stop, comme sur les photos (Street View) : 4 étages de brique brune, balcons aux garde-corps noirs, le
+    // rez-de-chaussée en blocs peints en blanc avec la bande blanche en haut, les panneaux verts pis turquoise au nord,
+    // les vitres foncées, les blocs de verre, la porte vitrée, « RESTAURANT » juste au-dessus du coin de Jolicoeur.
     greenstop(A, b, L, H, code, R, dx, dz) {
-      const c = teinte(b.c), brun = teinte("#57443f"), u = A.uni, vert = teinte("#12a05c");
+      const c = teinte(b.c), brun = teinte("#57443f"), u = A.uni, vert = teinte("#25bd78"), turq = teinte("#36c1b0"), cadre = teinte("#f4f4f0"), grisP = teinte("#a9abb0"), alu = teinte("#b8bcc4");
+      const bas = teinte("#e8e6df"), bande = teinte("#eeede8"), esp = Math.max(2.7, (H - 3.95) / 3);
+      const rez = (Lr, portes = [], blocs = []) => { // le bas en blocs peints en blanc (pas devant les portes), la bande blanche
+        const trous = portes.concat(blocs); socle(A, 0, Lr, 1.02, .14, bas, trous, { bas: teinte("#cfcbc2") }); for (const [a, b] of blocs) u.boite(a, 0, 0, b, .25, .14, bas);
+        for (let y = .26; y < 1; y += .25) { let x = 0; for (const [a, b] of trous.slice().sort((p, q) => p[0] - q[0])) { if (a > x) u.boite(x, y, .14, a, y + .02, .15, teinte("#d2cfc6")); x = b; } if (x < Lr) u.boite(x, y, .14, Lr, y + .02, .15, teinte("#d2cfc6")); }
+        u.boite(0, 1.02, 0, Lr, 2.87, .03, teinte("#d9dadd"));
+        u.boite(-.05, 2.87, 0, Lr + .05, 3.57, .2, bande, { bas: teinte("#d6d4ce") });
+      };
       if (code === "M") {
-        mur(A, L, H, c); u.boite(0, 0, 0, L, 3.3, .16, teinte("#efeae1"), { bas: teinte("#cfc6ba") });
-        A.deco.panneau(.35, .35, .18, 6.2, 2.5, BLANC, uvDeco("vVert")); A.deco.panneau(6.9, .35, .18, 5.2, 2.5, BLANC, uvDeco("vVert"));
-        A.deco.panneau(12.6, .1, .18, 5.4, 2.75, BLANC, uvDeco("vResto")); A.deco.panneau(18.3, .1, .18, 5.5, 2.75, BLANC, uvDeco("vResto"));
-        for (const x of [0, 6.6, 12.2, 18, L - .35]) u.boite(x, 0, .16, x + .35, 3, .36, teinte("#b9b4bd"));
-        u.boite(0, 2.95, 0, L, 4.02, .42, teinte("#f4f3ee"), { haut: teinte("#ffffff"), bas: teinte("#d9d6cf") });
-        const uv = uvRestoGS();
-        A.ens.panneau(1.2, 3.02, .43, L - 2.4, .94, BLANC, uv);
+        const K = L / 24.35, X = (m) => m * K;
+        mur(A, L, H, c); rez(L, [[X(1.86), X(3)], [X(9.9), X(10.8)], [X(17), X(18.05)]], [[X(14.2), X(17)], [X(18.05), X(19.07)]]);
+        // nord → sud
+        stopMur(A, X(-.12), 1.78, .58);
+        panneaux(A, X(1.22), X(1.86), 1.02, 2.87, [vert], cadre);
+        u.boite(X(1.86), 0, 0, X(3), 2.5, .1, cadre); u.boite(X(1.86) + .07, .05, .1, X(3) - .07, 2.43, .13, vert); u.boite(X(3) - .3, 1.1, .13, X(3) - .22, 1.3, .17, alu); // la porte verte
+        panneaux(A, X(3.14), X(4.92), 1.02, 2.87, [vert, vert], cadre);
+        u.boite(X(4.92), 1.02, 0, X(5.5), 2.87, .12, grisP);
+        panneaux(A, X(5.5), X(9.6), 1.02, 2.87, [turq, vert, turq, vert], cadre);
+        u.boite(X(9.9), 0, 0, X(10.8), 2.45, .1, teinte("#8e9198")); u.boite(X(10.65), 1.1, .1, X(10.72), 1.3, .15, alu); // la porte grise
+        vitrine(A, X(11.55), 1.38, X(13.6) - X(11.55), 1.42, 2, cadre); u.boite(X(11.55), 1.02, .02, X(13.6), 1.38, .1, vert); // vitres foncées, bande verte en bas
+        u.boite(X(13.6), 1.02, 0, X(14.2), 2.87, .12, grisP);
+        A.ens.panneau(X(14.2), .25, .15, X(17) - X(14.2), .77, BLANC, uvBlocs()); vitrine(A, X(14.2), 1.05, X(17) - X(14.2), 1.75, 3, alu); // la vitrine sur les blocs de verre
+        porte(A, X(17), X(18.05) - X(17), 2.55, alu); A.ens.panneau(X(17), 2.6, .06, X(18.05) - X(17), .25, BLANC, uvVitre()); // la porte vitrée pis son imposte
+        A.ens.panneau(X(18.05), .25, .15, X(19.07) - X(18.05), .77, BLANC, uvBlocs()); vitrine(A, X(18.05), 1.05, X(19.07) - X(18.05), 1.75, 1, alu);
+        u.boite(X(19.07), 1.02, 0, X(20.1), 2.87, .12, teinte("#e6e6e2"));
+        vitrine(A, X(20.1), 1.05, X(22.65) - X(20.1), 1.75, 2, cadre);
+        u.boite(X(22.65), 1.02, 0, X(23.15), 2.87, .12, teinte("#e6e6e2"));
+        vitrine(A, X(23.15), 1.05, L - .12 - X(23.15), 1.75, 1, cadre);
+        A.ens.panneau(X(19.35), 2.92, .21, L - .75 - X(19.35), .6, BLANC, uvRestoGS()); // « RESTAURANT » sur la bande, au-dessus du coin
+        u.boite(L - .7, 2.93, .2, L - .08, 3.5, .23, teinte("#ffffff")); u.boite(L - .7, 2.93, .23, L - .08, 2.96, .24, grisP); // le petit tableau du coin
+        // les étages : fenêtres à leurs places, balcon pleine largeur au 2e, deux balcons aux 3e pis 4e, bandes de stuc
         for (let e = 0; e < 3; e++) {
-          const y = 4.12 + e * 3.1; for (const [nom, x, w, h, d] of [["large2", 1, 1.9, 1.6, .75], ["patio", 4.6, 2.1, 2.3, .05], ["f1", 8, .95, 1.3, 1], ["f0", 9.4, .95, 1.3, 1], ["patio", 11.6, 2.4, 2.3, .05], ["large2", 15.4, 1.9, 1.6, .75], ["f3", 18.7, 1, 1.3, 1], ["large", 21, 2, 1.6, .75]]) fenetre(A, nom, x, y + d, w, h, d > .1 ? teinte("#e8dccb") : null);
-          balcon(A, 3.2, y, 4.2, 1.3, brun, N); balcon(A, 10.4, y, L - 10.4, 1.3, brun, N);
+          const y = 3.95 + e * esp;
+          for (const [x, w, nom, h, d] of [[1.48, 1.78, "large2", 1.35, .85], [6.58, 2.8, "patio", 2.2, .05], [10.07, .84, "f1", 1.05, 1], [11.3, .76, "f0", 1.05, 1], [12.83, 2.67, "patio", 2.2, .05], [16.2, 1.85, "large", 1.35, .85], [19.6, .75, "f3", 1.05, 1]])
+            fenetre(A, nom, X(x), y + d, w * K, h, d > .1 ? teinte("#d8d1c6") : null);
+          if (e === 0) balcon(A, -.7, y, L + 1.3, 1.25, brun, N);
+          else { balcon(A, X(4.54), y, X(9.77) - X(4.54), 1.25, brun, N); balcon(A, X(12.44), y, L + .6 - X(12.44), 1.25, brun, N); u.boite(0, y - .3, 0, X(12.44), y + .12, .1, teinte("#86705f")); }
         }
-        panneauStop(A, .2, 3.35, 1.02);
         u.boite(-1, H, -.2, L + 1, H + .34, 1.35, brun, { haut: teinte("#7a645c") });
         return true;
       }
@@ -478,11 +522,12 @@ const Ville = (() => {
         A.ens.panneau(L - 4.9, .25, .06, 4.6, 4.2, BLANC, Enseignes.dessine(384, 350, graffitiStop));
         return true;
       }
-      if (code === "R") { // côté Jolicoeur
-        mur(A, L, H, c); u.boite(0, 0, 0, L, 3.3, .16, teinte("#efeae1"), { bas: teinte("#cfc6ba") });
-        for (let x = .5; x + 5.2 < L; x += 5.6) A.deco.panneau(x, .1, .18, 5.2, 2.75, BLANC, uvDeco(x < 2 ? "vResto" : "vVert"));
-        u.boite(0, 2.95, 0, L, 4.02, .42, teinte("#f4f3ee"), { haut: teinte("#ffffff"), bas: teinte("#d9d6cf") }); A.ens.panneau(.6, 3.02, .43, Math.min(L - 1.2, 9), .94, BLANC, uvRestoGS());
-        etages(A, { id: 4, t: "#e8dccb", b: 0 }, L, 4.05, 3, R, true); u.boite(-.9, H, -.2, L + .9, H + .34, 1.1, brun); return true; }
+      if (code === "R") { // côté Jolicoeur : le bas blanc pis la bande blanche qui font le tour du coin, les vitres foncées du restaurant
+        mur(A, L, H, c); rez(L);
+        vitrine(A, .35, 1.05, 4.2, 1.75, 2, cadre);
+        etages(A, { id: 4, t: "#e8dccb", b: 0 }, L, 3.95, 3, R, true);
+        for (let e = 0; e < 3; e++) balcon(A, -.6, 3.95 + e * esp, 2.4, 1.25, brun, N); // les balcons font le tour du coin
+        u.boite(-.9, H, -.2, L + .9, H + .34, 1.1, brun); return true; }
       return false;
     },
     // Caserne 33 et bibliothèque Marie-Uguay
@@ -613,13 +658,105 @@ const Ville = (() => {
       return true;
     },
   };
-  let uvSingh = null, ecoleFait = false, uvCaisse = null;
+  let ecoleFait = false, uvCaisse = null;
   const TROUS = [];
   // L'enseigne du Green Stop telle qu'elle est : bandeau blanc, RESTAURANT en noir, le stop vert au bout.
-  const uvRestoGS = () => Enseignes.unique("restoGS", 900, 70, (g, w, h) => {
-    g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, w, h); g.strokeStyle = "#b9b6ae"; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6);
-    octogone(g, 44, h / 2, 29); g.fillStyle = "#ffffff"; g.fill(); octogone(g, 44, h / 2, 25); g.fillStyle = "#12a05c"; g.fill(); texteAjuste(g, "STOP", 44, h / 2 + 1, 38, 18, { col: "#ffffff", gras: "700" });
-    texteAjuste(g, "RESTAURANT", w / 2 + 30, h / 2 + 2, w - 170, 58, { col: "#1d1d22", gras: "700" });
+  // « RESTAURANT » en grosses lettres noires sur la bande blanche, avec le petit octogone vert STOP à gauche (comme sur la photo).
+  const uvRestoGS = () => Enseignes.unique("restoGS2", 700, 96, (g, w, h) => {
+    g.fillStyle = "#eeede8"; g.fillRect(0, 0, w, h);
+    octogone(g, 46, h / 2, 34); g.fillStyle = "#ffffff"; g.fill(); octogone(g, 46, h / 2, 30); g.fillStyle = "#12a05c"; g.fill(); texteAjuste(g, "STOP", 46, h / 2 + 1, 46, 22, { col: "#ffffff" });
+    texteAjuste(g, "RESTAURANT", w / 2 + 44, h / 2 + 3, w - 120, 78, { col: "#1d1d22" });
+  });
+  // Vitre foncée (avec deux reflets), blocs de verre, numéro civique.
+  const uvVitre = () => Enseignes.unique("vitreSombre", 128, 128, (g, w, h) => {
+    const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#2b3745"); d.addColorStop(1, "#5a6e82"); g.fillStyle = d; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,.2)"; g.beginPath(); g.moveTo(w * .14, h); g.lineTo(w * .32, h); g.lineTo(w * .8, 0); g.lineTo(w * .62, 0); g.fill();
+    g.fillStyle = "rgba(255,255,255,.1)"; g.beginPath(); g.moveTo(w * .44, h); g.lineTo(w * .52, h); g.lineTo(w, 0); g.lineTo(w * .92, 0); g.fill();
+  });
+  const uvBlocs = () => Enseignes.unique("blocsVerre", 128, 64, (g, w, h) => {
+    g.fillStyle = "#8fa3b1"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const x = i * 16, y = j * 16, d = g.createLinearGradient(x, y, x + 16, y + 16); d.addColorStop(0, "#eef4f7"); d.addColorStop(1, "#b3c5d1"); g.fillStyle = d; g.fillRect(x + 1.5, y + 1.5, 13, 13); }
+  });
+  const uvNumero = (t) => Enseignes.unique("num|" + t, 96, 32, (g, w, h) => { g.fillStyle = "#2b3745"; g.fillRect(0, 0, w, h); texteAjuste(g, t, w / 2, h / 2, w - 12, 24, { col: "#f4f4f0" }); });
+  // Vitrine : un carreau de vitre foncée par section, cadre pis montants de la couleur col.
+  function vitrine(A, x, y, w, h, n, col, ep = .07) {
+    const u = A.uni, uv = uvVitre(), p = w / n;
+    for (let i = 0; i < n; i++) A.ens.panneau(x + i * p, y, .05, p, h, BLANC, uv);
+    u.boite(x - ep, y - ep, 0, x + w + ep, y, .11, col, { haut: mele(col, BLANC, .3) }); u.boite(x - ep, y + h, 0, x + w + ep, y + h + ep, .1, col);
+    u.boite(x - ep, y, 0, x, y + h, .1, col); u.boite(x + w, y, 0, x + w + ep, y + h, .1, col);
+    for (let i = 1; i < n; i++) { const m = x + i * p; u.boite(m - ep / 2, y, .02, m + ep / 2, y + h, .1, col); }
+  }
+  // Porte vitrée (simple ou double), de la couleur col, avec ses poignées.
+  function porte(A, x, w, h, col, n = 1) {
+    vitrine(A, x, .04, w, h - .04, n, col, .08);
+    for (let i = 0; i < n; i++) { const xp = n === 2 ? x + w / 2 + (i ? .12 : -.18) : x + w - .22; A.uni.boite(xp, h * .38, .1, xp + .05, h * .62, .17, teinte("#d8dbe0")); }
+  }
+  // Auvent en panneau incliné avec l'écriture dessus (les auvents de l'épicerie).
+  function auventTexte(A, x, w, y0, y1, prof, uv, c) {
+    const f = A.uni;
+    A.ens.quad([x, y0, prof], [x + w, y0, prof], [x + w, y1, .12], [x, y1, .12], BLANC, uv);
+    f.quad([x + w, y0 - .05, prof - .02], [x, y0 - .05, prof - .02], [x, y1 - .05, .1], [x + w, y1 - .05, .1], fonce(c, .62));
+    f.quad([x, y0 - .05, prof], [x + w, y0 - .05, prof], [x + w, y0, prof], [x, y0, prof], fonce(c, .8));
+    f.tri([x, y0, .12], [x, y0, prof], [x, y1, .12], fonce(c, .78)); f.tri([x + w, y0, prof], [x + w, y0, .12], [x + w, y1, .12], fonce(c, .78));
+  }
+  function lampe(A, x, y, col) { const u = A.uni; u.boite(x - .025, y - .05, 0, x + .025, y + .22, .05, col); u.boite(x - .025, y + .17, 0, x + .025, y + .22, .2, col); u.boule(x, y + .1, .24, .075, .1, .075, teinte("#f4f4f2"), undefined, 8, 5); }
+  // Socle (base de mur) de x0 à x1, sauf dans les trous [a, b] (les portes descendent jusqu'au trottoir).
+  function socle(A, x0, x1, h, prof, col, trous = [], o = {}) {
+    let x = x0; for (const [a, b] of trous.slice().sort((p, q) => p[0] - q[0])) { if (a > x) A.uni.boite(x, 0, 0, a, h, prof, col, o); x = Math.max(x, b); }
+    if (x < x1) A.uni.boite(x, 0, 0, x1, h, prof, col, o);
+  }
+  // Panneaux opaques de couleur (les vitres peintes du Green Stop) avec leur cadre blanc.
+  function panneaux(A, x0, x1, y0, y1, cols, cadre) {
+    const u = A.uni, p = (x1 - x0) / cols.length, e = .07;
+    u.boite(x0, y0, 0, x1, y0 + e, .1, cadre); u.boite(x0, y1 - e, 0, x1, y1, .1, cadre);
+    cols.forEach((c, i) => { const a = x0 + i * p; u.boite(a, y0 + e, 0, a + e, y1 - e, .1, cadre); u.boite(a + p - e, y0 + e, 0, a + p, y1 - e, .1, cadre); u.boite(a + e, y0 + e, .02, a + p - e, y1 - e, .07, c); });
+  }
+  // L'octogone vert STOP à plat sur le coin nord du Green Stop, sur sa petite potence.
+  function stopMur(A, x, y, r) {
+    const uv = uvStop || (uvStop = Enseignes.dessine(200, 200, (g) => { octogone(g, 100, 100, 98); g.fillStyle = ENCRE; g.fill(); octogone(g, 100, 100, 92); g.fillStyle = "#ffffff"; g.fill(); octogone(g, 100, 100, 80); g.fillStyle = "#12a05c"; g.fill(); texteAjuste(g, "STOP", 100, 101, 136, 66, { col: "#ffffff", trait: "#075a34", ep: 8 }); }));
+    A.uni.boite(x + r - .05, y + r - .05, 0, x + r + .05, y + r + .05, .22, N); A.ens.panneau(x, y, .23, 2 * r, 2 * r, BLANC, uv);
+  }
+  // « Singh Horton » en lettres attachées rouges, dessinées sur du transparent pour qu'on voie la brique entre les lettres.
+  const POLICE_SCRIPT = "Yellowtail, 'Brush Script MT', 'Snell Roundhand', cursive";
+  const uvSinghScript = () => Enseignes.unique("singhScript", 1000, 190, (g, w, h) => {
+    const t = "Singh Horton"; let p = 168; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+    do { g.font = "400 " + p + "px " + POLICE_SCRIPT; p -= 4; } while (g.measureText(t).width > w - 50 && p > 40);
+    g.lineWidth = Math.max(3, p * .055); g.strokeStyle = "#d9252c"; g.fillStyle = "#e3262d"; g.strokeText(t, w / 2, h * .74); g.fillText(t, w / 2, h * .74);
+  });
+  // Petit dessin de fruits comme sur les auvents de l'épicerie (melon, fraise, banane, melon d'eau, mûres).
+  function fruits(g, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 2.5; g.strokeStyle = "rgba(60,40,40,.45)";
+    const forme = (f, col) => { g.beginPath(); f(); g.fillStyle = col; g.fill(); g.stroke(); };
+    forme(() => g.ellipse(46, 30, 30, 22, -.2, 0, TAU), "#f6e7b0"); forme(() => g.ellipse(46, 30, 24, 16, -.2, 0, TAU), "#f4a85e");
+    forme(() => { g.moveTo(8, 34); g.quadraticCurveTo(22, 70, 40, 46); g.quadraticCurveTo(26, 52, 8, 34); }, "#e8505b");
+    g.fillStyle = "#ffe27a"; for (const [a, b] of [[16, 44], [22, 50], [28, 46], [20, 38]]) g.fillRect(a, b, 2.5, 2.5);
+    forme(() => { g.moveTo(40, 52); g.quadraticCurveTo(70, 68, 98, 46); g.quadraticCurveTo(72, 58, 40, 52); }, "#f8d84a");
+    forme(() => { g.moveTo(96, 54); g.arc(122, 54, 26, Math.PI, TAU); g.closePath(); }, "#3f9b4a"); forme(() => { g.moveTo(100, 54); g.arc(122, 54, 22, Math.PI, TAU); g.closePath(); }, "#f2555d");
+    g.fillStyle = "#222"; for (const a of [110, 118, 126, 134]) g.fillRect(a, 44 + (a % 3), 2.5, 4);
+    for (const [a, b] of [[80, 18], [88, 14], [86, 24], [94, 20], [78, 28]]) forme(() => g.arc(a, b, 5, 0, TAU), "#5b3f86");
+    g.restore();
+  }
+  const VERT_A = "#a5df93", ENC_A = "#37443f", ROUGE_A = "#e8584f";
+  const logoMarche = (g, x, w) => { // fruits, MARCHÉ en rouge, SUD tout petit à la verticale, OUEST en blanc
+    fruits(g, x + w / 2 - 75, 4, 1.05);
+    texteAjuste(g, "MARCHÉ", x + w / 2 + 6, 96, w - 30, 40, { col: ROUGE_A });
+    g.save(); g.translate(x + 30, 136); g.rotate(-Math.PI / 2); texteAjuste(g, "SUD", 0, 0, 34, 15, { col: ROUGE_A }); g.restore();
+    texteAjuste(g, "OUEST", x + w / 2 + 14, 136, w - 66, 40, { col: "#ffffff", trait: "#6fae66", ep: 3 });
+  };
+  const fondAuvent = (g, w, h) => { g.fillStyle = VERT_A; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(0, 0, w, 10); g.fillStyle = "rgba(0,60,0,.1)"; g.fillRect(0, h - 8, w, 8); };
+  const uvMarche1 = () => Enseignes.unique("marche1", 640, 160, (g, w, h) => {
+    fondAuvent(g, w, h); logoMarche(g, 8, 200);
+    ["FRUITS & LÉGUMES", "CHARCUTERIES", "FROMAGES", "BOULANGERIE"].forEach((t, i) => texteAjuste(g, t, 425, 25 + i * 36, 390, 34, { col: ENC_A }));
+  });
+  const uvMarche2 = () => Enseignes.unique("marche2", 640, 160, (g, w, h) => {
+    fondAuvent(g, w, h);
+    for (const xm of [50, 336]) { g.save(); g.translate(xm, 60); g.rotate(-Math.PI / 2); texteAjuste(g, "MON", 0, 0, 52, 22, { col: ROUGE_A }); g.restore(); }
+    texteAjuste(g, "MARCHÉ", 196, 60, 262, 64, { col: ENC_A }); texteAjuste(g, "QUARTIER", 476, 60, 262, 64, { col: ENC_A });
+    texteAjuste(g, "LIVRAISON  514-767-6500", 318, 124, 520, 46, { col: ROUGE_A });
+  });
+  const uvMarche3 = () => Enseignes.unique("marche3", 640, 160, (g, w, h) => {
+    fondAuvent(g, w, h); logoMarche(g, 432, 200);
+    ["PÂTISSERIES", "PLATS CUISINÉS", "BIERES&VINS", "BAR LAITIER"].forEach((t, i) => texteAjuste(g, t, 215, 25 + i * 36, 360, 34, { col: ENC_A, gras: "italic 400" }));
   });
   // Moods Shawarma : même écriteau que le vrai (fond noir, écriture dorée, le cône de shawarma doré), mais le nom inversé.
   const uvMoods = () => Enseignes.unique("moods", 520, 150, (g, w, h) => {
@@ -722,13 +859,6 @@ const Ville = (() => {
     for (const [c, y, a, k] of [["#3f9fd0", .66, 26, .016], ["#2f7fb8", .78, 20, .023], ["#1f5f98", .9, 14, .03]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * y + Math.sin(x * k) * a); g.lineTo(w, h); g.fill(); }
     for (const [x, y, s] of [[90, 70, 1], [170, 110, .7], [430, 60, .85]]) { g.strokeStyle = ENCRE; g.lineWidth = 8 * s; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 30 * s, y - 8 * s); g.quadraticCurveTo(x - 12 * s, y - 22 * s, x, y); g.quadraticCurveTo(x + 12 * s, y - 22 * s, x + 30 * s, y - 8 * s); g.stroke(); }
     texteAjuste(g, "VILLE-ÉMARD", w * .42, h * .34, w * .7, 74, { col: "#ffffff", trait: ENCRE, ep: 14 });
-  }
-  function panneauStop(A, x, y, r) { // l'octogone vert qui dépasse du coin
-    const u = A.uni, uv = uvStop || (uvStop = Enseignes.dessine(200, 200, (g) => { octogone(g, 100, 100, 98); g.fillStyle = ENCRE; g.fill(); octogone(g, 100, 100, 92); g.fillStyle = "#ffffff"; g.fill(); octogone(g, 100, 100, 80); g.fillStyle = "#12a05c"; g.fill(); texteAjuste(g, "STOP", 100, 101, 136, 66, { col: "#ffffff", trait: "#075a34", ep: 8 }); }));
-    const z0 = .35, z1 = z0 + 2 * r;
-    u.boite(x - .1, y - .02, 0, x + .1, y + .08, z1 - .2, N); u.boite(x - .1, y + 2 * r - .08, 0, x + .1, y + 2 * r + .02, z1 - .2, N);
-    A.ens.quad([x + .12, y, z1], [x + .12, y, z0], [x + .12, y + 2 * r, z0], [x + .12, y + 2 * r, z1], BLANC, uv);
-    A.ens.quad([x - .12, y, z0], [x - .12, y, z1], [x - .12, y + 2 * r, z1], [x - .12, y + 2 * r, z0], BLANC, uv);
   }
   let uvStop = null;
   function tasseGeante(A, x, y, z) {
@@ -1086,9 +1216,48 @@ const Ville = (() => {
     auBord((s0 + s1) / 2, lat, HT, (A) => { const u = A.uni, L = s1 - s0; for (const y of [.35, 1.35]) u.boite(-L / 2, y, -.12, L / 2, y + .12, -.04, fonce(b, .7)); for (let i = 0; i < n; i++) { const x = -L / 2 + i * p, h = 1.75 + R() * .12; u.boite(x + .015, -.15, -.04, x + p - .015, h, .05, fonce(b, .9 + R() * .16)); } });
     solide(s0 - .6, lat, s1 + .6, lat);
   }
+  // Deux faces lisibles : le devant (face à +z) pis le derrière, avec le dessin remis à l'endroit pour celui qui le regarde de dos.
+  function deuxFaces(q, x, y, z, w, h, uv, dos = true) {
+    q.panneau(x, y, z, w, h, BLANC, uv);
+    if (dos) q.quad([x + w, y, -z], [x, y, -z], [x, y + h, -z], [x + w, y + h, -z], BLANC, uv);
+  }
+  // Chevalet comme sur les photos : pattes en A orange, planche à rayures obliques orange pis blanches,
+  // pis la pancarte carrée orange « RUE BARRÉE » vissée par-dessus. Les lettres se lisent du bon sens des deux bords.
   function treteau(A, panneau) {
-    const uv = uvBarree || (uvBarree = Enseignes.dessine(300, 130, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#ff7a1e"; g.fillRect(6, 6, w - 12, h - 12); texteAjuste(g, "RUE BARRÉE", w / 2, 42, 262, 56, { col: ENCRE }); g.fillStyle = ENCRE; g.beginPath(); g.moveTo(40, 84); g.lineTo(210, 84); g.lineTo(210, 70); g.lineTo(262, 94); g.lineTo(210, 118); g.lineTo(210, 104); g.lineTo(40, 104); g.fill(); }));
-    const u = A.uni, o = teinte("#ff7a1e"), b = teinte("#ffffff"); for (const x of [-1.2, 1.1]) { u.boite(x, 0, -.35, x + .1, .1, .35, o); u.boite(x, 0, -.05, x + .1, 1.5, .05, o); } for (const y of [.55, 1.02]) for (let k = 0; k < 8; k++) { const x = -1.4 + k * .35; u.quad([x, y, .08], [x + .35, y, .08], [x + .35, y + .32, .08], [x, y + .32, .08], k % 2 ? b : o); u.quad([x + .35, y, -.06], [x, y, -.06], [x, y + .32, -.06], [x + .35, y + .32, -.06], k % 2 ? b : o); } for (const x of [-1.2, 1.15]) u.boule(x, 1.6, 0, .12, .12, .12, teinte("#ffd34d"), undefined, 8, 5); if (panneau) { A.ens.panneau(-1.05, 1.62, .06, 2.1, .95, BLANC, uv); u.boite(-1.05, 1.62, -.04, 1.05, 2.57, .04, o); }
+    const uvR = uvRayures || (uvRayures = Enseignes.dessine(256, 40, (g, w, h) => {
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff6a10";
+      for (let x = -h; x < w + h; x += 44) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 22, h); g.lineTo(x + 22 + h, 0); g.lineTo(x + h, 0); g.fill(); }
+      g.strokeStyle = ENCRE; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+    }));
+    const uv = uvBarree || (uvBarree = Enseignes.dessine(200, 200, (g, w, h) => {
+      g.fillStyle = ENCRE; rond(g, 0, 0, w, h, 16); g.fill(); g.fillStyle = "#ff7a1e"; rond(g, 7, 7, w - 14, h - 14, 11); g.fill();
+      g.strokeStyle = ENCRE; g.lineWidth = 4; rond(g, 15, 15, w - 30, h - 30, 7); g.stroke();
+      texteAjuste(g, "RUE", w / 2, 70, 150, 64, { col: ENCRE }); texteAjuste(g, "BARRÉE", w / 2, 132, 160, 52, { col: ENCRE });
+    }));
+    const u = A.uni, o = teinte("#ff7417"), of = fonce(o, .82);
+    for (const x of [-1.12, 1.02]) { // les pattes en A, pis le dessus qui tient la planche
+      u.tige([x + .05, 0, -.46], [x + .05, 1.06, -.02], .045, 5, of); u.tige([x + .05, 0, .46], [x + .05, 1.06, .02], .045, 5, of);
+      u.boite(x - .02, .2, -.36, x + .12, .28, .36, of); u.boite(x - .03, 1.0, -.07, x + .13, 1.1, .07, of);
+    }
+    u.boite(-1.3, .82, -.035, 1.3, 1.14, .035, o); deuxFaces(A.ens, -1.3, .82, .04, 2.6, .32, uvR); // la planche rayée
+    if (panneau) { // la pancarte carrée, sur son petit poteau
+      u.boite(-.05, 1.12, -.035, .05, 1.3, .035, of); u.boite(-.4, 1.28, -.03, .4, 2.08, .03, teinte("#d8dbe3"));
+      deuxFaces(A.ens, -.39, 1.29, .035, .78, .78, uv);
+    }
+  }
+  // La pancarte orange « DÉTOUR » avec la flèche à gauche, sur son poteau dans une base de caoutchouc noir.
+  // Le derrière est en métal gris, sans rien d'écrit (une flèche à l'envers dirait le contraire).
+  function panneauDetour(A) {
+    const uv = uvDetour || (uvDetour = Enseignes.dessine(200, 200, (g, w, h) => {
+      g.fillStyle = ENCRE; rond(g, 0, 0, w, h, 16); g.fill(); g.fillStyle = "#ff7a1e"; rond(g, 7, 7, w - 14, h - 14, 11); g.fill();
+      g.strokeStyle = ENCRE; g.lineWidth = 4; rond(g, 15, 15, w - 30, h - 30, 7); g.stroke();
+      texteAjuste(g, "DÉTOUR", w / 2, 66, 160, 50, { col: ENCRE });
+      g.fillStyle = ENCRE; g.beginPath(); g.moveTo(36, 132); g.lineTo(82, 98); g.lineTo(82, 118); g.lineTo(164, 118); g.lineTo(164, 146); g.lineTo(82, 146); g.lineTo(82, 166); g.closePath(); g.fill();
+    }));
+    const u = A.uni, n = teinte("#2a2a30"), m = teinte("#c9ccd4");
+    u.boite(-.36, 0, -.36, .36, .12, .36, n, { haut: teinte("#3a3a42") }); u.boite(-.16, .12, -.16, .16, .2, .16, n);
+    u.boite(-.03, .2, -.03, .03, 1.5, .03, m);
+    u.boite(-.45, 1.45, -.02, .45, 2.35, .02, m); A.ens.panneau(-.44, 1.46, .025, .88, .88, BLANC, uv);
   }
   function barree(s, lat, demi) {
     const c = Math.sign(lat), n = Math.max(1, Math.round(demi / 1.6));
@@ -1096,7 +1265,7 @@ const Ville = (() => {
     for (const e of [-1, 1]) { const p = P(s + e * (demi + .4), lat - c * .9); cones.push({ x: p[0], z: p[2] }); }
     solide(s - demi - 4, lat, s + demi + 4, lat);
   }
-  let uvBarree = null;
+  let uvBarree = null, uvRayures = null, uvDetour = null;
 
   // Autos stationnées (solides)
   function auto(s, lat, col, type, inverse) {
@@ -1161,6 +1330,11 @@ const Ville = (() => {
     solide(-23, -13, -23, 13);
     for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(588, l), A = atelier(588); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, Math.abs(l) < 2)); } // pis après le parc
     solide(586.8, -27, 586.8, 27); for (const l of [-5.6, -3.1, 0, 3.1, 5.6]) { const p = P(584.8, l); cones.push({ x: p[0], z: p[2] }); }
+    // Au parc Garneau : la rue est barrée vers le sud, comme sur les photos (chevalets RUE BARRÉE pis la pancarte DÉTOUR).
+    // On tourne à gauche pour faire le tour du parc; au retour, on passe entre la pancarte pis les chevalets.
+    for (const l of [2.05, 4.75]) { const p = Trajet.point(472.4, l), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, true)); }
+    { const p = Trajet.point(472.4, -5.3), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => panneauDetour(A)); }
+    solide(472.4, .65, 472.4, 6.4); poteau(472.4, -5.3, .42);
     for (const [s, l] of NIDS) for (const [a, b] of [[-1.7, -.5], [-1.5, .7]]) if (s % 4 > 1) { const p = P(s + a, l + b); cones.push({ x: p[0], z: p[2] }); } // cônes autour des nids-de-poule
     solide(261, -30, 293, -30); solide(86, 13.6, 104, 13.6); solide(128, 10.7, 127.8, 30); solide(98, -24, 118, -24); solide(155.4, -12.55, 155.4, -22); solide(44, -10.6, 44, -20); // limites invisibles
     // Le stationnement à côté du Green Stop : fermé avec des cônes de Québec. Le gazon, lui, on peut rouler dessus.

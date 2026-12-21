@@ -31,8 +31,9 @@ class Feux {
   maj(dt, tete) {
     this.t += dt;
     if (this.etat === "vert") {
-      if (!this.fait[0] && tete.i === 0 && tete.s > 248) { this.fait[0] = true; this.passe("jaune"); }
-      else if (!this.fait[1] && tete.i === Route.seg.length - 1 && tete.s < 430) { this.fait[1] = true; this.passe("jaune"); }
+      // un brin d'avance : quand le premier arrive au coin, ce qui attendait sur Jolicoeur est déjà en train de traverser
+      if (!this.fait[0] && tete.i === 0 && tete.s > 222) { this.fait[0] = true; this.passe("jaune"); }
+      else if (!this.fait[1] && tete.i === Route.seg.length - 1 && tete.s < 456) { this.fait[1] = true; this.passe("jaune"); }
     } else if (this.etat === "jaune" && this.t > 3) this.passe("rouges1");
     else if (this.etat === "rouges1" && this.t > 1) this.passe("rouge");
     else if (this.etat === "rouge" && this.t > 16) this.passe("jauneJ");
@@ -64,16 +65,45 @@ function meshCycliste(R) {
 class Trafic {
   constructor(scene) {
     const R = (this.R = hasard(515));
-    this.chars = []; for (let i = 0; i < 9; i++) { const type = R() < .4 ? 1 : 0, col = COULEURS_AUTOS[(R() * COULEURS_AUTOS.length) | 0], m = meshAuto(col, type); scene.add(m); this.chars.push({ m, type, L: type ? 4.5 : 4.1, demi: .93, actif: false, v: 0, klaxon: 0, tasse: 0 }); }
-    this.velos = []; for (let i = 0; i < 4; i++) { const c = meshCycliste(R); scene.add(c.racine); this.velos.push({ m: c.racine, L: 1.7, demi: .35, actif: false, v: 0, tombe: 0, cyclo: true, klaxon: 0, tasse: 0 }); }
+    this.chars = []; for (let i = 0; i < 16; i++) { const type = R() < .4 ? 1 : 0, col = COULEURS_AUTOS[(R() * COULEURS_AUTOS.length) | 0], m = meshAuto(col, type); scene.add(m); this.chars.push({ m, type, L: type ? 4.5 : 4.1, demi: .93, actif: false, v: 0, klaxon: 0, tasse: 0 }); }
+    this.velos = []; for (let i = 0; i < 9; i++) { const c = meshCycliste(R); scene.add(c.racine); this.velos.push({ m: c.racine, L: 1.7, demi: .35, actif: false, v: 0, tombe: 0, cyclo: true, klaxon: 0, tasse: 0 }); }
     this.remets();
   }
   remets() {
-    const R = this.R, depart = [[64, 1], [150, 1], [262, 1], [395, 1], [468, 1], [105, -1], [212, -1], [355, -1], [520, -1]];
+    const R = this.R, depart = [[30, 1], [64, 1], [120, 1], [180, 1], [262, 1], [330, 1], [395, 1], [436, 1], [40, -1], [105, -1], [160, -1], [212, -1], [290, -1], [355, -1], [470, -1], [520, -1]];
     this.chars.forEach((c, i) => { const [s, sens] = depart[i]; this.lance(c, s, sens, 10.5 + R() * 2.5); });
-    [[120, 1], [300, -1], [430, 1], [200, -1]].forEach(([s, sens], i) => this.lance(this.velos[i], s, sens, 5 + R() * 1.5));
+    [[90, 1], [200, 1], [300, 1], [420, 1], [60, -1], [150, -1], [250, -1], [380, -1], [500, -1]].forEach(([s, sens], i) => this.lance(this.velos[i], s, sens, 5 + R() * 1.5));
   }
-  lance(c, s, sens, vmax) { Object.assign(c, { s, sens, vmax, v: vmax * .8, actif: true, tombe: 0, tasse: 0 }); c.lat0 = sens * (c.cyclo ? 3.95 : 2.85); c.lat = c.lat0; c.m.visible = true; this.place(c); }
+  lance(c, s, sens, vmax) { Object.assign(c, { s, sens, vmax, v: vmax * .8, actif: true, tombe: 0, tasse: 0, mode: "monk", d: 0, u: 0, arret: 0 }); c.lat0 = sens * (c.cyclo ? 3.95 : 2.85); c.lat = c.lat0; c.m.visible = true; this.place(c); }
+  // Ce qui est devant (n'importe quel véhicule), dans le corridor du char, peu importe la direction.
+  gene(c, liste) {
+    const fx = Math.sin(c.cap), fz = Math.cos(c.cap); let r = null;
+    for (const a of liste) {
+      if (a === c) continue; const dx = a.x - c.x, dz = a.z - c.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx);
+      if (av > 0 && av < 26 && la < (a.demi || .9) + c.demi + .2) { const g = av - (a.L || 2) / 2 - c.L / 2 - 1.4; if (!r || g < r.g) r = { g, va: Math.max(0, (a.vx || 0) * fx + (a.vz || 0) * fz) }; }
+    }
+    return r;
+  }
+  pose(c, s, lat, s2, l2) { const p = Trajet.point(s, lat), q = Trajet.point(s2, l2); c.s = s; c.lat = lat; c.x = p.x; c.z = p.z; c.cap = Math.atan2(q.x - p.x, q.z - p.z); c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap; }
+  // Rue barrée au parc Garneau : on suit le détour (le tour du parc, comme la course), pis on remonte Monk vers le nord.
+  majDetour(c, dt, o) {
+    let voulu = c.vmax; const vr = Route.virage(c.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 4.5 : 6.5; voulu = Math.min(voulu, Math.sqrt(vc * vc + 2 * 5 * Math.max(0, vr.dist - 2))); }
+    const g = this.gene(c, o.vehicules); if (g) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, g.g)) + g.va * .85));
+    if (c.d < Route.cum[1] - .5 && occupeParc(o.vehicules, c)) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, Route.cum[1] - 1.5 - c.d))); // virage à gauche : on laisse passer ceux qui montent
+    c.v += borne(voulu - c.v, -9 * dt, (c.cyclo ? 1.5 : 3) * dt); if (c.v < .02 && voulu < .1) c.v = 0; c.d += c.v * dt;
+    if (c.d >= Route.cum[8] + 1) { c.mode = "monk"; c.sens = -1; c.lat0 = -(c.cyclo ? 3.95 : 2.85); c.lat = c.lat0; c.s = Route.point(c.d).s; this.place(c); return; }
+    const a = Route.point(c.d, c.e), b = Route.point(c.d + 1.5, c.e); this.pose(c, a.s, a.lat, b.s, b.lat);
+  }
+  // Vers le nord, rendu à Jacques-Hertel : on tourne à droite sur Jacques-Hertel (le bout de Monk au nord est barré).
+  majVirage(c, dt, o) {
+    const P = [[12, c.lat0], [5.2, c.lat0 - 1.4], [2.3 + (c.cyclo ? .9 : 0), -8.6], [2.3 + (c.cyclo ? .9 : 0), -19]];
+    let voulu = Math.min(c.vmax, c.cyclo ? 5 : 6.5); const g = this.gene(c, o.vehicules); if (g) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, g.g)) + g.va * .85));
+    c.v += borne(voulu - c.v, -9 * dt, 3 * dt); if (c.v < .02 && voulu < .1) c.v = 0; c.u += c.v * dt;
+    let u = c.u, i = 0; for (; i < P.length - 2; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (u <= L) break; u -= L; }
+    const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0), t = Math.min(u, L + 6) / L;
+    if (i === P.length - 2 && u >= L) { c.actif = false; c.m.visible = false; c.attente = 1 + this.R(); return; }
+    this.pose(c, s0 + (s1 - s0) * t, l0 + (l1 - l0) * t, s0 + (s1 - s0) * (t + .05), l0 + (l1 - l0) * (t + .05));
+  }
   place(c) { const p = Trajet.point(c.s, c.lat); c.x = p.x; c.z = p.z; c.cap = p.cap + (c.sens < 0 ? Math.PI : 0); c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap; }
   tous() { return this.chars.concat(this.velos).filter((c) => c.actif); }
   // o : { kart, vehicules[], feux, police, sensKart, evenement }
@@ -82,13 +112,17 @@ class Trafic {
     // trop loin du kart (ou rendu au bout) : on le replace en avant, dans la brume
     const essaie = (c) => {
       const sens = R() < .55 ? -devant : devant, s = kart.s + devant * (175 + R() * 70);
-      if (s > -8 && s < 560 && liste.every((a) => a === c || Math.abs(a.s - s) > 14 || Math.sign(a.lat) !== sens)) { this.lance(c, s, sens, c.cyclo ? 5 + R() * 1.5 : 10.5 + R() * 2.5); return true; }
+      if (s > 20 && s < (sens > 0 ? 438 : 560) && liste.every((a) => a === c || Math.abs(a.s - s) > 14 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a === c || a.s == null || Math.abs(a.s - s) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) { this.lance(c, s, sens, c.cyclo ? 5 + R() * 1.5 : 10.5 + R() * 2.5); return true; }
       c.actif = false; c.m.visible = false; c.attente = 1.2 + R(); return false;
     };
     for (const c of this.chars.concat(this.velos)) {
       if (!c.actif) { c.attente -= dt; if (c.attente <= 0) essaie(c); continue; }
       const rel = (c.s - kart.s) * devant;
-      if (rel < -110 || rel > 270 || (c.sens > 0 && c.s > 572) || (c.sens < 0 && c.s < -35)) { essaie(c); continue; }
+      if (rel < -110 || rel > 270) { essaie(c); continue; }
+      if (c.tombe <= 0 && c.mode === "detour") { this.majDetour(c, dt, o); continue; }
+      if (c.tombe <= 0 && c.mode === "virage") { this.majVirage(c, dt, o); continue; }
+      if (c.sens > 0 && c.s >= 446) { c.mode = "detour"; c.d = c.s - (S_DEPART - 1.1); c.e = c.lat - 2.85; continue; }
+      if (c.sens < 0 && c.s <= 12) { c.mode = "virage"; c.u = 0; continue; }
       if (c.s < -40 || c.s > 600) { c.m.visible = false; continue; } else c.m.visible = true;
       if (c.tombe > 0) { c.tombe -= dt; c.v = 0; c.m.rotation.z = Math.min(1.35, (2.6 - c.tombe) * 3) * (c.sens > 0 ? 1 : -1); if (c.tombe <= 0) c.m.rotation.z = 0; this.place(c); continue; }
       let voulu = c.vmax;
@@ -131,40 +165,93 @@ class Trafic {
 class Travers {
   constructor(scene) {
     const R = (this.R = hasard(37));
-    this.chars = []; for (let i = 0; i < 6; i++) { const type = R() < .35 ? 1 : 0, m = meshAuto(COULEURS_AUTOS[(R() * COULEURS_AUTOS.length) | 0], type); scene.add(m); this.chars.push({ m, L: type ? 4.5 : 4.1, demi: .93, actif: false }); }
-    for (let i = 0; i < 2; i++) { const c = meshCycliste(R); scene.add(c.racine); this.chars.push({ m: c.racine, L: 1.7, demi: .35, actif: false, cyclo: true }); }
+    this.chars = []; for (let i = 0; i < 8; i++) { const type = R() < .35 ? 1 : 0, m = meshAuto(COULEURS_AUTOS[(R() * COULEURS_AUTOS.length) | 0], type); scene.add(m); this.chars.push({ m, L: type ? 4.5 : 4.1, demi: .93, actif: false }); }
+    for (let i = 0; i < 3; i++) { const c = meshCycliste(R); scene.add(c.racine); this.chars.push({ m: c.racine, L: 1.7, demi: .35, actif: false, cyclo: true }); }
     this.bus = new Autobus("37", "JOLICOEUR"); scene.add(this.bus.racine); this.bus.L = BUS.L; this.bus.demi = BUS.l / 2;
     Object.defineProperty(this.bus, "lat", { value: 0, writable: true }); // la 37 roule sur Jolicoeur : sa position de côté est à elle
     this.remets();
   }
-  remets() { for (const c of this.chars) { c.actif = false; c.m.visible = false; } this.bus.actif = false; this.bus.racine.visible = false; this.bus.v = 0; this.minuterie = [0, 1.2]; this.busFait = false; }
+  remets() { for (const c of this.chars) { c.actif = false; c.m.visible = false; } this.bus.actif = false; this.bus.racine.visible = false; this.bus.v = 0; this.bus.coupe = 0; this.minuterie = [0, 1.2]; this.coupe = [false, false]; }
   // dir = +1 : vers l'ouest (lat qui monte), -1 : vers l'est
-  lance(c, dir, v) { c.dir = dir; c.lat = dir > 0 ? -118 : 118; c.v = v; c.vmax = v; c.actif = true; (c.m || c.racine).visible = true; c.tombe = 0; this.place(c); }
+  lance(c, dir, v, tourne = false) { c.dir = c.dir0 = dir; c.lat = dir > 0 ? -118 : 118; c.v = v; c.vmax = v; c.actif = true; (c.m || c.racine).visible = true; c.tombe = 0; c.tourne = tourne; c.mode = null; this.place(c); }
+  // Le virage à droite de Jolicoeur vers Monk : une courbe (s, lat) de la voie de Jolicoeur à la voie de Monk.
+  // De l'est (dir +1, vers l'ouest) : à droite = vers le nord. De l'ouest (dir -1, vers l'est) : à droite = vers le sud.
+  debutVirage(c) {
+    const d = c.dir, latM = d > 0 ? -2.85 : 2.85, sens = d > 0 ? -1 : 1, sL = (l) => sJoli(l) + (d > 0 ? -2.45 : 2.45);
+    c.P = [[sL(c.lat), c.lat], [sL(latM), latM], [sL(latM) + sens * 9.5, latM]]; c.u = 0; c.mode = "tourne"; c.sensM = sens;
+    const [a, b, e] = c.P; c.Lv = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(e[0] - b[0], e[1] - b[1]) + Math.hypot(e[0] - a[0], e[1] - a[1])) / 2;
+  }
+  poseLibre(c, s, lat, s2, l2) {
+    const p = Trajet.point(s, lat), q = Trajet.point(s2, l2); c.s = s; c.lat = lat; c.x = p.x; c.z = p.z;
+    if (Math.hypot(q.x - p.x, q.z - p.z) > .01) c.cap = Math.atan2(q.x - p.x, q.z - p.z);
+    c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = (c.sensM || 0) * c.v; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap;
+  }
+  // dans le virage, pis ensuite sur Monk, en s'en allant vers les coureurs (gare à ceux qui dépassent dans la voie d'en face!)
+  majTourne(c, dt, liste) {
+    let voulu = c.mode === "tourne" ? 5.5 : c.vmax; const g = Trafic.prototype.gene(c, liste);
+    if (g) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, g.g)) + g.va * .85));
+    c.v += borne(voulu - c.v, -9 * dt, 3 * dt); if (c.v < .02 && voulu < .1) c.v = 0; c.angle = (c.angle || 0) + (c.v * dt) / .5;
+    if (c.mode === "tourne") {
+      c.u += (c.v * dt) / c.Lv; const B = (t) => { const [a, b, e] = c.P, k = 1 - t; return [k * k * a[0] + 2 * k * t * b[0] + t * t * e[0], k * k * a[1] + 2 * k * t * b[1] + t * t * e[1]]; };
+      if (c.u >= 1) { c.mode = "monk"; c.dir = 0; const e = c.P[2]; this.poseLibre(c, e[0], e[1], e[0] + c.sensM, e[1]); return; }
+      const [s1, l1] = B(c.u), [s2, l2] = B(Math.min(1, c.u + .08)); this.poseLibre(c, s1, l1, s2, l2); return;
+    }
+    const s1 = c.s + c.sensM * c.v * dt; this.poseLibre(c, s1, c.lat, s1 + c.sensM, c.lat);
+    if (s1 < 150 || s1 > 446) { c.actif = false; c.m.visible = false; c.mode = null; c.tourne = false; } // rendu loin en arrière des coureurs
+  }
   place(c) {
     c.s = sJoli(c.lat) + (c.dir > 0 ? -2.45 : 2.45); const p = Trajet.point(c.s, c.lat); c.x = p.x; c.z = p.z; c.cap = capDe(c.s, c.lat, .0263 * c.dir, c.dir);
     c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = 0;
     if (c === this.bus) { c.racine.position.set(c.x, 0, c.z); c.racine.rotation.set(0, c.cap, 0); } else { c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap; }
   }
   maj(dt, o) {
-    const { kart, feux } = o, R = this.R, pres = kart.s > 170 && kart.s < 500, tous = this.chars.filter((c) => c.actif).concat(this.bus.actif ? [this.bus] : []);
-    if (feux.joliVert && pres && feux.t < 13) for (const k of [0, 1]) {
-      this.minuterie[k] -= dt; if (this.minuterie[k] > 0) continue; this.minuterie[k] = 2.4 + R() * 1.6;
+    const { kart, feux } = o, R = this.R, tous = this.chars.filter((c) => c.actif).concat(this.bus.actif ? [this.bus] : []);
+    // Du monde sur Jolicoeur dès qu'un coureur (nous autres ou les deux autres) s'en vient au coin : au rouge, une petite file
+    // attend à la ligne; au vert, elle part pis d'autres suivent. Comme ça, ça traverse en plein quand les coureurs arrivent.
+    const pres = [kart].concat(o.coureurs || []).some((r) => r.s > 140 && r.s < 525), P0 = o.prog, kartPres = kart.s > 140 && kart.s < 525;
+    // ceux qui tournent sur Monk s'en vont vers les coureurs : à l'aller (ils arrivent du nord), on tourne vers le nord (de l'est);
+    // au retour (ils arrivent du sud), vers le sud (de l'ouest)
+    const ref = kartPres || !(o.coureurs || []).length ? null : (o.coureurs || []).reduce((a, b) => (Math.abs(b.s - 331) < Math.abs(a.s - 331) ? b : a));
+    const aller = ref ? Route.point(ref.d).i === 0 : !P0 || P0.i === 0, dirVers = aller ? 1 : -1;
+    const attendent = (dir) => tous.filter((c) => c.dir === dir && c !== this.bus && (c.lat - (dir > 0 ? -2 : 2)) * dir < 0).length;
+    if (pres && (!feux.joliVert || feux.t < 13)) for (const k of [0, 1]) {
+      this.minuterie[k] -= dt; if (this.minuterie[k] > 0) continue; this.minuterie[k] = (feux.joliVert ? 2.2 : 1.4) + R() * 1.5;
       const dir = k ? 1 : -1, bout = dir > 0 ? -118 : 118; if (tous.some((c) => c.dir === dir && Math.abs(c.lat - bout) < 13)) continue;
-      if (!this.busFait && feux.t > 3) { this.busFait = true; this.bus.actif = true; this.bus.racine.visible = true; this.bus.vu = true; this.lance(this.bus, dir, 8); continue; }
-      const c = this.chars.find((x) => !x.actif && (R() < .7 ? !x.cyclo : x.cyclo)) || this.chars.find((x) => !x.actif); if (c) this.lance(c, dir, c.cyclo ? 5.5 : 10 + R() * 2);
+      if (!feux.joliVert && attendent(dir) >= 3) continue;
+      const c = this.chars.find((x) => !x.actif && (R() < .7 ? !x.cyclo : x.cyclo)) || this.chars.find((x) => !x.actif);
+      if (c) this.lance(c, dir, c.cyclo ? 5.5 : 10 + R() * 2, !c.cyclo && dir === dirVers && R() < .6);
     }
-    if (!feux.joliVert) this.busFait = feux.etat === "vert" ? false : this.busFait;
+    // La 37 : elle arrive sur Monk juste quand on arrive au coin, pis elle nous coupe le chemin (à l'aller, de l'ouest; au retour, de l'est).
+    const P = o.prog, B = this.bus;
+    if (P && !B.actif) for (const k of [0, 1]) {
+      if (this.coupe[k]) continue; const ok = k === 0 ? P.i === 0 && kart.s > 110 && kart.s < 300 : P.i === Route.seg.length - 1 && kart.s > 360 && kart.s < 540; if (!ok) continue;
+      const v = Math.max(6, Math.abs(kart.avance)), T = Math.abs((k === 0 ? 332 : 331.5) - kart.s) / v, dist = 118 - 2.85;
+      if (dist / T < 9.5) continue; // pas encore : on part quand il faut rouler à peu près à 9,5 m/s pour arriver en même temps
+      this.coupe[k] = true; B.actif = true; B.racine.visible = true; B.vu = true; B.coupe = k + 1; this.lance(B, k === 0 ? -1 : 1, dist / T); break;
+    }
+    const surMonk = o.monk || [];
     for (const c of tous) {
+      if (c.mode) { this.majTourne(c, dt, tous.concat(surMonk)); continue; }
       if (c.tombe > 0) { c.tombe -= dt; c.v = 0; c.m.rotation.z = Math.min(1.35, (2.6 - c.tombe) * 3); this.place(c); continue; }
       let voulu = c.vmax; const nez = c.lat + c.dir * c.L / 2;
-      if (!feux.joliVert) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); }
+      if (c === B && B.coupe) { // la 37 : vitesse réglée pour être en plein dans notre voie quand on arrive au coin
+        const aller = B.coupe === 1, cible = aller ? 2.85 : -2.85, reste = (cible - c.lat) * c.dir;
+        const T = Math.max(0, aller ? 332 - kart.s : kart.s - 331.5) / Math.max(4, Math.abs(kart.avance));
+        if (reste > 0 && T > 0) {
+          const Tb = Math.max(.25, T - .45); voulu = borne(reste / Tb, 0, 14); // on vise d'être dans la voie un brin avant le kart
+          const ligne = ((c.dir > 0 ? -14.4 : 14.4) - nez) * c.dir, besoin = c.v < 6 ? Math.sqrt(2 * reste / 4) : reste / c.v; // trop de bonne heure : elle attend à sa ligne d'arrêt
+          if (ligne > 0 && besoin < Tb - .5) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ligne - .3)));
+          else if (besoin >= Tb - .5) voulu = 14;
+        } else { voulu = 9; if (reste < -12 || T <= 0) B.coupe = reste < -12 ? 0 : B.coupe; }
+      } else if (!feux.joliVert) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); }
       for (const a of tous.concat(o.monk)) {
         if (a === c) continue;
         if (a.dir === c.dir) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 30) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - a.L / 2 - c.L / 2 - 1.8)) + a.v * .8); }
-        else if (a === kart && (c.attendK || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 12) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.2 - c.L / 2))); if (c.v < .3) c.attendK = (c.attendK || 0) + dt; } }
+        else if ((a === kart || a.coureur) && !(c === B && B.coupe && a === kart) && (c.attendK || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 12) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.2 - c.L / 2))); if (c.v < .3) c.attendK = (c.attendK || 0) + dt; } }
       }
-      c.v += borne(voulu - c.v, -9 * dt, 3 * dt); if (c.v < .02) c.v = 0;
+      c.v += borne(voulu - c.v, -9 * dt, (c === B && B.coupe ? 4 : 3) * dt); if (c.v < .02) c.v = 0;
       c.lat += c.dir * c.v * dt; c.angle = (c.angle || 0) + (c.v * dt) / .5; this.place(c);
+      if (c.tourne && feux.joliVert && (c.lat - c.dir * -10.4) * c.dir >= 0 && Math.abs(c.lat) < 14) this.debutVirage(c);
       if (Math.abs(c.lat) > 30) c.attendK = 0;
       if (Math.abs(c.lat) > 122) { c.actif = false; (c.m || c.racine).visible = false; }
     }
@@ -206,50 +293,81 @@ class CharRuelle {
 // ------------------------------------------------------------------ le char de police 15-3
 function texteDecal(txt, w, h, col, taille) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = col; g.font = "700 " + taille + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w / 2, h / 2 + 2); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
 function fabriquePolice() {
-  // Une grosse berline blanche avec les bandes bleues, le numéro 15-3, la barre de gyrophares. Pas d'écusson ni de logo.
-  const f = new Forge(), bl = teinte("#f6f7f9"), blF = teinte("#d9dde4"), navy = teinte("#18295c"), ciel = teinte("#4aa6e6"), vitre = teinte("#2c3346"), N = teinte("#1b1c22"), L = 5.05, l = 1.92;
-  f.bombe(0, .6, 0, l, .66, L, .24, blF, { haut: bl, n: 2 });
-  f.bombe(0, 1.08, -.3, l - .22, .44, 2.6, .3, vitre, { haut: bl, n: 2 }); f.bombe(0, 1.31, -.35, l - .5, .06, 1.9, .2, bl);
-  for (const x of [-1, 1]) {
-    const xx = x * (l / 2 + .006), q = (a, b, c, d, col) => (x > 0 ? f.quad(a, b, c, d, col) : f.quad(b, a, d, c, col));
-    q([xx, .36, 1.9], [xx, .36, -2.2], [xx, .58, -2.2], [xx, .58, 1.9], navy);           // la bande bleu marine
-    q([xx, .58, 1.75], [xx, .58, -2.0], [xx, .64, -2.0], [xx, .64, 1.75], ciel);         // la ligne bleu ciel
-    q([xx, .64, -.6], [xx, .64, -2.15], [xx, .86, -2.15], [xx, .86, -1.4], navy);        // la bande qui remonte vers l'arrière
-  }
-  f.boite(-.85, .3, L / 2 - .05, .85, .56, L / 2 + .16, N); f.boite(-.62, .38, L / 2 + .16, .62, .62, L / 2 + .3, N); // grille pis « push bar »
-  for (const x of [-.66, .66]) { f.boite(x - .22, .66, L / 2 - .1, x + .22, .78, L / 2 + .02, teinte("#fffbe6")); f.boite(x - .3, .7, -L / 2 - .02, x + .3, .82, -L / 2 + .06, teinte("#ff3b3b")); }
-  f.boite(-.9, .32, -L / 2 - .05, .9, .55, -L / 2 + .12, N);
-  for (const x of [-1, 1]) for (const z of [-1.55, 1.6]) { f.empile(x * .84, .36, z, 0, 1, 1, 1, 0, -x * Math.PI / 2); f.tour(0, 0, 0, [[.36, -.13], [.36, .11], [.22, .15]], 12, N); f.tour(0, 0, 0, [[.22, .15], [0, .1]], 12, teinte("#c9ced8")); f.depile(); }
-  f.boite(-.68, 1.36, -.3, .68, 1.44, -.02, N); // la base de la barre de gyrophares
+  // La Charger blanche de la police de Montréal, comme sur les photos : capot long, coffre court, roues d'acier noires,
+  // pare-buffle, barre de gyrophares, feux d'en arrière d'un bord à l'autre. Les bandes bleues sont dans livreePolice().
+  const f = new Forge(), bl = teinte("#f5f6f8"), blF = teinte("#dde1e8"), vitre = teinte("#232a3b"), N = teinte("#17181d"), Ng = teinte("#2c2e36"), L = 5.1, l = 1.92;
+  f.bombe(0, .64, 0, l, .66, L, .22, blF, { haut: bl, n: 2 });                                  // la caisse
+  f.bombe(0, 1.0, 1.55, 1.5, .08, 1.7, .25, bl);                                                 // le bombé du capot
+  f.bombe(0, 1.2, -.38, 1.64, .46, 2.4, .28, vitre, { haut: bl, n: 2 });                        // les vitres (le toit est blanc)
+  f.bombe(0, 1.43, -.45, 1.42, .06, 1.7, .2, bl);
+  f.boite(-.78, .44, L / 2 - .06, .78, .74, L / 2 + .02, N); f.boite(-.8, .58, L / 2 + .02, .8, .61, L / 2 + .04, Ng); f.boite(-.02, .44, L / 2 + .02, .02, .74, L / 2 + .04, Ng); // la grille
+  for (const x of [-.6, .6]) f.boite(x - .24, .76, L / 2 - .08, x + .24, .84, L / 2 + .01, teinte("#fff8dd"));   // les phares minces
+  f.boite(-.88, .3, L / 2 - .1, .88, .44, L / 2 + .06, N);
+  for (const x of [-.42, .42]) { f.boite(x - .04, .34, L / 2 + .06, x + .04, .86, L / 2 + .26, N); } f.boite(-.5, .48, L / 2 + .2, .5, .56, L / 2 + .28, N); f.boite(-.5, .74, L / 2 + .2, .5, .82, L / 2 + .28, N); // le pare-buffle
+  f.boite(-.86, .82, -L / 2 - .03, .86, .92, -L / 2 + .04, teinte("#ff2f3a"));                    // le feu d'en arrière, d'un bord à l'autre
+  f.boite(-.9, .3, -L / 2 - .06, .9, .52, -L / 2 + .14, N);
+  for (const x of [-1, 1]) f.boite(x * .97 - .05, .98, .72, x * .97 + .05, 1.08, .9, N);          // les rétroviseurs
+  for (const x of [-1, 1]) for (const z of [-1.5, 1.55]) { f.empile(x * .84, .37, z, 0, 1, 1, 1, 0, -x * Math.PI / 2); f.tour(0, 0, 0, [[.37, -.13], [.37, .11], [.23, .15]], 12, N); f.tour(0, 0, 0, [[.23, .15], [.08, .16]], 12, Ng); f.tour(0, 0, 0, [[.08, .16], [0, .17]], 8, teinte("#b8bec9")); f.depile(); }
+  f.boite(-.68, 1.46, -.42, .68, 1.53, -.14, N); // la base de la barre de gyrophares
   return f;
+}
+// Les bandes de la police de Montréal (photos) : une bande bleue en bas des portes qui remonte en angle dans la porte d'en arrière
+// pis couvre le bas de la vitre d'en arrière, une fine ligne bleu pâle en dessous, POLICE en bleu sur la porte d'en avant, le numéro
+// en blanc sur le bleu d'en arrière pis en bleu sur l'aile d'en avant, 9-1-1 sur le pare-chocs. Pas d'écusson ni de logo de la Ville.
+// avantGauche : vrai pour le côté qu'on voit avec le devant de l'auto à gauche (les lettres sont toujours à l'endroit).
+function livreePolice(avantGauche) {
+  const W = 1024, H = 160, k = 200, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const X = (z) => (avantGauche ? (2.56 - z) : (z + 2.56)) * k, Y = (y) => (1.06 - y) * k;
+  const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([z, y], i) => (i ? g.lineTo(X(z), Y(y)) : g.moveTo(X(z), Y(y)))); g.closePath(); g.fill(); };
+  const BLEU = "#1f4fae", PALE = "#4f9be8";
+  // la bande bleue : le bas des portes, la montée en angle, pis le haut de l'aile d'en arrière (par-dessus la roue)
+  poly([[1.02, .56], [-.52, .56], [-1.0, .78], [-2.46, .78], [-2.46, .96], [-1.06, .96], [-.92, .9], [-.7, .9], [-.36, .71], [1.02, .71]], BLEU);
+  poly([[1.02, .5], [-.62, .5], [-1.08, .72], [-1.12, .72], [-.66, .53], [1.02, .53]], PALE);              // la ligne bleu pâle
+  poly([[-1.98, .72], [-2.46, .72], [-2.46, .75], [-1.98, .75]], PALE);
+  for (const [z, w] of [[-2.08, .045], [-2.2, .045]]) poly([[z, .78], [z - w, .78], [z - w - .12, .96], [z - .12, .96]], "#ffffff"); // les deux fines lignes blanches en arrière
+  const txt = (t, z, y, h, col, poids = 800) => { g.fillStyle = col; g.font = poids + " " + Math.round(h * k) + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, X(z), Y(y)); };
+  txt("POLICE", .5, .84, .19, BLEU); txt("Montréal", .45, .635, .075, "#ffffff", 600);
+  txt("15-3", -1.62, .87, .15, "#ffffff"); txt("15-3", 2.05, .86, .075, BLEU); txt("9-1-1", -2.33, .6, .055, BLEU);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
 class Police {
   constructor(scene) {
     this.racine = new THREE.Group(); scene.add(this.racine);
     const m = new THREE.Mesh(fabriquePolice().geometrie(false), MAT_UNI()); m.castShadow = true; this.racine.add(m);
-    this.feuR = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x5a1418 })); this.feuR.position.set(-.33, 1.505, -.16);
-    this.feuB = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x14205a })); this.feuB.position.set(.33, 1.505, -.16); this.racine.add(this.feuR, this.feuB);
-    const tP = texteDecal("POLICE", 256, 64, "#18295c", 50), tN = texteDecal("15-3", 256, 96, "#18295c", 88), tT = texteDecal("15-3", 256, 128, "#111827", 112);
-    for (const x of [-1, 1]) {
-      const a = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .29), new THREE.MeshLambertMaterial({ map: tP, transparent: true })); a.position.set(x * .968, .84, .72); a.rotation.y = x * Math.PI / 2; this.racine.add(a);
-      const b = new THREE.Mesh(new THREE.PlaneGeometry(.62, .23), new THREE.MeshLambertMaterial({ map: tN, transparent: true })); b.position.set(x * .968, .76, -1.05); b.rotation.y = x * Math.PI / 2; this.racine.add(b);
-    }
-    const toit = new THREE.Mesh(new THREE.PlaneGeometry(1.05, .55), new THREE.MeshLambertMaterial({ map: tT, transparent: true })); toit.rotation.x = -Math.PI / 2; toit.position.set(0, 1.345, -.85); this.racine.add(toit);
-    const coffre = new THREE.Mesh(new THREE.PlaneGeometry(.7, .26), new THREE.MeshLambertMaterial({ map: tN, transparent: true })); coffre.rotation.y = Math.PI; coffre.position.set(0, .7, -2.6); this.racine.add(coffre);
-    // les deux policiers pis leurs beignes roses (cachés tant qu'ils sont pas parkés)
+    this.feuR = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x5a1418 })); this.feuR.position.set(-.33, 1.595, -.28);
+    this.feuB = new THREE.Mesh(new THREE.BoxGeometry(.62, .13, .26), new THREE.MeshBasicMaterial({ color: 0x14205a })); this.feuB.position.set(.33, 1.595, -.28); this.racine.add(this.feuR, this.feuB);
+    // les bandes pis les lettres, un dessin par côté pour que les lettres soient toujours à l'endroit
+    for (const x of [-1, 1]) { const a = new THREE.Mesh(new THREE.PlaneGeometry(5.12, .8), new THREE.MeshLambertMaterial({ map: livreePolice(x > 0), transparent: true, alphaTest: .05 })); a.position.set(x * .966, .66, 0); a.rotation.y = x * Math.PI / 2; this.racine.add(a); }
+    const tN = texteDecal("15-3", 256, 96, "#1f4fae", 88);
+    // (pas de numéro sur le toit : vu d'en avant ou d'en arrière, il serait toujours à l'envers d'un bord)
+    const coffre = new THREE.Mesh(new THREE.PlaneGeometry(.7, .26), new THREE.MeshLambertMaterial({ map: tN, transparent: true })); coffre.rotation.y = Math.PI; coffre.position.set(0, .66, -2.62); this.racine.add(coffre);
+    // Les deux policiers, bien gros, debout sur le trottoir collé sur la rue (un en avant de l'auto, un en arrière, pour qu'on les voie
+    // au complet), face à la rue, qui mangent chacun un gros beigne rose. La boîte de beignes est sur le capot.
     this.flics = new THREE.Group(); this.racine.add(this.flics); this.bras = [];
-    const navy = teinte("#1a2550"), veste = teinte("#15161c"), peau = [teinte("#f2c6a4"), teinte("#b87548")];
-    [[2.05, .9, 0], [1.8, -.7, 1]].forEach(([x, z, k]) => {
-      const f = new Forge(); f.bombe(0, .45, 0, .34, .9, .26, .08, navy); f.bombe(0, 1.25, 0, .5, .66, .32, .14, navy, { n: 2 }); f.bombe(0, 1.22, 0, .54, .5, .36, .12, veste);
-      f.boule(0, 1.75, 0, .15, .18, .16, peau[k], undefined, 8, 6); f.bombe(0, 1.9, 0, .32, .1, .34, .08, navy); f.bombe(0, 1.86, .14, .26, .03, .16, .02, N2());
-      const g = new THREE.Mesh(f.geometrie(false), MAT_UNI()); g.position.set(x, .14, z); g.rotation.y = k ? -Math.PI / 2 : -Math.PI / 2.4; g.castShadow = true; this.flics.add(g);
-      const b = new Forge(); b.tige([0, 0, 0], [0, -.55, .06], .055, 6, navy); b.boule(0, -.58, .08, .055, .055, .055, peau[k]);
-      const bras = new THREE.Group(); bras.position.set(.25, 1.5, 0); const bm = new THREE.Mesh(b.geometrie(false), MAT_UNI()); bras.add(bm);
-      const beigne = new THREE.Group(); beigne.position.set(0, -.62, .1); const pate = new THREE.Mesh(new THREE.TorusGeometry(.065, .032, 8, 14), new THREE.MeshLambertMaterial({ color: 0xd9a066 })); const glace = new THREE.Mesh(new THREE.TorusGeometry(.065, .028, 8, 14), new THREE.MeshLambertMaterial({ color: 0xff7ab8 })); glace.position.z = .012; beigne.add(pate, glace); bras.add(beigne);
-      g.add(bras); this.bras.push({ bras, ph: k * 1.7 });
+    const navy = teinte("#1a2550"), chemise = teinte("#25315f"), veste = teinte("#15161c"), Nn = teinte("#101116"), peau = [teinte("#f2c6a4"), teinte("#b87548")];
+    const pate = new THREE.MeshLambertMaterial({ color: 0xd9a066 }), glace = new THREE.MeshLambertMaterial({ color: 0xff5fae }), gT = new THREE.TorusGeometry(.13, .058, 10, 18), gG = new THREE.TorusGeometry(.13, .05, 10, 18);
+    const beigne = (rose = true) => { const d = new THREE.Group(); const p0 = new THREE.Mesh(gT, pate); d.add(p0); if (rose) { const p1 = new THREE.Mesh(gG, glace); p1.position.z = .03; p1.scale.set(1.02, 1.02, .75); d.add(p1); const f = new Forge(); for (let i = 0; i < 9; i++) { const t = (i / 9) * TAU + .3; f.boite(Math.cos(t) * .13 - .012, Math.sin(t) * .13 - .006, .085, Math.cos(t) * .13 + .012, Math.sin(t) * .13 + .006, .1, teinte(["#ffffff", "#ffd34d", "#4fd0ff"][i % 3])); } d.add(new THREE.Mesh(f.geometrie(false), MAT_UNI())); } return d; };
+    [[1.78, 3.25, 0], [1.72, -3.3, 1]].forEach(([x, z, k]) => {
+      const f = new Forge();
+      for (const sx of [-.17, .17]) { f.bombe(sx, .45, 0, .28, .9, .32, .1, navy); f.bombe(sx, .05, .06, .26, .1, .38, .04, Nn); }
+      f.bombe(0, 1.12, .07, .92, .8, .76, .36, chemise, { haut: mele(chemise, BLANC, .12), n: 2 });           // la grosse bedaine
+      f.bombe(0, .86, .07, .96, .15, .8, .06, Nn); f.boite(-.1, .82, .46, .1, .92, .5, teinte("#c9a43a"));        // la ceinture pis la boucle
+      f.bombe(0, 1.46, .0, .86, .44, .62, .18, veste);                                                         // la veste
+      f.bombe(.47, 1.3, 0, .2, .5, .22, .08, chemise); f.boule(.5, .98, .02, .08, .08, .08, peau[k]);           // le bras qui pend
+      f.boule(0, 1.74, .07, .17, .08, .14, peau[k], undefined, 8, 5);                                          // le double menton
+      f.boule(0, 1.9, .02, .2, .22, .2, peau[k], undefined, 10, 8); for (const sx of [-.15, .15]) f.boule(sx, 1.86, .12, .07, .06, .06, mele(peau[k], teinte("#f08a80"), .35), undefined, 5, 4);
+      if (k === 0) f.bombe(0, 1.83, .19, .16, .035, .05, .015, teinte("#3a2a20"));                              // la moustache
+      f.bombe(0, 2.1, 0, .42, .13, .44, .1, navy); f.bombe(0, 2.04, .21, .32, .03, .18, .02, Nn);              // la casquette pis la palette
+      const g = new THREE.Mesh(f.geometrie(false), MAT_UNI()); g.castShadow = true;
+      const corps = new THREE.Group(); corps.position.set(x, .14, z); corps.rotation.y = -Math.PI / 2; corps.add(g); this.flics.add(corps);
+      // le bras qui mange : épaule à droite, la main monte le beigne jusqu'à la bouche
+      const b = new Forge(); b.tige([0, 0, 0], [0, -.5, .1], .08, 7, chemise); b.boule(0, -.54, .12, .075, .07, .08, peau[k]);
+      const bras = new THREE.Group(); bras.position.set(-.48, 1.56, .02); bras.add(new THREE.Mesh(b.geometrie(false), MAT_UNI()));
+      const d = beigne(); d.position.set(0, -.6, .26); bras.add(d); corps.add(bras); this.bras.push({ bras, ph: k * 1.9 });
     });
-    const boite = new Forge(); boite.boite(-.32, 0, -.22, .32, .14, .22, teinte("#6b3320"), { haut: teinte("#e02b2f") }); for (let i = 0; i < 3; i++) boite.boule(-.18 + i * .18, .17, 0, .07, .03, .07, teinte(i % 2 ? "#ff7ab8" : "#f6b7d0"));
-    const bt = new THREE.Mesh(boite.geometrie(false), MAT_UNI()); bt.position.set(.1, 1.0, 1.55); this.flics.add(bt);
+    const boite = new Forge(); boite.boite(-.34, 0, -.25, .34, .12, .25, teinte("#f4efe6"), { haut: teinte("#e02b2f") });
+    const bt = new THREE.Group(); bt.add(new THREE.Mesh(boite.geometrie(false), MAT_UNI())); bt.position.set(0, 1.02, 1.75); this.flics.add(bt);
+    for (const [bx, bz] of [[-.16, -.1], [.16, -.1], [-.16, .13], [.16, .13]]) { const d = beigne(); d.scale.setScalar(.75); d.rotation.x = -Math.PI / 2; d.position.set(bx, .17, bz); bt.add(d); }
     this.remets();
   }
   remets() { this.etat = "attend"; this.racine.visible = false; this.flics.visible = false; this.v = 0; this.s = 548; this.lat = -2.85; this.sirene = false; this.t = 0; this.cap = 0; this.coup = 0; this.L = 5.05; this.demi = .96; this.vs = 0; this.place(); }
@@ -262,17 +380,22 @@ class Police {
       let voulu = 18;
       if (this.etat === "arrive") { const tL = tete.i === 0 ? (m - tete.s) / Math.max(4, tete.v) : 0; voulu = tL > .2 ? borne((this.s - m) / tL, 6, 22) : 22; }
       // dans la voie d'en face pour dépasser le char arrêté, pis on y reste (à contresens) jusqu'au Singh Horton
-      const cible = this.s < m + 34 ? 2.35 : -2.85, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
+      // dans la voie d'en face (à contresens) quand le premier est devant chez Ping; si l'autobus s'en vient dans cette voie-là, on passe au ras de la ligne du centre
+      const B = this.bus, busDevant = B && B.racine.visible && !B.detour && B.sens > 0 && B.s < this.s + 3 && B.s > this.s - 75;
+      const cible = this.s < m + 34 ? (busDevant ? .15 : 1.9) : -2.85, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
+      if (busDevant && Math.abs(B.lat - this.lat) < 2.3 && B.s < this.s) voulu = Math.min(voulu, Math.max(0, (this.s - B.s - 8) * 1.2)); // pas encore la place : on attend
       if (this.s < m - 2) this.etat = "fonce";
-      if (this.s < 333) { voulu = Math.max(2.5, Math.min(voulu, (this.s - 309.5) * .85)); this.lat += borne(5.45 - this.lat, -dt * 1.6, dt * 1.6); }
+      // on se stationne le long du trottoir, en plein devant le Singh Horton, proche du coin de Jolicoeur (jamais dans l'autobus arrêté plus loin)
+      if (this.s < 350) { this.lat += borne(5.45 - this.lat, -dt * 2.2, dt * 2.2); voulu = Math.min(voulu, Math.max(this.lat > 5 ? 0 : 1.2, (this.s - 318.6) * .9 + .5)); }
+      if (busDevant && B.s < this.s && this.s - B.s < 11.5) voulu = 0;
       this.v += borne(voulu - this.v, -10 * dt, 5 * dt); this.s -= this.v * dt; this.vs = -this.v;
-      if (this.s <= 310.5 && this.lat > 5.28) { this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.dLat = 0; }
+      if (this.s <= 319.2 && this.lat > 5.28) { this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.dLat = 0; }
       this.place();
     }
     // gyrophares
     const on = this.etat !== "attend", p = this.sirene ? (temps * 4.4) % 1 : (temps * 1.1) % 1;
     this.feuR.material.color.setHex(on && p < .5 ? 0xff2020 : 0x5a1418); this.feuB.material.color.setHex(on && p >= .5 ? 0x2f5bff : 0x14205a);
-    if (this.etat === "beignes") for (const b of this.bras) { const k = Math.max(0, Math.sin(temps * 1.6 + b.ph)); b.bras.rotation.x = -k * 1.9; }
+    if (this.etat === "beignes") for (const b of this.bras) { const k = Math.max(0, Math.sin(temps * 1.5 + b.ph)); b.bras.rotation.x = -k * 1.75; }
   }
   volume(x, z) { return this.sirene ? .13 * Math.max(0, 1 - Math.hypot(this.x - x, this.z - z) / 220) ** 1.4 : 0; }
   degage(x, z, r, frappe) { if (this.racine.visible) degageBoite(this, 2.55, .97, x, z, r, frappe); }
@@ -290,8 +413,13 @@ class AutoArret {
     if (police.etat === "arrive" && police.s > this.s) { this.lat += borne(-4.15 - this.lat, -dt * 1.4, dt * 1.4); voulu = Math.max(0, Math.min(9, (this.s - cible) * .9)); }
     else if (police.s < this.s - 8) { voulu = 9; this.lat += borne(-2.85 - this.lat, -dt, dt); }
     this.v += borne(voulu - this.v, -8 * dt, 2.5 * dt); this.s -= this.v * dt; this.vs = -this.v; this.place();
-    if (this.s < -30) { this.etat = "fini"; this.m.visible = false; this.actif = false; }
+    if (this.s < 14) { this.etat = "fini"; this.m.visible = false; this.actif = false; }
   }
+}
+
+// Devant le parc Garneau, le virage à gauche du détour coupe la voie de ceux qui remontent vers le nord : y a-tu quelqu'un?
+function occupeParc(liste, moi) {
+  return (liste || []).some((a) => a !== moi && a.mode !== "detour" && a.detour == null && a.s > 448 && a.s < 506 && a.lat < .9 && a.lat > -6.6);
 }
 
 // ------------------------------------------------------------------ les BIXI des stations : on peut rentrer dedans pis les faire revoler
