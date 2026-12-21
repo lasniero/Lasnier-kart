@@ -83,8 +83,39 @@ const Son = (() => {
     const T0 = ctx.currentTime, p = (t % 3.6) / 3.6, fq = p < .6 ? 620 + 880 * adouci(p / .6) : 1500 - 880 * adouci((p - .6) / .4);
     sir.o.frequency.setTargetAtTime(fq, T0, .02); sir.o2.frequency.setTargetAtTime(fq * 1.006, T0, .02); sir.g.gain.setTargetAtTime(muet ? 0 : vol, T0, .08);
   }
+  // La sirène de police : le « yelp » rapide, plus aigu.
+  let sirP = null;
+  function sirenePolice(vol, t) {
+    if (!ctx || ctx.state !== "running") return;
+    if (!sirP) {
+      if (vol <= 0) return;
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = "square"; f.type = "lowpass"; f.frequency.value = 2600; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(maitre); o.start(); sirP = { o, g };
+    }
+    const T0 = ctx.currentTime, p = (t % .34) / .34, fq = 760 + 980 * Math.sin(p * Math.PI);
+    sirP.o.frequency.setTargetAtTime(fq, T0, .015); sirP.g.gain.setTargetAtTime(muet ? 0 : vol, T0, .06);
+  }
+  // Les sacres des piétons : la voix du téléphone (français du Québec si possible), plus grave pour un gars, plus aiguë pour une fille.
+  let voixFr = null, dernierMot = 0;
+  const NOMS_F = /am[ée]lie|aur[ée]lie|audrey|marie|chantal|julie|sylvie|virginie|celine|c[ée]line|sandy|shelley|flo|grandma|google.*f/i, NOMS_H = /thomas|nicolas|daniel|f[ée]lix|jacques|eddy|reed|rocko|grandpa|google.*m/i;
+  function choisitVoix() {
+    try { const v = speechSynthesis.getVoices().filter((x) => /^fr/i.test(x.lang)); if (!v.length) return null; const ca = v.filter((x) => /CA/i.test(x.lang)); voixFr = { toutes: ca.length ? ca.concat(v.filter((x) => !/CA/i.test(x.lang))) : v }; } catch (e) { voixFr = null; }
+    return voixFr;
+  }
+  function voix(texte, femme) {
+    if (muet || !window.speechSynthesis) return;
+    const t = performance.now(); if (t - dernierMot < 700) return; dernierMot = t;
+    try {
+      if (!voixFr) choisitVoix();
+      const u = new SpeechSynthesisUtterance(texte.replace(/!+$/, "!")); u.lang = "fr-CA"; u.rate = 1.12; u.volume = 1;
+      if (voixFr) { const l = voixFr.toutes, bon = l.find((x) => (femme ? NOMS_F : NOMS_H).test(x.name)); if (bon) { u.voice = bon; u.lang = bon.lang; } else { u.voice = l[0]; u.lang = l[0].lang; } u.pitch = bon ? (femme ? 1.15 : .9) : femme ? 1.45 : .55; }
+      else u.pitch = femme ? 1.45 : .55;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* pas de voix, pas grave */ }
+  }
+  function reveilleVoix() { try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); choisitVoix(); speechSynthesis.onvoiceschanged = choisitVoix; } } catch (e) { /* pas grave */ } }
   return {
-    demarre, moteur, joue, maj, sirene,
+    demarre, moteur, joue, maj, sirene, sirenePolice, voix, reveilleVoix,
     musique(v) { musique = v; if (v && ctx) { prochain = ctx.currentTime + .1; pas16 = 0; } },
     silence(v) { muet = v; try { localStorage.setItem("monk-muet", v ? "1" : "0"); } catch (e) { /* pas grave */ } if (ctx) maitre.gain.setTargetAtTime(v ? 0 : FORT, ctx.currentTime, .03); },
     get muet() { return muet; },

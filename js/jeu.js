@@ -5,6 +5,7 @@ const Jeu = (() => {
   const $ = (id) => document.getElementById(id), montre = (id, v) => $(id).classList.toggle("cache", !v);
   const PAS = 1 / 90, cmd = { gaz: false, frein: false, gauche: false, droite: false }, vide = { gaz: false, frein: false, gauche: false, droite: false };
   let rendu, scene, camera, soleil, ville, kart, bus, pompier, pietons, cones, bouffees, confettis;
+  let feux, trafic, travers, ruelle, police, autoArret, velos, coureurs = [], progK = Route.nouveau(), arrives = [], rang = 1, rangVu = 0, tete = { i: 0, s: 0, v: 0 };
   let etat = "titre", temps = 0, chrono = 0, compte = 0, reste = 0, dernier = 0, record = null, secousse = 0, camCap = 0, camDist = 5, legende = 0, finDepuis = 0, plan = -1, planT = 0, vitesseVue = -1, zone30 = false, poussiere = 0, pogne = 0, klaxons = 0, test = false;
   try { record = parseFloat(localStorage.getItem("monk-record")) || null; } catch (e) { /* pas grave */ }
 
@@ -24,9 +25,14 @@ const Jeu = (() => {
     bus = new Autobus(); scene.add(bus.racine);
     pompier = new Pompier(scene, ville.porte);
     pietons = new Pietons(scene, 46); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); confettis = new Confettis(scene);
+    feux = new Feux(scene, Ville.FEUX); trafic = new Trafic(scene); travers = new Travers(scene); ruelle = new CharRuelle(scene); police = new Police(scene); autoArret = new AutoArret(scene); velos = new VelosBixi(scene);
+    coureurs = [new Coureur(scene, "hipster"), new Coureur(scene, "vieux")];
+    Object.assign(kart, { L: 1.95, demi: .72, long: 1 }); Object.assign(bus, { L: BUS.L, demi: BUS.l / 2, long: BUS.L / 2 }); Object.assign(pompier, { L: 11.8, demi: 1.25, long: 6 }); Object.assign(police, { long: 2.55 });
+    const piste = $("trajet"); for (const c of coureurs) { const e = document.createElement("i"); e.className = "rival " + c.sorte; piste.appendChild(e); c.pastille = e; }
     progres(.95); taille(); remets();
   }
-  function remets() { kart.remets(S_DEPART - 4.4, 1.6); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
+  function remets() { kart.remets(S_DEPART - 4.4, 1.6); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 };
+    if (feux) { feux.remets(); trafic.remets(); travers.remets(); ruelle.remets(); police.remets(); autoArret.remets(); velos.remets(); for (const c of coureurs) c.remets(); } confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
 
   // ------------------------------------------------------------------ taille de l'écran et fluidité
   const ratios = [2, 1.7, 1.4, 1.15, 1, .85]; let cran = 0, L = 1, H = 1; const mesure = { t: 0, n: 0, avant: 0, fige: false };
@@ -84,25 +90,32 @@ const Jeu = (() => {
   // ------------------------------------------------------------------ déroulement
   function depart() {
     if (pleinPossible() && matchMedia("(pointer: coarse)").matches) pleinEcran(true);
-    Son.demarre(); Son.musique(true); remets(); etat = "compte"; compte = 3.6; reste = 4; montre("titre", false); montre("fin", false); montre("hud", true); montre("manettes", true); $("hud").classList.remove("libre"); placeBoutons(); ecrisChrono(); document.body.classList.add("course");
+    Son.demarre(); Son.reveilleVoix(); Son.musique(true); remets(); etat = "compte"; compte = 3.6; reste = 4; montre("titre", false); montre("fin", false); montre("hud", true); montre("manettes", true); $("hud").classList.remove("libre"); placeBoutons(); ecrisChrono(); document.body.classList.add("course");
   }
   function arrivee() {
     etat = "fini"; finDepuis = 0; klaxons = 0; ecrisChrono(); Son.joue("bravo"); Son.musique(false); confettis.lance(kart.x, kart.z); montre("manettes", false); doigts.clear(); litDoigts();
     const neuf = !record || chrono < record; if (neuf) { record = chrono; try { localStorage.setItem("monk-record", String(chrono)); } catch (e) { /* pas grave */ } }
-    $("f-temps").textContent = joli(chrono); $("f-record").textContent = neuf ? "Nouveau record!" : "Ton record : " + joli(record);
-    $("f-mot").textContent = chrono < 33.5 ? "T'as-tu pogné un ticket, toé?" : chrono < 38 ? "Pas pire pantoute!" : chrono < 52 ? "Tranquille, la famille." : "Même la 36 t'a clanché.";
+    rang = 1 + arrives.length; $("f-titre").textContent = rang === 1 ? "T'as gagné, mon chum!" : rang === 2 ? "Deuxième. Pas pire!" : "Troisième... ayoye.";
+    $("f-temps").textContent = (rang === 1 ? "1er" : rang + "e") + " · " + joli(chrono); $("f-record").textContent = neuf ? "Nouveau record!" : "Ton record : " + joli(record);
+    $("f-mot").textContent = rang === 3 ? "Battu par un vieux en quadriporteur pis un hipster. Esti." : rang === 2 ? (arrives[0].sorte === "vieux" ? "Le vieux t'a eu, tabarnak!" : "Le hipster t'a eu avec son bikexi!") : chrono < 76 ? "T'as-tu pogné un ticket, toé?" : chrono < 86 ? "Pas pire pantoute!" : "Tranquille, la famille.";
   }
   const joli = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ":" + (s < 10 ? "0" : "") : "") + s.toFixed(2).replace(".", ",") + (m ? "" : " s"); };
   function ecrisChrono() { const m = Math.floor(chrono / 60), s = chrono - m * 60; $("chrono").textContent = m + ":" + (s < 10 ? "0" : "") + s.toFixed(1).replace(".", ","); }
 
   // Les coins à remarquer
-  const REPERES = [[16, "Boulevard Monk", "Ville-Émard"], [76, "Notre-Dame-du-Perpétuel-Secours", "Asteure, c'est le Théâtre Paradoxe"], [150, "Caserne 33", "Tasse-toé, les pompiers sortent!"], [262, "Le Green Stop", "Watche le graffiti dans' ruelle!"], [303, "Singh Horton", "Un p'tit café avec ça?"], [424, "Monk Café", ""], [446, "Parc Garneau", "Envoye, t'achèves!"]];
+  const REPERES = [[16, "Boulevard Monk", "Ville-Émard"], [76, "Notre-Dame-du-Perpétuel-Secours", "Asteure, c'est le Théâtre Paradoxe"], [150, "Caserne 33", "Tasse-toé, les pompiers sortent!"], [262, "Le Green Stop", "Watche le graffiti dans' ruelle!"], [303, "Singh Horton", "Un p'tit café avec ça?"], [316, "Jolicoeur", "Watche le feu rouge!"], [424, "Monk Café", ""], [438, "Parc Garneau", "À gauche, pis fais le tour du parc!"], [Route.cum[3] + 4, "Rue Briand", "Le tour du parc"], [Route.cum[7] + 4, "Retour à Jacques-Hertel", "Envoye, t'achèves!"], [Route.cum[8] + 535.4 - 318, "Singh Horton", "Les beignes roses, ça pressait!"]];
   let legendeT = 0; function ditLegende(a, b) { $("l-nom").textContent = a; $("l-mot").textContent = b; $("l-mot").classList.toggle("cache", !b); montre("legende", true); legendeT = 2.6; }
 
   // Bulles des piétons
-  const bulles = [], MOTS = { peur: ["Heille!!", "Ayoye!", "Tabarnouche!", "Wô minute!", "C't'un trottoir, ça!", "Voyons donc!", "Es-tu malade, toé?", "Câline de bine!"], tasse: ["Tasse-toé d'là!", "C't'un trottoir, ça!", "Heille, l'smatte!", "Parke-toé ailleurs!"], passe: ["Enweye, champion!", "Y'est pressé, lui!", "C't'une zone 30!", "Belle machine!", "Salut mon chum!", "Ralentis donc!"], };
+  const SACRES = ["Esti de colisse!", "Tabarnak!", "Criss de malade!", "Décolisse!", "Sti de cave!", "Va chier!", "Trou d'cul!", "Fuck you!", "Mange d'la marde!", "Mon esti d'épais!", "Calvaire!", "Ciboire!", "Maudit chauffard!", "Viarge!", "Sacrament!", "Colisse de fou!", "Gros colon!", "Va donc chier!", "Tabarnak de malade!", "Criss de sans-dessein!", "Mange un char de marde!", "Ayoye, esti!", "T'es-tu malade, toé?!", "Maudit cave!"];
+  const bulles = [], MOTS = { sacre: SACRES, peur: ["Heille!!", "Ayoye!", "Tabarnouche!", "Wô minute!", "C't'un trottoir, ça!", "Voyons donc!", "Es-tu malade, toé?", "Câline de bine!"], tasse: ["Tasse-toé d'là!", "C't'un trottoir, ça!", "Heille, l'smatte!", "Parke-toé ailleurs!"], passe: ["Enweye, champion!", "Y'est pressé, lui!", "C't'une zone 30!", "Belle machine!", "Salut mon chum!", "Ralentis donc!"], };
   let numBulle = 0;
-  function parle(p, sorte) { if (sorte === "peur") Son.joue("hop"); if (etat !== "course" && etat !== "libre") return; if (bulles.length >= 3) { if (sorte !== "peur") return; bulles.shift(); } const M = MOTS[sorte]; bulles.push({ p, t: 1.7, mot: M[(Math.random() * M.length) | 0], n: numBulle++ % 4 }); }
+  function parle(p, sorte) {
+    if (sorte === "peur") Son.joue("hop"); const M = MOTS[sorte], mot = M[(Math.random() * M.length) | 0];
+    if (sorte === "sacre") Son.voix(mot, p.genre === "f" || p.femme);
+    if (etat !== "course" && etat !== "libre" && etat !== "fini") return; if (bulles.length >= 3) { if (sorte !== "peur" && sorte !== "sacre") return; bulles.shift(); }
+    bulles.push({ p, t: sorte === "sacre" ? 2.1 : 1.7, mot, n: numBulle++ % 4 });
+  }
   const vP = { v: null };
   function dessineBulles(dt) {
     const els = $("bulles").children, pris = new Set(); vP.v = vP.v || new THREE.Vector3();
@@ -111,36 +124,68 @@ const Jeu = (() => {
   }
 
   function evenement(nom, v) {
-    if (nom === "mur") { Son.joue("mur", v); secousse = Math.min(.5, v * .035); for (let i = 0; i < 4; i++) bouffees.souffle(kart.x + Math.sin(kart.cap) * .75, .3, kart.z + Math.cos(kart.cap) * .75, (Math.random() - .5) * 4, (Math.random() - .5) * 4, .22, "#ffffff"); } else if (nom === "klaxon") { if (etat !== "fini" || klaxons++ < 1) Son.joue("klaxon"); } else if (nom === "pompiers") { /* la sirène part toute seule */ } else { Son.joue(nom, v); if (nom === "nid") secousse = .12; }
+    if (nom === "mur") { Son.joue("mur", v); secousse = Math.min(.5, v * .035); for (let i = 0; i < 4; i++) bouffees.souffle(kart.x + Math.sin(kart.cap) * .75, .3, kart.z + Math.cos(kart.cap) * .75, (Math.random() - .5) * 4, (Math.random() - .5) * 4, .22, "#ffffff"); } else if (nom === "klaxon") { if (etat !== "fini" || klaxons++ < 1) Son.joue("klaxon"); } else if (nom === "pompiers") { /* la sirène part toute seule */ } else if (nom === "pieton") { Son.joue("mur", v * .45); Son.joue("hop"); secousse = .18; } else if (nom === "velo") { Son.joue("mur", v * .55); Son.joue("cone"); secousse = .15; } else if (nom === "sacre") { parle({ x: v.x, z: v.z, yy: 0, k: 1, femme: v.femme }, "sacre"); } else if (nom === "police") { Son.joue("mur", 14); secousse = .5; ditLegende("Ayoye!", "La police t'a rentré dedans!"); } else { Son.joue(nom, v); if (nom === "nid") secousse = .12; }
   }
 
   // ------------------------------------------------------------------ un pas de temps
   function pas(dt) {
     temps += dt; let c = vide;
     if (etat === "compte") { compte -= dt; const n = Math.ceil(compte); if (n !== reste && n <= 3) { reste = n; const el = $("compte"); el.textContent = n > 0 ? n : "ENVOYE!"; el.classList.remove("saute", "cache"); el.classList.toggle("go", n <= 0); void el.offsetWidth; el.classList.add("saute"); Son.joue(n > 0 ? "bip" : "go"); } if (compte <= 0) etat = "course"; } else if (compte > -1 && etat !== "titre") { compte -= dt; if (compte <= -1) montre("compte", false); }
-    if (etat === "course" || etat === "libre") c = cmd; else if (etat === "fini") { finDepuis += dt; c = { gaz: false, frein: kart.avance > .5, gauche: kart.lat > 2.4 && kart.avance > 5, droite: kart.lat < .6 && kart.avance > 5 }; if (c.frein && kart.avance < 9 && finDepuis < 1.2) c.frein = false; if (finDepuis > 2.2 && Math.abs(kart.avance) < .4 && kart.vy === 0 && Math.sin(finDepuis * 5) > .97) kart.vy = 2.3; // y saute de joie
+    if (etat === "course" || etat === "libre") c = cmd; else if (etat === "fini") { finDepuis += dt; c = { gaz: false, frein: kart.avance > .5, gauche: false, droite: false }; if (c.frein && kart.avance < 9 && finDepuis < 1.2) c.frein = false; if (finDepuis > 2.2 && Math.abs(kart.avance) < .4 && kart.vy === 0 && Math.sin(finDepuis * 5) > .97) kart.vy = 2.3; // y saute de joie
       if (finDepuis > 1.5 && $("fin").classList.contains("cache")) { montre("fin", true); montre("hud", false); } }
     if (etat === "course") chrono += dt;
     if (etat !== "titre") {
       kart.avanceTemps(dt, c, evenement);
       const gx = kart.x, gz = kart.z;
-      for (const vh of [bus, pompier]) for (const d of [.42, -.42]) vh.degage(kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz; if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement(vh === bus ? "klaxon" : "corne"); } } });
+      const roulants = [bus, pompier, police, travers.bus.actif ? travers.bus : null].filter(Boolean), boites = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo);
+      for (const o of boites) for (const d of [.42, -.42]) degageBoite(o, o.L / 2, o.demi, kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz; if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; const fr = vn < -1.5 ? .8 : .985; kart.vx *= fr; kart.vz *= fr; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement("klaxon"); } } });
+      for (const c of coureurs) { const dx = kart.x - c.x, dz = kart.z - c.z, dd = Math.hypot(dx, dz), r = .85 + c.rayon; if (dd < r && dd > 1e-3) { const nx = dx / dd, nz = dz / dd, cvx = Math.sin(c.cap) * c.v, cvz = Math.cos(c.cap) * c.v, vn = (kart.vx - cvx) * nx + (kart.vz - cvz) * nz; kart.x += nx * (r - dd) * .7; kart.z += nz * (r - dd) * .7; if (vn < 0) { kart.vx -= nx * vn * .9; kart.vz -= nz * vn * .9; c.v = Math.max(0, c.v + vn * .35); if (vn < -4.5) { c.frappe(-vn); evenement("mur", -vn * .6); } } } }
+      if (police.racine.visible && police.v > 3) for (const c of coureurs) degageBoite(police, 2.55, .97, c.x, c.z, c.rayon, () => { if (c.vrille <= 0) { c.frappe(police.v + c.v); evenement("mur", 9); } });
+      for (const vh of roulants) for (const d of [.42, -.42]) vh.degage(kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz;
+        // le camion de pompier nous rentre dedans : on revole en arrière en virant de bord, y klaxonne
+        if (vh === pompier && vn < -1 && kart.temps - (kart.coupP ?? -9) > .7) { kart.coupP = kart.coup = kart.temps; const k = Math.max(5, -vn * .75); kart.vx = bx + nx * k; kart.vz = bz + nz * k; kart.cap += (Math.random() < .5 ? -1 : 1) * .6; kart.vpompe -= 1.6; evenement("mur", Math.max(8, -vn)); evenement("corne"); pompier.cogne(); return; }
+        if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement(vh === police ? (-vn > 9 ? "police" : "klaxon") : vh === pompier ? "corne" : "klaxon"); if (vh === police && -vn > 9) { kart.cap += (Math.random() < .5 ? -1 : 1) * 1.1; kart.vx *= .4; kart.vz *= .4; } } } });
       kart.garde(gx, gz);
     }
-    bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement); pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
+    bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement);
+    pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s, feux, etat === "titre" ? null : evenement);
+    circulation(dt); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
     // poussière : gazon, dérapage, grosse accélération
     const v = Math.abs(kart.avance), g = Math.abs(kart.glisse); poussiere -= dt;
     if (poussiere <= 0 && v > 3 && (kart.surface === "gazon" || g > 2.6 || (cmd.gaz && v < 6 && etat === "course"))) { poussiere = .045; const f = kart.cap, s = Math.random() < .5 ? -1 : 1, x = kart.x - Math.sin(f) * .62 - Math.cos(f) * .55 * s, z = kart.z - Math.cos(f) * .62 + Math.sin(f) * .55 * s; bouffees.souffle(x, kart.y + .1, z, kart.vx * .25, kart.vz * .25, kart.surface === "gazon" ? .22 : .17, kart.surface === "gazon" ? "#c8e89a" : "#f3f0f7"); }
     bouffees.maj(dt); secousse = Math.max(0, secousse - dt * 1.3);
     if (etat === "course") {
-      while (legende < REPERES.length && kart.s > REPERES[legende][0]) { const r = REPERES[legende++]; ditLegende(r[1], r[2]); if (legende === 2) Son.joue("cloche"); }
+      while (legende < REPERES.length && progK.d > REPERES[legende][0]) { const r = REPERES[legende++]; ditLegende(r[1], r[2]); if (legende === 2) Son.joue("cloche"); }
       if (!zone30 && kart.kmh > 45 && kart.s > 44 && kart.s < 72) { zone30 = true; ditLegende("C't'une zone 30, champion", "Tu clanches à " + Math.round(kart.kmh) + " km/h"); }
-      if (kart.s >= S_ARRIVEE) arrivee();
+      if (progK.fini) arrivee();
     }
     // pogné dans un mur : on lui dit quoi faire
     pogne = cmd.gaz && (etat === "course" || etat === "libre") && v < .8 ? pogne + dt : Math.max(0, pogne - dt * 3); if (pogne > 1.5) { pogne = -4; ditLegende("T'es pogné?", "Pèse sur Frein pour reculer"); }
     if (legendeT > 0) { legendeT -= dt; if (legendeT <= 0) montre("legende", false); }
     cameraSuit(dt);
+  }
+
+  // ------------------------------------------------------------------ la course pis la circulation
+  function circulation(dt) {
+    const enCourse = etat === "course" || etat === "fini" || etat === "libre";
+    // où est rendu chacun, pis qui est premier
+    Route.suit(progK, kart.s, kart.lat);
+    const capM = Trajet.point(kart.s).cap; kart.vs = kart.vx * Math.sin(capM) + kart.vz * Math.cos(capM);
+    bus.vx = Math.sin(bus.cap) * bus.v; bus.vz = Math.cos(bus.cap) * bus.v; bus.vs = bus.v * bus.sens; pompier.vx = Math.sin(pompier.cap) * pompier.v; pompier.vz = Math.cos(pompier.cap) * pompier.v; pompier.vs = -pompier.v;
+    let lead = { d: progK.d, s: kart.s, v: Math.abs(kart.avance) };
+    for (const c of coureurs) { c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = c.v * Route.point(c.d).ds; c.L = 1.7; c.demi = c.rayon; c.long = .85; if (c.d > lead.d) lead = { d: c.d, s: c.s, v: c.v }; }
+    tete = { i: Route.point(lead.d).i, s: lead.s, v: lead.v };
+    feux.maj(dt, tete);
+    const monk = [kart, ...coureurs, bus, ...pompier.morceaux(), police, autoArret, ruelle].filter((o) => (o === police ? police.racine.visible : (o.actif ?? true))), tous = monk.concat(trafic.tous(), travers.liste());
+    trafic.maj(dt, { kart, vehicules: tous, feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
+    travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps });
+    ruelle.maj(dt, tete, tous);
+    police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21);
+    const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous, arrive: (c) => { if (etat === "course") arrives.push(c); } };
+    for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
+    if (etat !== "titre") { velos.maj(dt, kart, evenement); trafic.frappeVelos(kart, evenement); travers.frappeVelos(kart, evenement); }
+    // le rang
+    if (etat === "course") { rang = 1 + arrives.length + coureurs.filter((c) => !c.fini && c.d > progK.d).length; if (rang !== rangVu) { rangVu = rang; $("place").textContent = rang === 1 ? "1er" : rang + "e"; $("place").classList.toggle("premier", rang === 1); } }
   }
 
   // ------------------------------------------------------------------ caméra
@@ -174,10 +219,11 @@ const Jeu = (() => {
 
   function dessine(dt) {
     kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); rendu.render(scene, camera);
-    Son.sirene(pompier.volume(kart.x, kart.z), temps);
+    Son.sirene(pompier.volume(kart.x, kart.z), temps); Son.sirenePolice(police.volume(kart.x, kart.z), temps);
     if (etat === "course") ecrisChrono();
     const v = Math.round(kart.kmh); if (v !== vitesseVue) { vitesseVue = v; $("vitesse").textContent = v; }
-    $("curseur").style.left = borne(((kart.s - S_DEPART) / (S_ARRIVEE - S_DEPART)) * 100, 0, 100).toFixed(2) + "%";
+    $("curseur").style.left = borne((progK.d / Route.total) * 100, 0, 100).toFixed(2) + "%";
+    for (const c of coureurs) c.pastille.style.left = borne((c.d / Route.total) * 100, 0, 100).toFixed(2) + "%";
     Son.moteur(borne(Math.abs(kart.avance) / REGL.vmax, 0, 1), cmd.gaz && etat !== "titre", Math.abs(kart.glisse) / 8, etat !== "titre"); Son.maj();
   }
   function boucle(t) {
@@ -188,6 +234,6 @@ const Jeu = (() => {
   function erreur(m) { $("ch-mot").textContent = m; $("chargement").classList.add("panne"); montre("chargement", true); }
   function lance(progres) { brancheBoutons(); construit(progres); if (record) $("t-record").textContent = "Ton record : " + joli(record); montre("chargement", false); montre("titre", true); if (!test) requestAnimationFrame(boucle); }
   // Prise pour les essais automatiques
-  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get pompier() { return pompier; }, get pietons() { return pietons; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
+  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, get pietons() { return pietons; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
   return { lance, erreur, essai };
 })();

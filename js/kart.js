@@ -135,7 +135,7 @@ class Kart {
     const taux = REGL.virage * adouci(t) * (1 - .42 * rapide) * (av < 0 ? -1 : 1);
     this.cap -= this.braquage * taux * dt;
     // coup de pouce : quand on lâche les boutons, le kart se r'place tranquillement dans le sens de la rue
-    if (!voulu && av > 4 && this.surface === "rue") { let d = Trajet.point(this.s + 6).cap - this.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 2.2) d = Math.atan2(Math.sin(d + Math.PI), Math.cos(d + Math.PI)); if (Math.abs(d) < .55) this.cap += d * (1 - Math.exp(-dt * 1.3)); }
+    if (!voulu && av > 4 && this.surface === "rue" && Math.abs(this.lat) < 8) { let d = Trajet.point(this.s + 6).cap - this.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 2.2) d = Math.atan2(Math.sin(d + Math.PI), Math.cos(d + Math.PI)); if (Math.abs(d) < .55) this.cap += d * (1 - Math.exp(-dt * 1.3)); }
     // l'inertie : on garde un peu de la vieille direction, donc ça glisse quand on braque fort
     const adh = REGL.adherence * (1 - .45 * Math.abs(this.braquage) * rapide) * (mou < 1 ? .8 : 1);
     lt *= Math.exp(-adh * dt); av -= Math.abs(this.braquage) * rapide * 2.2 * dt;
@@ -155,7 +155,7 @@ class Kart {
     }
     this.garde(x0, z0);
     const q = Trajet.projette(this.x, this.z); this.s = q.s; this.lat = q.lat;
-    const lim = q.lat < 0 && q.s > 466 && q.s < 541 ? 62 : 27; if (Math.abs(q.lat) > lim) { const p = Trajet.point(q.s, Math.sign(q.lat) * lim); this.x = p.x; this.z = p.z; this.vx *= .5; this.vz *= .5; }
+    const lim = q.lat < 0 && q.s > 450 && q.s < 558 ? 90 : 27; if (Math.abs(q.lat) > lim) { const p = Trajet.point(q.s, Math.sign(q.lat) * lim); this.x = p.x; this.z = p.z; this.vx *= .5; this.vz *= .5; }
     const sol = Ville.sousRoues(q.s, q.lat); if (sol.type !== this.surface) { if (Math.abs(av) > 3 && sol.h !== this._h) { this.vpompe += .9; evenement("bordure", Math.abs(av)); } this.surface = sol.type; } this._h = sol.h;
     // hauteur et petits sauts
     this.vy -= 22 * dt; this.y += this.vy * dt; if (this.y < sol.h) { if (this.vy < -2.5) this.vpompe += this.vy * .3; this.y = sol.h; this.vy = 0; } else if (this.vy <= 0 && this.y - sol.h < .05) { this.y = sol.h; this.vy = 0; }

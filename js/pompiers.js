@@ -120,16 +120,16 @@ class Pompier {
     this.remets();
   }
   get allume() { return this.etat === "porte" || this.etat === "roule"; }
-  remets() { this.etat = "dodo"; this.t = 0; this.d = 0; this.v = 0; this.klaxon = 0; this.angle = 0; this.racine.visible = true; if (this.porte.mesh) this.porte.mesh.scale.y = 1; this.place(); }
+  remets() { this.etat = "dodo"; this.t = 0; this.d = 0; this.v = 0; this.klaxon = 0; this.angle = 0; this.decal = 0; this.pente = 0; this.pause = 0; this.bloc = false; this.racine.visible = true; if (this.porte.mesh) this.porte.mesh.scale.y = 1; this.place(); }
   // Le trajet de l'essieu arrière : tout droit hors de la caserne, virage à droite, pis vers le nord dans sa voie.
   chemin(d) {
     const sd = this.porte.s, { sortie, rayon } = POMPIER, q = (Math.PI / 2) * rayon, l0 = -2.85 - rayon;
     if (d <= sortie) return { s: sd, l: l0 - sortie + d, ds: 0, dl: 1 };
-    if (d <= sortie + q) { const f = (d - sortie) / rayon; return { s: sd - rayon + rayon * Math.cos(f), l: l0 + rayon * Math.sin(f), ds: -Math.sin(f), dl: Math.cos(f) }; }
-    return { s: sd - rayon - (d - sortie - q), l: -2.85, ds: -1, dl: 0 };
+    if (d <= sortie + q) { const f = (d - sortie) / rayon; return { s: sd - rayon + rayon * Math.cos(f), l: l0 + rayon * Math.sin(f) + this.decal * borne((d - sortie - q * .5) / (q * .5), 0, 1), ds: -Math.sin(f), dl: Math.cos(f) }; }
+    return { s: sd - rayon - (d - sortie - q), l: -2.85 + this.decal, ds: -1, dl: 0 };
   }
   place() {
-    const c = this.chemin(this.d), a = Trajet.point(c.s, c.l), b = Trajet.point(c.s + c.ds * .5, c.l + c.dl * .5);
+    const c = this.chemin(this.d), a = Trajet.point(c.s, c.l), b = Trajet.point(c.s + c.ds * .5, c.l + c.dl * .5 + this.pente * .5);
     this.cap = Math.atan2(b.x - a.x, b.z - a.z);
     this.x = a.x + Math.sin(this.cap) * POMPIER.essieu; this.z = a.z + Math.cos(this.cap) * POMPIER.essieu;
     const q = Trajet.projette(this.x, this.z); this.s = q.s; this.lat = q.lat;
@@ -144,17 +144,37 @@ class Pompier {
     const { sortie, rayon } = POMPIER, fin = sortie + (Math.PI / 2) * rayon, manoeuvre = this.d < fin + 3;
     let voulu = manoeuvre ? 5 : 11.5, bloque = false;
     const fx = Math.sin(this.cap), fz = Math.cos(this.cap), dk = (kart.x - this.x) * fx + (kart.z - this.z) * fz, lk = Math.abs((kart.x - this.x) * fz - (kart.z - this.z) * fx);
-    if (this.d < 8) { // pas encore dans' rue : on attend que la voie soit libre
+    // Le bloc : l'autobus est tassé à droite juste avant la caserne; le camion sort le nez en travers de la rue jusqu'à toucher l'autobus.
+    // Pas de place entre les deux : on ralentit, ou ben on passe par le trottoir. Si on essaye quand même, le camion nous rentre dedans.
+    const bloc = bus && bus.sens > 0 && !bus.vuP && bus.s > sd - 90 && kart.s < sd + 1 && this.pause < 3.4;
+    const enPlace = bloc && bus.s > sd + BLOC_BUS.ds - .7 && bus.v < .3 && bus.decal < BLOC_BUS.decal + .12, dA = sortie - .3, dP = sortie + .64 * rayon;
+    this.bloc = bloc && this.d > dA - 1;
+    if (this.d < 8 && !bloc) { // pas encore dans' rue : on attend que la voie soit libre
       if (kart.s > sd - 32 && kart.s < sd + 6 && kart.lat > -12 && kart.lat < 6.5) { voulu = 0; bloque = kart.s > sd - 14; }
-      if (bus && Math.abs(bus.s - sd) < 26) voulu = 0;
+      if (bus && Math.abs(bus.s - sd) < 6 && bus.v > .5) voulu = 0;
     }
-    if (dk > 0 && dk < 7 + this.v * 1.3 && lk < 2.3) { voulu = Math.min(voulu, Math.max(0, (dk - 7) * 1.2)); bloque = true; }
+    if (dk > 0 && dk < 7 + this.v * 1.3 && lk < 2.3) { if (!bloc || this.d > dP + .3) voulu = Math.min(voulu, Math.max(0, (dk - 7) * 1.2)); bloque = true; }
     if (bus && !manoeuvre && bus.sens < 0) { const e = this.s - bus.s; if (e > 0 && e < 18) voulu = Math.min(voulu, bus.v); }
+    // L'autobus est arrêté à côté : le camion se tasse sur la ligne pis attend un peu. On passe pas entre les deux.
+    if (bloc) {
+      if (!enPlace) voulu = Math.max(0, Math.min(5, (dA - this.d) * 1.6)); // le nez dans' rue, on attend que l'autobus soit tassé
+      else voulu = Math.max(0, Math.min(2.2, (dP - this.d) * 2.2)); // pis on avance jusqu'à l'autobus, kart ou pas kart
+      if (enPlace && this.d > dP - .08 && this.v < .3) this.pause += dt;
+      if (Math.abs(kart.s - (sd - 12)) < 22) bloque = true;
+    }
     if (bloque && this.klaxon <= 0) { this.klaxon = 2.4; evenement("corne"); }
     this.v += borne(voulu - this.v, -7 * dt, (manoeuvre ? 3 : 2.4) * dt); if (this.v < .02) this.v = 0;
     this.d += this.v * dt; this.angle += (this.v * dt) / .55; this.place();
     if (this.porte.mesh && this.d > sortie + 4) this.porte.mesh.scale.y = Math.min(1, this.porte.mesh.scale.y + dt * .45); // y referment la porte
     if (this.s < -12 || this.s < kart.s - 120) { this.etat = "fini"; this.racine.visible = false; }
+  }
+  // Le kart vient de se faire frapper : le camion donne un p'tit coup en avant (pas plus loin que l'autobus).
+  cogne() { if (this.bloc) this.d = Math.min(this.d + .12, POMPIER.sortie + .66 * POMPIER.rayon); this.klaxon = 0; }
+  // Le camion vu par les autres (coureurs, chars) : quatre morceaux sur sa longueur, parce qu'en travers de la rue un seul cercle suffit pas.
+  morceaux() {
+    if (!this.racine.visible || this.etat === "dodo" || this.etat === "fini") return [];
+    const s = Math.sin(this.cap), c = Math.cos(this.cap);
+    return [4.5, 1.5, -1.5, -4.4].map((f) => { const x = this.x + s * (f + .1), z = this.z + c * (f + .1), q = Trajet.projette(x, z); return { x, z, s: q.s, lat: q.lat, L: 3, demi: 1.3, long: 1.6, vx: this.vx || 0, vz: this.vz || 0, vs: this.vs || 0, actif: true, camion: this }; });
   }
   // Volume de la sirène, selon la distance.
   volume(x, z) { return this.allume ? .17 * Math.max(0, 1 - Math.hypot(this.x - x, this.z - z) / 190) ** 1.5 : 0; }

@@ -2,8 +2,10 @@
 // L'autobus électrique de la 36 Monk : bleu, blanc, jaune, avec son panneau lime « 100 % électrique ».
 
 const BUS = { L: 10, l: 2.56, bas: .34, flanc: 2.3, haut: 2.794 }; // longueur, largeur, dessous, hauteur du flanc plat, hauteur totale le long de la paroi
+// Où l'autobus attend le camion de pompier : 10 m avant la porte de la caserne, tassé à droite (centre à 4,88 m de la ligne).
+const BLOC_BUS = { ds: -10, decal: 2.85 - 4.88 };
 
-function dessineBus() {
+function dessineBus(num = "36", nom = "MONK") {
   const [c, g] = toile(1024, 1024), bleu = "#2aa2ea", bleuF = "#1769c4", blanc = "#ffffff", noir = "#23263a", lime = "#d8e81e", navy = "#14305e", ambre = "#ffb21a";
   g.fillStyle = blanc; g.fillRect(0, 0, 1024, 1024);
   const vitre = (x, y, w, h, r = 8) => {
@@ -36,7 +38,7 @@ function dessineBus() {
       for (const [a, b] of [[2.86, 3.28], [3.28, 3.7], [7.72, 8.4], [8.4, 9.08]]) { R(a, b, 0, 2.14, noir); vitre(...boite(a + .06, b - .06, .62, 2.04), 5); vitre(...boite(a + .06, b - .06, .12, .56), 5); }
       for (const [a, b] of [[2.84, 3.72], [7.7, 9.1]]) R(a, b, 0, .075, "#ffd21f");
       vitre(...boite(9.24, 9.72, 1.0, 2.0), 10);
-      del("36 MONK", ...boite(6.66, 7.64, 1.68, 2.06)); vitre(...boite(6.68, 7.62, 1.1, 1.64));
+      del(num + " " + nom, ...boite(6.66, 7.64, 1.68, 2.06)); vitre(...boite(6.68, 7.62, 1.1, 1.64));
       const [a, b, w, h] = boite(7.46, 7.66, .56, .86); g.fillStyle = "#1769c4"; g.fillRect(a, b, w, h); g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.beginPath(); g.arc(a + w * .5, b + h * .64, w * .25, -.6, 3.4); g.moveTo(a + w * .42, b + h * .2); g.lineTo(a + w * .46, b + h * .52); g.lineTo(a + w * .74, b + h * .55); g.lineTo(a + w * .84, b + h * .8); g.stroke();
     } else { g.fillStyle = noir; rond(g, ...boite(8.42, 9.6, .92, 2.08), 12); g.fill(); vitre(...boite(8.5, 9.52, .99, 2.01), 10); chauffeur(X(8.98), Y(1.02), 30); }
     { // le panneau lime
@@ -44,7 +46,7 @@ function dessineBus() {
       g.strokeStyle = navy; g.lineWidth = 4; rond(g, a + 12, b + h * .24, 40, h * .52, 6); g.stroke(); g.fillStyle = navy; g.fillRect(a + 53, b + h * .4, 5, h * .2); for (let i = 0; i < 4; i++) g.fillRect(a + 18 + i * 8, b + h * .34, 5, h * .32);
       texteAjuste(g, "Ce bus est", a + w * .42, b + h * .26, w * .5, 14, { col: navy }); texteAjuste(g, "100 % électrique", a + w * .62, b + h * .64, w * .66, 30, { col: navy });
     }
-    texteAjuste(g, "ÉLECTRIQUE", X(7.35), Y(2.4), 150, 34, { col: blanc }); texteAjuste(g, "36", X(9.2), Y(2.4), 70, 48, { col: blanc, trait: bleuF, ep: 6 }); texteAjuste(g, "36 MONK", X(4.15), Y(2.42), 140, 34, { col: bleuF });
+    texteAjuste(g, "ÉLECTRIQUE", X(7.35), Y(2.4), 150, 34, { col: blanc }); texteAjuste(g, num, X(9.2), Y(2.4), 70, 48, { col: blanc, trait: bleuF, ep: 6 }); texteAjuste(g, num + " " + nom, X(4.15), Y(2.42), 140, 34, { col: bleuF });
     for (const m of [2.05, 6.98]) { g.fillStyle = noir; g.beginPath(); g.arc(X(m), Y(.12), .64 * pm, 0, TAU); g.fill(); }
     for (const m of [.2, 3.6, 6.6, 9.8]) R(m - .07, m + .07, 2.62, 2.7, "#ff9a2e");
     g.restore();
@@ -59,14 +61,14 @@ function dessineBus() {
     g.fillStyle = bleu; g.fillRect(ox, oy, W, H); g.fillStyle = blanc; g.beginPath(); g.moveTo(ox + 44, Y(1.1)); g.lineTo(ox + W - 44, Y(1.1)); g.lineTo(ox + W - 82, Y(.28)); g.lineTo(ox + 82, Y(.28)); g.fill();
     g.fillStyle = noir; rond(g, ox + 12, Y(2.62), W - 24, Y(.98) - Y(2.62), 30); g.fill(); vitre(ox + 20, Y(2.06), W - 40, Y(1.05) - Y(2.06), 22); chauffeur(ox + 212, Y(1.06), 31);
     g.fillStyle = "#2c3048"; g.beginPath(); g.ellipse(ox + 212, Y(1.1), 30, 12, 0, Math.PI, 0); g.fill(); g.strokeStyle = noir; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(ox + 60, Y(1.02)); g.lineTo(ox + 138, Y(1.2)); g.moveTo(ox + 240, Y(1.02)); g.lineTo(ox + 164, Y(1.2)); g.stroke();
-    del("36 MONK", ox + 30, Y(2.56), W - 60, Y(2.12) - Y(2.56));
-    texteAjuste(g, "36", ox + W / 2, Y(.68), 130, 66, { col: "#1c6fc8" });
+    del(num + " " + nom, ox + 30, Y(2.56), W - 60, Y(2.12) - Y(2.56));
+    texteAjuste(g, num, ox + W / 2, Y(.68), 130, 66, { col: "#1c6fc8" });
     for (const s of [-1, 1]) { const x = ox + W / 2 + s * 116; g.fillStyle = noir; g.beginPath(); g.arc(x, Y(.64), 22, 0, TAU); g.fill(); g.fillStyle = "#fffbe0"; g.beginPath(); g.arc(x, Y(.64), 15, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x - 4, Y(.68), 6, 0, TAU); g.fill(); g.fillStyle = "#ff9a2e"; g.beginPath(); g.arc(x + s * 6, Y(.93), 9, 0, TAU); g.fill(); }
     g.restore(); }
   // face arrière
   { const ox = 310, oy = 584, W = 300, H = 290, Y = (h) => oy + H - (h / BUS.haut) * H, X = (m) => ox + (m / BUS.l) * W; g.save(); g.beginPath(); g.rect(ox, oy, W, H); g.clip();
     g.fillStyle = blanc; g.fillRect(ox, oy, W, H); chevrons(X, Y, .1);
-    g.fillStyle = noir; rond(g, ox + 38, Y(2.5), W - 76, Y(1.52) - Y(2.5), 18); g.fill(); vitre(ox + 46, Y(2.04), W - 92, Y(1.6) - Y(2.04), 12); del("36", ox + 100, Y(2.46), 100, Y(2.1) - Y(2.46));
+    g.fillStyle = noir; rond(g, ox + 38, Y(2.5), W - 76, Y(1.52) - Y(2.5), 18); g.fill(); vitre(ox + 46, Y(2.04), W - 92, Y(1.6) - Y(2.04), 12); del(num, ox + 100, Y(2.46), 100, Y(2.1) - Y(2.46));
     g.fillStyle = "#3b4058"; rond(g, ox + 62, Y(.86), W - 124, Y(.36) - Y(.86), 8); g.fill(); g.strokeStyle = "#5a607c"; g.lineWidth = 4; for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(ox + 72, Y(.86) + i * 10); g.lineTo(ox + W - 72, Y(.86) + i * 10); g.stroke(); }
     g.fillStyle = lime; rond(g, ox + 42, Y(1.44), W - 84, Y(.96) - Y(1.44), 8); g.fill(); texteAjuste(g, "100 % électrique", ox + W / 2, Y(1.28), W - 104, 30, { col: navy }); texteAjuste(g, "Colle-moé pas au derrière", ox + W / 2, Y(1.06), W - 104, 18, { col: navy });
     for (const s of [-1, 1]) { const x = ox + W / 2 + s * 122; for (const [h, q] of [[.98, "#ff9a2e"], [.74, "#f0282d"], [.5, "#f0282d"]]) { g.fillStyle = noir; g.beginPath(); g.arc(x, Y(h), 13, 0, TAU); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(x, Y(h), 9.5, 0, TAU); g.fill(); } }
@@ -75,7 +77,7 @@ function dessineBus() {
 }
 
 class Autobus {
-  constructor() {
+  constructor(num, nom) {
     const { L, l, bas, flanc, haut } = BUS, d = l / 2, T = new Forge(), u = new Forge(), bl = teinte("#2aa2ea"), N = teinte("#23263a"), gris = teinte("#aeb6c6");
     const V = (px) => 1 - px / 1024, dv = flanc / haut, av = (x, h) => L / 2 - .42 * Math.pow(Math.abs(x) / d, 2.3) - (h > 1 ? (h - 1) * .12 : 0) - (h > flanc ? (h - flanc) * .75 : 0);
     const xi = d - .26, yh = bas + haut - .07;
@@ -104,20 +106,37 @@ class Autobus {
     for (let i = 0; i < 6; i++) { const a = -1 + i / 3, b = -1 + (i + 1) / 3, za = av(a * d, 0) + .16, zb = av(b * d, 0) + .16, x0 = a * (d + .04), x1 = b * (d + .04), y0 = .34, y1 = .72; u.quad([x0, y0, za], [x1, y0, zb], [x1, y1, zb], [x0, y1, za], N); u.quad([x0, y1, za], [x1, y1, zb], [x1, y1, zb - .22], [x0, y1, za - .22], teinte("#4a4f6c")); }
     u.bombe(0, .55, -L / 2 - .06, l + .06, .36, .22, .1, N);
     for (const s of [-1, 1]) { u.tige([s * (d - .08), 2.62, L / 2 - .55], [s * (d + .2), 2.66, L / 2 - .1], .03, 5, N); u.bombe(s * (d + .2), 2.3, L / 2 - .1, .22, .62, .14, .06, N); u.bombe(s * (d + .2), 2.26, L / 2 - .02, .17, .09, .02, .01, teinte("#ffd21f")); }
-    const mt = new THREE.MeshLambertMaterial({ map: dessineBus(), vertexColors: true }), mu = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const mt = new THREE.MeshLambertMaterial({ map: dessineBus(num, nom), vertexColors: true }), mu = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.racine = new THREE.Group(); this.racine.rotation.order = "YXZ"; this.caisse = new THREE.Group(); this.racine.add(this.caisse);
     for (const m of [new THREE.Mesh(T.geometrie(), mt), new THREE.Mesh(u.geometrie(), mu)]) { m.castShadow = true; this.caisse.add(m); }
     const o = new Forge(); o.bombe(0, bas + 1.4, -.03, l, 2.8, L - .12, .34, N); this.caisse.add(new THREE.Mesh(o.contour(.055), new THREE.MeshBasicMaterial({ color: 0x1d1f38, side: THREE.BackSide })));
     this.roues = []; for (const z of [-L / 2 + 2.05, -L / 2 + 6.98]) for (const s of [-1, 1]) { const w = new Forge(); w.roue(0, 0, 0, .5, .3, N, teinte("#cfd6e3"), 16); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; w.boule(s * .12, Math.cos(a) * .2, Math.sin(a) * .2, .03, .04, .04, gris, undefined, 5, 4); } const m = new THREE.Mesh(w.geometrie(), mu); m.castShadow = true; m.position.set(s * (d - .1), .5, z); this.racine.add(m); this.roues.push(m); }
     this.remets();
   }
-  remets() { this.s = 92; this.sens = 1; this.v = 0; this.arret = 0; this.fait = false; this.klaxon = 0; this.angle = 0; this.roulis = 0; this.attente = 0; this.vu = false; this.place(); }
-  get lat() { return this.sens * 2.85; }
-  place() { const p = Trajet.point(this.s, this.lat), q = Trajet.point(this.s + this.sens * 2, this.lat); this.x = p.x; this.z = p.z; this.cap = Math.atan2(q.x - p.x, q.z - p.z); }
+  remets() { this.s = 92; this.sens = 1; this.v = 0; this.arret = 0; this.fait = false; this.klaxon = 0; this.angle = 0; this.roulis = 0; this.attente = 0; this.vu = false; this.decal = 0; this.decalVoulu = 0; this.pente = 0; this.vuP = false; this.attenteP = 0; this.place(); }
+  get lat() { return this.sens * (2.85 - this.decal); }
+  place() { const p = Trajet.point(this.s, this.lat), q = Trajet.point(this.s + this.sens * 2, this.lat - this.sens * this.pente * 2); this.x = p.x; this.z = p.z; this.cap = Math.atan2(q.x - p.x, q.z - p.z); }
   // evenement(nom) : "klaxon", "portes"
   maj(dt, kart, roule, evenement, pompier) {
     const ds = (kart.s - this.s) * this.sens, voie = Math.abs(kart.lat - this.lat);
     let voulu = roule ? 8.4 : 0;
+    // Rendez-vous avec le camion de pompier : l'autobus arrive juste avant la caserne, se tasse à droite contre le trottoir
+    // (comme la loi le demande quand un véhicule d'urgence sort), pis y attend. Le camion sort le nez jusqu'à toucher l'autobus.
+    if (pompier && this.sens > 0 && !this.vuP) {
+      const sAtt = pompier.porte.s + BLOC_BUS.ds, fin = POMPIER.sortie + (Math.PI / 2) * POMPIER.rayon;
+      if (this.s < sAtt - .35) {
+        const T = Math.max(.6, (sAtt - 40 - kart.s) / Math.max(6, Math.abs(kart.avance))); // arrivé quand le kart est à une quarantaine de mètres
+        voulu = roule ? borne((sAtt - this.s) / T, 0, 14.5) : 0;
+        if (sAtt - this.s < 14) voulu = Math.min(voulu, Math.max(.6, (sAtt - this.s) * .9));
+        if (sAtt - this.s < 32) this.decalVoulu = BLOC_BUS.decal;
+      } else {
+        voulu = 0; this.decalVoulu = BLOC_BUS.decal; this.attenteP += dt;
+        if (pompier.etat === "fini" || (pompier.etat === "roule" && pompier.d > fin + 15) || kart.s > this.s + 9 || this.attenteP > 14) { this.vuP = true; this.decalVoulu = 0; }
+      }
+    }
+    const dAvant = this.decal, rL = .25 + this.v * .13;
+    this.decal += borne(this.decalVoulu - this.decal, -dt * rL, dt * rL);
+    this.pente = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -.3, .3) : this.pente * Math.max(0, 1 - dt * 3);
     if (this.sens > 0 && !this.fait && this.s > 292) { voulu = Math.min(voulu, Math.max(0, (309 - this.s) * .8)); if (this.s > 308) { this.arret += dt; if (this.arret > 4.5) this.fait = true; } }
     if (this.sens > 0 && this.s > 548) voulu = Math.min(voulu, Math.max(0, (566 - this.s) * .7)); // terminus avant la rue barrée
     if (this.sens < 0 && this.s < 20) voulu = Math.min(voulu, Math.max(0, (this.s - 6) * .7));

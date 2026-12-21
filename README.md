@@ -1,0 +1,59 @@
+# Lasnier Kart · Boulevard Monk
+
+Course de kart en 3D (Three.js) sur le vrai boulevard Monk, à Ville-Émard : départ coin Jacques-Hertel, descente jusqu'au parc Garneau, un tour du parc, pis retour à Jacques-Hertel. Environ 1,2 km, contre un vieux en quadriporteur pis un hipster en bikexi.
+
+## Jouer
+
+- **Sur iPhone** : ouvre `index.html` dans Safari (une fois le projet hébergé, voir plus bas). Couché ou debout, les deux marchent.
+- **Boutons** : ◀ ▶ en bas à gauche, **Gaz** et **Frein** en bas à droite. Tu peux glisser le pouce d'une flèche à l'autre sans lever. Le frein, tenu une fois arrêté, te fait reculer.
+- Pas de clavier, c'est voulu.
+- ↻ en haut à droite recommence la course, 🔈 coupe le son (le bouton « silence » de l'iPhone coupe le son aussi).
+
+## Ce qui se passe sur la rue
+
+- Des chars pis des vélos circulent dans les deux sens; au coin de Jolicoeur, le feu passe au rouge, pis les chars, les vélos, les piétons pis l'autobus 37 traversent.
+- Au départ, un char sort de la première ruelle à gauche.
+- Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
+- Après Jolicoeur, la police (15-3) arrive en sens inverse avec la sirène, dépasse dans ta voie; au retour, elle est stationnée devant le Singh Horton pis les deux polices mangent des beignes roses.
+- Les piétons qui se font frapper revolent en sacrant; les BIXI de la station se font revoler aussi.
+
+## Plein écran
+
+- **iPhone** : Safari laisse pas une page web cacher ses barres. Pour un vrai plein écran : héberge le dossier (voir plus bas), ouvre l'adresse dans Safari, **Partager → Sur l'écran d'accueil**. Le jeu s'ouvre ensuite comme une app, sans barres, couché.
+- **iPad, Android, ordi** : le bouton aux quatre coins, en haut à droite, met le jeu en plein écran.
+- Le jeu se redimensionne tout seul quand tu tournes le téléphone.
+
+## Lancer le projet
+
+Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adresses si celle-là plante) pis la police Lilita One vient de Google Fonts.
+
+- **Sur un ordi** : double-clic sur `index.html`, ça s'ouvre dans le navigateur.
+- **Avec GitHub Pages** : dans le repo, Settings → Pages → Branch `main`, dossier `/ (root)` → Save. Le jeu est ensuite à l'adresse que GitHub te donne.
+
+## Ce qu'il y a dedans
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | La page, les écrans, les boutons tactiles, le chargement |
+| `js/carte.js` | Les données OpenStreetMap converties en mètres : rues, ruelles, bâtiments, arbres, lampadaires, arrêts, pis les enseignes relevées sur les photos |
+| `js/outils.js` | Petites fonctions de géométrie (le tracé de la rue, la fabrication des formes) |
+| `js/textures.js` | Toutes les textures dessinées au code : brique, asphalte, vitrines, enseignes |
+| `js/ville.js` | La rue au complet : bâtiments, église, Green Stop, Singh Horton, caisse, coins de Jolicoeur, lignes de peinture, parc, mobilier |
+| `js/kart.js` | Le kart, sa physique (accélération, freinage, inertie) pis les collisions |
+| `js/autobus.js` | L'autobus électrique de la 36 (pis la 37 sur Jolicoeur) |
+| `js/pompiers.js` | Le camion échelle de la caserne 33 : la porte, la sortie, la sirène, le bloc avec l'autobus |
+| `js/pietons.js` | Le monde sur les trottoirs pis aux traverses |
+| `js/course.js` | Le tracé aller-retour pis les deux coureurs (le vieux, le hipster) |
+| `js/trafic.js` | Les feux de Jolicoeur, les chars, les vélos, le char de ruelle, la police, les BIXI |
+| `js/effets.js` | Cônes orange, poussière, confettis |
+| `js/son.js` | Moteur, klaxon, sirènes, voix pis le p'tit reel, tout généré en direct |
+| `js/jeu.js` | La course : caméra, chrono, déroulement, classement, plein écran |
+| `manifest.json`, `icone-180.png`, `icone-512.png` | Pour l'installer sur l'écran d'accueil |
+
+Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dans `js/kart.js` (`vmax` est en mètres par seconde).
+
+## Les données
+
+- Rues, bâtiments, arbres et mobilier : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Les formes au sol des bâtiments sont les vraies, à la vraie grandeur.
+- OSM a pas la hauteur de ces bâtiments : le nombre d'étages, les couleurs, les enseignes, les portes pis les vitrines viennent de photos de la rue. Une bâtisse sans enseigne lisible sur les photos a pas d'enseigne dans le jeu.
+- Le « Singh Horton », le « Moods Shawarma » pis le « bikexi » sont des clins d'œil : aucun vrai logo. La caisse, les vélos BIXI, le camion de pompier pis l'auto de police ont pas de logo officiel non plus.
