@@ -20,7 +20,9 @@ class Feux {
     }
     this.remets();
   }
-  remets() { this.etat = "vert"; this.t = 0; this.fait = [false, false]; this.peint(); }
+  remets() { this.etat = "vert"; this.t = 0; this.fait = [false, false]; this.jhVert = true; this.peint(); }
+  // Les deux feux de Jacques-Hertel qu'on voit de la ligne de départ : rouges pendant le décompte, verts au départ.
+  depart(vert) { this.jhVert = vert; this.peint(); }
   get monkRouge() { return this.etat !== "vert"; }       // jaune compris : le monde s'arrête
   get joliVert() { return this.etat === "rouge"; }
   get pietonsMonk() { return this.etat === "rouge"; }    // on traverse Monk quand Monk est au rouge
@@ -40,7 +42,7 @@ class Feux {
   passe(e) { this.etat = e; this.t = 0; this.peint(); }
   peint() {
     const m = this.etat === "vert" ? 2 : this.etat === "jaune" ? 1 : 0, j = this.etat === "rouge" ? 2 : this.etat === "jauneJ" ? 1 : 0, ON = [0xff2f2f, 0xffc21a, 0x36ff86], OFF = [0x3a1416, 0x3a2c10, 0x0f3020];
-    for (const l of this.lampes) l.m.material.color.setHex(l.k === (l.rue === "monk" ? m : j) ? ON[l.k] : OFF[l.k]);
+    for (const l of this.lampes) l.m.material.color.setHex(l.k === (l.rue === "monk" ? m : l.rue === "jh" ? (this.jhVert ? 2 : 0) : j) ? ON[l.k] : OFF[l.k]);
   }
 }
 
@@ -102,15 +104,15 @@ class Trafic {
       // ce qu'il y a devant dans la voie (après 6 s arrêté sans raison, on repart pareil : jamais d'embouteillage éternel)
       const patience = c.arret > 6 && !feux.monkRouge;
       for (const a of o.vehicules) {
-        if (a === c || (patience && a !== kart)) continue;
+        if (a === c || (patience && liste.includes(a))) continue;
         const ds = (a.s - c.s) * c.sens; if (ds <= 0 || ds > 32) continue;
-        if (Math.abs(a.lat - c.lat) > (a.demi || .9) + c.demi + .15) continue;
+        if (Math.abs(a.lat - c.lat) > (a.demi || .9) + c.demi) continue;
         const g = ds - (a.L || 2) / 2 - c.L / 2 - 1.6, va = Math.max(0, (a.vs ?? 0) * c.sens);
         voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, g)) + va * .85);
         if (a === kart && g < 6 && c.klaxon <= 0 && !c.cyclo) { c.klaxon = 4; o.evenement("klaxon"); }
       }
       c.klaxon -= dt;
-      c.v += borne(voulu - c.v, -9 * dt, (c.cyclo ? 1.5 : 3) * dt); if (c.v < .02) c.v = 0;
+      c.v += borne(voulu - c.v, -9 * dt, (c.cyclo ? 1.5 : 3) * dt); if (c.v < .02 && voulu < .1) c.v = 0;
       c.arret = c.v < .1 && !tasse ? (c.arret || 0) + dt : Math.max(0, (c.arret || 0) - dt * 2); if (c.arret > 9) c.arret = 0;
       c.s += c.v * c.sens * dt; c.vs = c.v * c.sens; this.place(c);
     }
@@ -262,9 +264,9 @@ class Police {
       // dans la voie d'en face pour dépasser le char arrêté, pis on y reste (à contresens) jusqu'au Singh Horton
       const cible = this.s < m + 34 ? 2.35 : -2.85, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
       if (this.s < m - 2) this.etat = "fonce";
-      if (this.s < 333) { voulu = Math.max(2.5, Math.min(voulu, (this.s - 309.5) * .85)); this.lat += borne(5.35 - this.lat, -dt * 1.6, dt * 1.6); }
+      if (this.s < 333) { voulu = Math.max(2.5, Math.min(voulu, (this.s - 309.5) * .85)); this.lat += borne(5.45 - this.lat, -dt * 1.6, dt * 1.6); }
       this.v += borne(voulu - this.v, -10 * dt, 5 * dt); this.s -= this.v * dt; this.vs = -this.v;
-      if (this.s <= 310.5 && this.lat > 4.9) { this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.dLat = 0; }
+      if (this.s <= 310.5 && this.lat > 5.28) { this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.dLat = 0; }
       this.place();
     }
     // gyrophares
@@ -296,7 +298,12 @@ class AutoArret {
 class VelosBixi {
   constructor(scene) {
     const f = new Forge(); Ville.veloBixi(f); const g = f.geometrie(false);
-    this.liste = Ville.VELOS.map((v) => { const m = new THREE.Mesh(g, MAT_UNI()); m.castShadow = true; m.rotation.order = "YXZ"; scene.add(m); return { ...v, m }; });
+    // le panneau rouge du panier avant, avec « bikexi » en blanc comme sur les vrais (photos de bixi.com)
+    const gp = new THREE.PlaneGeometry(.27, .2), mp = new THREE.MeshLambertMaterial({ map: texBikexi("panneau") });
+    this.liste = Ville.VELOS.map((v) => {
+      const m = new THREE.Group(), c = new THREE.Mesh(g, MAT_UNI()); c.castShadow = true; m.add(c); m.rotation.order = "YXZ";
+      const p = new THREE.Mesh(gp, mp); p.position.set(0, .89, .787); m.add(p); scene.add(m); return { ...v, m };
+    });
     this.remets();
   }
   remets() { for (const b of this.liste) { Object.assign(b, { px: b.x, pz: b.z, py: b.y, vx: 0, vy: 0, vz: 0, a: b.ry, rx: 0, rz: 0, wx: 0, wy: 0, wz: 0, etat: "rack" }); this.pose(b); } }

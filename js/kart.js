@@ -107,6 +107,16 @@ function fabriqueKart(matEns) {
   }
   return { racine, caisse, roues, volant, tete, pompon, foulard, corps };
 }
+// Anime le kart (le nôtre ou celui d'un adversaire) : suspension, roues, volant, tête, pompon, foulard.
+function animeKart(m, e) {
+  const vib = Math.sin(e.t * 46) * .006 * (.4 + borne(Math.abs(e.v) / 10, 0, 1));
+  m.caisse.position.y = borne(e.pompe, -.1, .16) * .55 + vib * .6; m.caisse.rotation.set(e.tangage, 0, e.roulis);
+  for (const r of m.roues) { r.m.rotation.x = (r.av ? e.dist : e.distArr) / r.r; r.g.rotation.y = r.av ? -e.braquage * .45 : 0; }
+  m.volant.rotation.set(-.75, 0, e.braquage * 1.1);
+  m.tete.rotation.set(-e.tangage * 1.4, -e.braquage * .32, -e.roulis * .9 + e.braquage * .05);
+  m.pompon.position.x = -e.braquage * .05 + Math.sin(e.t * 13) * .008; m.pompon.position.y = .78 - borne(e.pompe * 1.2, -.05, .05);
+  const k = borne(Math.abs(e.v) / REGL.vmax, 0, 1); m.foulard.rotation.set(-.95 * (1 - k) + Math.sin(e.t * 17) * .13 * k + .08, Math.sin(e.t * 11) * .16 * k + e.braquage * .25, 0);
+}
 let _uvPlaque = null, _uvLys = null;
 function uvPlaque() { return _uvPlaque || (_uvPlaque = Enseignes.dessine(220, 110, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; rond(g, 5, 5, w - 10, h - 10, 8); g.fill(); texteAjuste(g, "MONK 36", w / 2, 50, 190, 54, { col: "#1f54b8" }); texteAjuste(g, "Je me souviens", w / 2, 90, 170, 22, { col: "#1f54b8" }); })); }
 function uvLys() { return _uvLys || (_uvLys = Enseignes.dessine(120, 112, (g, w, h) => { g.fillStyle = "#fff"; g.translate(w / 2, 4); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 5, 62); g.quadraticCurveTo(s * 10, 24, s * 34, 26); g.quadraticCurveTo(s * 54, 32, s * 46, 56); g.quadraticCurveTo(s * 40, 64, s * 32, 56); g.quadraticCurveTo(s * 36, 44, s * 27, 44); g.quadraticCurveTo(s * 15, 46, s * 14, 66); g.closePath(); g.fill(); } g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(22, 30, 9, 64); g.lineTo(-9, 64); g.quadraticCurveTo(-22, 30, 0, 0); g.fill(); g.fillRect(-28, 66, 56, 9); g.beginPath(); g.moveTo(-8, 78); g.lineTo(8, 78); g.lineTo(0, 106); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 11, 78); g.quadraticCurveTo(s * 14, 96, s * 28, 98); g.quadraticCurveTo(s * 20, 88, s * 22, 78); g.fill(); } })); }
@@ -115,10 +125,12 @@ function uvLys() { return _uvLys || (_uvLys = Enseignes.dessine(120, 112, (g, w,
 const REGL = { vmax: 16.8, accel: 10.5, frein: 24, recul: 6, roule: 1.9, adherence: 6.2, virage: 2.15 };
 
 class Kart {
-  constructor(matEns) { this.m = fabriqueKart(matEns); this.remets(S_DEPART - 4.6, 1.4); }
+  // mod : la monture qu'on conduit (le kart, le bikexi ou le quadriporteur, voir course.js); la physique est la même pour les trois.
+  constructor(mod) { this.m = mod; this.sorte = mod.sorte; this.remets(S_DEPART - 1.1, 2.95); }
+  prend(mod) { this.m = mod; this.sorte = mod.sorte; }
   remets(s, lat) {
     const p = Trajet.point(s, lat);
-    this.x = p.x; this.z = p.z; this.cap = p.cap; this.vx = this.vz = 0; this.y = 0; this.vy = 0; this.braquage = 0; this.roulis = this.tangage = 0; this.angleRoues = 0; this.temps = 0; this.coup = 0; this.s = s; this.lat = lat; this.surface = "rue"; this.avance = 0; this.glisse = 0; this.pompe = 0; this.vpompe = 0;
+    this.x = p.x; this.z = p.z; this.cap = p.cap; this.vx = this.vz = 0; this.y = 0; this.vy = 0; this.braquage = 0; this.roulis = this.tangage = 0; this.angleRoues = 0; this.temps = 0; this.coup = 0; this.s = s; this.lat = lat; this.surface = "rue"; this.avance = 0; this.glisse = 0; this.pompe = 0; this.vpompe = 0; this.dist = 0; this.distArr = 0; this.patine = 0; this.crie = 0;
   }
   get kmh() { return Math.abs(this.avance) * 3.6; }
   // c = { gaz, frein, gauche, droite }
@@ -129,8 +141,15 @@ class Kart {
     const voulu = (c.droite ? 1 : 0) - (c.gauche ? 1 : 0);
     this.braquage += (voulu - this.braquage) * Math.min(1, dt * (voulu ? 7 : 10));
     const mou = this.surface === "gazon" ? .55 : this.surface === "trottoir" ? .72 : 1, vmax = REGL.vmax * mou;
-    if (c.gaz) av += REGL.accel * (1 - Math.max(0, av) / vmax) * (av > vmax ? 1.4 : 1) * dt; else av -= Math.sign(av) * Math.min(Math.abs(av), (REGL.roule + Math.abs(av) * .22) * dt);
-    if (c.frein) av = av > .3 ? Math.max(0, av - REGL.frein * dt) : Math.max(-REGL.recul, av - 7 * dt);
+    // gaz pis frein en même temps : les roues d'en arrière spinnent, les pneus crient pis ça boucane (on reste sur place, ou on freine en crissant)
+    const brule = c.gaz && c.frein;
+    if (brule) { if (Math.abs(av) > 2) av -= Math.sign(av) * REGL.frein * .8 * dt; else av -= Math.sign(av) * Math.min(Math.abs(av), 9 * dt); }
+    else {
+      if (c.gaz) av += REGL.accel * (1 - Math.max(0, av) / vmax) * (av > vmax ? 1.4 : 1) * dt; else av -= Math.sign(av) * Math.min(Math.abs(av), (REGL.roule + Math.abs(av) * .22) * dt);
+      if (c.frein) av = av > .3 ? Math.max(0, av - REGL.frein * dt) : Math.max(-REGL.recul, av - 7 * dt);
+    }
+    this.patine = brule ? Math.min(1, this.patine + dt * 5) : Math.max(0, this.patine - dt * 4); this.crie = this.patine * (brule ? 1 : .6);
+    if (brule && voulu && Math.abs(av) < 2.5) this.cap -= voulu * 1.5 * this.patine * dt; // en braquant, ça tourne sur place
     const t = borne(Math.abs(av) / 5.5, 0, 1), rapide = borne(Math.abs(av) / REGL.vmax, 0, 1);
     const taux = REGL.virage * adouci(t) * (1 - .42 * rapide) * (av < 0 ? -1 : 1);
     this.cap -= this.braquage * taux * dt;
@@ -164,20 +183,14 @@ class Kart {
     this.avance = this.vx * f2x + this.vz * f2z; this.glisse = this.vx * -f2z + this.vz * f2x;
     // animation
     this.vpompe += (-this.pompe * 260 - this.vpompe * 15) * dt; this.pompe += this.vpompe * dt;
-    this.angleRoues += (this.avance * dt) / .3;
+    this.dist += this.avance * dt; this.distArr += (this.avance + this.patine * 26) * dt;
     const acc = (c.gaz ? -1 : 0) + (c.frein && this.avance > 1 ? 1.6 : 0);
     this.tangage += (acc * .035 - this.tangage) * Math.min(1, dt * 7); this.roulis += (this.braquage * rapide * .11 + this.glisse * .012 - this.roulis) * Math.min(1, dt * 8);
   }
   // Le centre du kart traverse jamais un mur, peu importe qui le pousse.
   garde(x0, z0) { if (Obstacles.rayon(x0, z0, this.x, this.z) < 1) { this.x = x0; this.z = z0; this.vx *= .3; this.vz *= .3; } }
   dessine(t) {
-    const m = this.m, vib = Math.sin(t * 46) * .006 * (.4 + borne(Math.abs(this.avance) / 10, 0, 1));
-    m.racine.position.set(this.x, this.y, this.z); m.racine.rotation.set(0, this.cap, 0);
-    m.caisse.position.y = borne(this.pompe, -.1, .16) * .55 + vib * .6; m.caisse.rotation.set(this.tangage, 0, this.roulis);
-    for (const r of m.roues) { r.m.rotation.x = this.angleRoues * (.3 / r.r); r.g.rotation.y = r.av ? -this.braquage * .45 : 0; }
-    m.volant.rotation.set(-.75, 0, this.braquage * 1.1);
-    m.tete.rotation.set(-this.tangage * 1.4, -this.braquage * .32, -this.roulis * .9 + this.braquage * .05);
-    m.pompon.position.x = -this.braquage * .05 + Math.sin(t * 13) * .008; m.pompon.position.y = .78 - borne(this.pompe * 1.2, -.05, .05);
-    const k = borne(Math.abs(this.avance) / REGL.vmax, 0, 1); m.foulard.rotation.set(-.95 * (1 - k) + Math.sin(t * 17) * .13 * k + .08, Math.sin(t * 11) * .16 * k + this.braquage * .25, 0);
+    const m = this.m; m.racine.position.set(this.x, this.y, this.z); m.racine.rotation.set(0, this.cap, 0);
+    m.anime({ v: this.avance, braquage: this.braquage, tangage: this.tangage, roulis: this.roulis, pompe: this.pompe, dist: this.dist, distArr: this.distArr, patine: this.patine, t });
   }
 }

@@ -114,8 +114,36 @@ const Son = (() => {
     } catch (e) { /* pas de voix, pas grave */ }
   }
   function reveilleVoix() { try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); choisitVoix(); speechSynthesis.onvoiceschanged = choisitVoix; } } catch (e) { /* pas grave */ } }
+  // ------------------------------------------------ le départ : une p'tite toune de violon, pis 3-2-1-GO
+  // La toune dure 2 s, les trois bips tombent à 2, 3 pis 4 s, le GO à 5 s (le jeu compte pareil, DECOMPTE dans jeu.js).
+  function depart() {
+    if (!ctx || ctx.state !== "running") return; const t0 = ctx.currentTime + .06, D = .125;
+    const air = [74, 78, 81, 86, 81, 78, 74, 78, 76, 79, 83, 88, 85, 81, 76, 73];
+    air.forEach((n, i) => { const t = t0 + i * D + (i % 2 ? .01 : 0); note(mid(n), t, D * .95, i % 4 === 0 ? .075 : .055, "sawtooth", mus, 2800, .01); if (i % 4 === 0) note(mid(n - 12), t, D * 1.7, .024, "sawtooth", mus, 1800, .012); });
+    [[50, 0], [50, 4], [52, 8], [45, 12]].forEach(([n, i]) => note(mid(n), t0 + i * D, D * 3.6, .12, "triangle", mus, 700));
+    for (let i = 0; i < 16; i++) coup(i % 4 === 0 ? 170 : 900, t0 + i * D, i % 4 === 0 ? .07 : .035, i % 4 === 0 ? .5 : i % 2 ? .14 : .22, 1.6, mus); // les pieds
+    // le décompte : la basse qui pompe en la, un roulement qui monte, pis un bip à chaque chiffre
+    for (let i = 0; i < 24; i++) { const t = t0 + 2 + i * D; if (i % 2 === 0) note(mid(45), t, D * 1.6, .09, "triangle", mus, 600); coup(1400 + i * 40, t, .03, .05 + i * .012, 2, mus); }
+    for (const k of [0, 1, 2]) { const t = t0 + 2 + k; note(587, t, .2, .2, "square", maitre, 1900); note(mid(62 + k * 2), t, .45, .05, "sawtooth", mus, 2200); }
+    // GO : le bip aigu, l'accord de ré, pis un coup de cymbale
+    const tg = t0 + 5; note(1175, tg, .55, .22, "square", maitre, 2600); for (const n of [62, 66, 69, 74, 78]) note(mid(n), tg, .7, .07, "sawtooth", mus, 2600, .01);
+    coup(5200, tg, .9, .5, .6, mus, "highpass"); boum(140, 50, .35, .5);
+  }
+  // Les pneus qui crient (gaz pis frein en même temps) : un sifflement aigu qui tremble, par-dessus un souffle.
+  let cri = null;
+  function crisse(v) {
+    if (!ctx || ctx.state !== "running") return; const t = ctx.currentTime;
+    if (!cri) {
+      const s = ctx.createBufferSource(); s.buffer = souffle; s.loop = true; const g = ctx.createGain(); g.gain.value = 0;
+      for (const [fq, q, k] of [[2300, 8, 1.4], [3500, 11, 1]]) { const f = ctx.createBiquadFilter(), a = ctx.createGain(); f.type = "bandpass"; f.frequency.value = fq; f.Q.value = q; a.gain.value = k; s.connect(f); f.connect(a); a.connect(g); }
+      const o = ctx.createOscillator(), of = ctx.createBiquadFilter(), og = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = 1750; of.type = "bandpass"; of.frequency.value = 1900; of.Q.value = 4; og.gain.value = .09; o.connect(of); of.connect(og); og.connect(g);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 23; lg.gain.value = 140; lfo.connect(lg); lg.connect(o.frequency);
+      g.connect(maitre); s.start(); o.start(); lfo.start(); cri = { g, o };
+    }
+    cri.g.gain.setTargetAtTime(v * .55, t, .035); cri.o.frequency.setTargetAtTime(1650 + v * 380 + Math.random() * 70, t, .05);
+  }
   return {
-    demarre, moteur, joue, maj, sirene, sirenePolice, voix, reveilleVoix,
+    demarre, moteur, joue, maj, sirene, sirenePolice, voix, reveilleVoix, depart, crisse,
     musique(v) { musique = v; if (v && ctx) { prochain = ctx.currentTime + .1; pas16 = 0; } },
     silence(v) { muet = v; try { localStorage.setItem("monk-muet", v ? "1" : "0"); } catch (e) { /* pas grave */ } if (ctx) maitre.gain.setTargetAtTime(v ? 0 : FORT, ctx.currentTime, .03); },
     get muet() { return muet; },

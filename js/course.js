@@ -1,7 +1,7 @@
 "use strict";
-// La course : on descend Monk jusqu'au parc Garneau, on fait le tour du parc (rue du Parc-Garneau, rue Briand,
-// rue du Parc-Garneau), pis on remonte Monk jusqu'à Jacques-Hertel. Deux adversaires : un vieux en quadriporteur
-// pis un hipster sur un bikexi (le BIXI électrique bleu).
+// La course : départ à la ligne d'arrêt de Monk juste avant Jacques-Hertel, on descend jusqu'au parc Garneau, on fait
+// le tour du parc (rue du Parc-Garneau, rue Briand, rue du Parc-Garneau), pis on remonte jusqu'à la même ligne.
+// Trois montures (le kart, le bikexi électrique, le quadriporteur) : on en choisit une, les deux autres courent contre nous.
 
 // Repousse un cercle hors d'une boîte qui tourne (o.x, o.z, o.cap, o.v) : demi-longueur F, demi-largeur D.
 function degageBoite(o, F, D, x, z, r, frappe) {
@@ -15,14 +15,14 @@ function degageBoite(o, F, D, x, z, r, frappe) {
 
 const Route = (() => {
   // Le trajet, au centre de la voie de droite, en (s, lat). Les coins sont coupés en diagonale.
-  const P = [[S_DEPART - 4.4, 2.85], [455, 2.85], [466.6, -5.6], [466.6, -69.4], [472.6, -73.4], [537, -73.4], [542.4, -68.4], [542.4, -7.8], [535.4, -2.85], [S_DEPART, -2.85]];
+  const P = [[S_DEPART - 1.1, 2.85], [455, 2.85], [466.6, -5.6], [466.6, -69.4], [472.6, -73.4], [537, -73.4], [542.4, -68.4], [542.4, -7.8], [535.4, -2.85], [S_DEPART, -2.85]];
   const seg = [], cum = [0];
   for (let i = 0; i < P.length - 1; i++) { const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0); seg.push({ s0, l0, s1, l1, ds: (s1 - s0) / L, dl: (l1 - l0) / L, L }); cum.push(cum[i] + L); }
   const total = cum[cum.length - 1];
   const indice = (d) => { let i = 0; while (i < seg.length - 1 && d > cum[i + 1]) i++; return i; };
-  // Point à la distance d (avant le départ : on prolonge le premier bout), e = décalage vers la droite.
+  // Point à la distance d (avant le départ pis après l'arrivée : on prolonge le premier pis le dernier bout), e = décalage vers la droite.
   function point(d, e = 0) {
-    const i = d < 0 ? 0 : indice(Math.min(d, total)), g = seg[i], t = Math.min(d, total) - cum[i];
+    const i = d < 0 ? 0 : indice(Math.min(d, total)), g = seg[i], t = d - cum[i];
     return { s: g.s0 + g.ds * t - g.dl * e, lat: g.l0 + g.dl * t + g.ds * e, ds: g.ds, dl: g.dl, i };
   }
   // Suit un véhicule (le kart) : on change de bout seulement quand on est passé proche du coin. Pas de raccourci par le parc.
@@ -40,98 +40,150 @@ const Route = (() => {
   return { point, suit, virage, total, cum, seg, nouveau: () => ({ i: 0, d: 0, fini: false }) };
 })();
 
-// ------------------------------------------------------------------ les adversaires
-const PERSOS = {
-  vieux: { nom: "Le vieux en quadriporteur", court: "Le vieux", vmax: 15.6, accel: 5.2, rayon: .72, couleur: "#c8323c" },
-  hipster: { nom: "Le hipster en bikexi", court: "Le hipster", vmax: 16.2, accel: 5.8, rayon: .6, couleur: "#1590b8" },
+// ------------------------------------------------------------------ l'écriture « bikexi »
+// Comme sur les vrais BIXI (photos de bixi.com) : des minuscules penchées faites de gros traits aux bouts ronds,
+// en blanc. Le nom est pour rire pis les lettres sont dessinées ici, trait par trait : c'est pas leur logo.
+const BLEU_BIKEXI = "#2aa7df", ROUGE_BIKEXI = "#e8322c";
+function ecritBikexi(g, x, y, u, couleur) {
+  // x, y : début de la ligne de base; u : hauteur d'une minuscule, en pixels. Retourne la largeur.
+  g.save(); g.translate(x, y); g.transform(1, 0, -.36, 1, 0, 0); g.strokeStyle = couleur; g.lineWidth = u * .34; g.lineCap = g.lineJoin = "round";
+  const L = (a, b, c, d) => { g.beginPath(); g.moveTo(a * u, b * u); g.lineTo(c * u, d * u); g.stroke(); };
+  let p = 0; const pas = .3;
+  const i = () => { L(p + .17, -.95, p + .17, 0); L(p + .1, -1.36, p + .32, -1.52); p += .34 + pas; };
+  L(p + .17, -1.52, p + .17, 0); g.beginPath(); g.ellipse((p + .6) * u, -.47 * u, .43 * u, .45 * u, 0, 0, TAU); g.stroke(); p += 1.03 + pas; // b
+  i();
+  L(p + .17, -1.52, p + .17, 0); L(p + .95, -.95, p + .25, -.42); L(p + .5, -.62, p + 1.0, 0); p += 1.0 + pas; // k
+  g.beginPath(); g.moveTo((p + .14) * u, -.47 * u); g.lineTo((p + .98) * u, -.47 * u); g.arc((p + .56) * u, -.47 * u, .42 * u, 0, Math.PI * .3, true); g.stroke(); p += 1.0 + pas; // e
+  L(p + .05, -.95, p + .92, 0); L(p + .92, -.95, p + .05, 0); p += .97 + pas; // x
+  i();
+  g.restore(); return (p - pas) * u;
+}
+// « panneau » : le panneau rouge du panier avant (BIXI ordinaire, gris); « tube » : le gros tube bleu du BIXI électrique.
+const _texBikexi = {};
+function texBikexi(sorte) {
+  if (_texBikexi[sorte]) return _texBikexi[sorte];
+  const c = document.createElement("canvas"), g = c.getContext("2d"), panneau = sorte === "panneau";
+  c.width = panneau ? 256 : 512; c.height = panneau ? 192 : 96;
+  if (panneau) { g.fillStyle = ROUGE_BIKEXI; g.beginPath(); g.moveTo(20, 0); g.arcTo(256, 0, 256, 192, 20); g.arcTo(256, 192, 0, 192, 20); g.arcTo(0, 192, 0, 0, 20); g.arcTo(0, 0, 256, 0, 20); g.fill(); }
+  else { g.fillStyle = BLEU_BIKEXI; g.fillRect(0, 0, 512, 96); }
+  const u = panneau ? 33 : 50, w = 6.18 * u + .55 * u;
+  ecritBikexi(g, (c.width - w) / 2 + .55 * u, c.height / 2 + .62 * u, u, "#ffffff");
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (_texBikexi[sorte] = t);
+}
+
+// ------------------------------------------------------------------ les trois montures
+// Le kart, le bikexi électrique pis le quadriporteur. On choisit la sienne; les deux autres courent contre nous.
+// Mêmes caractéristiques pour les trois : même vitesse, même largeur hors tout (1,40 m, celle du kart).
+const MONTURES = {
+  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
+  hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
+  vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
 };
+const ORDRE_MONTURES = ["kart", "hipster", "vieux"];
+const IA = { vmax: 16.4, accel: 6.2, rayon: .7 }; // les adversaires : pareil pour les trois montures
 
 function fabriqueVieux() {
-  const f = new Forge(), N = teinte("#23252e"), rouge = teinte("#c8323c"), rougeC = teinte("#e2525a"), gris = teinte("#8d93a6"), peau = teinte("#f2c6a4");
-  // le quadriporteur : plancher, capot avant, siège pivotant, guidon (« tiller »), panier, drapeau orange
-  f.bombe(0, .26, .05, .62, .14, 1.22, .06, gris, { haut: teinte("#aab0c0") });
-  f.bombe(0, .44, .5, .58, .42, .46, .14, rouge, { haut: rougeC, n: 2 });
-  f.bombe(0, .4, -.48, .6, .3, .34, .1, rouge, { haut: rougeC, n: 2 });
-  for (const x of [-.27, .27]) f.boite(x - .02, .5, -.32, x + .02, .62, .1, N);
+  const f = new Forge(), N = teinte("#23252e"), rouge = teinte("#c8323c"), rougeC = teinte("#e2525a"), gris = teinte("#8d93a6"), peau = teinte("#f2c6a4"), siege = teinte("#2f323c"), siegeC = teinte("#41454f");
+  // le quadriporteur, large comme le kart : plancher, capot avant, ailes sur les quatre roues, pare-chocs, siège capitaine, guidon (« tiller »), panier, drapeau orange
+  f.bombe(0, .26, .02, 1.12, .14, 1.36, .06, gris, { haut: teinte("#aab0c0") });
+  f.bombe(0, .46, .53, 1.0, .44, .5, .16, rouge, { haut: rougeC, n: 2 });
+  f.bombe(0, .42, -.5, 1.16, .34, .42, .12, rouge, { haut: rougeC, n: 2 });
+  for (const z of [-.45, .5]) for (const x of [-.56, .56]) f.bombe(x, .38, z, .2, .1, .44, .05, rouge, { haut: rougeC });
+  for (const z of [.84, -.76]) f.bombe(0, .3, z, 1.4, .12, .12, .05, N);
+  f.disque(0, .5, .79, .07, 10, teinte("#fff4b0"));
+  f.bombe(0, .68, -.22, .62, .14, .52, .06, siege, { haut: siegeC });
+  f.bombe(0, 1.02, -.45, .6, .62, .13, .05, siege, { haut: siegeC });
+  for (const x of [-.33, .33]) { f.boite(x - .04, .8, -.4, x + .04, .86, .08, N); f.tige([x, .62, -.15], [x, .8, -.15], .025, 5, N); }
   f.tige([0, .62, -.15], [0, .3, -.15], .05, 6, N);
-  f.bombe(0, .66, -.2, .48, .12, .46, .05, teinte("#2f323c"), { haut: teinte("#41454f") });
-  f.bombe(0, 1.0, -.43, .46, .62, .12, .05, teinte("#2f323c"), { haut: teinte("#41454f") });
-  for (const x of [-.25, .25]) f.boite(x - .03, .82, -.36, x + .03, .86, .06, N);
-  f.tige([0, .6, .62], [0, 1.0, .42], .045, 6, N); f.tige([-.24, 1.02, .4], [.24, 1.02, .4], .025, 6, N);
-  f.boite(-.2, .66, .62, .2, .9, .9, teinte("#3a3d48"));
-  f.tige([.18, .5, -.62], [.18, 2.15, -.66], .008, 3, N); f.tri([.18, 2.15, -.66], [.18, 1.85, -.65], [.5, 2.02, -.72], teinte("#ff7a1e"));
-  for (const z of [-.42, .48]) for (const x of [-.3, .3]) f.roue(x, .15, z, .15, .09, N, teinte("#c9ced8"), 10);
+  f.tige([0, .6, .62], [0, 1.02, .42], .045, 6, N); f.tige([-.27, 1.04, .4], [.27, 1.04, .4], .025, 6, N);
+  for (const x of [-1, 1]) { f.tige([x * .2, 1.04, .4], [x * .38, 1.2, .42], .012, 4, N); f.boule(x * .4, 1.24, .42, .07, .05, .02, teinte("#cfe4f2"), N, 8, 5); }
+  f.boite(-.27, .66, .64, .27, .92, .93, teinte("#3a3d48"));
+  f.tige([.5, .5, -.66], [.5, 2.15, -.7], .008, 3, N); f.tri([.5, 2.15, -.7], [.5, 1.85, -.69], [.82, 2.02, -.76], teinte("#ff7a1e"));
   // le vieux : casquette plate, cheveux blancs, grosses lunettes, coupe-vent beige, pantalon gris
   const veste = teinte("#d9c49a"), pant = teinte("#6e7486");
-  for (const x of [-.12, .12]) { f.bombe(x, .73, -.02, .17, .15, .46, .06, pant); f.bombe(x, .5, .22, .14, .42, .16, .05, pant); f.bombe(x, .3, .32, .15, .08, .26, .03, teinte("#4a3a30")); }
-  f.bombe(0, 1.06, -.24, .5, .62, .32, .14, veste, { haut: mele(veste, BLANC, .2), n: 2 });
-  for (const x of [-.27, .27]) { f.tige([x, 1.28, -.2], [x * 1.05, 1.08, .14], .06, 6, veste); f.tige([x * 1.05, 1.08, .14], [x * .9, 1.03, .38], .05, 6, veste); f.boule(x * .9, 1.03, .42, .055, .05, .06, peau); }
-  f.boule(0, 1.5, -.22, .17, .2, .18, peau, undefined, 9, 7); f.boule(0, 1.47, -.06, .04, .05, .04, mele(peau, teinte("#e89a8a"), .5), undefined, 5, 4);
-  f.boule(0, 1.55, -.3, .19, .15, .17, teinte("#eceff3"), undefined, 8, 6); for (const x of [-.16, .16]) f.boule(x, 1.48, -.24, .05, .07, .07, teinte("#eceff3"), undefined, 5, 4);
-  f.bombe(0, 1.65, -.24, .37, .09, .38, .04, teinte("#6b5a48")); f.bombe(0, 1.62, -.03, .3, .03, .14, .02, teinte("#5a4a3a"));
-  for (const x of [-.065, .065]) { f.tige([x - .045, 1.53, -.04], [x + .045, 1.53, -.04], .012, 4, N); f.tige([x - .045, 1.47, -.04], [x + .045, 1.47, -.04], .012, 4, N); f.tige([x - .045, 1.47, -.04], [x - .045, 1.53, -.04], .012, 4, N); f.tige([x + .045, 1.47, -.04], [x + .045, 1.53, -.04], .012, 4, N); }
+  for (const x of [-.12, .12]) { f.bombe(x, .75, -.02, .17, .15, .46, .06, pant); f.bombe(x, .52, .22, .14, .42, .16, .05, pant); f.bombe(x, .32, .32, .15, .08, .26, .03, teinte("#4a3a30")); }
+  f.bombe(0, 1.08, -.24, .5, .62, .32, .14, veste, { haut: mele(veste, BLANC, .2), n: 2 });
+  for (const x of [-.27, .27]) { f.tige([x, 1.3, -.2], [x * 1.05, 1.1, .14], .06, 6, veste); f.tige([x * 1.05, 1.1, .14], [x * .9, 1.05, .38], .05, 6, veste); f.boule(x * .9, 1.05, .42, .055, .05, .06, peau); }
+  f.boule(0, 1.52, -.22, .17, .2, .18, peau, undefined, 9, 7); f.boule(0, 1.49, -.06, .04, .05, .04, mele(peau, teinte("#e89a8a"), .5), undefined, 5, 4);
+  f.boule(0, 1.57, -.3, .19, .15, .17, teinte("#eceff3"), undefined, 8, 6); for (const x of [-.16, .16]) f.boule(x, 1.5, -.24, .05, .07, .07, teinte("#eceff3"), undefined, 5, 4);
+  f.bombe(0, 1.67, -.24, .37, .09, .38, .04, teinte("#6b5a48")); f.bombe(0, 1.64, -.03, .3, .03, .14, .02, teinte("#5a4a3a"));
+  for (const x of [-.065, .065]) { f.tige([x - .045, 1.55, -.04], [x + .045, 1.55, -.04], .012, 4, N); f.tige([x - .045, 1.49, -.04], [x + .045, 1.49, -.04], .012, 4, N); f.tige([x - .045, 1.49, -.04], [x - .045, 1.55, -.04], .012, 4, N); f.tige([x + .045, 1.49, -.04], [x + .045, 1.55, -.04], .012, 4, N); }
   return f;
 }
 
 function fabriqueHipster() {
-  // le bikexi : même cadre que le BIXI classique, mais bleu paon, avec la batterie dans le tube pis le moteur dans le moyeu
-  const v = new Forge(), bleu = teinte("#1590b8"), bleuC = teinte("#38b6dc"), bleuF = teinte("#0d6a8c"), N = teinte("#24262f"), alu = teinte("#d7dbe3");
+  // le bikexi : le cadre du BIXI électrique, bleu paon (photos de bixi.com), batterie dans le gros tube, moteur dans le moyeu, panier noir en avant
+  const v = new Forge(), bleu = teinte(BLEU_BIKEXI), bleuC = teinte("#5cc4ee"), bleuF = teinte("#1b7fb3"), N = teinte("#24262f"), alu = teinte("#d7dbe3");
   const cadre = [[0, 1.0, .34], [0, .74, .28], [0, .5, .16], [0, .34, -.02], [0, .38, -.18], [0, .62, -.25], [0, .92, -.29]];
   for (let i = 0; i < cadre.length - 1; i++) v.tige(cadre[i], cadre[i + 1], i ? .072 : .05, 8, i % 2 ? bleu : bleuC);
   v.bombe(0, .45, .07, .11, .26, .3, .05, bleuF, { haut: bleu });
-  for (const x of [-.045, .045]) { v.tige([x, .76, .29], [x, .33, .52], .024, 5, bleuF); v.tige([x, .36, -.06], [x, .33, -.56], .024, 5, bleuF); v.tige([x, .84, -.27], [x, .33, -.56], .02, 5, bleuF); }
+  for (const x of [-.045, .045]) { v.tige([x, .76, .29], [x, .33, .52], .024, 5, N); v.tige([x, .36, -.06], [x, .33, -.56], .024, 5, bleuF); v.tige([x, .84, -.27], [x, .33, -.56], .02, 5, bleuF); }
   v.cyl(0, .26, .52, .09, .09, .14, 10, N); v.empile(0, .33, .52, 0, 1, 1, 1, 0, Math.PI / 2); v.cyl(0, -.06, 0, .085, .085, .12, 10, teinte("#3a3d48")); v.depile();
   for (const x of [-.17, .17]) v.boite(x - .02, .94, .34, x + .02, .97, .77, N);
   v.boite(-.19, .94, .73, .19, 1.03, .77, N); v.boite(-.19, .94, .34, .19, .97, .38, N); v.boite(-.02, .94, .38, .02, .96, .73, N);
-  v.tige([0, 1.0, .34], [0, 1.13, .27], .03, 6, N); v.tige([-.3, 1.13, .24], [.3, 1.13, .24], .022, 6, N); for (const x of [-.3, .3]) v.tige([x * .75, 1.13, .24], [x, 1.13, .24], .035, 6, N);
-  v.tige([0, .92, -.29], [0, 1.02, -.31], .03, 6, alu); v.bombe(0, 1.05, -.33, .17, .07, .27, .03, N);
-  for (const [z, a0, a1] of [[.52, 1.05, 2.75], [-.56, .22, 1.95]]) { v.empile(0, .33, z, Math.PI / 2); v.arche(0, 0, -.045, .355, .38, .09, 7, bleuF, { a0, a1 }); v.depile(); v.empile(0, .33, z, -Math.PI / 2); v.arche(0, 0, -.045, .355, .38, .09, 7, bleuF, { a0: Math.PI - a1, a1: Math.PI - a0 }); v.depile(); }
+  // guidon large, pour que le bonhomme tienne les poignées par-dessus sa bedaine
+  v.tige([0, 1.0, .34], [0, 1.15, .27], .03, 6, N); v.tige([-.5, 1.15, .26], [.5, 1.15, .26], .022, 6, N); for (const x of [-.5, .5]) v.tige([x * .8, 1.15, .26], [x, 1.15, .26], .04, 6, N);
+  v.tige([0, .92, -.29], [0, 1.0, -.31], .03, 6, alu); v.bombe(0, 1.03, -.33, .2, .07, .3, .03, N);
+  for (const [z, a0, a1] of [[.52, 1.05, 2.75], [-.56, .22, 1.95]]) { v.empile(0, .33, z, Math.PI / 2); v.arche(0, 0, -.045, .355, .38, .09, 7, N, { a0, a1 }); v.depile(); v.empile(0, .33, z, -Math.PI / 2); v.arche(0, 0, -.045, .355, .38, .09, 7, N, { a0: Math.PI - a1, a1: Math.PI - a0 }); v.depile(); }
   v.boite(-.045, .4, -.97, .045, .48, -.92, teinte("#e8322c"));
-  // le hipster : tuque moutarde, barbe, lunettes rondes, chemise à carreaux, jeans serrés, souliers blancs
-  const peau = teinte("#f1c7a2"), barbe = teinte("#5a3a24"), chem = teinte("#b8322f"), chemF = teinte("#5a1c1c"), jean = teinte("#2f3f6a");
-  v.bombe(0, 1.32, -.14, .4, .56, .26, .12, chem, { haut: mele(chem, BLANC, .12), n: 2 });
-  for (const y of [1.14, 1.3, 1.46]) v.boite(-.205, y, -.28, .205, y + .035, .0, chemF);
-  v.boite(-.035, 1.1, -.01, .035, 1.56, .01, chemF);
-  for (const x of [-.23, .23]) { v.tige([x, 1.52, -.12], [x * 1.1, 1.3, .1], .055, 6, chem); v.tige([x * 1.1, 1.3, .1], [x * 1.2, 1.15, .23], .045, 6, chem); v.boule(x * 1.25, 1.13, .25, .05, .05, .05, peau); }
-  v.boule(0, 1.74, -.08, .15, .18, .16, peau, undefined, 9, 7);
-  v.boule(0, 1.66, -.0, .14, .12, .12, barbe, undefined, 8, 6); v.boule(0, 1.62, .03, .1, .08, .08, barbe, undefined, 6, 5);
-  v.bombe(0, 1.88, -.12, .33, .22, .32, .12, teinte("#e3a92b"), { haut: teinte("#f2c34a") }); v.bombe(0, 1.97, -.2, .22, .12, .2, .06, teinte("#d89a22"));
-  for (const x of [-.06, .06]) { v.tige([x - .04, 1.78, .07], [x + .04, 1.78, .07], .01, 4, N); v.tige([x - .04, 1.72, .07], [x + .04, 1.72, .07], .01, 4, N); }
-  v.tige([-.1, 1.75, .07], [-.15, 1.76, -.05], .01, 3, N); v.tige([.1, 1.75, .07], [.15, 1.76, -.05], .01, 3, N);
-  // sac en toile sur l'épaule
-  v.bombe(-.24, 1.05, -.24, .08, .38, .32, .03, teinte("#e8e0cc")); v.tige([-.22, 1.25, -.12], [.12, 1.58, -.06], .015, 3, teinte("#e8e0cc"));
-  // une jambe (qu'on fait pédaler) : cuisse pis mollet d'un bloc, pivot à la hanche
-  const jambe = new Forge(); jambe.bombe(0, -.24, .08, .15, .5, .17, .06, jean); jambe.bombe(0, -.62, .1, .13, .42, .14, .05, jean); jambe.bombe(0, -.86, .18, .12, .09, .27, .04, teinte("#f4f4f2"));
+  // le hipster, très gros : bedaine, grosses cuisses, bras écartés jusqu'aux poignées; tuque moutarde, barbe, lunettes rondes, chemise à carreaux, jeans
+  const peau = teinte("#f1c7a2"), joue = teinte("#f0ad98"), barbe = teinte("#5a3a24"), chem = teinte("#b8322f"), chemC = mele(chem, BLANC, .14), chemF = teinte("#5a1c1c"), jean = teinte("#2f3f6a");
+  v.bombe(0, 1.13, -.36, .9, .42, .64, .2, jean);                                         // les fesses débordent du siège
+  v.bombe(0, 1.3, -.07, 1.0, .8, .86, .36, chem, { haut: chemC, n: 2 });                  // la bedaine
+  v.bombe(0, 1.66, -.17, .9, .44, .64, .2, chem, { haut: chemC });                         // les épaules
+  for (const y of [1.08, 1.22, 1.36, 1.5]) { const k = (y - 1.3) / .4, z = -.07 + .43 * Math.sqrt(Math.max(0, 1 - k * k)); v.boule(0, y, z, .028, .028, .02, chemF, undefined, 5, 4); }
+  for (const x of [-1, 1]) { v.tige([x * .44, 1.64, -.17], [x * .62, 1.38, .02], .11, 7, chem); v.tige([x * .62, 1.38, .02], [x * .52, 1.18, .24], .09, 7, chem); v.boule(x * .52, 1.16, .27, .075, .07, .08, peau); }
+  v.boule(0, 1.88, -.06, .2, .1, .17, peau, undefined, 9, 6);                              // le double menton
+  v.boule(0, 2.03, -.1, .22, .23, .21, peau, undefined, 10, 8); for (const x of [-.16, .16]) v.boule(x, 1.98, .03, .08, .07, .07, joue, undefined, 6, 5);
+  v.boule(0, 1.93, .04, .17, .12, .13, barbe, undefined, 8, 6); v.boule(0, 1.87, .08, .12, .08, .09, barbe, undefined, 6, 5);
+  v.bombe(0, 2.2, -.13, .44, .25, .42, .14, teinte("#e3a92b"), { haut: teinte("#f2c34a") }); v.bombe(0, 2.3, -.2, .28, .13, .26, .07, teinte("#d89a22"));
+  for (const x of [-.075, .075]) { v.tige([x - .05, 2.08, .11], [x + .05, 2.08, .11], .011, 4, N); v.tige([x - .05, 2.01, .11], [x + .05, 2.01, .11], .011, 4, N); v.tige([x - .05, 2.01, .11], [x - .05, 2.08, .11], .011, 4, N); v.tige([x + .05, 2.01, .11], [x + .05, 2.08, .11], .011, 4, N); }
+  v.tige([-.125, 2.05, .11], [-.2, 2.06, -.03], .01, 3, N); v.tige([.125, 2.05, .11], [.2, 2.06, -.03], .01, 3, N);
+  v.bombe(-.46, 1.12, -.42, .1, .38, .32, .03, teinte("#e8e0cc")); v.tige([-.44, 1.3, -.32], [.3, 1.74, -.2], .016, 3, teinte("#e8e0cc")); // le sac en toile
+  // une jambe (qu'on fait pédaler) : grosse cuisse pis mollet d'un bloc, pivot à la hanche
+  const jambe = new Forge(); jambe.bombe(0, -.2, .1, .3, .5, .32, .12, jean); jambe.bombe(0, -.6, .14, .22, .42, .24, .08, jean); jambe.bombe(0, -.86, .22, .16, .1, .3, .05, teinte("#f4f4f2"));
   return { v, jambe };
 }
 
-// Une étiquette « bikexi » (le nom sur le panier pis le cadre).
-function etiquetteBikexi() {
-  const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d");
-  g.fillStyle = "#0d6a8c"; g.fillRect(0, 0, 256, 64); g.fillStyle = "#ffffff"; g.font = "700 44px " + POLICE; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("bikexi", 128, 34);
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+// Fabrique une monture prête à poser : { sorte, racine, anime(e) }.
+// e : { v (vitesse vers l'avant), braquage, tangage, roulis, pompe, dist (roues d'en avant), distArr (roues d'en arrière, qui spinnent), patine, t }
+function fabriqueMonture(sorte, matEns) {
+  if (sorte === "kart") { const m = fabriqueKart(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e) }; }
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), racine = new THREE.Group(), caisse = new THREE.Group(); racine.rotation.order = "YXZ"; racine.add(caisse);
+  const maille = (f) => { const m = new THREE.Mesh(f.geometrie(false), mat); m.castShadow = true; return m; };
+  if (sorte === "hipster") {
+    const { v, jambe } = fabriqueHipster(); caisse.add(maille(v));
+    const gj = jambe.geometrie(false), jambes = [-1, 1].map((k) => { const j = new THREE.Mesh(gj, mat); j.position.set(k * .21, 1.02, -.3); j.castShadow = true; caisse.add(j); return j; });
+    const roues = [.52, -.56].map((z) => { const w = new Forge(); w.roue(0, 0, 0, .33, .055, teinte("#24262f"), teinte("#cfd4de"), 12); const r = maille(w); r.position.set(0, .33, z); caisse.add(r); return r; });
+    // « bikexi » en blanc sur le gros tube bleu, des deux bords, comme sur les vrais
+    const ecrit = new THREE.MeshLambertMaterial({ map: texBikexi("tube") }), a = Math.atan2(.4, .3);
+    for (const k of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.38, .072), ecrit); p.rotation.order = "YXZ"; p.position.set(k * .082, .55, .14); p.rotation.set(0, k * Math.PI / 2, -k * a); caisse.add(p); }
+    let ped = 0, tAvant = null;
+    return { sorte, racine, anime(e) {
+      const dt = tAvant === null ? 0 : borne(e.t - tAvant, 0, .1); tAvant = e.t; ped += dt * (Math.max(0, e.v) * 1.6 + e.patine * 14);
+      for (const [k, j] of jambes.entries()) j.rotation.x = Math.sin(ped + k * Math.PI) * .55 - .25;
+      roues[0].rotation.x = e.dist / .33; roues[1].rotation.x = e.distArr / .33;
+      caisse.position.y = borne(e.pompe, -.1, .16) * .4; caisse.rotation.set(e.tangage * .6, 0, e.roulis * 1.8 + Math.sin(ped) * .025);
+    } };
+  }
+  const f = fabriqueVieux(); caisse.add(maille(f));
+  const roues = []; for (const z of [-.45, .5]) for (const x of [-.56, .56]) { const w = new Forge(); w.roue(0, 0, 0, .17, .13, teinte("#23252e"), teinte("#c9ced8"), 10); const r = maille(w); r.position.set(x, .17, z); caisse.add(r); roues.push({ r, av: z > 0 }); }
+  return { sorte, racine, anime(e) {
+    for (const w of roues) w.r.rotation.x = (w.av ? e.dist : e.distArr) / .17;
+    caisse.position.y = borne(e.pompe, -.1, .16) * .5 + Math.sin(e.t * 9) * .004 * Math.min(1, Math.abs(e.v) / 4); caisse.rotation.set(e.tangage * .8, 0, e.roulis * 1.1);
+  } };
 }
 
 class Coureur {
-  constructor(scene, sorte) {
-    this.sorte = sorte; this.p = PERSOS[sorte]; this.racine = new THREE.Group(); scene.add(this.racine);
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    if (sorte === "vieux") { const m = new THREE.Mesh(fabriqueVieux().geometrie(false), mat); m.castShadow = true; this.racine.add(m); this.corps = m; }
-    else {
-      const { v, jambe } = fabriqueHipster(), m = new THREE.Mesh(v.geometrie(false), mat); m.castShadow = true; this.corps = new THREE.Group(); this.corps.add(m); this.racine.add(this.corps);
-      const gj = jambe.geometrie(false); this.jambes = [-1, 1].map((k) => { const j = new THREE.Mesh(gj, mat); j.position.set(k * .11, 1.02, -.27); j.castShadow = true; this.corps.add(j); return j; });
-      this.roues = [.52, -.56].map((z) => { const w = new Forge(); w.roue(0, 0, 0, .33, .055, teinte("#24262f"), teinte("#cfd4de"), 12); const r = new THREE.Mesh(w.geometrie(false), mat); r.position.set(0, .33, z); this.corps.add(r); return r; });
-      const et = new THREE.Mesh(new THREE.PlaneGeometry(.36, .09), new THREE.MeshLambertMaterial({ map: etiquetteBikexi() })); et.position.set(0, .99, .785); this.corps.add(et);
-      for (const k of [-1, 1]) { const e2 = new THREE.Mesh(new THREE.PlaneGeometry(.22, .055), et.material); e2.position.set(k * .075, .46, .07); e2.rotation.y = k * Math.PI / 2; this.corps.add(e2); }
-    }
-    this.racine.rotation.order = "YXZ"; this.remets();
+  constructor(scene, sorte, mod) {
+    this.sorte = sorte; this.p = MONTURES[sorte]; this.mod = mod; this.racine = mod.racine; if (!this.racine.parent) scene.add(this.racine);
+    this.eGrille = 0; this.remets();
   }
-  remets() {
-    const [d, e] = this.sorte === "vieux" ? [-4.6, .1] : [0, 1.45];
-    this.d = d; this.e = e; this.eVoulu = e; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.attend = 0; this.depasse = 0; this.pedale = 0; this.roule = 0;
-    this.place(0);
+  remets(eGrille = this.eGrille) {
+    this.eGrille = eGrille; this.d = 0; this.e = eGrille; this.eVoulu = eGrille; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.attend = 0; this.depasse = 0; this.roule = 0; this.dist = 0; this.braq = 0;
+    this.place(0); this.capAvant = this.cap; this.anime(0);
   }
-  get rayon() { return this.p.rayon; }
+  get rayon() { return IA.rayon; }
   place(dt) {
     const a = Route.point(this.d, this.e), b = Route.point(this.d + 2.5, this.eVoulu), q = Trajet.point(a.s, a.lat), r = Trajet.point(b.s, b.lat);
     const nx = q.x, nz = q.z; this.x = nx; this.z = nz; this.s = a.s; this.lat = a.lat; this.i = a.i;
@@ -140,11 +192,12 @@ class Coureur {
   // ctx : { obstacles: [{x, z, v, cap, demi}], feuRouge: bool, dKart, temps }
   maj(dt, ctx) {
     this.roule = ctx.course ? 1 : 0;
-    if (this.fini) { this.v = Math.max(0, this.v - 6 * dt); this.d += this.v * dt; this.place(dt); this.anime(dt); return; }
+    // arrivé : on continue un bout passé la ligne pis on se tasse à droite, pour pas bloquer l'arrivée des autres
+    if (this.fini) { this.v = Math.max(0, this.v - 6 * dt); this.d += this.v * dt; this.eVoulu = 2.6; this.e += borne(this.eVoulu - this.e, -dt * 1.6, dt * 1.6); this.place(dt); this.anime(dt); return; }
     if (!ctx.course) { this.place(dt); this.anime(dt); return; }
     this.temps += dt;
     // vitesse voulue : le max, l'élastique (on lâche pas le joueur trop loin), les virages, le feu rouge, ce qu'il y a devant
-    let vmax = this.p.vmax * (ctx.dKart > 60 ? .9 : ctx.dKart < -35 ? 1.13 : 1) * (this.vrille > 0 ? 0 : 1);
+    let vmax = IA.vmax * (ctx.dKart > 60 ? .9 : ctx.dKart < -35 ? 1.12 : 1) * (this.vrille > 0 ? 0 : 1);
     const vr = Route.virage(this.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 5.2 : vr.angle > .7 ? 7 : 10; vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * 5.5 * Math.max(0, vr.dist - 2))); }
     const seg = Route.point(this.d).i;
     if (ctx.feuRouge) {
@@ -161,17 +214,18 @@ class Coureur {
     if (gene) vmax = Math.min(vmax, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, gene.g)) + Math.max(0, gene.va * .9)));
     // dépasser par la voie d'en face si on est pogné derrière quelque chose de lent sur Monk
     const surMonk = seg === 0 || seg === Route.seg.length - 1;
-    if (gene && surMonk && gene.g < 9 && gene.va < this.v + 1) {
+    if (gene && surMonk && gene.g < 9 && gene.va < this.v + 1 && this.d > 40) {
       this.attend += dt;
       if (this.attend > .8 && !this.depasse) {
         const voie = -5.7, libre = ctx.obstacles.every((o) => { if (o === this) return true; const p = Route.point(this.d, voie), q = Trajet.point(p.s, p.lat), dx = o.x - q.x, dz = o.z - q.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx); return !(av > -6 && av < 34 && la < 2.4); });
         if (libre) { this.depasse = 3.2; this.eVoulu = voie; }
       }
     } else this.attend = 0;
-    if (this.depasse > 0) { this.depasse -= dt; if (this.depasse <= 0) this.eVoulu = this.sorte === "vieux" ? .1 : 1.2; }
-    else if (!surMonk) this.eVoulu = 0; else if (this.eVoulu === 0) this.eVoulu = this.sorte === "vieux" ? .1 : 1.2;
+    if (this.depasse > 0) { this.depasse -= dt; if (this.depasse <= 0) this.eVoulu = this.p.e; }
+    else if (this.d < 55) this.eVoulu = this.eGrille; // au départ, chacun garde sa ligne
+    else if (!surMonk) this.eVoulu = 0; else this.eVoulu = this.p.e;
     this.e += borne(this.eVoulu - this.e, -dt * 2.2, dt * 2.2);
-    this.v += borne(vmax - this.v, -9 * dt, this.p.accel * dt * (1 - Math.min(.6, this.v / 30)));
+    this.v += borne(vmax - this.v, -9 * dt, IA.accel * dt * (1 - Math.min(.6, this.v / 30)));
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
     this.d += this.v * dt; this.place(dt); this.anime(dt);
     if (this.d >= Route.total) { this.fini = true; ctx.arrive(this); }
@@ -179,11 +233,10 @@ class Coureur {
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
   frappe(force) { this.vrille = Math.max(this.vrille, borne(force * .12, .5, 2.2)); this.v *= .2; }
   anime(dt) {
+    const w = dt > 0 ? Math.atan2(Math.sin(this.cap - this.capAvant), Math.cos(this.cap - this.capAvant)) / dt : 0; this.capAvant = this.cap;
+    this.braq += (borne(-w / 1.4, -1, 1) - this.braq) * Math.min(1, dt * 8); this.dist += this.v * dt;
     this.racine.position.set(this.x, 0, this.z); this.racine.rotation.set(0, this.cap + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 : 0), 0);
-    if (this.sorte === "hipster") {
-      this.pedale += dt * this.v * 1.6; for (const [k, j] of this.jambes.entries()) j.rotation.x = Math.sin(this.pedale + k * Math.PI) * .55 - .25;
-      for (const r of this.roues) r.rotation.x += (this.v * dt) / .33;
-      this.corps.rotation.z = Math.sin(this.pedale) * .03; // y se dandine en pédalant
-    } else this.corps.rotation.z = Math.sin(this.temps * 9) * .01 * Math.min(1, this.v / 4);
+    const k = borne(this.v / IA.vmax, 0, 1);
+    this.mod.anime({ v: this.v, braquage: this.braq, tangage: 0, roulis: this.braq * k * .11, pompe: 0, dist: this.dist, distArr: this.dist, patine: 0, t: this.temps });
   }
 }

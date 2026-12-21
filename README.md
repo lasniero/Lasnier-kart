@@ -1,21 +1,27 @@
 # Lasnier Kart · Boulevard Monk
 
-Course de kart en 3D (Three.js) sur le vrai boulevard Monk, à Ville-Émard : départ coin Jacques-Hertel, descente jusqu'au parc Garneau, un tour du parc, pis retour à Jacques-Hertel. Environ 1,2 km, contre un vieux en quadriporteur pis un hipster en bikexi.
+Course de kart en 3D (Three.js) sur le vrai boulevard Monk, à Ville-Émard : départ à la ligne d'arrêt juste avant Jacques-Hertel, descente jusqu'au parc Garneau, un tour du parc, pis retour à la même ligne. Environ 1,2 km.
+
+Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** (avec le gros hipster dessus) ou **le quadriporteur** (avec le vieux). Les trois ont la même vitesse pis la même largeur; les deux que t'as pas choisis courent contre toi.
 
 ## Jouer
 
 - **Sur iPhone** : ouvre `index.html` dans Safari (une fois le projet hébergé, voir plus bas). Couché ou debout, les deux marchent.
 - **Boutons** : ◀ ▶ en bas à gauche, **Gaz** et **Frein** en bas à droite. Tu peux glisser le pouce d'une flèche à l'autre sans lever. Le frein, tenu une fois arrêté, te fait reculer.
 - Pas de clavier, c'est voulu.
+- **Gaz pis Frein en même temps** : les pneus crient pis ça boucane (marche avec les trois montures, même pendant le décompte).
 - ↻ en haut à droite recommence la course, 🔈 coupe le son (le bouton « silence » de l'iPhone coupe le son aussi).
 
 ## Ce qui se passe sur la rue
 
+- Au départ, les trois sont sur la ligne d'arrêt, les deux feux de Jacques-Hertel sont rouges; une p'tite toune, 3-2-1, pis les feux virent au vert : GO!
+
 - Des chars pis des vélos circulent dans les deux sens; au coin de Jolicoeur, le feu passe au rouge, pis les chars, les vélos, les piétons pis l'autobus 37 traversent.
 - Au départ, un char sort de la première ruelle à gauche.
 - Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
+- Un camion ou un autobus qui te frappe de face te fait reculer par la force de l'impact.
 - Après Jolicoeur, la police (15-3) arrive en sens inverse avec la sirène, dépasse dans ta voie; au retour, elle est stationnée devant le Singh Horton pis les deux polices mangent des beignes roses.
-- Les piétons qui se font frapper revolent en sacrant; les BIXI de la station se font revoler aussi.
+- Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« bikexi » écrit sur le panneau rouge du panier, comme sur les vrais).
 
 ## Plein écran
 
@@ -43,10 +49,10 @@ Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adre
 | `js/autobus.js` | L'autobus électrique de la 36 (pis la 37 sur Jolicoeur) |
 | `js/pompiers.js` | Le camion échelle de la caserne 33 : la porte, la sortie, la sirène, le bloc avec l'autobus |
 | `js/pietons.js` | Le monde sur les trottoirs pis aux traverses |
-| `js/course.js` | Le tracé aller-retour pis les deux coureurs (le vieux, le hipster) |
+| `js/course.js` | Le tracé aller-retour, les trois montures (kart, bikexi, quadriporteur), l'écriture « bikexi » pis les deux adversaires |
 | `js/trafic.js` | Les feux de Jolicoeur, les chars, les vélos, le char de ruelle, la police, les BIXI |
-| `js/effets.js` | Cônes orange, poussière, confettis |
-| `js/son.js` | Moteur, klaxon, sirènes, voix pis le p'tit reel, tout généré en direct |
+| `js/effets.js` | Cônes orange, poussière, boucane des pneus, confettis |
+| `js/son.js` | Moteur, klaxon, sirènes, voix, pneus qui crient, la toune du départ pis le p'tit reel, tout généré en direct |
 | `js/jeu.js` | La course : caméra, chrono, déroulement, classement, plein écran |
 | `manifest.json`, `icone-180.png`, `icone-512.png` | Pour l'installer sur l'écran d'accueil |
 

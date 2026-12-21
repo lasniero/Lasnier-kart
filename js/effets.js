@@ -45,6 +45,21 @@ class Bouffees {
   }
 }
 
+// La boucane des pneus (gaz pis frein en même temps) : des bouffées gris pâle qui grossissent en montant, pis qui fondent.
+class Boucane {
+  constructor(scene, n = 90) {
+    const f = new Forge(); f.boule(0, 0, 0, 1, 1, 1, teinte("#e9e9ee"), BLANC, 8, 6);
+    this.p = Array.from({ length: n }, () => ({ v: 0 })); this.i = 0; this.m = new THREE.InstancedMesh(f.geometrie(false), new THREE.MeshLambertMaterial({ vertexColors: true }), n); this.m.frustumCulled = false; scene.add(this.m);
+    this.c = new THREE.Color(); for (let i = 0; i < n; i++) { const g = .8 + Math.random() * .14; this.c.setRGB(g, g, Math.min(1, g + .025)); this.m.setColorAt(i, this.c); } this.maj(0);
+  }
+  souffle(x, y, z, vx, vz, force) { const p = this.p[this.i++ % this.p.length]; Object.assign(p, { x: x + (Math.random() - .5) * .2, y, z: z + (Math.random() - .5) * .2, vx: vx + (Math.random() - .5) * 1.4, vz: vz + (Math.random() - .5) * 1.4, vy: .6 + Math.random() * .8, v: 1, d: .95 + Math.random() * .4, t: .1 + force * .1 }); }
+  maj(dt) {
+    const e = this.m.instanceMatrix.array; e.fill(0); const fr = Math.exp(-dt * 1.8);
+    this.p.forEach((p, i) => { if (p.v <= 0) return; p.v -= dt * p.d; p.vx *= fr; p.vz *= fr; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const a = 1 - p.v, k = Math.max(0, p.t * (.6 + a * 1.9) * Math.min(1, p.v * 3)), o = i * 16; e[o] = e[o + 5] = e[o + 10] = k; e[o + 12] = p.x; e[o + 13] = p.y + k * .4; e[o + 14] = p.z; e[o + 15] = 1; });
+    this.m.instanceMatrix.needsUpdate = true;
+  }
+}
+
 class Confettis {
   constructor(scene, n = 170) {
     const f = new Forge(); f.quad([-.09, -.06, 0], [.09, -.06, 0], [.09, .06, 0], [-.09, .06, 0], BLANC);

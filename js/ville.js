@@ -3,7 +3,7 @@
 
 const DEMI_RUE = 6.4;      // du centre à la bordure, en mètres (mesuré sur la carte)
 const HT = 0.14;           // hauteur du trottoir
-const S_DEPART = 7;        // ligne de départ, coin Jacques-Hertel
+const S_DEPART = -12.3;    // départ pis arrivée : la ligne d'arrêt de Monk juste avant Jacques-Hertel (côté nord)
 const S_ARRIVEE = 500;     // ligne d'arrivée, vis-à-vis le parc Garneau
 
 const Ville = (() => {
@@ -201,7 +201,7 @@ const Ville = (() => {
       const tache = (r, y, c) => { const i0 = q.s(p[0], y, p[2], 0, 1, 0, c); for (let i = 0; i <= 12; i++) { const b = (i / 12) * TAU, k = r * (.78 + .28 * Math.sin(b * 3 + a)); q.s(p[0] + Math.cos(b) * k, y, p[2] + Math.sin(b) * k * .85, 0, 1, 0, c); } for (let i = 1; i <= 12; i++) q.I.push(i0, i0 + i + 1, i0 + i); };
       tache(.95, .013, teinte("#6a6f92")); tache(.7, .017, teinte("#474b6b")); tache(.4, .021, teinte("#34375a"));
     }
-    damier(S_DEPART, 1.5);
+    damier(S_DEPART - .85, 1.2); // le damier juste en arrière de la ligne d'arrêt blanche
   }
   const NIDS = []; // les nids-de-poule pis leurs cônes : pas sur les photos, on les enlève
   function damier(s, larg) {
@@ -828,6 +828,10 @@ const Ville = (() => {
   function feux(s, lat, versNord, dyn = 0) {
     auBord(s, lat, HT, (A) => { const u = A.uni; u.cyl(0, 0, 0, .22, .16, .4, 8, N); u.cyl(0, .4, 0, .09, .08, 3.9, 8, N); }, 0);
     const p = Trajet.point(s, lat), u = ch.f("uni", s);
+    if (dyn === "jh") { // Jacques-Hertel, les deux feux qu'on voit de la ligne de départ : rouges pendant le décompte, verts au départ
+      const ry = p.cap + Math.PI; u.empile(p.x, HT, p.z, ry); u.boite(-.24, 2.75, .08, .24, 4.25, .5, teinte("#ffc72b")); for (const y of [3.95, 3.5, 3.05]) { u.empile(0, y, .505, 0, 1, 1, 1, Math.PI / 2); u.disque(0, 0, 0, .165, 12, teinte("#30303a")); u.depile(); } u.depile();
+      FEUX.push({ x: p.x, z: p.z, y: HT, ry, rue: "jh" }); poteau(s, lat, .2); return;
+    }
     if (dyn) { // à Jolicoeur : une tête pour Monk, une pour Jolicoeur; les lumières sont allumées par le trafic
       for (const [ry, rue] of [[p.cap + (versNord ? Math.PI : 0), "monk"], [p.cap + (dyn > 0 ? -Math.PI / 2 : Math.PI / 2), "joli"]]) {
         u.empile(p.x, HT, p.z, ry); u.boite(-.24, 2.75, .08, .24, 4.25, .5, teinte("#ffc72b")); for (const y of [3.95, 3.5, 3.05]) { u.empile(0, y, .505, 0, 1, 1, 1, Math.PI / 2); u.disque(0, 0, 0, .165, 12, teinte("#30303a")); u.depile(); } u.depile();
@@ -1119,7 +1123,7 @@ const Ville = (() => {
     const ouv = (s, c, j = 1.4) => CARTE.ouvertures.some((o) => o[1] === c && Math.abs(o[0] - s) < o[2] + j);
     for (const c of [1, -1]) for (let s = c > 0 ? 24 : 41; s < 640; s += 34) { if (!ouv(s, c) && !L.some((v) => Math.sign(v[1]) === c && Math.abs(v[0] - s) < 17)) L.push([s, c * 7.25]); }
     for (const [s, l] of L) if (libreIci(s, l, .3)) lampadaire(s, l);
-    for (const [s, c, n] of [[-8.6, 1, 0], [8.2, -1, 1], [8.2, 1, 0], [-8.6, -1, 1], [112.8, 1, 0], [115.2, -1, 1], [128, -1, 1], [128, 1, 0], [322.6, 1, 0], [341, -1, 1], [341, 1, 0], [322.6, -1, 1]]) feux(s, c * 7.15, !n, Math.abs(s - 331.7) < 12 ? c : 0);
+    for (const [s, c, n] of [[-8.6, 1, 0], [8.2, -1, 1], [8.2, 1, 0], [-8.6, -1, 1], [112.8, 1, 0], [115.2, -1, 1], [128, -1, 1], [128, 1, 0], [322.6, 1, 0], [341, -1, 1], [341, 1, 0], [322.6, -1, 1]]) feux(s, c * 7.15, !n, Math.abs(s - 331.7) < 12 ? c : Math.abs(s) < 12 && c > 0 && !n ? "jh" : 0);
     feuille(CARTE.bancs, (s, l) => libreIci(s, l, .3) && banc(s, l, 0)); for (const [s, l] of [[265, -8.7], [196, 8.7]]) banc(s, l);
     feuille(CARTE.poubelles, (s, l) => libreIci(s, l, .3) && (l > 0 && Math.abs(s - 356.5) < 1.5 ? poubelleBois(s, pousse(l, 7.3)) : poubelle(s, pousse(l, 7.6)))); feuille(CARTE.bornes, (s, l) => libreIci(s, l, .3) && borneFontaine(s, pousse(l, 7.1)));
     for (const [nom, x, z] of CARTE.arrets) { const q = Trajet.projette(x, z); arret(q.s, pousse(q.lat, 7.1), nom); } coinsJolicoeur(R); bordParc(R);
