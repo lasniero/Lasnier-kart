@@ -60,28 +60,27 @@ class Boucane {
   }
 }
 
-// La boucane noire du tuyau d'échappement : des bouffées noires qui sortent du bout, grossissent en montant, pis fondent.
-// Plus le kart va vite (pis plus on pèse sur le gaz), plus il en crache, plus elles sont grosses.
-// La boucane noire du muffler : un panache en continu, pas des boules. Des centaines de petites bouffées molles (des ronds au bord
-// flou, toujours face à la caméra) qui sortent sans arrêt, se chevauchent, grossissent, pâlissent pis s'effilochent en montant :
-// ça fait une traînée. Plus épais pis plus long à fond de train (demande de déc. 2026 : « plus de fumée noire, en continu »).
+// La boucane du muffler : un panache en continu, pas des boules. Des centaines de petites bouffées molles (des ronds au bord flou,
+// toujours face à la caméra) qui sortent sans arrêt, se chevauchent, grossissent, pâlissent pis s'effilochent en montant : ça fait
+// une traînée, plus épaisse pis plus longue à fond de train. Gris foncé, pas noire, pis à peu près deux fois moins qu'avant
+// (demandes de déc. 2026 : « en continu », pis ensuite « moins de fumée et moins noire »).
 class Echappement {
   constructor(scene, n = 640) {
     this.n = n; this.p = Array.from({ length: n }, () => ({ v: 0 })); this.i = 0; this.acc = {}; this.der = {}; this.cam = null;
     const [c, g] = toile(64, 64), d = g.createRadialGradient(32, 32, 0, 32, 32, 31); d.addColorStop(0, "rgba(255,255,255,1)"); d.addColorStop(.4, "rgba(255,255,255,.7)"); d.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = d; g.fillRect(0, 0, 64, 64);
     const f = new Forge(); f.quad([-.5, -.5, 0], [.5, -.5, 0], [.5, .5, 0], [-.5, .5, 0], BLANC, [0, 0, 1, 1]);
-    this.m = new THREE.InstancedMesh(f.geometrie(true), new THREE.MeshBasicMaterial({ map: textureDe(c, false, 1), vertexColors: true, transparent: true, opacity: .75, depthWrite: false }), n);
-    this.m.frustumCulled = false; this.m.renderOrder = 2; this.c = new THREE.Color(); for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c.setRGB(.08, .08, .085)); scene.add(this.m); this.maj(0); this.oriente();
+    this.m = new THREE.InstancedMesh(f.geometrie(true), new THREE.MeshBasicMaterial({ map: textureDe(c, false, 1), vertexColors: true, transparent: true, opacity: .62, depthWrite: false }), n);
+    this.m.frustumCulled = false; this.m.renderOrder = 2; this.c = new THREE.Color(); for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c.setRGB(.26, .26, .27)); scene.add(this.m); this.maj(0); this.oriente();
   }
   // id : la source (le kart, un coureur); la boucane sort à (x, y, z) avec la vitesse (vx, vy, vz); force : 0 au ralenti, 1 à fond de train
   emet(id, x, y, z, vx, vy, vz, force, dt) {
-    const a = (this.acc[id] || 0) + dt * (40 + force * 60), n = Math.min(12, Math.floor(a)), d = this.der[id]; this.acc[id] = a - Math.floor(a); this.der[id] = [x, y, z];
+    const a = (this.acc[id] || 0) + dt * (24 + force * 32), n = Math.min(12, Math.floor(a)), d = this.der[id]; this.acc[id] = a - Math.floor(a); this.der[id] = [x, y, z];
     const suit = d && Math.hypot(d[0] - x, d[2] - z) < 2.5; // entre deux images, on étale les bouffées sur le chemin du muffler : pas de trous
     for (let j = 0; j < n; j++) {
       const t = suit ? (j + 1) / n : 1, p = this.p[this.i++ % this.n];
       p.x = suit ? d[0] + (x - d[0]) * t : x; p.y = suit ? d[1] + (y - d[1]) * t : y; p.z = suit ? d[2] + (z - d[2]) * t : z;
       p.vx = vx + (Math.random() - .5) * .4; p.vy = vy + Math.random() * .25; p.vz = vz + (Math.random() - .5) * .4;
-      p.v = 1 - (1 - t) * dt * .7; p.d = 1 / (1.3 + force * .8); p.t0 = .12 + force * .06; p.t1 = .75 + force * .6 + Math.random() * .2; p.g0 = .05 + Math.random() * .04;
+      p.v = 1 - (1 - t) * dt * .7; p.d = 1 / (1.2 + force * .7); p.t0 = .11 + force * .05; p.t1 = .68 + force * .52 + Math.random() * .18; p.g0 = .24 + Math.random() * .05;
     }
   }
   maj(dt) { // la physique pis la couleur; l'orientation des ronds se fait juste avant de dessiner (oriente)
@@ -89,7 +88,7 @@ class Echappement {
     for (let i = 0; i < this.n; i++) {
       const p = P[i]; if (p.v <= 0) continue;
       p.v -= dt * p.d; p.vx *= fr; p.vz *= fr; p.vy = p.vy * fy + dt * .18; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      if (C) { const a = 1 - Math.max(0, p.v), g = p.g0 + a * a * .3; C[i * 3] = g; C[i * 3 + 1] = g; C[i * 3 + 2] = g * 1.04; } // noire en sortant, plus pâle en se dissipant
+      if (C) { const a = 1 - Math.max(0, p.v), g = p.g0 + a * a * .3; C[i * 3] = g; C[i * 3 + 1] = g; C[i * 3 + 2] = g * 1.04; } // gris foncé en sortant, plus pâle en se dissipant
     }
     if (C) this.m.instanceColor.needsUpdate = true;
   }

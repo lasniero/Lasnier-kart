@@ -135,7 +135,12 @@ class Pompier {
     const q = Trajet.projette(this.x, this.z); this.s = q.s; this.lat = q.lat;
   }
   // evenement(nom) : "pompiers" quand la porte s'ouvre, "corne" quand quelqu'un bloque le chemin
-  maj(dt, kart, bus, actif, evenement) {
+  // la boîte du camion (centre, cap) quand il est rendu à d sur son chemin, sans le bouger
+  poseD(d) {
+    const c = this.chemin(d), a = Trajet.point(c.s, c.l), b = Trajet.point(c.s + c.ds * .5, c.l + c.dl * .5 + this.pente * .5), cap = Math.atan2(b.x - a.x, b.z - a.z), k = POMPIER.essieu + .15; // (le centre des quatre morceaux)
+    return { x: a.x + Math.sin(cap) * k, z: a.z + Math.cos(cap) * k, cap };
+  }
+  maj(dt, kart, bus, actif, evenement, vois = []) {
     this.t += dt; this.klaxon -= dt;
     if (this.etat === "fini") return;
     const sd = this.porte.s;
@@ -152,6 +157,15 @@ class Pompier {
     if (this.d < 8 && !bloc) { // pas encore dans' rue : on attend que la voie soit libre
       if (kart.s > sd - 32 && kart.s < sd + 6 && kart.lat > -12 && kart.lat < 6.5) { voulu = 0; bloque = kart.s > sd - 14; }
       if (bus && Math.abs(bus.s - sd) < 6 && bus.v > .5) voulu = 0;
+      // les chars, les vélos pis le reste de la circulation qui passent devant la caserne : on attend qu'y soient passés
+      for (const a of vois) { if (a.camion === this || a.joueur || a.s == null || a.lat == null || a.pieton || !gabarit(a) || Math.abs(a.lat) > 6.6) continue;
+        const vs = a.vs ?? 0; if ((a.lat > 0 && a.s > sd - 34 && a.s < sd + 8 && vs > -.5) || (a.lat <= 0 && a.s < sd + 34 && a.s > sd - 8 && vs < .5)) { voulu = 0; break; } }
+    }
+    // rendu sur Monk vers le nord : ce qu'il y a devant dans sa voie (chars, vélos, police, les petits vieux), on suit pis on arrête
+    if (!manoeuvre) for (const a of vois) {
+      if (a.camion === this || a.joueur || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
+      const [eW, eL] = emprise(a, this.cap), ds = this.s - a.s; if (ds <= 0 || ds > 45 || Math.abs(a.lat - this.lat) > eW + POMPIER.demi + .2) continue;
+      voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ds - eL - POMPIER.av - 2)) + Math.max(0, -(a.vs ?? 0)) * .85);
     }
     if (dk > 0 && dk < 7 + this.v * 1.3 && lk < 2.3) { if (!bloc || this.d > dP + .3) voulu = Math.min(voulu, Math.max(0, (dk - 7) * 1.2)); bloque = true; }
     if (bus && !manoeuvre && bus.sens < 0) { const e = this.s - bus.s; if (e > 0 && e < 18) voulu = Math.min(voulu, bus.v); }
@@ -164,6 +178,8 @@ class Pompier {
     }
     if (bloque && this.klaxon <= 0) { this.klaxon = 2.4; evenement("corne"); }
     this.v += borne(voulu - this.v, -7 * dt, (manoeuvre ? 3 : 2.4) * dt); if (this.v < .02) this.v = 0;
+    { const d1 = this.d + this.v * dt; // le garde-fou, avec la boîte des morceaux (l'autobus du bloc, lui, on le touche exprès : on s'arrête juste dessus)
+      if (this.v > 0 && rentre(this, 5.95, 1.3, this.poseD(this.d), this.poseD(d1), vois.filter((a) => a.camion !== this && !(this.bloc && a === bus)))) this.v = 0; }
     this.d += this.v * dt; this.angle += (this.v * dt) / .55; this.place();
     if (this.porte.mesh && this.d > sortie + 4) this.porte.mesh.scale.y = Math.min(1, this.porte.mesh.scale.y + dt * .45); // y referment la porte
     if (this.s < -12 || this.s < kart.s - 120) { this.etat = "fini"; this.racine.visible = false; }

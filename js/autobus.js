@@ -141,7 +141,10 @@ class Autobus {
     }
     this.attCede = cede && this.v < .3 ? (this.attCede || 0) + dt : cede ? this.attCede || 0 : 0;
     if (this.detour < Route.cum[1] - .5 && typeof occupeParc === "function" && occupeParc(this.voisins, this)) voulu = Math.min(voulu, Math.sqrt(2 * 4 * Math.max(0, Route.cum[1] - 2 - this.detour)));
-    this.v += borne(voulu - this.v, -6 * dt, 2 * dt); this.detour += this.v * dt; this.angle += (this.v * dt) / .5;
+    this.v += borne(voulu - this.v, -6 * dt, 2 * dt);
+    { const d1 = this.detour + this.v * dt; if (this.v > 0 && d1 < Route.cum[8] + 2) { const a = Route.point(d1), b = Route.point(d1 + 2), p = Trajet.point(a.s, a.lat), q = Trajet.point(b.s, b.lat); // le garde-fou
+        if (rentre(this, BUS.L / 2, BUS.l / 2, this, { x: p.x, z: p.z, cap: Math.atan2(q.x - p.x, q.z - p.z) }, this.voisins || [])) this.v = 0; } }
+    this.detour += this.v * dt; this.angle += (this.v * dt) / .5;
     if (this.detour >= Route.cum[8] + 2) { const a = Route.point(this.detour); this.detour = null; this.sens = -1; this.decal = this.decalVoulu = 0; this.s = a.s; this.place(); return; }
     const a = Route.point(this.detour), b = Route.point(this.detour + 2), p = Trajet.point(a.s, a.lat), q = Trajet.point(b.s, b.lat);
     this.s = a.s; this.latD = a.lat; this.x = p.x; this.z = p.z; this.cap = Math.atan2(q.x - p.x, q.z - p.z);
@@ -149,7 +152,10 @@ class Autobus {
   // Vers le nord, rendu à Jacques-Hertel (Monk est barré en arrière du départ) : virage à droite sur Jacques-Hertel, pis il disparaît.
   majVirage(dt, roule) {
     const P = [[14, -2.85], [6.4, -3.7], [2.6, -9.6], [2.6, -24]], g = this.libreDevant(12);
-    this.v += borne((roule ? (g < 12 ? Math.max(0, (g - 1.5) * .9) : 5.5) : 0) - this.v, -6 * dt, 2 * dt); this.vire += this.v * dt; this.angle += (this.v * dt) / .5;
+    this.v += borne((roule ? (g < 12 ? Math.max(0, (g - 1.5) * .9) : 5.5) : 0) - this.v, -6 * dt, 2 * dt);
+    const ou = (vv) => { let u = vv, i = 0; for (; i < P.length - 2; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (u <= L) break; u -= L; } const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0), t = Math.min(1, u / L), a = Trajet.point(s0 + (s1 - s0) * t, l0 + (l1 - l0) * t), b = Trajet.point(s0 + (s1 - s0) * Math.min(1, t + .1), l0 + (l1 - l0) * Math.min(1, t + .1)); return { x: a.x, z: a.z, cap: Math.hypot(b.x - a.x, b.z - a.z) > .01 ? Math.atan2(b.x - a.x, b.z - a.z) : this.cap }; };
+    if (this.v > 0 && rentre(this, BUS.L / 2, BUS.l / 2, this, ou(this.vire + this.v * dt), this.voisins || [])) this.v = 0; // le garde-fou
+    this.vire += this.v * dt; this.angle += (this.v * dt) / .5;
     let u = this.vire, i = 0; for (; i < P.length - 2; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (u <= L) break; u -= L; }
     const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0);
     if (i === P.length - 2 && u >= L) { this.vire = null; this.actif = false; this.racine.visible = false; this.s = -400; this.v = 0; this.attente = 0; return; }
@@ -161,11 +167,11 @@ class Autobus {
     const face = Math.cos(kart.cap - Trajet.point(kart.s).cap) < 0 ? -1 : 1, devant = (this.s - kart.s) * face, dans = (s, sens) => s > 16 && s < (sens > 0 ? 440 : 560);
     const loin = kart.s + face * 178, dos = kart.s - face * 95;
     // une place libre dans la voie (rien à moins de 14 m devant ou derrière) : on essaie un peu plus loin ou un peu plus proche
-    const libre = (s, sens) => (this.voisins || []).concat(this.trafic ? this.trafic.tous() : []).every((a) => a === this || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false) || Math.abs(a.s - s) > BUS.L / 2 + (a.L || 2) / 2 + 6 || Math.abs(a.lat - sens * 2.85) > (a.demi || .9) + BUS.l / 2 + .3);
+    const libre = (s, sens) => (this.voisins || []).concat(this.trafic ? this.trafic.tous() : []).every((a) => a === this || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false) || Math.abs(a.s - s) > BUS.L / 2 + (a.L || 2) / 2 + 6 || Math.abs(a.lat - sens * 2.85) > (a.demi || .9) + BUS.l / 2 + 1);
     const place = (s0, sens) => [0, 14, -14, 28].map((d) => s0 + d * sens * -1).find((s) => dans(s, sens) && libre(s, sens));
     let s;
     if (dans(loin, -face) && (s = place(loin, -face)) != null) { this.sens = -face; this.s = s; } else if (dans(dos, face) && Math.abs(devant) > 110 && (s = place(dos, face)) != null) { this.sens = face; this.s = s; } else return false;
-    this.detour = null; this.vire = null; this.decal = this.decalVoulu = 0; this.fait = true; this.v = 8; this.actif = true; this.racine.visible = true; this.place(); return true;
+    this.detour = null; this.vire = null; this.decal = this.decalVoulu = 0; this.pente = 0; this.fait = true; this.v = 8; this.actif = true; this.racine.visible = true; this.place(); return true;
   }
   maj(dt, kart, roule, evenement, pompier) {
     if (this.actif === false) { this.attente += dt; if (this.attente > 3) { this.attente = 0; this.recycle(kart); } return; }
@@ -193,7 +199,11 @@ class Autobus {
         if (pompier.etat === "fini" || (pompier.etat === "roule" && pompier.d > fin + 15) || kart.s > this.s + 9 || this.attenteP > 14) { this.vuP = true; this.decalVoulu = 0; }
       }
     }
-    const dAvant = this.decal, rL = .25 + this.v * .13;
+    // jamais dans un char stationné : on se colle sur le trottoir juste où y a de la place sur toute la longueur de l'autobus
+    // (pis assez loin en avant pour avoir le temps de revenir dans la voie)
+    if (this.decalVoulu < 0) { const av = this.v * 2 + 2, sA = this.s - BUS.L / 2 - (this.sens < 0 ? av : 1), sB = this.s + BUS.L / 2 + (this.sens > 0 ? av : 1);
+      this.decalVoulu = Math.max(this.decalVoulu, 2.85 - Math.max(2.85, placeCote(this.sens, sA, sB, BUS.l / 2, .02))); }
+    const dAvant = this.decal, pAvant = this.pente, rL = .25 + this.v * .13;
     // on revient dans la voie (après le camion de pompier ou la police) : seulement quand y a personne à côté de nous dans la voie
     let retient = false;
     if (this.decalVoulu > this.decal + .01) for (const a of this.voisins || []) {
@@ -203,7 +213,7 @@ class Autobus {
     }
     if (retient) voulu = 0;
     this.decal += borne((retient ? this.decal : this.decalVoulu) - this.decal, -dt * rL, dt * rL);
-    const pm = .08 * Math.min(1, this.v / 3); // le derrière de l'autobus (5 m) balaie la voie d'à côté quand il penche : on le garde presque droit this.pente = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -pm, pm) : this.pente * Math.max(0, 1 - dt * 3); // pas trop de travers : le derrière (10 m de long) balaierait la voie d'à côté
+    const pm = .08 * Math.min(1, this.v / 3), pV = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -pm, pm) : this.pente * Math.max(0, 1 - dt * 3); this.pente += borne(pV - this.pente, -dt * .3, dt * .3); // pas trop de travers : le derrière (5 m en arrière des roues) balaierait la voie d'à côté, on le garde presque droit
     if (this.sens > 0 && !this.fait && this.s > 292) { voulu = Math.min(voulu, Math.max(0, (309 - this.s) * .8)); if (this.s > 308) { this.arret += dt; if (this.arret > 4.5) this.fait = true; } }
     if (pompier && pompier.etat === "roule") { // le camion de pompier a la priorité
       const fin = POMPIER.sortie + (Math.PI / 2) * POMPIER.rayon, a = (pompier.porte.s - this.s) * this.sens;
@@ -217,10 +227,11 @@ class Autobus {
     for (const a of this.voisins || []) {
       if (a === this || a === kart || a.vieux || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
       const ds = (a.s - this.s) * this.sens; if (ds <= 0 || ds > 40) continue;
-      if (Math.abs(a.lat - this.lat) > (a.demi || .9) + BUS.l / 2 + .1) continue;
-      const g = ds - (a.L || 2) / 2 - BUS.L / 2 - 2, va = Math.max(0, (a.vs ?? 0) * this.sens);
+      const [eW, eL] = emprise(a, this.cap); if (Math.abs(a.lat - this.lat) > eW + BUS.l / 2 + .1) continue; // (un char en travers est large de sa longueur)
+      const g = ds - eL - BUS.L / 2 - 2, va = Math.max(0, (a.vs ?? 0) * this.sens);
       voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, g)) + va * .85);
     }
+    if (this.sens < 0 && this.s - BUS.L / 2 > 469 && this.s - BUS.L / 2 < 495 && typeof quiTourne === "function" && quiTourne(this.voisins)) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, this.s - BUS.L / 2 - 469.5))); // quelqu'un tourne dans la rue du parc : on attend avant
     // le feu de Jolicoeur : au rouge (ou au jaune), on arrête à la ligne comme tout le monde
     const F = this.feux, avant = this.s + this.sens * BUS.L / 2;
     if (F && F.monkRouge && !this.detour) {
@@ -230,7 +241,15 @@ class Autobus {
     for (const o of this.voisins || []) if (o.vieux) { const fx = Math.sin(this.cap), fz = Math.cos(this.cap), dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz; // les petits vieux du coin de l'église devant nous : on arrête
       if (av > BUS.L / 2 + .3 && av < 40 && Math.abs(dx * fz - dz * fx) < BUS.l / 2 + o.demi + .3) voulu = Math.min(voulu, Math.max(0, (av - BUS.L / 2 - o.L / 2 - 1.5) * .9)); }
     this.v += borne(voulu - this.v, -7 * dt, 2.4 * dt); if (this.v < .02) this.v = 0;
-    this.s += this.v * this.sens * dt; this.angle += (this.v * dt) / .5; this.place();
+    { const pose = (s, dc) => { const l = this.sens * (2.85 - dc), p = Trajet.point(s, l), q = Trajet.point(s + this.sens * 2, l - this.sens * this.pente * 2); return { x: p.x, z: p.z, cap: Math.atan2(q.x - p.x, q.z - p.z) }; };
+      const vois = this.voisins || [], F = BUS.L / 2, D = BUS.l / 2; let s1 = this.s + this.v * this.sens * dt; // le garde-fou
+      if (rentre(this, F, D, this, pose(s1, this.decal), vois, this.decal === dAvant)) {
+        const pD = (s) => { const p0 = this.pente; this.pente = pAvant; const r = pose(s, dAvant); this.pente = p0; return r; };
+        if (this.decal !== dAvant && !rentre(this, F, D, this, pD(s1), vois, true)) { this.decal = dAvant; this.pente = pAvant; }
+        else { this.v = 0; s1 = this.s; if (this.decal !== dAvant && rentre(this, F, D, this, pose(s1, this.decal), vois)) { this.decal = dAvant; this.pente = pAvant; } }
+      }
+      this.s = s1; }
+    this.angle += (this.v * dt) / .5; this.place();
     // une fois loin en arrière, il revient dans l'autre direction : comme ça on le voit de face aussi
     const face = Math.cos(kart.cap - Trajet.point(kart.s).cap) < 0 ? -1 : 1, devant = (this.s - kart.s) * face;
     if (devant < -45 || Math.abs(devant) > 240) { this.attente += dt; if (this.attente > 1.4) { this.attente = 0; this.recycle(kart); } } else this.attente = 0;

@@ -1785,7 +1785,7 @@ const Ville = (() => {
   const GAREES = [];
   function auto(s, lat, col, type, inverse) { // un char stationné : un vrai modèle (berline, hatchback, VUS, fourgonnette)
     const nom = typeof type === "string" ? type : TYPES_CHARS[((s * 7.3 + Math.abs(lat) * 3.1) | 0) % TYPES_CHARS.length], M = MODELES_AUTO[nom], p = Trajet.point(s, lat);
-    GAREES.push({ nom, col, x: p.x, z: p.z, cap: p.cap + (inverse ? Math.PI : 0) }); carre(s - M.L / 2, s + M.L / 2, lat - M.W / 2, lat + M.W / 2);
+    GAREES.push({ nom, col, x: p.x, z: p.z, cap: p.cap + (inverse ? Math.PI : 0), s, lat, L: M.L, demi: M.W / 2 }); carre(s - M.L / 2, s + M.L / 2, lat - M.W / 2, lat + M.W / 2);
   }
   function livreGarees(scene) { // tous les chars stationnés dans deux maillages (carrosseries pis vitres) : deux dessins pour toute la rue
     const fusion = (cle) => {
@@ -2016,5 +2016,5 @@ const Ville = (() => {
     if ((c < 0 && ((s > 44 && s < 104) || (s > 104.3 && s < 112.1) || (s > 261 && s < 274.5) || (s > 281 && s < 292.3)) && a > 10.5 && a < 17.3) || (c > 0 && s > 127.5 && s < 146 && a > 10.6)) return { h, type: "gazon" };
     return { h, type: "trottoir" };
   }
-  return { batir, murs, ronds, cones, sousRoues, bordure, NIDS, FEUX, VELOS, veloBixi, coneQc, P };
+  return { batir, murs, ronds, cones, sousRoues, bordure, NIDS, FEUX, VELOS, veloBixi, coneQc, P, GAREES };
 })();

@@ -255,7 +255,7 @@ const Jeu = (() => {
         if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement(vh === police ? (-vn > 9 ? "police" : "klaxon") : vh === pompier ? "corne" : "klaxon"); if (vh === police && -vn > 9) { kart.cap += (Math.random() < .5 ? -1 : 1) * 1.1; kart.vx *= .4; kart.vz *= .4; } } } });
       kart.garde(gx, gz);
     }
-    bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement);
+    bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement, bus.voisins);
     pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" || etat === "survol" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s, feux, etat === "titre" || etat === "survol" ? null : evenement, coureurs);
     circulation(dt); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
     // poussière : gazon, dérapage, grosse accélération
@@ -307,7 +307,7 @@ const Jeu = (() => {
     const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
     // les coureurs rentrent pas dans les chars : le char les tasse (de côté ou par en arrière) pis y perdent de la vitesse
-    const boitesC = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo);
+    const boitesC = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo).concat(police.racine.visible ? [police] : []); // (la police aussi : avec la sirène, elle les tasse)
     for (const c of coureurs) if (!c.fini) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz));
     vieux.pousse(coureurs);
     if (etat !== "titre") { velos.maj(dt, kart, evenement); trafic.frappeVelos(kart, evenement); travers.frappeVelos(kart, evenement); }

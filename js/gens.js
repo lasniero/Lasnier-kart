@@ -270,7 +270,7 @@ class PetitsVieux {
       for (const o of vehicules) {
         if (!o || o.x == null || o.actif === false || (o.m && o.m.visible === false) || (o.racine && o.racine.visible === false)) continue;
         const c = Math.cos(o.cap || 0), s = Math.sin(o.cap || 0), L = (o.L ? o.L / 2 : 1) + .45, W = (o.demi || o.rayon || .9) + .45, vx = o.vx || 0, vz = o.vz || 0;
-        for (const t of [0, .5, 1, 1.5, 2, 2.5, 3]) for (const [x, z] of [[a.x, a.z], [p.cx, p.cz]]) { const dx = x - o.x - vx * t, dz = z - o.z - vz * t; if (Math.abs(dx * s + dz * c) < L && Math.abs(dx * c - dz * s) < W) return o; }
+        for (let t = 0; t <= 3.01; t += .2) for (const [x, z] of [[a.x, a.z], [p.cx, p.cz]]) { const dx = x - o.x - vx * t, dz = z - o.z - vz * t; if (Math.abs(dx * s + dz * c) < L && Math.abs(dx * c - dz * s) < W) return o; } // (aux 2/10 de seconde : un char à 16 m/s fait 3 m, il peut pas « sauter » par-dessus eux)
       }
     }
     return null;
@@ -280,7 +280,7 @@ class PetitsVieux {
     if (this.etat === "attend") { if (etat === "compte" || etat === "course" || etat === "libre") this.etat = "traverse"; }
     else if (this.etat === "traverse") {
       const bv = this.bloque(vehicules), arrete = bv && Math.hypot(bv.vx || 0, bv.vz || 0) < .3; this.attenteV = bv && arrete ? this.attenteV + dt : 0;
-      this.attend = !!bv && this.attenteV < 8; const stop = this.colere > 2.2 || this.attend ? 0 : 1; // y s'arrêtent net quand on vient de leur passer dedans, pis y laissent passer ce qui est dans leur chemin
+      this.attend = !!bv && this.attenteV < 25; const stop = this.colere > 2.2 || this.attend ? 0 : 1; // y s'arrêtent net quand on vient de leur passer dedans, pis y laissent passer ce qui est dans leur chemin
       this.lat += this.sens * this.v * dt * stop; this.marche += dt * stop;
       if ((this.sens < 0 && this.lat <= this.latB) || (this.sens > 0 && this.lat >= this.latA)) { this.lat = this.sens < 0 ? this.latB : this.latA; this.etat = "pause"; this.pause = 6; }
     } else if (this.etat === "pause") { this.pause -= dt; if (this.pause < 4.5) this.sens = this.lat < 0 ? 1 : -1; if (this.pause <= 0) this.etat = "traverse"; } // y se retournent, se reposent, pis repartent
@@ -298,7 +298,7 @@ class PetitsVieux {
     }
   }
   // pour les chars, l'autobus pis les deux autres coureurs : on les voit pis on arrête (ou on passe à côté)
-  obstacles() { return this.gens.map((p) => ({ x: p.cx, z: p.cz, s: p.s, lat: this.lat, demi: .55, L: 1.1, long: .55, rayon: .55, vx: p.vx, vz: p.vz, vieux: true })); }
+  obstacles() { return this.gens.map((p) => ({ x: p.cx, z: p.cz, s: p.s, lat: this.lat, demi: .55, L: 1.1, long: .55, rayon: .55, vx: p.vx, vz: p.vz, vieux: true, traverse: this.etat === "traverse" })); }
   // le kart leur rentre dedans : y bougent pas d'un poil, c'est le kart qui rebondit (pis y nous engueulent)
   heurte(kart, evenement, parle) {
     const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap), v = Math.hypot(kart.vx, kart.vz);

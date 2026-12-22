@@ -138,3 +138,33 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Les chars dépassent plus quand un autobus ou le camion est dans leur voie, laissent plus d'espace en arrière d'un gros véhicule,
   se tassent plus pour la police; le char qui s'arrête pour la police, le char de ruelle pis le char « matante » rentrent plus
   dans l'autobus. La police peut encore se tasser quand elle est arrêtée face à un char.
+
+## Chars un dans l'autre (déc. 2026)
+- Le bogue (photo de Lasnier au coin de Jolicoeur) : après 6 s arrêté, un char « perdait patience » pis ignorait les autres chars
+  devant lui. La file derrière le kart arrêté (ou derrière n'importe quoi) s'empilait un dans l'autre. Les chars qui se tassaient
+  pour la police rentraient aussi dans les chars stationnés (ils se tassaient de 2,4 m, en plein dans la voie de stationnement).
+- Le garde-fou (`rentre()` dans js/trafic.js) : avant chaque pas, chaque véhicule (chars, vélos, chars de Jolicoeur, char de ruelle,
+  char arrêté pour la police, police, autobus 36 pis 37, camion de pompier) vérifie que sa boîte rentre pas plus dans une autre,
+  dans un char stationné (`Ville.GAREES`) ou dans les petits vieux. Sinon : il avance sans se tasser, se tasse sans avancer, ou arrête.
+- Plus de « patience » : un char pris en dépassement depuis 6 s lâche le dépassement; derrière le kart planté dans sa voie, après
+  2,5 s, il le contourne par la voie d'en face quand c'est libre. Un char qui a quelqu'un collé sur son pare-chocs (un coureur qui
+  tourne au parc, un vélo qui l'a coupé) recule un brin.
+- Pour la police, on se tasse juste autant que la place le permet (`placeCote()` : chars stationnés pis bordure). La police prend le
+  trou libre le plus proche de sa ligne (`couloir()`), elle arrive pis son char arrêté partent dans une place libre (entre 552 pis 592);
+  une fois partie, elle vient pour vrai. Si sa place au bord du trottoir reste prise plus de 4 s, elle se stationne en double.
+- Jolicoeur : on traverse juste quand le coin est dégagé (`occupe()`); pour ceux de Monk, ce qui traverse compte en travers.
+- Le passage des petits vieux au coin de l'église : quand y sont dans leur moitié de rue, les chars pis les vélos arrêtent à une
+  ligne avant le passage (112,7 vers le sud, 116,1 vers le nord); un qui est resté pogné dessus recule un peu. Les petits vieux, eux,
+  attendent jusqu'à 25 s (au lieu de 8) un véhicule arrêté dans leur chemin avant de repartir.
+- Les dépassements finissent avant les bouts (Jacques-Hertel, le parc), jamais au passage des petits vieux; le virage de
+  Jacques-Hertel part d'où le char est rendu; en rentrant dans le détour du parc, un char encore tassé revient doucement sur son chemin.
+- Le camion de pompier attend que la circulation passe pour sortir, suit ce qui est devant lui, pis s'arrête avant de toucher.
+- L'autobus se colle sur le trottoir juste où y a de la place, pis il est remis plus loin seulement dans une place vraiment libre.
+- Deux lignes de code étaient restées prises dans un commentaire (la penche de l'autobus pis celle de la police) : réparé.
+- Banc d'essai (à part du jeu) : `essai/moniteur_chars.js` (toutes les paires de véhicules, pis ceux qui restent plantés plus de 20 s),
+  `t72.py` (scènes, dont « bouche » : le kart planté dans une voie à 9 places), `t73.py <vitesse>` (courses), `t74.py` (le kart
+  au pilote automatique avec la physique; planté plus de 2 s, il recule pis attend comme un vrai joueur), `t75.py <vitesse>`
+  (combien de temps les petits vieux pis le trafic s'attendent). Avant : 8 à 27 chevauchements par scène ou par course;
+  après : 0 sur les 6 scènes, les 9 courses de 9 à 17 m/s pis le pilote automatique; la police se rend à ses beignes chaque fois.
+  Le temps de calcul par image est pareil comme avant.
+- La boucane du muffler : à peu près deux fois moins, gris foncé au lieu de noire.
