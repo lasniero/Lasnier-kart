@@ -119,6 +119,20 @@
   }
   @media (orientation: landscape) and (max-height: 480px) { #fin { padding: 12px 20px 10px; } #fin h2 { font-size: 22px; } #f-temps { font-size: 48px; margin: 5px 0 2px; } #f-mot { font-size: 15px; margin: 4px 0 10px; } #fin .rang { gap: 6px; } #bas p { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { #legende, #fin, #compte.saute { animation: none; } }
+  /* le survol de la piste avant la course : bandes noires de cinéma, le nom des places, pis un bouton pour passer */
+  #survol { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  #survol .bande { position: absolute; left: 0; right: 0; height: 9vh; background: #07070b; }
+  #survol .bande.h { top: 0; } #survol .bande.b { bottom: 0; }
+  #s-titre, #s-lieu { position: absolute; left: calc(var(--hg) + 10px); bottom: calc(9vh + 16px); color: #fff; font-family: var(--titre); text-shadow: 0 3px 0 var(--encre), 0 0 18px rgba(0, 0, 0, .45); }
+  #s-titre { animation: glisse 1s ease-out both; }
+  #s-titre b { display: block; font-size: clamp(34px, 9vmin, 64px); color: var(--jaune); font-weight: 400; line-height: 1; }
+  #s-titre span { display: block; font-size: clamp(20px, 5vmin, 34px); }
+  #s-lieu { font-size: clamp(24px, 6.2vmin, 44px); }
+  #s-lieu.entre { animation: glisse .7s ease-out both; }
+  @keyframes glisse { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  #b-passer { pointer-events: auto; position: absolute; right: calc(var(--hd) + 10px); bottom: calc(9vh + 14px); font-family: var(--titre); font-size: clamp(18px, 4.8vmin, 26px); color: var(--encre); background: var(--creme); border: 3px solid var(--encre); border-radius: 14px; padding: 8px 18px; box-shadow: 0 4px 0 var(--encre); }
+  #b-passer:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
+  @media (prefers-reduced-motion: reduce) { #s-titre, #s-lieu.entre { animation: none; } }
 </style>
 </head>
 <body>
@@ -136,6 +150,7 @@
   </div>
 </div>
 
+<div id="survol" class="cache"><div class="bande h"></div><div class="bande b"></div><div id="s-titre"><b>Lasnier Kart</b><span>Boulevard Monk</span></div><div id="s-lieu" class="cache"></div><button id="b-passer" type="button">Passer ▸▸</button></div>
 <div id="hud" class="cache">
   <div id="cadran"><div id="chrono" class="contour">0:00,0</div><div id="kmh" class="contour"><span id="vitesse">0</span> km/h</div><div id="place" class="contour premier">1er</div></div>
   <div id="trajet" aria-hidden="true">

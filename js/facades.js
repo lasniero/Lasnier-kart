@@ -454,7 +454,9 @@ const FACADES = {
   ] },
   // 5975 boul. Monk : la galerie. Un étage tout noir devant, l'auvent noir au-dessus de la porte, le numéro blanc.
   1046862592: { n: 1.3, mur: "#1b1b1d", mat: "uni", t: "#2a2a2c", p: "plat", el: [
-    ["porte", .05, .2, 2.4, "pleine", { couleur: "#2a2a2c" }], ["vit", .26, .72, .5, 2.9, "noir+aff:galerie5975", "#111113"],
+    // le 5977 : la porte est reculée d'environ 60 cm sous son auvent noir (photo du trottoir, nov. 2026)
+    ["porte", .05, .2, 2.4, "pleine", { couleur: "#2a2a2c", recul: .6, sol: "#3a3a3c" }], ["auvent", .02, .24, 3.0, 3.9, .9, "#151517"], ["ens", .03, .14, 3.95, 4.2, "5977", null, "#ffffff"],
+    ["vit", .26, .72, .5, 2.9, "noir+aff:galerie5975", "#111113"],
     ["porte", .75, .93, 2.6, "verre", { cadre: "#111113" }], ["auvent", .72, .98, 3.0, 3.9, .9, "#151517"], ["ens", .88, .99, 3.95, 4.2, "5975", null, "#ffffff"],
   ] },
   // 5981-5985 boul. Monk : la maison de brique rouge, porte blanche, perron avec garde-corps noirs, balcon au deuxième, la petite clôture.
@@ -507,7 +509,7 @@ const FACADES = {
   // 6025 boul. Monk : 3 étages de brique rouge, porte noire à imposte, la vitrine givrée blanche sous le revêtement blanc,
   // deux balcons noirs (des chaises rouges sur celui du deuxième).
   1046862586: { n: 3, mur: "#9b4a3b", mat: "brique", t: "#e6e1d8", p: "plat", el: [
-    ["bande", .13, 1, 3.1, 3.8, "#efeeea", .05], ["porte", .02, .12, 2.3, "pleine", { couleur: "#1d1e21", imposte: .45 }],
+    ["bande", .13, 1, 3.1, 3.8, "#efeeea", .05], ["porte", .02, .13, 2.3, "pleine", { couleur: "#1d1e21", imposte: .45, recul: 1.2, murNiche: "#b9bcc0", sol: "#8e8f93" }], // reculée de 1,2 m (Street View, août 2024)
     ["vit", .14, .99, .4, 3.0, "film:rgba(242,242,240,.94)+affiches1:#e8a04a", "#f4f3ef", { meneaux: [.33, .66] }],
     ...rangee(4.4, 5.9, [[.1, .2, "noir+voile"], [.62, .74, "noir+voile"]], "guil", "#f4f3ef"), ["porte", .36, .46, 2.15, "vitree", { couleur: "#f4f3ef", y: 4.3 }], ["balcon", .25, .8, 4.25, 1.1, "#a29d96", "#1e2023"],
     ...rangee(7.5, 9.0, [[.08, .18, "noir+voile"], [.62, .74, "noir"]], "guil", "#f4f3ef"), ["porte", .3, .4, 2.15, "vitree", { couleur: "#f4f3ef", y: 7.4 }], ["balcon", .22, .72, 7.35, 1.1, "#a29d96", "#1e2023"],
@@ -533,8 +535,10 @@ const FACADES = {
   // la longue vitrine givrée avec la bande noire des disciplines (BOOT CAMP, CROSS TRAINING, KICKBOXING, MMA, YOGA...) pis les affiches de combattants.
   1046862583: { n: 2, mur: "#958b7d", mat: "uni", t: "#bdb6aa", p: "plat", el: [
     ["bande", 0, 1, 3.3, 4.1, "#c2bdb4", .06], ["bande", 0, 1, 0, .5, "#b8b2a8", .12],
-    ["vit", .07, .86, .5, 3.05, "aff:h2oBas", "#3a3c40", { meneaux: [.1, .2, .3, .4, .5, .6, .7, .8, .9], traverse: 2.6 }], ["vit", .07, .86, 2.6, 3.05, "aff:h2oHaut", "#3a3c40", { ep: .04 }],
-    ["porte", .89, .97, 2.5, "verre", { cadre: "#3a3c40", recul: .6 }], ["bande", 0, .07, .5, 3.3, "#55575c", .03],
+    // le rez vitré est reculé d'environ 1,4 m sous l'étage (Street View en biais, août 2024) : les vitrines pis la porte au fond
+    ["vit", .07, .86, .5, 3.05, "aff:h2oBas", "#3a3c40", { meneaux: [.1, .2, .3, .4, .5, .6, .7, .8, .9], traverse: 2.6, recul: 1.4, haut: 3.3, murNiche: "#b3aea5", sol: "#a7a39b" }],
+    ["vit", .07, .86, 2.6, 3.05, "aff:h2oHaut", "#3a3c40", { ep: .04, recul: 1.4, haut: 3.3, sansNiche: true }],
+    ["porte", .89, .97, 2.5, "verre", { cadre: "#3a3c40", recul: 1.4, murNiche: "#b3aea5", sol: "#a7a39b" }], ["bande", 0, .07, .5, 3.3, "#55575c", .03],
     ...rangee(4.6, 6.2, [[.035, .09, "noir+store20"], [.12, .15, "noir"], [.17, .25, "noir+venitien30"], [.29, .335, "noir"], [.36, .4, "noir"], [.42, .47, "noir+affiches1:#ffffff"], [.49, .535, "noir"], [.59, .71, "noir+venitien20"], [.73, .79, "noir"], [.84, .92, "noir"]], "coul", "#e6e4df", { appui: false }),
     ...[.12, .27, .42, .57, .72, .87].map((x) => ["boite", x, x + .006, 4.1, 7.2, .04, "#7e756a"]),
   ] },
@@ -743,8 +747,9 @@ const FACADES = {
   // 6269 boul. Monk : le denturologiste. 2 étages de brique foncée, les balcons noirs, l'escalier de fer en colimaçon, la porte blanche,
   // le numéro pis le lettrage blanc dans la vitre.
   547330019: { n: 2, mur: "#4f342b", mat: "brique", t: "#e3ddd2", p: "plat", el: [
-    ["porte", .46, .58, 2.3, "pleine", { couleur: "#f4f3ef", marches: 2 }], ["vit", .62, .9, .9, 2.6, "noir+aff:denturo", "#f4f3ef"], ["vit", .2, .4, .9, 2.6, "noir+voile", "#f4f3ef"],
-    ["balcon", .45, 1, .9, 1.0, "#2b2d33", "#1e2023"], ["escalier", .3, -1, 3.95, "#2b2d33"],
+    // la galerie est montée à 1 m : les 5 marches arrivent à la porte, pis la galerie avec son garde-corps noir continue au nord (Street View en biais)
+    ["porte", .46, .58, 2.3, "pleine", { couleur: "#f4f3ef", marches: 5 }], ["vit", .62, .9, 1.1, 2.8, "noir+aff:denturo", "#f4f3ef"], ["vit", .2, .4, .9, 2.6, "noir+voile", "#f4f3ef"],
+    ["balcon", .58, 1, .99, 1.0, "#2b2d33", "#1e2023"], ["escalier", .3, -1, 3.95, "#2b2d33"],
     ...rangee(4.3, 5.8, [[.12, .26, "noir+voile"], [.56, .7, "noir"]], "guil", "#f4f3ef"), ["porte", .36, .48, 2.15, "vitree", { couleur: "#f4f3ef", y: 4.1 }],
     ["balcon", .3, 1, 4.05, 1.1, "#2b2d33", "#1e2023"], ["bande", .3, 1, 6.6, 6.8, "#3a3a3a", 1.1],
   ] },
@@ -822,7 +827,9 @@ const FACADES = {
     ["ens", .08, 1, 3.15, 3.7, "", "#141416", "#ffffff", { boite: true, prof: .12, bord: "#141416", dessin: "aff:eddyEnseigne" }],
     ["porte", .02, .08, 2.4, "pleine", { couleur: "#1d1e21" }],
     ["vit", .1, .33, .5, 3.0, "noir+aff:cannondale", "#2a2b2f", { meneaux: [.5] }],
-    ["porte", .38, .43, 2.4, "pleine", { couleur: "#1d1e21", hublot: true }], ["porte", .44, .49, 2.4, "pleine", { couleur: "#1d1e21", hublot: true }],
+    // l'entrée des logements : une alcôve reculée d'environ 1,5 m entre la vitrine Cannondale pis la vitrine EDDY (Street View, août 2024);
+    // dans le fond, la porte vitrée à cadre blanc à droite, un panneau foncé avec l'interphone à gauche
+    ["porte", .35, .535, 2.5, "verre", { recul: 1.5, dans: [.455, .52], cadre: "#efefe9", fond: "#4a3f38", interphone: .4, sol: "#a9a49c" }],
     ["vit", .55, .78, .5, 3.0, "dedans:#e8e8e4+aff:eddyVitrine+ouvert", "#2a2b2f"],
     ["porte", .79, .86, 2.5, "verre", { cadre: "#2a2b2f" }], ["porte", .88, .94, 2.4, "pleine", { couleur: "#1d1e21" }],
     ...rangee(4.4, 6.0, [[.07, .13, "noir+voile"], [.17, .22, "noir"], [.29, .34, "noir+voile"], [.38, .43, "noir"], [.55, .6, "noir+voile"], [.64, .68, "noir"], [.82, .88, "noir+voile"], [.95, .99, "noir"]], "guil", "#f4f3ef"),

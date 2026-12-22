@@ -70,6 +70,58 @@ const Son = (() => {
       prochain += D; pas16++;
     }
   }
+  // ------------------------------------------------ la musique du survol : une pièce d'orchestre, en do majeur, à 100 à la noire
+  // (rien à voir avec le reel de la course). Cordes, cuivres, arpèges, timbales, caisse claire pis cymbale, dans une salle (réverbération).
+  // 8 mesures = 19,2 s, juste la durée du survol : la grosse note tombe quand la caméra plonge vers la ligne de départ.
+  let surv = null, reverbe = null;
+  function fabriqueReverbe() {
+    const n = (ctx.sampleRate * 2.8) | 0, b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 220 ? i / 220 : 1); }
+    const r = ctx.createConvolver(); r.buffer = b; return r;
+  }
+  function timbale(t, fq, vol, dur = 1.1, sortie) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = "triangle"; f.type = "lowpass"; f.frequency.value = 420;
+    o.frequency.setValueAtTime(fq * 1.06, t); o.frequency.exponentialRampToValueAtTime(fq, t + .09);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(sortie); o.start(t); o.stop(t + dur + .05); coup(140, t, .09, vol * 1.4, 1.1, sortie);
+  }
+  function survol(on) {
+    if (!ctx) return;
+    if (surv) { const g = surv, t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(.0001, t + .45); setTimeout(() => { try { g.disconnect(); } catch (e) { /* déjà fait */ } }, 700); surv = null; }
+    if (!on || muet) return;
+    const out = ctx.createGain(); out.gain.value = .0001; out.connect(maitre); surv = out;
+    const sec = ctx.createGain(); sec.gain.value = 1; sec.connect(out);
+    if (!reverbe) reverbe = fabriqueReverbe(); else try { reverbe.disconnect(); } catch (e) { /* rien */ }
+    const hum = ctx.createGain(); hum.gain.value = .5; sec.connect(hum); hum.connect(reverbe); reverbe.connect(out);
+    const t0 = ctx.currentTime + .08, N = .6, M = 4 * N, at = (b) => t0 + b * N;
+    out.gain.setValueAtTime(.0001, t0 - .05); out.gain.linearRampToValueAtTime(1, t0 + .4); out.gain.setValueAtTime(1, t0 + 8 * M - .9); out.gain.linearRampToValueAtTime(.0001, t0 + 8 * M + .5);
+    // les accords (mesure par mesure; la 7e : fa pis sol)
+    const ACC = [[48, 52, 55, 60], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57, 43, 50, 55, 59], [36, 48, 55, 60, 64]];
+    ACC.forEach((c, m) => {
+      const moities = c.length === 8 ? [c.slice(0, 4), c.slice(4)] : [c], d = M / moities.length;
+      moities.forEach((acc, k) => {
+        const t = at(m * 4) + k * d, fin = m === 7 ? M * 1.15 : d + .25;
+        for (const n of acc) for (const dt of [-.004, .004]) note(mid(n + 12) * (1 + dt), t, fin, m < 4 ? .011 : .015, "sawtooth", sec, m < 4 ? 1200 : 1900, m === 0 ? 1.1 : .28); // cordes
+        if (m > 0) for (const b of [0, 2]) if (b * N < d) note(mid(acc[0] - 12), t + b * N, N * 1.6, .11, "triangle", sec, 520, .01);         // contrebasses
+        if (m < 7) for (let i = 0; i < d / (N / 2) - .01; i++) { const n = acc[(i % 4)] + 24 + (i % 8 > 3 ? 12 : 0); note(mid(n), t + i * N / 2, .26, m < 2 ? .018 : .026, i % 2 ? "triangle" : "square", sec, 3400, .004); } // arpèges
+      });
+    });
+    // le thème, aux cuivres (deux scies un peu désaccordées), doublé à l'octave en bas à partir de la 5e mesure
+    const THEME = [[2, 1, 67], [3, 1, 72], [4, 2, 76], [6, 1, 74], [7, 1, 72], [8, 1.5, 69], [9.5, .5, 72], [10, 2, 77], [12, 2, 74], [14, 1, 71], [15, 1, 74],
+      [16, 3, 79], [19, .5, 76], [19.5, .5, 79], [20, 2, 81], [22, 1, 79], [23, 1, 76], [24, 1, 77], [25, 1, 76], [26, 1, 74], [27, 1, 79], [28, 4.2, 84]];
+    for (const [b, d, n] of THEME) {
+      const fort = b >= 16, v = fort ? .05 : .038;
+      for (const dt of [-.003, .003]) note(mid(n) * (1 + dt), at(b), d * N * .98, v, "sawtooth", sec, fort ? 2600 : 2000, .05);
+      if (fort) note(mid(n - 12), at(b), d * N * .98, .045, "sawtooth", sec, 1500, .05);
+    }
+    // timbales, caisse claire qui roule, cymbale qui monte pis le gros coup
+    for (const m of [0, 2, 4, 6]) timbale(at(m * 4), mid(36), .3, 1.2, sec);
+    for (const b of [14.5, 15, 15.25, 15.5, 15.75]) timbale(at(b), mid(43), .2, .5, sec);
+    for (let i = 0; i < 32; i++) { const b = 24 + i * .125; coup(1900, at(b), .06, .05 + (i / 32) * .32, 1.4, sec); if (i % 4 === 0) timbale(at(b), mid(i < 16 ? 41 : 43), .12 + i * .006, .4, sec); }
+    { const s2 = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s2.buffer = souffle; s2.loop = true; f.type = "highpass"; f.frequency.value = 5200;
+      g.gain.setValueAtTime(.0001, at(24)); g.gain.exponentialRampToValueAtTime(.16, at(28) - .02); g.gain.linearRampToValueAtTime(.0001, at(28) + .05); s2.connect(f); f.connect(g); g.connect(sec); s2.start(at(24)); s2.stop(at(28) + .1); }
+    timbale(at(28), mid(36), .5, 2.4, sec); timbale(at(28), mid(24), .35, 2.6, sec); coup(4800, at(28), 2.2, .42, .4, sec, "highpass"); coup(900, at(28), .5, .3, .8, sec);
+  }
   // La sirène du camion de pompier : le « wail » qui monte pis qui redescend.
   let sir = null;
   function sirene(vol, t) {
@@ -143,7 +195,7 @@ const Son = (() => {
     cri.g.gain.setTargetAtTime(v * .55, t, .035); cri.o.frequency.setTargetAtTime(1650 + v * 380 + Math.random() * 70, t, .05);
   }
   return {
-    demarre, moteur, joue, maj, sirene, sirenePolice, voix, reveilleVoix, depart, crisse,
+    demarre, moteur, joue, maj, sirene, sirenePolice, voix, reveilleVoix, depart, crisse, survol,
     musique(v) { musique = v; if (v && ctx) { prochain = ctx.currentTime + .1; pas16 = 0; } },
     silence(v) { muet = v; try { localStorage.setItem("monk-muet", v ? "1" : "0"); } catch (e) { /* pas grave */ } if (ctx) maitre.gain.setTargetAtTime(v ? 0 : FORT, ctx.currentTime, .03); },
     get muet() { return muet; },

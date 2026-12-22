@@ -9,6 +9,7 @@ const S_ARRIVEE = 500;     // ligne d'arrivée, vis-à-vis le parc Garneau
 const Ville = (() => {
   const murs = [];         // murs solides [x1, z1, x2, z2]
   const ronds = [];        // poteaux, troncs : { x, z, r }
+  const PG = { route: 4.3, nord: 463.9, sud: 544.5, briand: -75.6, briandN: 437.5, desm: 490.6, desmL: 4.75, desmP: .2, coin: 4 }; // Desmarchais : centre au coin de Briand, demi-largeur, pente vers le sud // le tour du parc Garneau (relevés)
   const cones = [];        // cônes qu'on peut revirer : { x, z }
   const ch = new Chantier();
   const P = (s, lat, y = 0) => { const p = Trajet.point(s, lat); return [p.x, y, p.z]; };
@@ -82,7 +83,7 @@ const Ville = (() => {
 
   // Le gazon de fond : posé après les bâtisses, avec un trou là où l'entrée de la caisse descend sous le niveau de la rue.
   function terrain(scene, mats) {
-    const g = new Forge(), col = teinte("#9bd85e"), e = 5;
+    const g = new Forge(), col = teinte("#74ab46"), e = 5;
     const d = (s0, s1, l0, l1) => g.quad(P(s0, l0, -.05), P(s0, l1, -.05), P(s1, l1, -.05), P(s1, l0, -.05), col, [l0 / e, s0 / e, l1 / e, s1 / e]);
     const S0 = -720, S1 = 1180, L0 = -900, L1 = 900, t = TROUS.map((pts) => { const q = pts.map((p) => Trajet.projette(p[0], p[2])); return [Math.min(...q.map((v) => v.s)) + .03, Math.max(...q.map((v) => v.s)) - .03, Math.min(...q.map((v) => v.lat)) + .03, Math.max(...q.map((v) => v.lat)) - .03]; })[0];
     if (!t) d(S0, S1, L0, L1); else { d(S0, t[0], L0, L1); d(t[1], S1, L0, L1); d(t[0], t[1], L0, t[2]); d(t[0], t[1], t[3], L1); }
@@ -94,7 +95,7 @@ const Ville = (() => {
     for (let s = Trajet.debut + 1; s < Trajet.fin - 8; s += 7) dalle(ch.f("route", s), s, s + 7, -DEMI_RUE - .05, DEMI_RUE + .05, 0, cRue, 8);
     for (const [nom, type, l] of CARTE.rues) {
       if (nom === "Rue De Biencourt") ruban("pave", paires(l), 2.3, -.012, teinte("#c2c3cf"), 2); // rue de pavés gris, étroite
-      else ruban("route", paires(l), type === "v" ? 4 : 5, -.012, type === "v" ? teinte("#b9a9b8") : cRue);
+      else ruban("route", paires(l), nom === "Rue du Parc-Garneau" ? PG.route : type === "v" ? 4 : 5, -.012, type === "v" ? teinte("#b9a9b8") : cRue);
     }
     for (const l of CARTE.ruelles) ruban("route", paires(l), 2.5, -.02, cRuelle);
     for (const o of CARTE.ouvertures) if (RUE(o)) { const [s, c, d] = o; zone("route", s - d - 2, s + d + 2, c > 0 ? 6.3 : -9.5, c > 0 ? 9.5 : -6.3, -.016, cRue, 8); }
@@ -139,6 +140,7 @@ const Ville = (() => {
     }
     // trottoirs des rues transversales
     for (const [nom, type, l] of CARTE.rues) {
+      if (nom === "Rue du Parc-Garneau") continue; // fait à part, plus bas, d'après les relevés
       const q = paires(l);
       for (const cote of [1, -1]) {
         const loin = q.filter((p) => Math.sign(Trajet.projette(p[0], p[1]).lat) === cote && Math.abs(Trajet.projette(p[0], p[1]).lat) > 14).sort((a, b) => Math.abs(Trajet.projette(b[0], b[1]).lat) - Math.abs(Trajet.projette(a[0], a[1]).lat))[0];
@@ -146,17 +148,82 @@ const Ville = (() => {
         const s = Trajet.projette(loin[0], loin[1]).s, so = CARTE.ouvertures.find((o) => o[3] === nom && o[1] === cote && Math.abs(o[0] - s) < 25);
         if (!so) continue;
         const dep = P(so[0], cote * 12.2), dx = loin[0] - dep[0], dz = loin[1] - dep[2], L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L;
-        const ec = nom === "Rue De Biencourt" ? 3.2 : 7.0, dm = nom === "Rue De Biencourt" ? .9 : 2.0;
+        // trottoirs des rues de côté (relevé satellite, déc. 2026) : 2,2 m collés sur la bordure, à la hauteur du trottoir, avec la face de bordure
+        const ec = nom === "Rue De Biencourt" ? 3.2 : 5 + 1.1, dm = nom === "Rue De Biencourt" ? .9 : 1.1;
         let fin = loin; if (nom === "Rue du Parc-Garneau") { const t = (69.4 - 12.2) / (Math.abs(Trajet.projette(loin[0], loin[1]).lat) - 12.2); fin = [dep[0] + dx * t, dep[2] + dz * t]; } // s'arrête au trottoir de la rue Briand
-        for (const e of [1, -1]) ruban("trottoir", [[dep[0] + nx * e * ec, dep[2] + nz * e * ec], [fin[0] + nx * e * ec, fin[1] + nz * e * ec]], dm, .05, cTrot, 3);
+        for (const e of [1, -1]) {
+          const y = nom === "Rue De Biencourt" ? .05 : HT, k = ec - dm, A0 = [dep[0] + nx * e * k, dep[2] + nz * e * k], A1 = [fin[0] + nx * e * k, fin[1] + nz * e * k], u = ch.f("uni", so[0]);
+          ruban("trottoir", [[dep[0] + nx * e * ec, dep[2] + nz * e * ec], [fin[0] + nx * e * ec, fin[1] + nz * e * ec]], dm, y, cTrot, 3);
+          u.quad([A0[0], -.05, A0[1]], [A1[0], -.05, A1[1]], [A1[0], y, A1[1]], [A0[0], y, A0[1]], teinte("#cdbda8")); u.quad([A1[0], -.05, A1[1]], [A0[0], -.05, A0[1]], [A0[0], y, A0[1]], [A1[0], y, A1[1]], teinte("#cdbda8"));
+        }
       }
     }
     for (const c of [1, -1]) ruban("route", [P(sJ(c * 74), c * 74), P(sJ(c * 125), c * 125)].map((p) => [p[0], p[2]]), 5, -.012, cRue);
-    // La rue Briand, le long du parc : c'est là qu'on fait le tour du parc.
-    ruban("route", [P(452, -75.6), P(556, -75.6)].map((p) => [p[0], p[2]]), 4.6, -.012, cRue);
-    for (const e of [-1, 1]) ruban("trottoir", [P(e < 0 ? 455.4 : 458, -75.6 + e * 6.3), P(e < 0 ? 553.6 : 551, -75.6 + e * 6.3)].map((p) => [p[0], p[2]]), 1.7, .05, cTrot, 3);
+    // Le tour du parc Garneau, relevé sur Street View (2019-2020) pis la vue satellite : chaussées de 8,6 m. Côté parc, un trottoir
+    // de 1,8 m collé sur la bordure; côté maisons, une bande de gazon pis un trottoir de 1,8 m. Les trottoirs arrêtent aux coins :
+    // jamais de trottoir par-dessus une rue. Le boulevard Desmarchais part vers l'est au nord du coin, barré avec des cônes.
+    {
+      const r = PG.route, nS = PG.nord, sS = PG.sud, bL = PG.briand, d = PG.desm, tr = 1.8, cFaceT = teinte("#cdbda8");
+      // un trottoir en dalle, à la hauteur du trottoir, avec sa face de bordure du bord de la rue (cote : "s0", "s1", "l0" ou "l1")
+      const dalleT = (s0, s1, l0, l1, faces, y = HT) => {
+        zone("trottoir", s0, s1, Math.min(l0, l1), Math.max(l0, l1), y, cTrot, 3);
+        for (const f of faces) {
+          const u = ch.f("uni", (s0 + s1) / 2), [a, b] = f[0] === "s" ? (f === "s0" ? [[s0, l1], [s0, l0]] : [[s1, l0], [s1, l1]]) : f === "l0" ? [[s0, l0], [s1, l0]] : [[s1, l1], [s0, l1]];
+          u.quad(P(a[0], a[1], -.05), P(b[0], b[1], -.05), P(b[0], b[1], y), P(a[0], a[1], y), cFaceT); u.quad(P(b[0], b[1], -.05), P(a[0], a[1], -.05), P(a[0], a[1], y), P(b[0], b[1], y), cFaceT);
+        }
+      };
+      const gazonT = (s0, s1, l0, l1) => zone("gazon", s0, s1, Math.min(l0, l1), Math.max(l0, l1), HT + .012, teinte("#6fae42"), 5);
+      // la rue Briand, prolongée au nord jusqu'au boulevard Desmarchais
+      ruban("route", [P(PG.briandN, bL), P(556, bL)].map((p) => [p[0], p[2]]), r, -.012, cRue);
+      // Desmarchais (relevé satellite) : part de Briand vers l'est, chaussée de 9,5 m, centrée à s 490,6 au coin; après les cônes
+      // elle penche de 0,2 m vers le sud par mètre vers l'est, comme pour vrai.
+      const lA = bL - r, lB = -146, dW = PG.desmL, axe = [[d, lA], [d, lA - 4], [d + PG.desmP * (lA - 4 - lB), lB]];
+      const xz = (q, ds = 0) => q.map(([ss, ll]) => { const p = P(ss + ds, ll); return [p[0], p[2]]; });
+      ruban("route", xz(axe), dW, -.012, cRue);
+      // un trottoir qui suit une ligne, avec sa face de bordure du bord de la rue (pis au bout du côté de Briand)
+      const trottoirLigne = (pts, demi, centreRue) => {
+        ruban("trottoir", pts, demi, HT, cTrot, 3);
+        const n = pts.length, cotes = [], u = ch.f("uni", PG.desm);
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+          cotes.push([[pts[i][0] - nx * demi, pts[i][1] - nz * demi], [pts[i][0] + nx * demi, pts[i][1] + nz * demi]]);
+        }
+        const k = Math.hypot(cotes[0][0][0] - centreRue[0], cotes[0][0][1] - centreRue[1]) < Math.hypot(cotes[0][1][0] - centreRue[0], cotes[0][1][1] - centreRue[1]) ? 0 : 1;
+        const face = (A, B) => { u.quad([A[0], -.05, A[1]], [B[0], -.05, B[1]], [B[0], HT, B[1]], [A[0], HT, A[1]], cFaceT); u.quad([B[0], -.05, B[1]], [A[0], -.05, A[1]], [A[0], HT, A[1]], [B[0], HT, B[1]], cFaceT); };
+        for (let i = 0; i < n - 1; i++) face(cotes[i][k], cotes[i + 1][k]);
+        face(cotes[0][0], cotes[0][1]);
+      };
+      // les deux coins du parc où la course tourne sont arrondis (rayon de bordure de 4 m), comme pour vrai
+      const R = PG.coin, arc = (cs, cl, a0, a1) => { // la bande de trottoir qui suit l'arc de bordure
+        const f = ch.f("trottoir", cs), u = ch.f("uni", cs), n = 10, y = HT + .03, pt = (rho, t) => P(cs + rho * Math.cos(t), cl + rho * Math.sin(t), y);
+        for (let i = 0; i < n; i++) {
+          const t0 = a0 + ((a1 - a0) * i) / n, t1 = a0 + ((a1 - a0) * (i + 1)) / n, A0 = pt(R, t0), A1 = pt(R, t1), B0 = pt(R - tr, t0), B1 = pt(R - tr, t1);
+          f.quad(B0, A0, A1, B1, cTrot, [0, 0, 1, 1]); f.quad(A0, B0, B1, A1, cTrot, [0, 0, 1, 1]);
+          const b0 = [A0[0], -.05, A0[2]], b1 = [A1[0], -.05, A1[2]]; u.quad(b0, b1, A1, A0, cFaceT); u.quad(b1, b0, A0, A1, cFaceT);
+        }
+      };
+      arc(nS + r + R, bL + r + R, Math.PI, Math.PI * 1.5); arc(sS - r - R, bL + r + R, -Math.PI / 2, 0);
+      // rue du Parc-Garneau, côté nord : trottoir du parc (au sud) pis gazon + trottoir des maisons (au nord)
+      dalleT(nS + r, nS + r + tr, -EXT, bL + r + R, ["s0"], HT + .03);
+      gazonT(nS - r - 1.2, nS - r, -EXT, bL + r + tr); dalleT(nS - r - 1.2 - tr, nS - r - 1.2, -EXT, bL + r + tr, ["s1"]);
+      // rue du Parc-Garneau, côté sud : trottoir du parc (au nord) pis gazon + trottoir des maisons (au sud)
+      dalleT(sS - r - tr, sS - r, -EXT, bL + r + R, ["s1"], HT + .03);
+      gazonT(sS + r, sS + r + 1.5, -EXT, bL + r + tr); dalleT(sS + r + 1.5, sS + r + 1.5 + tr, -EXT, bL + r + tr, ["s0"]);
+      dalleT(sS + r, 556, bL + r + tr, bL + r, ["l1", "s0"]); // Briand, côté ouest, au sud du parc
+      // rue Briand : le trottoir du parc entre les deux coins, le gazon entre le parc pis le trottoir; le trottoir d'en face, du coin de Desmarchais au bout
+      dalleT(nS + r + R, sS - r - R, bL + r + tr, bL + r, ["l1"], HT + .03); gazonT(470, sS - r - tr, -65.9, bL + r + tr);
+      dalleT(PG.briandN, nS - r, bL + r + tr, bL + r, ["l1", "s1"]);
+      // l'asphalte dans les deux coins arrondis du parc (en dehors de la courbe de bordure)
+      zone("route", nS + r, nS + r + R, bL + r, bL + r + R, -.013, cRue, 8); zone("route", sS - r - R, sS - r, bL + r, bL + r + R, -.013, cRue, 8);
+      dalleT(d + dW + tr, 556, bL - r, bL - r - tr, ["l0"]); dalleT(PG.briandN, d - dW - tr, bL - r, bL - r - tr, ["l0"]);
+      // Desmarchais : un trottoir de chaque bord, qui part du coin de Briand
+      const cR = P(d, lA - 1); trottoirLigne(xz(axe, -dW - tr / 2), tr / 2, [cR[0], cR[2]]); trottoirLigne(xz(axe, dW + tr / 2), tr / 2, [cR[0], cR[2]]);
+      // barrée avec une rangée de cônes, pis un mur invisible en arrière : on passe pas
+      for (let k = 0; k < 8; k++) { const p = P(d - 4.4 + k * 1.26, lA - 2.6); cones.push({ x: p[0], z: p[2] }); }
+      solide(d - dW, lA - 4.2, d + dW, lA - 4.2);
+    }
     // terrains le long du boulevard
-    const gaz = teinte("#8fdc4e");
+    const gaz = teinte("#6fae42"); // un gazon d'été, pas fluo
     zone("gazon", 44, 104, -20, -10.5, HT + .012, gaz, 5);                  // pelouse de l'Habitation Lévis
     // la place au coin De Biencourt : bandes de gazon, promenade en pavés
     zone("gazon", 104.3, 112.1, -46, -10.5, HT + .012, gaz, 5);
@@ -171,7 +238,7 @@ const Ville = (() => {
 
     // le parc Garneau
     const parc = paires(CARTE.parc).map(([x, z]) => { const q = Trajet.projette(x, z); if (q.lat <= -12.3) return [x, z]; const p = P(q.s, -12.3); return [p[0], p[2]]; }); // trottoir plus large devant le parc
-    { const f = ch.f("gazon", 505); const i0 = f.P.length / 3; for (const p of parc) f.s(p[0], HT + .02, p[1], 0, 1, 0, teinte("#86dc46"), p[0] / 5, p[1] / 5); for (const [a, b, c] of triangule(parc)) f.I.push(i0 + a, i0 + c, i0 + b); }
+    { const f = ch.f("gazon", 505); const i0 = f.P.length / 3; for (const p of parc) f.s(p[0], HT + .02, p[1], 0, 1, 0, teinte("#6aa83f"), p[0] / 5, p[1] / 5); for (const [a, b, c] of triangule(parc)) f.I.push(i0 + a, i0 + c, i0 + b); }
     for (const l of CARTE.sentiers) ruban("trottoir", paires(l), 1.35, HT + .04, teinte("#ffe2ae"), 3);
   }
 
@@ -385,8 +452,13 @@ const Ville = (() => {
       if (mat === "brique") { A.uni.boite(x0, y0, 0, x1, y1, pr - .004, fonce(k, .86)); const b = fonce(k, .9), d = (x0 * 7.3) % 1; A.mur.quad([x0, y0, pr], [x1, y0, pr], [x1, y1, pr], [x0, y1, pr], [b, b, k, k], [d + x0 / 2.4, y0 / 2.4, d + x1 / 2.4, y1 / 2.4]); return; }
       A.uni.boite(x0, y0, 0, x1, y1, pr, k, { haut: mele(k, BLANC, .15) });
     },
-    vit(A, L, e) {
-      const o = e[7] || {}; if (!o.saillie) return ELEMENTS.vit1(A, L, e);
+    vit(A, L, e, c) {
+      const o = e[7] || {};
+      if (o.recul) { // le vitrage au fond d'un renfoncement (rez reculé sous l'étage, entrée vitrée en retrait)
+        if (!o.sansNiche) niche(A, e[1] * L, e[2] * L, o.haut || e[4], o.recul, o.murNiche ? teinte(o.murNiche) : c || teinte("#8a8a8a"), o.sol);
+        for (const m of ["ens", "uni"]) A[m].empile(0, 0, -o.recul, 0); ELEMENTS.vit1(A, L, e); for (const m of ["ens", "uni"]) A[m].depile(); return;
+      }
+      if (!o.saillie) return ELEMENTS.vit1(A, L, e);
       const [, a, z, y0, y1, contenu, cadre] = e, s = o.saillie, X0 = a * L, X1 = z * L, d = Math.min(s, (X1 - X0) * .22), cad = teinte(cadre || "#3b3f44"), verre = teinte("#46525e");
       A.uni.boite(X0, 0, 0, X1, y0, s, teinte(o.allege || "#3e5a8a")); A.uni.boite(X0 - .03, y1, 0, X1 + .03, y1 + .14, s + .06, cad);
       for (const m of ["ens", "uni"]) A[m].empile(0, 0, s - .075, 0);
@@ -420,7 +492,7 @@ const Ville = (() => {
     },
     porte(A, L, [, a, z, h, sorte, o = {}], c) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, r = o.recul || 0, k = o.marches || 0, yb = o.y != null ? o.y : HT + k * .17, zz = r ? -r + .03 : .06, cad = teinte(o.cadre || "#2e3136"), col = teinte(o.couleur || "#6b4a34"), im = o.imposte || 0;
-      if (r) niche(A, X0, X1, yb + h + im, r, c, o.sol);
+      if (r) niche(A, X0, X1, yb + h + im, r, o.murNiche ? teinte(o.murNiche) : c, o.sol);
       for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
       const feuille = (x0, x1) => {
         const ww = x1 - x0;
@@ -430,7 +502,12 @@ const Ville = (() => {
         else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
         if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
       };
-      if (o.double) { feuille(X0, (X0 + X1) / 2); feuille((X0 + X1) / 2, X1); } else feuille(X0, X1);
+      if (o.dans) { // une entrée reculée plus large que la porte : la porte à sa place dans le fond, le reste du fond en panneau (pis l'interphone)
+        const D0 = o.dans[0] * L, D1 = o.dans[1] * L, fond = teinte(o.fond || "#4a3f38");
+        if (D0 > X0 + .01) u.boite(X0, yb, zz - .02, D0, yb + h + im, zz + .02, fond); if (D1 < X1 - .01) u.boite(D1, yb, zz - .02, X1, yb + h + im, zz + .02, fond);
+        if (o.interphone != null) { const xi = o.interphone * L; u.boite(xi - .11, yb + 1.15, zz + .02, xi + .11, yb + 1.5, zz + .06, teinte("#c9ccd1")); }
+        feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad);
+      } else if (o.double) { feuille(X0, (X0 + X1) / 2); feuille((X0 + X1) / 2, X1); } else feuille(X0, X1);
       if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
     },
@@ -473,7 +550,8 @@ const Ville = (() => {
   };
   function facadeReelle(A, b, L, H, F, c) {
     const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
-    const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, HT + (e[5].marches || 0) * .17 + e[3] + (e[5].imposte || 0)]);
+    const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, HT + (e[5].marches || 0) * .17 + e[3] + (e[5].imposte || 0)])
+      .concat(F.el.filter((e) => e[0] === "vit" && e[7] && e[7].recul).map((e) => [e[1] * L, e[2] * L, e[7].haut || e[4]])); // un rez vitré reculé sous l'étage
     murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
     const t = teinte(F.t || b.t || "#e2ddd4");
     for (const e of F.el) { const f = ELEMENTS[e[0]]; if (f) f(A, L, e, c, t, trous); else console.warn("élément inconnu", e[0], b.id); }
@@ -481,7 +559,7 @@ const Ville = (() => {
   }
   // L'escalier extérieur qui monte au deuxième, marque de commerce de Montréal.
   function escalier(A, x, sens, h, col) {
-    const n = 13, u = A.uni, g = A.grille, fer = teinte("#34364f");
+    const n = 13, u = A.uni, g = A.grille, fer = fonce(col, .94); // les garde-corps de la même couleur que l'escalier (blancs sur les escaliers blancs, comme sur les photos)
     for (let i = 0; i < n; i++) {
       const a = (i / (n - 1)) * 1.25, px = x + sens * Math.sin(a) * 2.6, pz = 1.05 + (Math.cos(a) - Math.cos(1.25)) * 1.9, y = h * (1 - i / n);
       u.empile(px, 0, pz, 0); u.boite(-.22, y - .1, -.5, .22, y, .5, col); u.depile();
@@ -551,7 +629,7 @@ const Ville = (() => {
             if (b.e && b.rc !== "maison") { const v = Math.min(L * .4, 6), x = gauche ? 0 : L - v; A.uni.boite(x, 0, 0, x + v, 3.75, .1, mele(teinte(b.t), BLANC, .2)); A.deco.panneau(x + .3, .1, .12, v - .6, 2.72, BLANC, uvDeco("v" + (b.id % 4))); }
             etages(A, b, L, 3.85, Math.max(0, Math.floor(n + .05) - 1), R, true);
             etages(A, b, L, .35, 1, R, false, b.e && b.rc !== "maison" ? (gauche ? [Math.min(L * .4, 6), L] : [0, L - Math.min(L * .4, 6)]) : null); couronne(A, b, L, H, c);
-          } else { if (Math.abs(b.l) < 60 || b.s > 440) etages(A, b, L, .3, Math.floor(n + .05), R, false); couronne(A, { t: b.t, p: "plat" }, L, H, c); }
+          } else couronne(A, { t: b.t, p: "plat" }, L, H, c); // les murs de côté (mitoyens) : pas de fenêtres inventées, le mur de brique comme pour vrai
         });
       }
       A.uni.toit(pts, H - .02, mele(teinte("#d9d3cf"), c, .18));
@@ -1575,20 +1653,50 @@ const Ville = (() => {
 
   // ================================================================= ARBRES
   // Jeune arbre planté dans une plate-bande (Green Stop, Subway) : tronc mince, petite couronne claire, pas de carré d'arbre.
+  // Une couronne en grappes : un cœur foncé, un étage du bas plus large, un étage du milieu, le dessus, chaque grappe de sa
+  // nuance (plus pâle en haut, au soleil), pis quelques branches qui partent du tronc vers les grappes du bas.
+  function feuillage(u, R, y0, rC, bas, haut, n, br, ht) {
+    u.boule(0, y0 + rC * .55, 0, rC * .78, rC * .62, rC * .78, fonce(bas, .78), fonce(bas, .9), 6, 4);
+    const anneaux = [[.12, .78, Math.ceil(n * .42)], [.62, .62, Math.ceil(n * .38)], [1.02, .3, Math.max(2, n - Math.ceil(n * .42) - Math.ceil(n * .38))]];
+    for (const [ey, er, m] of anneaux) for (let i = 0; i < m; i++) {
+      const a = (i / m) * TAU + R() * .7 + ey * 2, d = rC * er * (.85 + R() * .3), cx = Math.cos(a) * d, cz = Math.sin(a) * d, cy = y0 + rC * ey + (R() - .5) * rC * .18;
+      const t = borne(ey * .55 + R() * .3, 0, 1), c = mele(bas, haut, t), sz = rC * (.4 + R() * .14);
+      u.boule(cx, cy, cz, sz, sz * (.78 + R() * .12), sz, fonce(c, .82), mele(c, haut, .35), 6, 4);
+      if (ey < .2 && br) u.tige([0, ht, 0], [cx * .7, cy - sz * .2, cz * .7], .035 + rC * .012, 5, br);
+    }
+  }
+  // La fosse d'arbre comme sur Monk : la terre noire un peu plus basse que la bordure de granit, du paillis par plaques,
+  // quelques touffes de vivaces le long des bords. w : en travers de la rue, l : le long de la rue.
+  function carreArbre(u, R, w, l) {
+    const terre = teinte("#3f3228"), paillis = [teinte("#6b4e36"), teinte("#7d5c40")], granit = teinte("#b9b5ad"), joint = teinte("#8f8b84");
+    u.boite(-w / 2, -.02, -l / 2, w / 2, .012, l / 2, terre);
+    for (let i = 0; i < 5; i++) { const a = (R() - .5) * (w - .3), b = (R() - .5) * (l - .3), r = .12 + R() * .16; u.boite(a - r, .012, b - r * .8, a + r, .02, b + r * .8, paillis[i % 2]); }
+    const e = .08; // la bordure de granit, un peu plus haute que le trottoir, avec les joints
+    u.boite(-w / 2 - e, .0, -l / 2 - e, w / 2 + e, .045, -l / 2, granit); u.boite(-w / 2 - e, .0, l / 2, w / 2 + e, .045, l / 2 + e, granit);
+    u.boite(-w / 2 - e, .0, -l / 2, -w / 2, .045, l / 2, granit); u.boite(w / 2, .0, -l / 2, w / 2 + e, .045, l / 2, granit);
+    for (const z of [-l / 6, l / 6]) for (const x of [-w / 2 - e / 2, w / 2 + e / 2]) u.boite(x - e / 2 - .002, .045, z - .006, x + e / 2 + .002, .047, z + .006, joint);
+    const vert = [teinte("#4f7d34"), teinte("#5f8f3d"), teinte("#6e9a45")];
+    for (let i = 0; i < 9; i++) { // des touffes de vivaces (hostas, graminées) le long des bords, pas collées sur le tronc
+      const cote = i % 4, t = R() - .5, x = cote < 2 ? (cote ? 1 : -1) * (w / 2 - .14) : t * (w - .3), z = cote < 2 ? t * (l - .3) : (cote === 2 ? 1 : -1) * (l / 2 - .14), r = .09 + R() * .07;
+      u.boule(x, .02 + r * .45, z, r, r * .8, r, fonce(vert[i % 3], .85), vert[(i + 1) % 3], 5, 3);
+    }
+  }
   function jeuneArbre(x, z, R) {
-    const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#8a6a52"), bas = teinte("#4d9e3a"), haut = teinte("#a6e05a"), h = 4.6 + R() * .5;
+    const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#7a6450"), bas = teinte("#3f7d34"), haut = teinte("#8fc45a"), h = 4.6 + R() * .5;
     u.empile(x, HT + .06, z, R() * TAU); u.tour(0, 0, 0, [[.07, 0, br], [.05, h * .5, br], [.035, h * .82, br]], 6, br, { lisse: true });
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + R(), k = .35 + R() * .3, y = h * (.55 + R() * .3), r = .42 + R() * .2; u.boule(Math.cos(a) * k, y, Math.sin(a) * k, r, r * .85, r, bas, mele(bas, haut, .7), 6, 5); }
-    u.boule(0, h * .9, 0, .5, .45, .5, mele(bas, haut, .4), haut, 6, 5); u.depile();
+    feuillage(u, R, h * .52, .72, bas, haut, 9, br, h * .5); u.depile();
     ronds.push({ x, z, r: .12 });
   }
   function arbre(x, z, h, R, vif) {
-    const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#9a6a48"), pal = [["#3fa83c", "#9be84a"], ["#2f9a4a", "#7fdc5a"], ["#5cb52f", "#c2f04f"], ["#37a35c", "#93e67a"]][(R() * 4) | 0], bas = teinte(pal[0]), haut = teinte(pal[1]), r = h * (vif ? .3 : .25), y = Math.abs(q.lat) > DEMI_RUE ? HT : 0;
-    u.empile(x, y, z, R() * TAU); const ht = h * (vif ? .42 : .46); u.tour(0, 0, 0, [[h * .045 + .04, 0, fonce(br, .8)], [h * .026 + .03, ht * .5, br], [h * .03 + .02, ht * 1.3, br]], 7, br, { lisse: true });
-    if (!vif && Math.abs(q.lat) < 11) u.boite(-.75, -.02, -.75, .75, .03, .75, teinte("#a8724c"));
-    const n = vif ? 5 : 4; u.boule(0, h * .74, 0, r * 1.02, r * .95, r * 1.02, bas, haut, 8, 6);
-    for (let i = 0; i < n; i++) { const a = (i / n) * TAU + R(), k = r * .72, s = r * (.58 + R() * .18); u.boule(Math.cos(a) * k, h * (.6 + R() * .12), Math.sin(a) * k, s, s * .88, s, bas, mele(bas, haut, .8), 7, 5); }
-    u.boule(r * .15, h * .9, 0, r * .6, r * .52, r * .6, mele(bas, haut, .4), haut, 7, 5); u.depile();
+    const q = Trajet.projette(x, z), u = ch.f("uni", q.s), ecorce = teinte(["#6b5646", "#5f4d40", "#77604e"][(R() * 3) | 0]);
+    const pal = [["#2f5f2b", "#7aa847"], ["#36652f", "#86b04e"], ["#2d5a36", "#6fa057"], ["#3d6a2c", "#93b553"]][(R() * 4) | 0], bas = teinte(pal[0]), haut = teinte(pal[1]);
+    const y = Math.abs(q.lat) > DEMI_RUE ? HT : 0, rC = h * (vif ? .3 : .27), ht = h * (vif ? .38 : .42), r0 = .07 + h * .013;
+    if (!vif && Math.abs(q.lat) < 11) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6); u.depile(); } // la fosse, d'équerre avec la rue
+    u.empile(x, y, z, R() * TAU);
+    u.tour(0, 0, 0, [[r0 * 1.25, 0, fonce(ecorce, .8)], [r0, ht * .35, ecorce], [r0 * .72, ht, ecorce], [r0 * .45, ht + rC * .9, ecorce]], 7, ecorce, { lisse: true });
+    feuillage(u, R, ht + rC * .2, rC, bas, haut, vif ? 13 : 11, ecorce, ht);
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + R() * .6, l = r0 * (2.4 + R() * 1.4); u.tige([0, .16, 0], [Math.cos(a) * l, .015, Math.sin(a) * l], r0 * (.42 + R() * .12), 5, fonce(ecorce, .88)); } // l'empattement des racines
+    u.depile();
     ronds.push({ x, z, r: vif ? .42 : .26 });
   }
   const JEUNES = new Set([19, 20, 44]); // les jeunes arbres des plates-bandes devant le Green Stop pis le Subway (photos)
@@ -1600,7 +1708,7 @@ const Ville = (() => {
       if (!libreIci(q.s, q.lat, .4)) continue;
       let x = t[i], z = t[i + 1];
       if (JEUNES.has(i / 2)) { jeuneArbre(x, z, R); continue; }
-      if (Math.abs(q.lat) < bordure(Math.sign(q.lat) || 1, q.s) + .85) { const p = P(q.s, Math.sign(q.lat || 1) * (DEMI_RUE + .85)); x = p[0]; z = p[2]; } // le carré d'arbre dépasse pas dans' rue
+      { const c = Math.sign(q.lat || 1), bl = bordure(c, q.s); if (Math.abs(q.lat) < 11 && Math.abs(q.lat) < bl + .95) { const p = P(q.s, c * (bl + .95)); x = p[0]; z = p[2]; } } // le carré d'arbre dépasse jamais dans la rue : 20 cm de trottoir entre les deux
       arbre(x, z, parc ? 8 + R() * 3.5 : Math.abs(q.lat) > 11 ? 7 + R() * 2 : 5 + R() * 1.5, R, parc || Math.abs(q.lat) > 11);
     }
 
@@ -1685,7 +1793,10 @@ const Ville = (() => {
     if (a < bl) return { h: 0, type: "rue" };
     for (const o of CARTE.ouvertures) if (o[1] === c && Math.abs(o[0] - s) < o[2] && (RUE(o) || (a > EXT && BATEAU(o)))) return { h: 0, type: "rue" };
     const h = hTrot(c, s) * borne((a - bl) / .25, 0, 1);
-    if (c < 0 && s > 452 && s < 556 && a > 71 && a < 80.2) return { h: 0, type: "rue" }; // rue Briand
+    if (c < 0 && s > PG.briandN && s < 556 && a > -PG.briand - PG.route && a < -PG.briand + PG.route) return { h: 0, type: "rue" }; // rue Briand
+    if (c < 0 && a >= -PG.briand + PG.route && Math.abs(s - PG.desm - PG.desmP * Math.max(0, a + PG.briand - PG.route - 4)) < PG.desmL) return { h: 0, type: "rue" }; // boulevard Desmarchais
+    if (c < 0 && a > -PG.briand - PG.route - PG.coin && a <= -PG.briand - PG.route) for (const [cs, ds] of [[PG.nord + PG.route, 1], [PG.sud - PG.route, -1]]) { // les coins arrondis du parc
+      const k = (s - cs) * ds; if (k >= 0 && k < PG.coin && Math.hypot(PG.coin - k, a - (-PG.briand - PG.route - PG.coin)) > PG.coin) return { h: 0, type: "rue" }; }
     if (c < 0 && s > 470 && s < 539.5 && a > 12.3 && a < 66.5) return { h: HT + .02, type: "gazon" }; // le parc
     if ((c < 0 && ((s > 44 && s < 104) || (s > 104.3 && s < 112.1) || (s > 261 && s < 274.5) || (s > 281 && s < 292.3)) && a > 10.5 && a < 17.3) || (c > 0 && s > 127.5 && s < 146 && a > 10.6)) return { h, type: "gazon" };
     return { h, type: "trottoir" };

@@ -5,14 +5,14 @@ class Pietons {
   constructor(scene, nombre) {
     const R = (this.R = hasard(4242)), B = BLANC, N = [.16, .16, .24];
     const pieces = {
-      torse: (f) => { f.bombe(0, .98, 0, .5, .64, .33, .16, B, { haut: B, n: 2 }); f.bombe(0, .7, 0, .46, .1, .32, .05, [.5, .5, .55], { n: 1 }); f.boite(-.018, .74, .155, .018, 1.22, .172, [.7, .7, .75]); },
-      tete: (f) => { f.boule(0, 1.56, 0, .25, .255, .24, B, undefined, 11, 8); f.boule(0, 1.53, .235, .05, .045, .045, [.94, .84, .8], undefined, 5, 4); for (const x of [-.09, .09]) f.boule(x, 1.6, .215, .028, .045, .025, N, undefined, 5, 4); for (const [x0, y0, x1, y1] of [[-.075, 1.475, -.035, 1.448], [-.035, 1.448, .035, 1.448], [.035, 1.448, .075, 1.475]]) f.quad([x0, y0 - .011, .235 - Math.abs(x0) * .25], [x1, y1 - .011, .235 - Math.abs(x1) * .25], [x1, y1 + .011, .235 - Math.abs(x1) * .25], [x0, y0 + .011, .235 - Math.abs(x0) * .25], [.45, .18, .2]); },
-      tuque: (f) => { f.tour(0, 1.56, 0, [[.262, .06], [.277, .115], [.262, .17]], 10, B, { lisse: true }); f.tour(0, 1.56, 0, [[.262, .16], [.235, .25], [.14, .33], [0, .36]], 10, [.82, .82, .86], { lisse: true }); f.boule(0, 1.97, 0, .1, .1, .1, B, undefined, 7, 5); },
-      casquette: (f) => { f.tour(0, 1.56, 0, [[.262, .06], [.26, .15], [.2, .24], [0, .29]], 10, B, { lisse: true }); f.boite(-.17, 1.62, .18, .17, 1.655, .41, [.8, .8, .85]); f.boule(0, 1.5, -.1, .255, .16, .18, [.25, .2, .22], undefined, 8, 5); },
-      cheveux: (f) => { f.boule(0, 1.63, -.045, .285, .255, .265, B, undefined, 10, 7); f.bombe(0, 1.44, -.14, .5, .42, .22, .1, [.9, .9, .9], { n: 1 }); f.boule(0, 1.75, .12, .2, .09, .13, B, undefined, 7, 5); },
-      jambes: (f) => { f.bombe(0, -.28, 0, .18, .6, .2, .07, B, { n: 1 }); f.bombe(0, -.58, .05, .19, .13, .32, .05, [.22, .2, .26], { n: 1 }); },
-      bras: (f) => { f.bombe(0, -.22, 0, .145, .54, .16, .06, B, { n: 1 }); f.boule(0, -.5, .01, .085, .085, .085, [.62, .62, .66], undefined, 6, 4); },
-      sac: (f) => { f.bombe(0, -.82, 0, .12, .34, .3, .03, B, { n: 1 }); f.tige([0, -.5, -.07], [0, -.66, -.1], .012, 3, [.5, .5, .5]); f.tige([0, -.5, .07], [0, -.66, .1], .012, 3, [.5, .5, .5]); },
+      torse: (f) => { f.bombe(0, 1.16, 0, .4, .6, .25, .12, B, { haut: B, n: 2 }); f.bombe(0, .88, 0, .38, .07, .24, .03, [.5, .5, .55], { n: 1 }); f.boite(-.012, .9, .118, .012, 1.42, .13, [.7, .7, .75]); f.tige([0, 1.44, 0], [0, 1.52, 0], .048, 6, [.94, .84, .8]); },
+      tete: (f) => { f.boule(0, 1.625, 0, .108, .115, .106, B, undefined, 11, 8); f.boule(0, 1.612, .103, .021, .019, .02, [.94, .84, .8], undefined, 5, 4); for (const x of [-.04, .04]) f.boule(x, 1.643, .094, .012, .019, .011, N, undefined, 5, 4); for (const [x0, y0, x1, y1] of [[-.033, 1.588, -.015, 1.576], [-.015, 1.576, .015, 1.572], [.015, 1.576, .033, 1.588]]) f.quad([x0, y0 - .005, .103 - Math.abs(x0) * .25], [x1, y1 - .005, .103 - Math.abs(x1) * .25], [x1, y1 + .005, .103 - Math.abs(x1) * .25], [x0, y0 + .005, .103 - Math.abs(x0) * .25], [.45, .18, .2]); },
+      tuque: (f) => { f.tour(0, 1.625, 0, [[.115, .026], [.122, .05], [.115, .075]], 10, B, { lisse: true }); f.tour(0, 1.625, 0, [[.115, .07], [.103, .11], [.062, .145], [0, .158]], 10, [.82, .82, .86], { lisse: true }); f.boule(0, 1.805, 0, .044, .044, .044, B, undefined, 7, 5); },
+      casquette: (f) => { f.tour(0, 1.625, 0, [[.115, .026], [.114, .066], [.088, .106], [0, .128]], 10, B, { lisse: true }); f.boite(-.075, 1.651, .079, .075, 1.667, .18, [.8, .8, .85]); f.boule(0, 1.599, -.044, .112, .07, .079, [.25, .2, .22], undefined, 8, 5); },
+      cheveux: (f) => { f.boule(0, 1.656, -.02, .125, .112, .117, B, undefined, 10, 7); f.bombe(0, 1.572, -.062, .22, .185, .097, .044, [.9, .9, .9], { n: 1 }); f.boule(0, 1.709, .053, .088, .04, .057, B, undefined, 7, 5); },
+      jambes: (f) => { f.bombe(0, -.43, 0, .15, .86, .16, .06, B, { n: 1 }); f.bombe(0, -.86, .05, .12, .07, .26, .03, [.22, .2, .26], { n: 1 }); },
+      bras: (f) => { f.bombe(0, -.3, 0, .1, .6, .11, .045, B, { n: 1 }); f.boule(0, -.63, .01, .048, .055, .048, [.62, .62, .66], undefined, 6, 4); },
+      sac: (f) => { f.bombe(0, -.72, 0, .1, .3, .28, .03, B, { n: 1 }); f.tige([0, -.42, -.06], [0, -.58, -.09], .01, 3, [.5, .5, .5]); f.tige([0, -.42, .06], [0, -.58, .09], .01, 3, [.5, .5, .5]); },
     };
     const manteaux = ["#f0473e", "#3d8ff0", "#ffc52e", "#2fae7c", "#9a5cf0", "#ff7a3c", "#ff6fa8", "#2fb6c8", "#f3efe4", "#4a5170", "#c8372f", "#7cc142"], pantalons = ["#33406b", "#4a5170", "#6b4a3a", "#2b2d47", "#7a86a8", "#8a6a52"];
     const peaux = ["#f7cba4", "#f2bd92", "#d99a6c", "#b87548", "#8a5434", "#6a4028", "#ffd9b8"], poils = ["#2b2030", "#5a3420", "#a8622c", "#e8b84a", "#c9c9d4", "#8a2f20"], coiffes = ["tuque", "tuque", "casquette", "cheveux", "cheveux", "cheveux"];
@@ -126,8 +126,8 @@ class Pietons {
       const k = p.k, T = p.teintes, haut = vole || p.joie, agite = Math.sin(this.t * 13 + i) * .35;
       this.pose("torse", T.torse, p, 0, 0, 0, marche ? .05 : 0, k); this.pose("tete", T.tete, p, 0, 0, 0, 0, k); this.pose(p.coiffe, T.coiffe, p, 0, 0, 0, 0, k);
       for (const j of [0, 1]) {
-        const c = j ? 1 : -1; this.pose("jambes", T.jambes, p, c * .12, .66, 0, vole ? c * .7 + Math.sin(this.t * 20) * .4 : pas * c * .62, k);
-        const ba = haut ? -2.75 + agite * c : p.sac && j ? .05 : -pas * c * .6; this.pose("bras", T.bras, p, c * .32, 1.22, 0, ba, k); if (p.sac && j) this.pose("sac", T.sac, p, .32, 1.22, 0, ba, k);
+        const c = j ? 1 : -1; this.pose("jambes", T.jambes, p, c * .1, .9, 0, vole ? c * .7 + Math.sin(this.t * 20) * .4 : pas * c * .62, k);
+        const ba = haut ? -2.75 + agite * c : p.sac && j ? .05 : -pas * c * .6; this.pose("bras", T.bras, p, c * .25, 1.4, 0, ba, k); if (p.sac && j) this.pose("sac", T.sac, p, .25, 1.4, 0, ba, k);
       }
     });
     for (const k in this.m) { this.m[k].instanceMatrix.needsUpdate = true; this.m[k].instanceColor.needsUpdate = true; }

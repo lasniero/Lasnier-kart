@@ -14,11 +14,14 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 
 ## Ce qui se passe sur la rue
 
+- **Avant chaque course, le survol** (style drone, comme Mario Kart) : l'église en premier, Singh Horton, le Green Stop, Bicycles Eddy, pis la caméra plonge vers la ligne de départ, arrive face au kart, pis passe en arrière pendant le décompte. Musique d'orchestre faite pour le survol (cordes, cuivres, timbales), pas la même que la course. Le bouton **Passer ▸▸** saute direct au décompte.
+- Le kart a un tuyau d'échappement chromé qui monte en arrière du pilote : boucane noire au ralenti, plus épaisse pis plus serrée selon la vitesse pis le gaz.
 - Au départ, les trois sont sur la ligne d'arrêt, les deux feux de Jacques-Hertel sont rouges; une p'tite toune, 3-2-1, pis les feux virent au vert : GO!
 
 - Des chars pis des vélos circulent dans les deux sens, en masse. Les deux autres coureurs brûlent les feux rouges pis zigzaguent entre les chars pour avancer.
 - Au coin de Jolicoeur, chaque fois qu'un coureur arrive (toi ou un des deux autres, à l'aller comme au retour), le feu est rouge pour Monk pis vert pour Jolicoeur : les chars pis les vélos passent sur Jolicoeur, pis des chars tournent sur Monk vers les coureurs (dans la voie d'en face : gare quand tu dépasses). Des piétons traversent Monk. Ça ralentit tout le monde, les deux autres coureurs aussi. Si t'attends à la ligne, ton vert finit par arriver.
 - L'autobus 37 arrive sur Jolicoeur juste quand tu arrives au coin pis te coupe le chemin : à l'aller (il vient de l'ouest) pis au retour (de l'est).
+- Le tour du parc Garneau : chaussées de 8,6 m, trottoirs de 1,8 m (côté parc collés sur la bordure, côté maisons avec la bande de gazon), coins arrondis où on tourne; aucun trottoir sur la rue. Le boulevard Desmarchais part de Briand vers l'est (relevé satellite), barré avec une rangée de cônes.
 - Au parc Garneau, la rue est barrée vers le sud (chevalets « RUE BARRÉE » pis pancarte « DÉTOUR » comme sur les photos) : à gauche, le tour du parc; au retour, tu passes entre la pancarte pis les chevalets. L'autobus 36 pis les chars font le même détour.
 - Au départ, un char sort de la première ruelle à gauche.
 - Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
@@ -78,3 +81,5 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - `aplatir: true` : quand le cadastre dessine un renfoncement du rez (ou des balcons) comme une marche dans la bâtisse, la façade redevient droite pis la porte est reculée à sa place.
 - Deux bâtisses que le cadastre avait collées sont séparées dans `js/carte.js` : le bureau d'avocat sur Jolicoeur (à côté du Subway) pis le bureau d'impôts d'un étage devant le 6329-6333.
 - Les dessins dans les vitres (`Vitres.ajoute`) pis les enseignes vont dans une seule feuille de 2048 × 4096 : elle est pleine à ~95 %. Pour une autre rue, faut une deuxième feuille.
+- Entrées reculées : `porte` avec `recul` (profondeur en m), `dans: [a, z]` pour une porte plus étroite au fond d'une alcôve (le reste du fond en panneau, `interphone`), `murNiche` pour la couleur des côtés. Un rez vitré au complet peut reculer sous l'étage : `vit` avec `recul` pis `haut`.
+- Fenêtres pas encore relevées : juste la vitre foncée dans son cadre (plus de chat, de climatiseur, de rideau ni de vitrine remplie de boîtes). Les murs de côté (mitoyens) restent en brique, sans fenêtres inventées.

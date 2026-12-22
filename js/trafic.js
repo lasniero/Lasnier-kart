@@ -346,10 +346,10 @@ class Police {
     this.racine = new THREE.Group(); scene.add(this.racine);
     // la Charger du SPVM en style réaliste (police.js), d'après les photos
     const ch = chargerRealiste(rendu); this.racine.add(ch.racine); this.feuR = ch.feuR; this.feuB = ch.feuB; this.roues = ch.roues; this.roule = 0;
-    // Les deux policiers, grandeur normale (1,78 m), debout sur le coin de Jolicoeur, tournés vers le monde qui remonte Monk,
-    // qui mangent chacun un beigne rose : le bras plie, le beigne monte jusqu'à la bouche (la bouchée est déjà prise), pis redescend.
-    // Ils restent sur le coin (pas collés sur l'auto); la boîte de beignes est sur le capot.
-    this.flics = new THREE.Group(); scene.add(this.flics); this.bras = [];
+    // Les deux policiers, grandeur normale (1,78 m) avec une bonne bedaine, debout sur le trottoir collé sur l'auto (un en avant,
+    // un en arrière), face à la rue, qui mangent chacun un beigne rose : le bras plie, le beigne monte jusqu'à la bouche (la bouchée
+    // est déjà prise), ils mâchent, pis ça redescend. La boîte de beignes est sur le capot.
+    this.flics = new THREE.Group(); this.racine.add(this.flics); this.bras = [];
     const navy = teinte("#1a2550"), chemise = teinte("#25315f"), veste = teinte("#15161c"), Nn = teinte("#101116"), peau = [teinte("#f2c6a4"), teinte("#b87548")], yeux = teinte("#1b1b20");
     const pate = new THREE.MeshLambertMaterial({ color: 0xd9a066 }), glace = new THREE.MeshLambertMaterial({ color: 0xff5fae }), bonbons = [0xffffff, 0x4fb3ff, 0xffe04a, 0x7ad36a];
     const beigne = (croque) => { // un beigne à glaçage rose des deux bords, avec des bonbons; croque : la bouchée qui manque
@@ -358,13 +358,13 @@ class Police {
       const f = new Forge(); for (let i = 0; i < 10; i++) { const t = (i / 10) * arc + .2, r = .085 + (i % 3 - 1) * .016; for (const z of [.046, -.046]) f.boite(Math.cos(t) * r - .006, Math.sin(t) * r - .003, z - .003, Math.cos(t) * r + .006, Math.sin(t) * r + .003, z + .003, teinte("#" + bonbons[i % 4].toString(16).padStart(6, "0"))); }
       d.add(new THREE.Mesh(f.geometrie(false), MAT_UNI())); if (croque) d.rotation.z = -1.04; return d; // la bouchée en haut, du bord de la bouche
     };
-    const coin = [[323.6, 7.55, 0], [322.35, 6.95, 1]], vise = Trajet.point(333, -2.5); // la pointe du coin nord-ouest de Monk pis Jolicoeur (au sud de l'auto, à côté de la borne-fontaine), tournés vers le sud-est
-    for (const [s0, l0, k] of coin) {
+    for (const [x, z, k] of [[1.78, 3.25, 0], [1.72, -3.3, 1]]) { // sur le trottoir, de chaque bout de l'auto, pour qu'on les voie au complet
       const f = new Forge(), pk = peau[k];
       for (const sx of [-.1, .1]) { f.bombe(sx, .47, 0, .15, .8, .17, .05, navy); f.bombe(sx, .04, .035, .13, .08, .27, .03, Nn); } // les jambes pis les souliers
-      f.bombe(0, 1.15, .01, .42, .58, .25, .1, chemise, { haut: mele(chemise, BLANC, .12), n: 2 });   // le torse
-      f.bombe(0, 1.17, .015, .45, .44, .28, .08, veste); f.boite(-.09, 1.27, .15, .09, 1.32, .16, teinte("#e8e8e8")); // la veste pis l'écusson
-      f.bombe(0, .9, .01, .44, .08, .27, .03, Nn); f.boite(-.04, .87, .14, .04, .93, .155, teinte("#c9a43a")); // la ceinture pis la boucle
+      f.bombe(0, 1.15, .03, .46, .58, .32, .12, chemise, { haut: mele(chemise, BLANC, .12), n: 2 });  // le torse
+      f.bombe(0, 1.0, .13, .5, .42, .4, .19, chemise, { haut: mele(chemise, BLANC, .1), n: 2 });     // la bedaine qui déborde
+      f.bombe(0, 1.24, .03, .48, .34, .34, .08, veste); f.boite(-.09, 1.3, .2, .09, 1.35, .21, teinte("#e8e8e8")); // la veste pis l'écusson
+      f.bombe(0, .86, .07, .5, .08, .36, .03, Nn); f.boite(-.04, .83, .25, .04, .89, .265, teinte("#c9a43a")); // la ceinture sous la bedaine pis la boucle
       f.tige([0, 1.43, 0], [0, 1.5, 0], .055, 7, pk);                                                         // le cou
       f.boule(0, 1.6, 0, .105, .125, .11, pk, undefined, 10, 8);                                              // la tête
       for (const sx of [-.04, .04]) f.boule(sx, 1.625, .095, .014, .016, .01, yeux, undefined, 5, 4);         // les yeux
@@ -372,11 +372,11 @@ class Police {
       f.bombe(0, 1.715, -.005, .235, .07, .25, .03, navy); f.bombe(0, 1.69, .125, .19, .02, .1, .01, Nn);       // la casquette pis la palette
       f.tige([.24, 1.38, 0], [.27, .96, .03], .045, 7, chemise); f.boule(.275, .9, .03, .045, .05, .045, pk);  // le bras qui pend
       const g = new THREE.Mesh(f.geometrie(false), MAT_UNI()); g.castShadow = true;
-      const P = Trajet.point(s0, l0), corps = new THREE.Group(); corps.position.set(P.x, .14, P.z); corps.rotation.y = Math.atan2(vise.x - P.x, vise.z - P.z) + (k ? .25 : -.2); corps.add(g); this.flics.add(corps);
+      const corps = new THREE.Group(); corps.position.set(x, .14, z); corps.rotation.y = -Math.PI / 2; corps.add(g); this.flics.add(corps);
       // le bras qui mange, en deux bouts : l'épaule pis le coude plient pour amener le beigne à la bouche
       const epaule = new THREE.Group(), coude = new THREE.Group(), b1 = new Forge(), b2 = new Forge();
       b1.tige([0, 0, 0], [0, -.28, 0], .046, 7, chemise); b2.tige([0, 0, 0], [0, -.25, 0], .04, 7, chemise); b2.boule(0, -.27, 0, .045, .05, .045, pk);
-      epaule.position.set(-.24, 1.38, 0); epaule.add(new THREE.Mesh(b1.geometrie(false), MAT_UNI())); coude.position.y = -.28; coude.add(new THREE.Mesh(b2.geometrie(false), MAT_UNI()));
+      epaule.position.set(-.26, 1.38, .03); epaule.add(new THREE.Mesh(b1.geometrie(false), MAT_UNI())); coude.position.y = -.28; coude.add(new THREE.Mesh(b2.geometrie(false), MAT_UNI()));
       const d = beigne(true); d.position.set(0, -.36, .04); d.rotation.x = Math.PI; coude.add(d); epaule.add(coude); corps.add(epaule);
       this.bras.push({ epaule, coude, ph: k * 2.3 });
     }

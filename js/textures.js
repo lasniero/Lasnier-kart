@@ -120,10 +120,10 @@ function uvDeco(nom) {
 function atlasDeco() {
   const [c, g] = toile(DECO_W, DECO_H), R = hasard(99);
   g.fillStyle = "#fff"; g.fillRect(0, 0, DECO_W, DECO_H);
-  const vitre = (x, y, w, h, a = "#4fa9ea", b = "#c9efff") => {
+  const vitre = (x, y, w, h, a = "#2b4560", b = "#8fb1c9") => {
     const d = g.createLinearGradient(0, y, 0, y + h); d.addColorStop(0, a); d.addColorStop(1, b);
     g.fillStyle = d; g.fillRect(x, y, w, h);
-    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = "rgba(255,255,255,.42)";
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = "rgba(255,255,255,.3)";
     const p = w * .16;
     g.beginPath(); g.moveTo(x + w * .12, y + h); g.lineTo(x + w * .12 + p, y + h); g.lineTo(x + w * .72 + p, y); g.lineTo(x + w * .72, y); g.fill();
     g.beginPath(); g.moveTo(x + w * .42, y + h); g.lineTo(x + w * .42 + p * .45, y + h); g.lineTo(x + w * 1.02 + p * .45, y); g.lineTo(x + w * 1.02, y); g.fill();
@@ -139,21 +139,13 @@ function atlasDeco() {
 
   // Rangée 1 : fenêtres
   const guillotine = (extra, col) => (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h, col); vitre(a, b, l, k); extra && extra(a, b, l, k); barre(a, b + k / 2 - 7, l, 14, col); };
-  tuile("f0", 0, 0, 192, 256, guillotine((a, b, l, k) => rideau(a, b, l, k, "#fff3d6")));
-  tuile("f1", 192, 0, 192, 256, guillotine((a, b, l, k) => { g.fillStyle = "#ffe08a"; g.fillRect(a, b, l, k * .42); g.strokeStyle = "rgba(170,110,20,.35)"; g.lineWidth = 3; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(a, b + i * k * .07); g.lineTo(a + l, b + i * k * .07); g.stroke(); } }));
-  tuile("f2", 384, 0, 192, 256, guillotine((a, b, l, k) => { // le chat
-    rideau(a, b, l, k, "#ffc7d6"); g.fillStyle = "#3b3650"; const cx = a + l * .5, by = b + k;
-    g.beginPath(); g.ellipse(cx, by - 18, 30, 34, 0, 0, TAU); g.fill(); g.beginPath(); g.arc(cx, by - 60, 22, 0, TAU); g.fill();
-    g.beginPath(); g.moveTo(cx - 21, by - 66); g.lineTo(cx - 17, by - 94); g.lineTo(cx - 3, by - 78); g.fill(); g.beginPath(); g.moveTo(cx + 21, by - 66); g.lineTo(cx + 17, by - 94); g.lineTo(cx + 3, by - 78); g.fill();
-    g.fillStyle = "#ffe14a"; g.beginPath(); g.arc(cx - 9, by - 62, 5, 0, TAU); g.arc(cx + 9, by - 62, 5, 0, TAU); g.fill(); }));
-  tuile("f3", 576, 0, 192, 256, (x, y, w, h) => { // climatiseur
-    const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); barre(a, b + k * .46, l, 14); g.fillStyle = "#e9edf5"; g.fillRect(a + 6, b + k * .62, l - 12, k * .38 - 4);
-    g.strokeStyle = "#9aa3ba"; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(a + 16, b + k * .68 + i * 14); g.lineTo(a + l - 16, b + k * .68 + i * 14); g.stroke(); } });
-  tuile("large", 768, 0, 320, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); rideau(a, b, l, k, "#fff3d6"); barre(a + l * .28 - 6, b, 12, k); barre(a + l * .72 - 6, b, 12, k); });
+  tuile("f0", 0, 0, 192, 256, guillotine(null));
+  tuile("f1", 192, 0, 192, 256, guillotine(null));
+  tuile("f2", 384, 0, 192, 256, guillotine(null));
+  tuile("f3", 576, 0, 192, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); barre(a, b + k * .46, l, 14); });
+  tuile("large", 768, 0, 320, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); barre(a + l * .28 - 6, b, 12, k); barre(a + l * .72 - 6, b, 12, k); });
   tuile("large2", 1088, 0, 320, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h, "#3a3d55"); vitre(a, b, l, k, "#3f86c8", "#a9dcf8"); barre(a + l * .5 - 6, b, 12, k, "#3a3d55"); });
-  tuile("volets", 1408, 0, 320, 256, (x, y, w, h) => {
-    g.fillStyle = ENCRE; g.fillRect(x, y, w, h); for (const ox of [4, 240]) { g.fillStyle = "#3fae8c"; g.fillRect(x + ox, y + 6, 76, h - 12); g.strokeStyle = "#2a7d66"; g.lineWidth = 5; for (let i = 1; i < 11; i++) { g.beginPath(); g.moveTo(x + ox + 10, y + i * 22 + 4); g.lineTo(x + ox + 66, y + i * 22 + 4); g.stroke(); } }
-    const [a, b, l, k] = cadre(x + 78, y, 164, h); vitre(a, b, l, k); rideau(a, b, l, k, "#ffe3ec"); barre(a, b + k / 2 - 6, l, 12); });
+  tuile("volets", 1408, 0, 320, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); barre(a + l / 2 - 6, b, 12, k); barre(a, b + k / 2 - 6, l, 12); });
   tuile("arc", 1728, 0, 192, 256, (x, y, w, h) => { g.fillStyle = "#fffdf5"; g.fillRect(x, y, w, h); const [a, b, l, k] = cadre(x, y, w, h); vitre(a, b, l, k); barre(a, b + k * .34, l, 12); barre(a + l / 2 - 6, b, 12, k); });
 
   // Rangée 2 : portes
@@ -162,7 +154,7 @@ function atlasDeco() {
     g.fillStyle = col; g.fillRect(x + 18, y + 60, w - 36, h - 60); g.strokeStyle = fonceCol; g.lineWidth = 6; rond(g, x + 34, y + 76, w - 68, 66, 8); vitre(x + 36, y + 78, w - 72, 62); g.stroke(); rond(g, x + 34, y + 160, w - 68, 76, 8); g.stroke();
     g.fillStyle = "#ffd34d"; g.beginPath(); g.arc(x + w - 32, y + 152, 8, 0, TAU); g.fill(); };
   tuile("p0", 0, 256, 144, 256, porte("#e4453c", "#a82a2a")); tuile("p1", 144, 256, 144, 256, porte("#2f9f78", "#1d6e54")); tuile("p2", 288, 256, 144, 256, porte("#3d78d8", "#2a529c")); tuile("p3", 432, 256, 144, 256, porte("#8a5a3c", "#5d3a26"));
-  tuile("patio", 576, 256, 256, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h, "#fffdf5", 12); vitre(a, b, l, k + 20); rideau(a, b, l / 2, k * 1.1, "#fff3d6"); barre(a + l / 2 - 7, b, 14, k + 20); });
+  tuile("patio", 576, 256, 256, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h, "#fffdf5", 12); vitre(a, b, l, k + 20); barre(a + l / 2 - 7, b, 14, k + 20); });
   tuile("verreNoir", 832, 256, 256, 256, (x, y, w, h) => { g.fillStyle = "#454a68"; g.fillRect(x, y, w, h); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) vitre(x + 10 + i * 122, y + 10 + j * 122, 114, 114, "#4a6f9e", "#93c3e6"); });
   tuile("garage", 1088, 256, 256, 256, (x, y, w, h) => {
     g.fillStyle = ENCRE; g.fillRect(x, y, w, h); g.fillStyle = "#e8352e"; g.fillRect(x + 8, y + 8, w - 16, h); g.strokeStyle = "#a81f24"; g.lineWidth = 5;
@@ -184,19 +176,19 @@ function atlasDeco() {
   // Rangée 3 : vitrines de 4 m
   const vitrine = (cad, dessin, posPorte) => (x, y, w, h) => {
     g.fillStyle = cad; g.fillRect(x, y, w, h); const d = posPorte * w, pw = 112;
-    for (const [a, l] of [[x + 12, d - 20], [x + d + pw + 8, w - d - pw - 20]]) if (l > 30) { vitre(a, y + 14, l, h - 58, "#3f9fe0", "#d6f4ff"); g.save(); g.beginPath(); g.rect(a, y + 14, l, h - 58); g.clip(); dessin(a, y + 14, l, h - 58); g.restore(); g.strokeStyle = ENCRE; g.lineWidth = 5; g.strokeRect(a, y + 14, l, h - 58); }
+    for (const [a, l] of [[x + 12, d - 20], [x + d + pw + 8, w - d - pw - 20]]) if (l > 30) { vitre(a, y + 14, l, h - 58, "#2b4560", "#8fb1c9"); g.save(); g.beginPath(); g.rect(a, y + 14, l, h - 58); g.clip(); dessin(a, y + 14, l, h - 58); g.restore(); g.strokeStyle = ENCRE; g.lineWidth = 5; g.strokeRect(a, y + 14, l, h - 58); }
     g.fillStyle = ENCRE; g.fillRect(x + d - 4, y + 10, pw + 8, h); g.fillStyle = "#fffdf5"; g.fillRect(x + d + 2, y + 16, pw - 4, h); vitre(x + d + 16, y + 30, pw - 32, h - 76); g.fillStyle = "#ffd34d"; g.fillRect(x + d + pw - 24, y + 128, 8, 44);
   };
   const boites = (a, b, l, k) => { const q = ["#ff6f61", "#ffd34d", "#6fd08c", "#ff9ec4", "#8fb8ff", "#fff3d6"]; for (let i = 0; i < l / 34; i++) { const hh = 26 + R() * 56; g.fillStyle = q[(R() * 6) | 0]; rond(g, a + 6 + i * 34, b + k - hh, 28, hh + 8, 5); g.fill(); g.strokeStyle = "rgba(43,45,71,.5)"; g.lineWidth = 3; g.stroke(); } };
   const tables = (a, b, l, k) => { for (let i = 0; i < l / 90; i++) { const x = a + 44 + i * 90; g.fillStyle = "#b5703f"; g.fillRect(x - 30, b + k - 46, 60, 9); g.fillRect(x - 4, b + k - 46, 8, 50); g.fillStyle = "#fff"; g.fillRect(x - 8, b + k - 62, 16, 16); g.strokeStyle = "#ffd34d"; g.lineWidth = 4; g.beginPath(); g.moveTo(x, b); g.lineTo(x, b + 34); g.stroke(); g.fillStyle = "#ffe48a"; g.beginPath(); g.arc(x, b + 42, 16, 0, TAU); g.fill(); } };
   const mannequins = (a, b, l, k) => { const q = ["#ff6f61", "#ffd34d", "#7a6ff0", "#3fb8a0"]; for (let i = 0; i < l / 70; i++) { const x = a + 36 + i * 70; g.fillStyle = "#fbe6cf"; g.beginPath(); g.arc(x, b + k - 118, 13, 0, TAU); g.fill(); g.fillStyle = q[i % 4]; g.beginPath(); g.moveTo(x - 16, b + k - 102); g.lineTo(x + 16, b + k - 102); g.lineTo(x + 27, b + k - 30); g.lineTo(x - 27, b + k - 30); g.fill(); } };
-  const rien = (a, b, l, k) => { g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(a, b + k * .55, l, k * .45); };
-  tuile("v0", 0, 512, 512, 256, vitrine("#f6efe2", boites, .66)); tuile("v1", 512, 512, 512, 256, vitrine("#3a3d55", tables, .39)); tuile("v2", 1024, 512, 512, 256, vitrine("#fffdf5", mannequins, .05)); tuile("v3", 1536, 512, 512, 256, vitrine("#4a4f6d", rien, .62));
+  const rien = () => {};
+  tuile("v0", 0, 512, 512, 256, vitrine("#f6efe2", rien, .66)); tuile("v1", 512, 512, 512, 256, vitrine("#3a3d55", rien, .39)); tuile("v2", 1024, 512, 512, 256, vitrine("#fffdf5", rien, .05)); tuile("v3", 1536, 512, 512, 256, vitrine("#4a4f6d", rien, .62));
   // Rangée 4 : spéciaux
   tuile("vVert", 0, 768, 512, 256, (x, y, w, h) => { // Green Stop : vitres vertes et turquoise
     g.fillStyle = "#e9e6df"; g.fillRect(x, y, w, h); const k = [["#19a866", 0, 92], ["#2fd0bb", 100, 92], ["#19a866", 200, 104], ["#2fd0bb", 312, 92], ["#19a866", 412, 92]];
     for (const [q, a, l] of k) { g.fillStyle = ENCRE; g.fillRect(x + a + 3, y + 10, l, h - 46); g.fillStyle = q; g.fillRect(x + a + 8, y + 15, l - 10, h - 56); g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.moveTo(x + a + 18, y + h - 42); g.lineTo(x + a + 34, y + h - 42); g.lineTo(x + a + l - 10, y + 16); g.lineTo(x + a + l - 26, y + 16); g.fill(); } });
-  tuile("vResto", 512, 768, 512, 256, vitrine("#e9e6df", (a, b, l, k) => { g.fillStyle = "#19a866"; g.fillRect(a, b + k * .72, l, k * .3); tables(a, b - 20, l, k * .78 + 20); }, .4));
+  tuile("vResto", 512, 768, 512, 256, vitrine("#e9e6df", rien, .4));
   tuile("vCafe", 1024, 768, 512, 256, (x, y, w, h) => { g.fillStyle = "#26b5c8"; g.fillRect(x, y, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) vitre(x + 10 + i * 126, y + 10 + j * 122, 112, 112, j ? "#8fe0e8" : "#2a8fb8", j ? "#e2fbff" : "#7fd6ec"); });
   tuile("vSingh", 1536, 768, 512, 256, vitrine("#7a3b25", (a, b, l, k) => { tables(a, b, l, k); g.fillStyle = "rgba(122,59,37,.9)"; g.fillRect(a, b + k * .84, l, k * .2); }, .39));
   // Case unie blanche

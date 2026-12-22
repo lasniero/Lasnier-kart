@@ -75,7 +75,7 @@ function texBikexi(sorte) {
 // Le kart, le bikexi électrique pis le quadriporteur. On choisit la sienne; les deux autres courent contre nous.
 // Mêmes caractéristiques pour les trois : même vitesse, même largeur hors tout (1,40 m, celle du kart).
 const MONTURES = {
-  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
+  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echap: [.433, 1.08, -.83], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
   hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
 };
@@ -101,13 +101,16 @@ function fabriqueVieux() {
   f.tige([.5, .5, -.66], [.5, 2.15, -.7], .008, 3, N); f.tri([.5, 2.15, -.7], [.5, 1.85, -.69], [.82, 2.02, -.76], teinte("#ff7a1e"));
   // le vieux : casquette plate, cheveux blancs, grosses lunettes, coupe-vent beige, pantalon gris
   const veste = teinte("#d9c49a"), pant = teinte("#6e7486");
+  f.empile(0, .8 * (1 - .92), -.2 * (1 - .92), 0, .92); // un monsieur de grandeur normale (pas un géant sur son quadriporteur)
   for (const x of [-.12, .12]) { f.bombe(x, .75, -.02, .17, .15, .46, .06, pant); f.bombe(x, .52, .22, .14, .42, .16, .05, pant); f.bombe(x, .32, .32, .15, .08, .26, .03, teinte("#4a3a30")); }
   f.bombe(0, 1.08, -.24, .5, .62, .32, .14, veste, { haut: mele(veste, BLANC, .2), n: 2 });
   for (const x of [-.27, .27]) { f.tige([x, 1.3, -.2], [x * 1.05, 1.1, .14], .06, 6, veste); f.tige([x * 1.05, 1.1, .14], [x * .9, 1.05, .38], .05, 6, veste); f.boule(x * .9, 1.05, .42, .055, .05, .06, peau); }
+  f.empile(0, 1.38 * (1 - .65), -.22 * (1 - .65), 0, .65); // une tête de grandeur normale
   f.boule(0, 1.52, -.22, .17, .2, .18, peau, undefined, 9, 7); f.boule(0, 1.49, -.06, .04, .05, .04, mele(peau, teinte("#e89a8a"), .5), undefined, 5, 4);
   f.boule(0, 1.57, -.3, .19, .15, .17, teinte("#eceff3"), undefined, 8, 6); for (const x of [-.16, .16]) f.boule(x, 1.5, -.24, .05, .07, .07, teinte("#eceff3"), undefined, 5, 4);
   f.bombe(0, 1.67, -.24, .37, .09, .38, .04, teinte("#6b5a48")); f.bombe(0, 1.64, -.03, .3, .03, .14, .02, teinte("#5a4a3a"));
   for (const x of [-.065, .065]) { f.tige([x - .045, 1.55, -.04], [x + .045, 1.55, -.04], .012, 4, N); f.tige([x - .045, 1.49, -.04], [x + .045, 1.49, -.04], .012, 4, N); f.tige([x - .045, 1.49, -.04], [x - .045, 1.55, -.04], .012, 4, N); f.tige([x + .045, 1.49, -.04], [x + .045, 1.55, -.04], .012, 4, N); }
+  f.depile(); f.depile();
   return f;
 }
 
@@ -128,18 +131,23 @@ function fabriqueHipster() {
   v.boite(-.045, .4, -.97, .045, .48, -.92, teinte("#e8322c"));
   // le hipster, très gros : bedaine, grosses cuisses, bras écartés jusqu'aux poignées; tuque moutarde, barbe, lunettes rondes, chemise à carreaux, jeans
   const peau = teinte("#f1c7a2"), joue = teinte("#f0ad98"), barbe = teinte("#5a3a24"), chem = teinte("#b8322f"), chemC = mele(chem, BLANC, .14), chemF = teinte("#5a1c1c"), jean = teinte("#2f3f6a");
+  v.empile(0, 1.03 * (1 - .78), -.33 * (1 - .78), 0, .78); // grandeur normale, mais toujours bien gros
   v.bombe(0, 1.13, -.36, .9, .42, .64, .2, jean);                                         // les fesses débordent du siège
   v.bombe(0, 1.3, -.07, 1.0, .8, .86, .36, chem, { haut: chemC, n: 2 });                  // la bedaine
   v.bombe(0, 1.66, -.17, .9, .44, .64, .2, chem, { haut: chemC });                         // les épaules
   for (const y of [1.08, 1.22, 1.36, 1.5]) { const k = (y - 1.3) / .4, z = -.07 + .43 * Math.sqrt(Math.max(0, 1 - k * k)); v.boule(0, y, z, .028, .028, .02, chemF, undefined, 5, 4); }
-  for (const x of [-1, 1]) { v.tige([x * .44, 1.64, -.17], [x * .62, 1.38, .02], .11, 7, chem); v.tige([x * .62, 1.38, .02], [x * .52, 1.18, .24], .09, 7, chem); v.boule(x * .52, 1.16, .27, .075, .07, .08, peau); }
+  for (const x of [-1, 1]) v.tige([x * .44, 1.64, -.17], [x * .62, 1.38, .02], .11, 7, chem);
+  v.empile(0, 1.86 * (1 - .6), -.06 * (1 - .6), 0, .6); // la tête à grandeur normale
   v.boule(0, 1.88, -.06, .2, .1, .17, peau, undefined, 9, 6);                              // le double menton
   v.boule(0, 2.03, -.1, .22, .23, .21, peau, undefined, 10, 8); for (const x of [-.16, .16]) v.boule(x, 1.98, .03, .08, .07, .07, joue, undefined, 6, 5);
   v.boule(0, 1.93, .04, .17, .12, .13, barbe, undefined, 8, 6); v.boule(0, 1.87, .08, .12, .08, .09, barbe, undefined, 6, 5);
   v.bombe(0, 2.2, -.13, .44, .25, .42, .14, teinte("#e3a92b"), { haut: teinte("#f2c34a") }); v.bombe(0, 2.3, -.2, .28, .13, .26, .07, teinte("#d89a22"));
   for (const x of [-.075, .075]) { v.tige([x - .05, 2.08, .11], [x + .05, 2.08, .11], .011, 4, N); v.tige([x - .05, 2.01, .11], [x + .05, 2.01, .11], .011, 4, N); v.tige([x - .05, 2.01, .11], [x - .05, 2.08, .11], .011, 4, N); v.tige([x + .05, 2.01, .11], [x + .05, 2.08, .11], .011, 4, N); }
   v.tige([-.125, 2.05, .11], [-.2, 2.06, -.03], .01, 3, N); v.tige([.125, 2.05, .11], [.2, 2.06, -.03], .01, 3, N);
+  v.depile();
   v.bombe(-.46, 1.12, -.42, .1, .38, .32, .03, teinte("#e8e0cc")); v.tige([-.44, 1.3, -.32], [.3, 1.74, -.2], .016, 3, teinte("#e8e0cc")); // le sac en toile
+  v.depile();
+  for (const x of [-1, 1]) { const c = [x * .62 * .78, 1.03 + .35 * .78, -.33 + .35 * .78]; v.tige(c, [x * .45, 1.17, .25], .075, 7, chem); v.boule(x * .45, 1.16, .27, .06, .055, .065, peau); } // les avant-bras jusqu'aux poignées
   // une jambe (qu'on fait pédaler) : grosse cuisse pis mollet d'un bloc, pivot à la hanche
   const jambe = new Forge(); jambe.bombe(0, -.2, .1, .3, .5, .32, .12, jean); jambe.bombe(0, -.6, .14, .22, .42, .24, .08, jean); jambe.bombe(0, -.86, .22, .16, .1, .3, .05, teinte("#f4f4f2"));
   return { v, jambe };
@@ -153,7 +161,7 @@ function fabriqueMonture(sorte, matEns) {
   const maille = (f) => { const m = new THREE.Mesh(f.geometrie(false), mat); m.castShadow = true; return m; };
   if (sorte === "hipster") {
     const { v, jambe } = fabriqueHipster(); caisse.add(maille(v));
-    const gj = jambe.geometrie(false), jambes = [-1, 1].map((k) => { const j = new THREE.Mesh(gj, mat); j.position.set(k * .21, 1.02, -.3); j.castShadow = true; caisse.add(j); return j; });
+    const gj = jambe.geometrie(false), jambes = [-1, 1].map((k) => { const j = new THREE.Mesh(gj, mat); j.position.set(k * .21 * .78, 1.03 - .01 * .78, -.33 + .03 * .78); j.scale.setScalar(.78); j.castShadow = true; caisse.add(j); return j; });
     const roues = [.52, -.56].map((z) => { const w = new Forge(); w.roue(0, 0, 0, .33, .055, teinte("#24262f"), teinte("#cfd4de"), 12); const r = maille(w); r.position.set(0, .33, z); caisse.add(r); return r; });
     // « bikexi » en blanc sur le gros tube bleu, des deux bords, comme sur les vrais
     const ecrit = new THREE.MeshLambertMaterial({ map: texBikexi("tube") }), a = Math.atan2(.4, .3);
