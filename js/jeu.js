@@ -18,6 +18,7 @@ const Jeu = (() => {
     rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap;
     $("scene").appendChild(rendu.domElement);
+    envPolice(rendu); // ce qui se reflète dans la peinture des chars pis de la police (fait une fois)
     rendu.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); erreur("L'affichage 3D a planté. Recharge la page, ça va r'partir."); });
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd3f0ff, 130, 500); camera = new THREE.PerspectiveCamera(60, 1, .12, 1400);
     scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74)); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(soleil, soleil.target);
@@ -29,7 +30,7 @@ const Jeu = (() => {
     ville.mats.ens.map.needsUpdate = true; // la plaque pis la fleur de lys viennent d'être ajoutées à la feuille
     bus = new Autobus(); scene.add(bus.racine);
     pompier = new Pompier(scene, ville.porte);
-    pietons = new Pietons(scene, 74); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); boucane = new Boucane(scene); confettis = new Confettis(scene);
+    pietons = new Pietons(scene, 118); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); boucane = new Boucane(scene); confettis = new Confettis(scene);
     feux = new Feux(scene, Ville.FEUX); trafic = new Trafic(scene); travers = new Travers(scene); ruelle = new CharRuelle(scene); police = new Police(scene, rendu); autoArret = new AutoArret(scene); velos = new VelosBixi(scene);
     equipe(choix); police.bus = bus; bus.police = police;
     Object.assign(kart, { L: 1.95, demi: .72, long: 1 }); Object.assign(bus, { L: BUS.L, demi: BUS.l / 2, long: BUS.L / 2 }); Object.assign(pompier, { L: 11.8, demi: 1.25, long: 6 }); Object.assign(police, { long: 2.55 });
@@ -56,7 +57,7 @@ const Jeu = (() => {
   function rayonRoulants(x0, z0, x1, z1) {
     let t = 1; const dx = x1 - x0, dz = z1 - z0;
     for (const o of vehiculesCam) {
-      if (!o || o === kart || o.coureur || o.cyclo || o.x == null || Math.hypot(o.x - x0, o.z - z0) > 16) continue;
+      if (!o || o === kart || o.x == null || Math.hypot(o.x - x0, o.z - z0) > 16) continue;
       const c = Math.cos(o.cap || 0), sn = Math.sin(o.cap || 0), hL = (o.L ? o.L / 2 : o.long || 1) + .35, hD = (o.demi || o.rayon || .9) + .35, px = x0 - o.x, pz = z0 - o.z;
       let t0 = 0, t1 = 1, dedans = true;
       for (const [p, d, h] of [[px * sn + pz * c, dx * sn + dz * c, hL], [px * c - pz * sn, dx * c - dz * sn, hD]]) {
@@ -67,6 +68,17 @@ const Jeu = (() => {
     }
     return t;
   }
+  // Si la caméra est dans un véhicule (un coureur collé en arrière, un char qui passe), on la monte par-dessus : on voit jamais au travers.
+  function hauteurDedans(x, z) {
+    let h = 0;
+    for (const o of vehiculesCam) {
+      if (!o || o === kart || o.x == null) continue;
+      const c = Math.cos(o.cap || 0), sn = Math.sin(o.cap || 0), px = x - o.x, pz = z - o.z, hL = (o.L ? o.L / 2 : o.long || 1) + .5, hD = (o.demi || o.rayon || .9) + .5;
+      if (Math.abs(px * sn + pz * c) < hL && Math.abs(px * c - pz * sn) < hD) h = Math.max(h, (o.haut || (o.L > 8 ? 3.3 : 1.8)) + .55);
+    }
+    return h;
+  }
+  let camLeve = 0;
   function remets() { kart.remets(S_DEPART - 1.1, 2.95); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 };
     if (feux) { feux.remets(); trafic.remets(); travers.remets(); ruelle.remets(); police.remets(); autoArret.remets(); velos.remets(); for (const c of coureurs) c.remets(); } confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
 
@@ -175,7 +187,16 @@ const Jeu = (() => {
       kart.avanceTemps(dt, c, evenement);
       const gx = kart.x, gz = kart.z;
       const roulants = [bus.actif !== false ? bus : null, pompier, police, travers.bus.actif ? travers.bus : null].filter(Boolean), boites = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo);
-      for (const o of boites) for (const d of [.42, -.42]) degageBoite(o, o.L / 2, o.demi, kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz; if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; const fr = vn < -1.5 ? .8 : .985; kart.vx *= fr; kart.vz *= fr; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement("klaxon"); } } });
+      for (const o of boites) for (const d of [.42, -.42]) degageBoite(o, o.L / 2, o.demi, kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz;
+        // un char nous rentre dedans (de face, ou y nous coupe) : l'impact nous fait reculer, pis lui s'arrête net
+        const vb = bx * nx + bz * nz;
+        if (vn < -5 && vb > 2.5 && kart.temps - (kart.coupP ?? -9) > .6) {
+          kart.coupP = kart.coup = kart.temps; const vk = kart.vx * nx + kart.vz * nz, tx = kart.vx - nx * vk, tz = kart.vz - nz * vk, recul = Math.max(3.5, vb * 1.1 + Math.max(0, -vk) * .25 + 2.5);
+          kart.vx = nx * recul + tx * .4; kart.vz = nz * recul + tz * .4; const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap), face = Math.max(0, -(fx * nx + fz * nz)); kart.cap += borne(nx * fz - nz * fx, -1, 1) * (1 - face) * .6;
+          kart.vpompe -= 1.8; evenement("mur", Math.max(8, -vn)); evenement("klaxon"); o.choc = 1.6; o.v *= .15; return;
+        }
+        if (vn < -4) o.choc = Math.max(o.choc || 0, .8);
+        if (vn < 0) { kart.vx -= nx * vn * 1.45; kart.vz -= nz * vn * 1.45; const fr = vn < -1.5 ? .8 : .985; kart.vx *= fr; kart.vz *= fr; if (vn < -2.5 && kart.temps - kart.coup > .4) { kart.coup = kart.temps; kart.vpompe -= 1.4; evenement("mur", -vn); evenement("klaxon"); } } });
       for (const c of coureurs) { const dx = kart.x - c.x, dz = kart.z - c.z, dd = Math.hypot(dx, dz), r = .85 + c.rayon; if (dd < r && dd > 1e-3) { const nx = dx / dd, nz = dz / dd, cvx = Math.sin(c.cap) * c.v, cvz = Math.cos(c.cap) * c.v, vn = (kart.vx - cvx) * nx + (kart.vz - cvz) * nz; kart.x += nx * (r - dd) * .7; kart.z += nz * (r - dd) * .7; if (vn < 0) { kart.vx -= nx * vn * .9; kart.vz -= nz * vn * .9; c.v = Math.max(0, c.v + vn * .35); if (vn < -4.5) { c.frappe(-vn); evenement("mur", -vn * .6); } } } }
       if (police.racine.visible && police.v > 3) for (const c of coureurs) degageBoite(police, 2.55, .97, c.x, c.z, c.rayon, () => { if (c.vrille <= 0) { c.frappe(police.v + c.v); evenement("mur", 9); } });
       for (const vh of roulants) for (const d of [.42, -.42]) vh.degage(kart.x + Math.sin(kart.cap) * d, kart.z + Math.cos(kart.cap) * d, .58, (nx, nz, prof, bx, bz) => { kart.x += nx * prof; kart.z += nz * prof; const vn = (kart.vx - bx) * nx + (kart.vz - bz) * nz;
@@ -231,6 +252,9 @@ const Jeu = (() => {
     police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21);
     const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue()), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
+    // les coureurs rentrent pas dans les chars : le char les tasse (de côté ou par en arrière) pis y perdent de la vitesse
+    const boitesC = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo);
+    for (const c of coureurs) if (!c.fini) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz));
     if (etat !== "titre") { velos.maj(dt, kart, evenement); trafic.frappeVelos(kart, evenement); travers.frappeVelos(kart, evenement); }
     // le rang
     if (etat === "course") { rang = 1 + arrives.length + coureurs.filter((c) => !c.fini && c.d > progK.d).length; if (rang !== rangVu) { rangVu = rang; $("place").textContent = rang === 1 ? "1er" : rang + "e"; $("place").classList.toggle("premier", rang === 1); } }
@@ -253,7 +277,8 @@ const Jeu = (() => {
       const fini = etat === "fini", av = borne(Math.abs(kart.avance) / REGL.vmax, 0, 1.1), f = fini ? adouci(borne(finDepuis / 3, 0, 1)) : 0, tourne = fini ? f * 2.55 : etat === "compte" ? 2.7 * adouci(borne((compte - .9) / (DECOMPTE - .9), 0, 1)) : 0, cap = camCap + tourne, cam = MONTURES[kart.sorte].cam;
       const veut = (port ? 3.9 : 3.3) + cam.d + av * .6 - f * .5, h = (port ? cam.hp : cam.h) - f * .6, sx = Math.sin(cap), cx = Math.cos(cap);
       const k = Math.min(Obstacles.rayon(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4)), rayonRoulants(kart.x, kart.z, kart.x - sx * (veut + .4), kart.z - cx * (veut + .4))), dm = k < 1 ? Math.max(1.3, veut * k - .25) : veut; camDist += (dm - camDist) * (1 - Math.exp(-dt * (dm < camDist ? 18 : 3.5)));
-      const s = secousse * .22, al = () => (Math.random() - .5) * s; cz.set(kart.x - sx * camDist + al(), kart.y * .6 + h * (.72 + .28 * Math.min(1, camDist / veut)) + al(), kart.z - cx * camDist + al());
+      const s = secousse * .22, al = () => (Math.random() - .5) * s, px = kart.x - sx * camDist, pz = kart.z - cx * camDist, yc = kart.y * .6 + h * (.72 + .28 * Math.min(1, camDist / veut)), hd = hauteurDedans(px, pz);
+      camLeve += (Math.max(0, hd - yc) - camLeve) * (1 - Math.exp(-dt * (hd > yc ? 16 : 4))); cz.set(px + al(), yc + camLeve + al(), pz + al());
       // à l'arrivée, le kart se tasse à gauche (ou en haut) pour laisser la place au panneau
       const loin = (port ? 3.6 : 4.2) * (1 - Math.min(1, Math.abs(tourne))), cote = port ? 0 : f * 1.35 * Math.min(1, L / H / 1.9), bas = port ? f * .95 : 0;
       camera.lookAt(kart.x + sx * loin - cx * cote, kart.y * .7 + melange(port ? cam.vise - .38 : cam.vise, .5, f) - bas, kart.z + cx * loin + sx * cote); fov = (port ? 80 : 62) + av * av * 8;

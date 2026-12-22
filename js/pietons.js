@@ -22,7 +22,7 @@ class Pietons {
     const libre = (s, l) => { if (l < 0 && s > 214 && s < 238) return false; /* devant les portes de la caserne */ const p = Trajet.point(s, l); let ok = true; Obstacles.degage(p.x, p.z, .42, () => (ok = false)); return ok; };
     let essais = 0;
     while (L.length < nombre && essais++ < 2500) {
-      const c = R() < .5 ? -1 : 1, s = -4 + R() * 556, l = c * (8 + R() * 1.7); if (!libre(s, l)) continue;
+      const c = R() < .5 ? -1 : 1, s = -4 + R() * 556, l = c * (7.2 + R() * 2.5); if (!libre(s, l)) continue;
       let a = s, b = s; while (a > s - 45 && a > -8 && libre(a - .5, l)) a -= .5; while (b < s + 45 && b < 556 && libre(b + .5, l)) b += .5;
       if (b - a < 11 || L.some((o) => Math.abs(o.s - s) < 2.2 && Math.abs(o.lat - l) < 1)) continue;
       ajoute(s, l, a + .4, b - .4, "marche");
@@ -91,7 +91,7 @@ class Pietons {
         p.couche -= dt; p.vx *= Math.exp(-dt * 6); p.vz *= Math.exp(-dt * 6); p.x += p.vx * dt; p.z += p.vz * dt; const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat;
         if (p.couche <= 0) { // y se relève pis retourne sur son bout de trottoir
           p.bascule = 0;
-          if (p.role === "marche") { const c = Math.sign(p.lat) || 1; p.lat = c * borne(Math.abs(p.lat), 7.9, 9.7); p.s = borne(p.s, p.a, p.b); }
+          if (p.role === "marche") { const c = Math.sign(p.lat) || 1; p.lat = c * borne(Math.abs(p.lat), 7.2, 9.7); p.s = borne(p.s, p.a, p.b); }
           else if (p.role === "fan") { p.lat = Math.sign(p.lat || 1) * 8.4; }
           else { p.t = p.t > .5 ? 1 : 0; p.attente = 1; }
         }

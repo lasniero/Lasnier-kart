@@ -24,6 +24,7 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 - Avant la caserne 33, l'autobus 36 se tasse à droite pis le camion échelle sort le nez en travers de la rue jusqu'à toucher l'autobus : pas de place entre les deux. Tu ralentis, ou ben tu passes par le trottoir. Si tu forces, le camion te rentre dedans.
 - Un camion ou un autobus qui te frappe de face te fait reculer par la force de l'impact.
 - Après Jolicoeur, la police du SPVM arrive en sens inverse avec la sirène pis dépasse dans ta voie (l'autobus se tasse pour la laisser passer). Ensuite, elle est stationnée en plein devant le Singh Horton, proche du coin, pis les deux gros policiers sont sur le trottoir à manger des gros beignes roses.
+- Une fois stationnée, les deux policiers (grandeur normale) sont debout sur la pointe du coin nord-ouest de Jolicoeur, à côté de la borne-fontaine, tournés vers le monde qui remonte Monk : ils mangent leurs beignes roses (le bras monte, la bouchée, ils mâchent, pis ça redescend). La boîte de beignes est sur le capot.
 - L'auto de police est en style réaliste, pas cartoon comme les autres chars : une vraie Charger blanche (peinture lustrée, vitres teintées, roues d'acier noires avec le capuchon chromé, feu d'en arrière d'un bord à l'autre, gyrophares rouge pis bleu) avec la livrée des photos : la bande bleue qui monte dans la porte d'en arrière, POLICE, Montréal, 15-3, 9-1-1. Le POLICE sur le capot est écrit du bon sens (sur la vraie, il est à l'envers pour se lire dans le miroir).
 - Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« bikexi » écrit sur le panneau rouge du panier, comme sur les vrais).
 - Pas de voix : ce que le monde dit est écrit dans les bulles, toujours du bon sens.
@@ -49,6 +50,7 @@ Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adre
 | `js/carte.js` | Les données OpenStreetMap converties en mètres : rues, ruelles, bâtiments, arbres, lampadaires, arrêts, pis les enseignes relevées sur les photos |
 | `js/outils.js` | Petites fonctions de géométrie (le tracé de la rue, la fabrication des formes) |
 | `js/textures.js` | Toutes les textures dessinées au code : brique, asphalte, vitrines, enseignes |
+| `js/facades.js` | Les façades relevées une par une dans Street View (2024) : chaque porte, fenêtre, vitrine pis enseigne à sa vraie place, pis ce qu'il y a pour vrai dans les vitres (affiches, lettrage, collants, stores). Aussi les maisons de la rue du Parc-Garneau autour du parc |
 | `js/ville.js` | La rue au complet : bâtiments, église, Green Stop, Singh Horton, caisse, coins de Jolicoeur, lignes de peinture, parc, mobilier |
 | `js/kart.js` | Le kart, sa physique (accélération, freinage, inertie) pis les collisions |
 | `js/autobus.js` | L'autobus électrique de la 36 (pis la 37 sur Jolicoeur) |
@@ -56,7 +58,7 @@ Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adre
 | `js/pietons.js` | Le monde sur les trottoirs pis aux traverses |
 | `js/course.js` | Le tracé aller-retour, les trois montures (kart, bikexi, quadriporteur), l'écriture « bikexi » pis les deux adversaires |
 | `js/police.js` | L'auto de police du SPVM en style réaliste : la forme de la Charger, la peinture, les vitres, les roues, les feux pis la livrée |
-| `js/trafic.js` | Les feux de Jolicoeur, les chars, les vélos, le char de ruelle, la police, les BIXI |
+| `js/trafic.js` | Les feux de Jolicoeur, les chars (pis les dépassements sur Monk), les vélos, le char de ruelle, la police pis les deux policiers aux beignes, les BIXI |
 | `js/effets.js` | Cônes orange, poussière, boucane des pneus, confettis |
 | `js/son.js` | Moteur, klaxon, sirènes, voix, pneus qui crient, la toune du départ pis le p'tit reel, tout généré en direct |
 | `js/jeu.js` | La course : caméra, chrono, déroulement, classement, plein écran |
@@ -69,3 +71,10 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Rues, bâtiments, arbres et mobilier : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Les formes au sol des bâtiments sont les vraies, à la vraie grandeur.
 - OSM a pas la hauteur de ces bâtiments : le nombre d'étages, les couleurs, les enseignes, les portes pis les vitrines viennent de photos de la rue. Une bâtisse sans enseigne lisible sur les photos a pas d'enseigne dans le jeu.
 - Le « Singh Horton », le « Moods Shawarma » pis le « bikexi » sont des clins d'œil : aucun vrai logo. La caisse, les vélos BIXI, le camion de pompier pis l'auto de police ont pas de logo officiel non plus.
+
+## Les façades (js/facades.js)
+
+- `FACADES[id OSM]` : `el` pour la façade sur Monk (`segs` si le cadastre la coupe en morceaux), `R` ou `Rsegs` pour la façade sur l'autre rue. Les éléments : `vit`, `porte`, `fen`, `ens`, `bande`, `balcon`, `auvent`, `auventT` (auvent avec lettrage), `escalier`, `pignon`, `baie`, `boite`, `lampe`...
+- `aplatir: true` : quand le cadastre dessine un renfoncement du rez (ou des balcons) comme une marche dans la bâtisse, la façade redevient droite pis la porte est reculée à sa place.
+- Deux bâtisses que le cadastre avait collées sont séparées dans `js/carte.js` : le bureau d'avocat sur Jolicoeur (à côté du Subway) pis le bureau d'impôts d'un étage devant le 6329-6333.
+- Les dessins dans les vitres (`Vitres.ajoute`) pis les enseignes vont dans une seule feuille de 2048 × 4096 : elle est pleine à ~95 %. Pour une autre rue, faut une deuxième feuille.

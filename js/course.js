@@ -80,7 +80,7 @@ const MONTURES = {
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
 };
 const ORDRE_MONTURES = ["kart", "hipster", "vieux"];
-const IA = { vmax: 16.4, accel: 6.2, rayon: .7 }; // les adversaires : pareil pour les trois montures
+const IA = { vmax: 16.9, accel: 6.8, rayon: .7 }; // les adversaires : pareil pour les trois montures
 
 function fabriqueVieux() {
   const f = new Forge(), N = teinte("#23252e"), rouge = teinte("#c8323c"), rougeC = teinte("#e2525a"), gris = teinte("#8d93a6"), peau = teinte("#f2c6a4"), siege = teinte("#2f323c"), siegeC = teinte("#41454f");
@@ -197,7 +197,7 @@ class Coureur {
     if (!ctx.course) { this.place(dt); this.anime(dt); return; }
     this.temps += dt;
     // vitesse voulue : le max, l'élastique (on lâche pas le joueur trop loin), les virages, ce qu'il y a devant
-    let vmax = IA.vmax * (ctx.dKart > 60 ? .9 : ctx.dKart < -35 ? 1.12 : 1) * (this.vrille > 0 ? 0 : 1);
+    let vmax = IA.vmax * (ctx.dKart > 60 ? .94 : ctx.dKart < -35 ? 1.14 : 1) * (this.vrille > 0 ? 0 : 1);
     const vr = Route.virage(this.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 5.2 : vr.angle > .7 ? 7 : 10; vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * 5.5 * Math.max(0, vr.dist - 2))); }
     const seg = Route.point(this.d).i; // pas d'arrêt au feu rouge : les coureurs passent pareil, en zigzaguant
     // devant : le plus proche dans le corridor
@@ -222,6 +222,7 @@ class Coureur {
     const surMonk = seg === 0 || seg === Route.seg.length - 1, s = this.s;
     let choix = surMonk ? [-5, -3.4, -1.7, 0, 1] : [-1.9, 0, 1.9];
     if (seg === Route.seg.length - 1 && s > 456 && s < 490) choix = [-1.7, 0, 1]; // au retour, on passe entre la pancarte de détour pis les barres
+    if (surMonk && Ville.bordure(seg === 0 ? 1 : -1, s) < 6) choix = choix.filter((e) => e < .5); // une avancée de trottoir : pas de place à droite
     const libre = (e) => {
       let m = 40; const dE = e - this.e;
       for (const o of ctx.obstacles) {
@@ -249,6 +250,13 @@ class Coureur {
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
     this.d += this.v * dt; this.place(dt); this.anime(dt);
     if (this.d >= Route.total) { this.fini = true; ctx.arrive(this); }
+  }
+  // Un char le tasse : on sort de la boîte (en d pis en e, le long du trajet), pis on perd la vitesse qui rentrait dedans.
+  pousse(nx, nz, prof, bx, bz) {
+    const a = Route.point(this.d, this.e), b = Route.point(this.d + 1, this.e), c = Route.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
+    this.d += (nx * (pb.x - pa.x) + nz * (pb.z - pa.z)) * prof; this.e += (nx * (pc.x - pa.x) + nz * (pc.z - pa.z)) * prof;
+    const vn = (Math.sin(this.cap) * this.v - bx) * nx + (Math.cos(this.cap) * this.v - bz) * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
+    this.place(1e-6);
   }
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
   frappe(force) { this.vrille = Math.max(this.vrille, borne(force * .12, .5, 2.2)); this.v *= .2; }

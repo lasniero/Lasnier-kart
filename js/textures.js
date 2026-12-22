@@ -206,7 +206,7 @@ function atlasDeco() {
 
 // ------------------------------------------------------------------ enseignes, graffitis, panneaux : une grande feuille qu'on remplit au fur et à mesure
 const Enseignes = {
-  W: 2048, H: 2560, tablettes: [], bas: 4, cache: new Map(),
+  W: 2048, H: 4096, tablettes: [], bas: 4, cache: new Map(),
   init() { [this.c, this.g] = toile(this.W, this.H); this.tablettes = []; this.bas = 4; this.cache.clear(); },
   // Réserve une case w x h sur la tablette qui fait le mieux et y dessine. Retourne [u0, v0, u1, v1].
   dessine(w, h, f) {

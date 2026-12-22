@@ -43,6 +43,15 @@ const Ville = (() => {
     [214.5, 236.5, -12.4, -2.6],  // devant les portes de la caserne
     [155.3, 163, -13.2, -9.4],    // la petite place de la caisse
   ];
+  // Les avancées de trottoir (la bordure avance dans la voie de stationnement), mesurées sur la vue satellite pis Street View :
+  // [côté, début, fin, |lat| de la bordure]. Devant le Green Stop (du banc jusqu'au coin de Jolicoeur) pis devant le Subway
+  // (du coin jusqu'au bout de la plate-bande du 6211). Toujours vérifier la vraie largeur des trottoirs.
+  const SAILLIES = [[-1, 305.2, 330, 4.3], [1, 333, 357.8, 4.3]], BISEAU = 1.1;
+  function bordure(c, s) {
+    let l = DEMI_RUE;
+    for (const [cc, a, b, w] of SAILLIES) { if (cc !== c) continue; const d = s < a ? a - s : s > b ? s - b : 0; if (d >= BISEAU) continue; l = Math.min(l, melange(DEMI_RUE, w, d <= 0 ? 1 : .5 + .5 * Math.cos((d / BISEAU) * Math.PI))); }
+    return l;
+  }
   const libreIci = (s, lat, m = 0) => RESERVES.every(([a, b, l0, l1]) => s < a - m || s > b + m || lat < l0 - m || lat > l1 + m);
   const PORTE = { s: 227.35, pos: null, ry: 0 }, PEINTURES = [], FEUX = [], VELOS = [];
   const monde = (M, x, y, z) => [M[0] * x + M[3] * y + M[6] * z + M[9], M[1] * x + M[4] * y + M[7] * z + M[10], M[2] * x + M[5] * y + M[8] * z + M[11]];
@@ -102,8 +111,9 @@ const Ville = (() => {
       for (const k of [1, .65, .35, .12, 0]) pas.push(s1 - rb * k);
       for (const o of CARTE.ouvertures) if (o[1] === c && BATEAU(o)) for (const e of [-o[2] - 1, -o[2], o[2], o[2] + 1]) { const t = o[0] + e; if (t > s0 + ra && t < s1 - rb) pas.push(t); }
       if (c < 0) for (const t of [162.8, 170.6]) if (t > s0 + ra && t < s1 - rb) pas.push(t); // le trottoir s'arrête au bord de la descente de la caisse
+      for (const [cc, a0, b0] of SAILLIES) if (cc === c) for (const t of [a0 - BISEAU, a0 - BISEAU * .7, a0 - BISEAU * .4, a0 - BISEAU * .15, a0, b0, b0 + BISEAU * .15, b0 + BISEAU * .4, b0 + BISEAU * .7, b0 + BISEAU]) if (t > s0 && t < s1) pas.push(t);
       pas.sort((x, y) => x - y);
-      const int = (s) => { const da = s - s0, db = s1 - s; if (da < ra) return DEMI_RUE + ra - Math.sqrt(Math.max(0, ra * ra - (ra - da) ** 2)); if (db < rb) return DEMI_RUE + rb - Math.sqrt(Math.max(0, rb * rb - (rb - db) ** 2)); return DEMI_RUE; };
+      const int = (s) => { const base = bordure(c, s), da = s - s0, db = s1 - s; if (da < ra) return base + ra - Math.sqrt(Math.max(0, ra * ra - (ra - da) ** 2)); if (db < rb) return base + rb - Math.sqrt(Math.max(0, rb * rb - (rb - db) ** 2)); return base; };
       for (let i = 0; i < pas.length - 1; i++) {
         const a = pas[i], b = pas[i + 1]; if (b - a < .02) continue;
         const la = int(a), lb = int(b), ya = hTrot(c, a), yb = hTrot(c, b), q = (mat, a0, b0, a1, b1, col) => {
@@ -117,7 +127,7 @@ const Ville = (() => {
         if (c > 0) u.quad(P(b, lb, -.05), P(a, la, -.05), P(a, la, ya), P(b, lb, yb), cFace);
         else u.quad(P(a, -la, -.05), P(b, -lb, -.05), P(b, -lb, yb), P(a, -la, ya), cFace);
       }
-      const u = ch.f("uni", s0), w = ch.f("uni", s1), Aa = DEMI_RUE + ra, Ab = DEMI_RUE + rb;
+      const u = ch.f("uni", s0), w = ch.f("uni", s1), Aa = bordure(c, s0) + ra, Ab = bordure(c, s1) + rb;
       const [g0, d0] = c > 0 ? [Aa, EXT] : [-EXT, -Aa], [g1, d1] = c > 0 ? [Ab, EXT] : [-EXT, -Ab];
       u.quad(P(s0, g0, -.05), P(s0, d0, -.05), P(s0, d0, HT), P(s0, g0, HT), cFace);
       w.quad(P(s1, d1, -.05), P(s1, g1, -.05), P(s1, g1, HT), P(s1, d1, HT), cFace);
@@ -340,6 +350,135 @@ const Ville = (() => {
     for (let e = 0; e < nE; e++) { const y = 3.85 + e * 3.15 + .72; for (const [cx, w, nom, h] of f.haut) fenetre(A, nom || "f" + ((b.id >> 2) % 4), cx * L - w / 2, y, w, h || 1.7, t); }
     for (const [a, z, e] of f.balcons || []) if (e < nE) balcon(A, a * L, 3.85 + e * 3.15 + .04, (z - a) * L, 1.15, fonce(t, .9), teinte("#34364f"));
   }
+  // ================================================================= FAÇADES RELEVÉES UNE PAR UNE (js/facades.js)
+  // Chaque porte, fenêtre, vitrine pis enseigne à sa vraie place, avec ce qu'il y a pour vrai dans les vitres.
+  const POL = "Arial, Helvetica, sans-serif";
+  function vitreUV(contenu, w, h) {
+    const perso = contenu.includes("aff:"), q = (v, m) => Math.max(16, Math.round(v / m) * m);
+    const W = perso ? borne(Math.round(w * 60), 32, 720) : Math.min(224, q(w * 40, 16)), Hh = perso ? borne(Math.round(h * 60), 32, 448) : Math.min(192, q(h * 40, 16)); // une vitre simple (noire, voile, store) a pas besoin de plus : ça laisse la place aux dessins
+    return Enseignes.unique("v|" + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu));
+  }
+  // Le mur avec des trous (au ras du sol) là où les portes sont reculées.
+  function murTrous(A, L, H, c, mat, e, trous) {
+    const b = fonce(c, .82), d = (L * 13.7) % 1, col = (y) => mele(b, c, (y + .05) / (H + .05)), M = A[mat];
+    const q = (xa, xb, ya, yb) => { if (xb - xa < 1e-3 || yb - ya < 1e-3) return; M.quad([xa, ya, 0], [xb, ya, 0], [xb, yb, 0], [xa, yb, 0], [col(ya), col(ya), col(yb), col(yb)], [d + xa / e, (ya + .05) / e, d + xb / e, (yb + .05) / e]); };
+    let x = 0; for (const [x0, x1, y1] of trous.slice().sort((a, z) => a[0] - z[0])) { q(x, x0, -.05, H); q(x0, x1, y1, H); x = x1; } q(x, L, -.05, H);
+  }
+  // Le renfoncement d'une porte reculée : les deux côtés, le plafond, le plancher.
+  function niche(A, x0, x1, y1, r, cMur, sol) {
+    const u = A.uni, m1 = fonce(cMur, .78), m2 = fonce(cMur, .62);
+    u.quad([x0, -.05, 0], [x0, -.05, -r], [x0, y1, -r], [x0, y1, 0], [m1, m2, m2, m1]);
+    u.quad([x1, -.05, -r], [x1, -.05, 0], [x1, y1, 0], [x1, y1, -r], [m2, m1, m1, m2]);
+    u.quad([x0, y1, 0], [x0, y1, -r], [x1, y1, -r], [x1, y1, 0], fonce(cMur, .55));
+    u.quad([x0, HT + .01, 0], [x1, HT + .01, 0], [x1, HT + .01, -r], [x0, HT + .01, -r], teinte(sol || "#c9c3b8"));
+  }
+  const cadreBoites = (u, x0, y0, x1, y1, ep, z0, z1, col) => { u.boite(x0 - ep, y0 - ep, z0, x1 + ep, y0, z1, col); u.boite(x0 - ep, y1, z0, x1 + ep, y1 + ep, z1, col); u.boite(x0 - ep, y0, z0, x0, y1, z1, col); u.boite(x1, y0, z0, x1 + ep, y1, z1, col); };
+  const ELEMENTS = {
+    bande(A, L, e, c, t, trous) { // les bandes sont trouées vis-à-vis des portes reculées
+      const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, coupe = (trous || []).filter(([p, q, h]) => q > x0 + .01 && p < x1 - .01 && h > y0 + .01);
+      if (coupe.length) { let x = x0; for (const [p, q, h] of coupe.sort((u, v) => u[0] - v[0])) { if (p > x) ELEMENTS.bande1(A, x, p, y0, y1, e); if (y1 > h) ELEMENTS.bande1(A, Math.max(p, x0), Math.min(q, x1), h, y1, e); x = q; } if (x < x1) ELEMENTS.bande1(A, x, x1, y0, y1, e); return; }
+      ELEMENTS.bande1(A, x0, x1, y0, y1, e);
+    },
+    bande1(A, x0, x1, y0, y1, [, , , , , col, pr = .035, mat]) {
+      const k = teinte(col);
+      if (mat === "pierre") { bloc(A.pierre, x0, y0, 0, x1, y1, pr, k, 3); return; }
+      if (mat === "brique") { A.uni.boite(x0, y0, 0, x1, y1, pr - .004, fonce(k, .86)); const b = fonce(k, .9), d = (x0 * 7.3) % 1; A.mur.quad([x0, y0, pr], [x1, y0, pr], [x1, y1, pr], [x0, y1, pr], [b, b, k, k], [d + x0 / 2.4, y0 / 2.4, d + x1 / 2.4, y1 / 2.4]); return; }
+      A.uni.boite(x0, y0, 0, x1, y1, pr, k, { haut: mele(k, BLANC, .15) });
+    },
+    vit(A, L, e) {
+      const o = e[7] || {}; if (!o.saillie) return ELEMENTS.vit1(A, L, e);
+      const [, a, z, y0, y1, contenu, cadre] = e, s = o.saillie, X0 = a * L, X1 = z * L, d = Math.min(s, (X1 - X0) * .22), cad = teinte(cadre || "#3b3f44"), verre = teinte("#46525e");
+      A.uni.boite(X0, 0, 0, X1, y0, s, teinte(o.allege || "#3e5a8a")); A.uni.boite(X0 - .03, y1, 0, X1 + .03, y1 + .14, s + .06, cad);
+      for (const m of ["ens", "uni"]) A[m].empile(0, 0, s - .075, 0);
+      ELEMENTS.vit1(A, L, ["vit", (X0 + d) / L, (X1 - d) / L, y0, y1, contenu, cadre, Object.assign({}, o, { saillie: 0, allege: 0 })]);
+      for (const m of ["ens", "uni"]) A[m].depile();
+      for (const [p, q] of [[X0, X0 + d], [X1, X1 - d]]) { // les deux côtés en biseau, vitrés, avec leur montant
+        A.uni.quad([p, y0, 0], [q, y0, s], [q, y1, s], [p, y1, 0], verre); A.uni.quad([p, y1, 0], [q, y1, s], [q, y0, s], [p, y0, 0], verre);
+        A.uni.boite(q - .035, y0, s - .1, q + .035, y1, s, cad);
+      }
+    },
+    vit1(A, L, [, a, z, y0, y1, contenu, cadre, o = {}]) {
+      const u = A.uni, X0 = a * L, X1 = z * L, cad = teinte(cadre || "#3b3f44"), ep = o.ep || .07, m = [0, ...(o.meneaux || []), 1];
+      for (let i = 0; i < m.length - 1; i++) { const p = X0 + (X1 - X0) * m[i], q = X0 + (X1 - X0) * m[i + 1]; A.ens.panneau(p, y0, .075, q - p, y1 - y0, BLANC, vitreUV((o.vitres && o.vitres[i]) || contenu, q - p, y1 - y0)); }
+      cadreBoites(u, X0, y0, X1, y1, ep, 0, .14, cad);
+      for (const f of o.meneaux || []) { const x = X0 + (X1 - X0) * f; u.boite(x - ep / 2, y0, 0, x + ep / 2, y1, .14, cad); }
+      for (const y of [].concat(o.traverse || [])) u.boite(X0, y - ep / 2, 0, X1, y + ep / 2, .14, cad);
+      if (o.allege) u.boite(X0 - ep, 0, 0, X1 + ep, y0 - ep, .09, teinte(o.allege));
+    },
+    fen(A, L, e, c, t) { const o = e[8] || {}; if (!o.z) return ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].empile(0, 0, o.z, 0); ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].depile(); },
+    fen1(A, L, [, a, z, y0, y1, sorte, cadre, contenu, o = {}], c, t) {
+      const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, cad = teinte(cadre || "#ffffff"), ep = o.ep || .06, cx = (X0 + X1) / 2;
+      A.ens.panneau(X0, y0, .05, w, h, BLANC, vitreUV(contenu || "noir", w, h));
+      cadreBoites(u, X0, y0, X1, y1, ep, 0, .11, cad);
+      if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
+      if (sorte === "coul" || sorte === "batt" || sorte === "croisee") u.boite(cx - .03, y0, .02, cx + .03, y1, .1, cad);
+      if (sorte === "imposte") u.boite(X0, y0 + h * .72 - .03, .02, X1, y0 + h * .72 + .03, .1, cad);
+      if (o.appui !== false) u.boite(X0 - .09, y0 - ep - .1, 0, X1 + .09, y0 - ep, .17, teinte(o.appui || t || "#e2ddd4"), { haut: mele(teinte(o.appui || t || "#e2ddd4"), BLANC, .25) });
+      if (o.arc) A.uni.boite(X0 - .07, y1 + ep, 0, X1 + .07, y1 + ep + .27, .03, teinte(o.arc)); // l'arc de brique sur champ
+      if (o.linteau) { const k = teinte(o.linteau); u.boite(X0 - .12, y1 + ep, 0, X1 + .12, y1 + ep + .24, .05, k); if (o.cle) u.boite(cx - .13, y1 + ep - .02, 0, cx + .13, y1 + ep + .32, .09, mele(k, BLANC, .15)); }
+      if (o.clim) { const g = teinte("#dcdfe1"); u.boite(cx - .32, y0 + .02, 0, cx + .32, y0 + .44, .5, g); for (let k = 0; k < 4; k++) u.boite(cx - .26, y0 + .1 + k * .08, .5, cx + .26, y0 + .13 + k * .08, .51, fonce(g, .7)); }
+    },
+    porte(A, L, [, a, z, h, sorte, o = {}], c) {
+      const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, r = o.recul || 0, k = o.marches || 0, yb = o.y != null ? o.y : HT + k * .17, zz = r ? -r + .03 : .06, cad = teinte(o.cadre || "#2e3136"), col = teinte(o.couleur || "#6b4a34"), im = o.imposte || 0;
+      if (r) niche(A, X0, X1, yb + h + im, r, c, o.sol);
+      for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
+      const feuille = (x0, x1) => {
+        const ww = x1 - x0;
+        if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(o.contenu || "noir", ww - .14, h - .17)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
+        else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(o.contenu || "noir", ww - .2, h * .44)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
+        else if (sorte === "garage") { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .02, col); for (let y = yb + .3; y < yb + h; y += .3) u.boite(x0, y - .02, zz + .02, x1, y, zz + .035, fonce(col, .8)); }
+        else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
+        if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
+      };
+      if (o.double) { feuille(X0, (X0 + X1) / 2); feuille((X0 + X1) / 2, X1); } else feuille(X0, X1);
+      if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
+      if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
+    },
+    ens(A, L, [, a, z, y0, y1, texte, fond, lettres, o = {}]) {
+      const X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, W = borne(Math.round(w * 90), 64, 1400), Hh = borne(Math.round(h * 90), 24, 320);
+      const uv = Enseignes.unique(["e", texte, fond, lettres, W, Hh, JSON.stringify(o.lignes || 0), o.police || "", o.dessin || ""].join("|"), W, Hh, (g) => {
+        if (fond) { g.fillStyle = fond; g.fillRect(0, 0, W, Hh); }
+        if (o.dessin) { g.save(); Vitres.dessine(g, W, Hh, o.dessin); g.restore(); }
+        if (o.lignes) { let y = 0; const tot = o.lignes.reduce((v, l) => v + l[1], 0); for (const [tx, k, col] of o.lignes) { const hh = (Hh * k) / tot; texteAjuste(g, tx, W / 2, y + hh / 2, W * .92, hh * .82, { col: col || lettres, police: o.police || POL, gras: o.gras || "700" }); y += hh; } }
+        else texteAjuste(g, texte, W / 2, Hh / 2, W * .92, Hh * .8, { col: lettres, police: o.police || POL, gras: o.gras || "700" });
+      });
+      const pr = o.boite ? o.prof || .16 : o.z || .07; if (o.boite) A.uni.boite(X0 - .04, y0 - .04, 0, X1 + .04, y1 + .04, pr, teinte(o.bord || "#25272b"));
+      A.ens.panneau(X0, y0, pr + .006, w, h, BLANC, uv);
+    },
+    balcon(A, L, [, a, z, y, pr, col, fer]) { balcon(A, a * L, y, (z - a) * L, pr, teinte(col), teinte(fer || "#2b2d33")); },
+    auvent(A, L, [, a, z, y0, y1, pr, c1, c2]) { auvent(A, a * L, (z - a) * L, y0, y1, pr, teinte(c1), teinte(c2 || c1)); },
+    auventT(A, L, [, a, z, y0, y1, pr, col, dessin]) { // un auvent de toile avec son lettrage peint sur la pente
+      const w = (z - a) * L, W = borne(Math.round(w * 90), 64, 1400), Hh = borne(Math.round(Math.hypot(y1 - y0, pr) * 90), 24, 320);
+      const uv = Enseignes.unique(["a", col, dessin, W, Hh].join("|"), W, Hh, (g) => { g.fillStyle = col; g.fillRect(0, 0, W, Hh); g.save(); Vitres.dessine(g, W, Hh, dessin); g.restore(); });
+      auventTexte(A, a * L, w, y0, y1, pr, uv, teinte(col));
+    },
+    chaine(A, L, [, a, y0, y1, col]) { const k = teinte(col), x = a * L, s = a > .5 ? -1 : 1; for (let y = y0, i = 0; y < y1 - .1; y += .32, i++) { const w = i % 2 ? .28 : .46; A.uni.boite(s > 0 ? x : x - w, y, 0, s > 0 ? x + w : x, Math.min(y1, y + .28), .035, k); } },
+    baie(A, L, [, a, z, h, pr, col]) { // une baie arrondie en saillie (brique), avec son dessus plat
+      const x0 = a * L, x1 = z * L, cx = (x0 + x1) / 2, r = (x1 - x0) / 2, k = teinte(col), b = fonce(k, .85), n = 12, P = (i) => [cx + r * Math.cos((Math.PI * i) / n), pr * Math.sin((Math.PI * i) / n)];
+      for (let i = 0; i < n; i++) { const [p0, q0] = P(i), [p1, q1] = P(i + 1); A.mur.quad([p1, -.05, q1], [p0, -.05, q0], [p0, h, q0], [p1, h, q1], [b, b, k, k], [i * .25, 0, (i + 1) * .25, h / 2.4]); A.uni.tri([cx, h, 0], [p0, h, q0], [p1, h, q1], fonce(k, .7)); A.uni.tri([cx, h + .12, 0], [p1, h + .12, q1], [p0, h + .12, q0], teinte("#7d7f84")); }
+    },
+    pignon(A, L, [, a, z, y0, h, pr, col]) { // un pignon de pierre en saillie : deux piliers, le linteau, le triangle, les rampants
+      const u = A.uni, x0 = a * L, x1 = z * L, xm = (x0 + x1) / 2, k = teinte(col), r = teinte("#8c867d"), hp = Math.min(2.75, y0 - .3);
+      for (const [p, q] of [[x0, x0 + .24], [x1 - .24, x1]]) bloc(A.pierre, p, 0, 0, q, y0, pr, k, 3);
+      bloc(A.pierre, x0 + .24, hp, 0, x1 - .24, y0, pr, k, 3);
+      u.tri([x0, y0, pr], [x1, y0, pr], [xm, y0 + h, pr], k); u.tri([x1, y0, pr], [x0, y0, pr], [xm, y0 + h, pr], k);
+      u.quad([x0 - .06, y0 - .02, pr + .06], [xm, y0 + h + .05, pr + .06], [xm, y0 + h + .05, 0], [x0 - .06, y0 - .02, 0], r);
+      u.quad([xm, y0 + h + .05, pr + .06], [x1 + .06, y0 - .02, pr + .06], [x1 + .06, y0 - .02, 0], [xm, y0 + h + .05, 0], r);
+    },
+    dents(A, L, [, y0, y1, col]) { const k = teinte(col); for (let x = .12; x < L - .2; x += .32) A.uni.boite(x, y0, 0, x + .16, y1, .09, k); },
+    corniche(A, L, [, y0, y1, col, pr = .25]) { A.uni.boite(-.06, y0, 0, L + .06, y1, pr, teinte(col), { haut: mele(teinte(col), BLANC, .25) }); },
+    boite(A, L, [, a, z, y0, y1, pr, col]) { A.uni.boite(a * L, y0, 0, z * L, y1, pr, teinte(col)); },
+    escalier(A, L, [, a, sens, h, col]) { escalier(A, a * L, sens, h, teinte(col)); },
+    lampe(A, L, [, a, y, col]) { const u = A.uni, x = a * L, k = teinte(col || "#2b2d33"); u.boite(x - .06, y, 0, x + .06, y + .2, .25, k); u.boule(x, y - .06, .22, .1, .12, .1, teinte("#f3f0e2"), undefined, 6, 4); },
+  };
+  function facadeReelle(A, b, L, H, F, c) {
+    const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
+    const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, HT + (e[5].marches || 0) * .17 + e[3] + (e[5].imposte || 0)]);
+    murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
+    const t = teinte(F.t || b.t || "#e2ddd4");
+    for (const e of F.el) { const f = ELEMENTS[e[0]]; if (f) f(A, L, e, c, t, trous); else console.warn("élément inconnu", e[0], b.id); }
+    if (F.p !== "aucune") couronne(A, { t: F.t || b.t, p: F.p || b.p }, L, H, c);
+  }
   // L'escalier extérieur qui monte au deuxième, marque de commerce de Montréal.
   function escalier(A, x, sens, h, col) {
     const n = 13, u = A.uni, g = A.grille, fer = teinte("#34364f");
@@ -373,17 +512,24 @@ const Ville = (() => {
     for (const z of [-2.5, -6.5, -10.5]) u.boite(x0 + w / 2 - .9, h - .12, z - .1, x0 + w / 2 + .9, h - .04, z + .1, teinte("#fffbe0"));
     for (const z of [-4, -9]) { u.boite(xa, 1.1, z - .6, xa + .3, 2.3, z + .6, teinte("#c9252b")); u.boite(xb - .3, .9, z - .4, xb, 2.6, z + .4, teinte("#ffd34d")); } // casiers pis bunker gear
   }
+  function aplatie(F0, b) { // une façade que le cadastre a dessinée en escalier (un renfoncement au rez) redevient droite
+    const pts = paires(b.pt); if (!F0 || !F0.aplatir) return pts;
+    const i0 = b.f.indexOf("M"), i1 = b.f.lastIndexOf("M"); if (i1 > i0) pts.splice(i0 + 1, i1 - i0); return pts;
+  }
   function batiments() {
     for (const b of CARTE.batiments) {
-      const pts = paires(b.pt), R = hasard(b.id), n = b.n, H = b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s), c = teinte(b.c), m = pts.length;
+      const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
       const prochain = b.s > -80 && b.s < 680;
       if (b.x !== "terrasse") for (let k = 0; k < m; k++) if (Math.abs(b.l) < 75) { const p = pts[k], q = pts[(k + 1) % m]; murs.push([p[0], p[1], q[0], q[1]]); }
       if (b.x === "eglise") { eglise(b, pts); continue; }
       if (b.x === "terrasse") { terrasse(b, pts); continue; }
+      let iM = 0, iR = 0; // les façades sur Monk (FACADES[id].segs) pis sur l'autre rue (Rsegs) d'une même bâtisse, dans l'ordre
       for (let k = 0; k < m; k++) {
-        const p = pts[k], q = pts[(k + 1) % m], code = b.f[k];
+        const p = pts[k], q = pts[(k + 1) % m], code = fc[k];
         FACE(A, p, q, (L) => {
           const gauche = Math.abs(Trajet.projette(q[0], q[1]).lat) < Math.abs(Trajet.projette(p[0], p[1]).lat); // la rue Monk est à gauche de cette façade
+          if (code === "M" && F0) { const f = F0.el ? F0 : F0.segs ? F0.segs[iM++] : null; if (f && f.el) { facadeReelle(A, b, L, H, f, c); return; } }
+          if (code === "R" && F0 && (F0.R || F0.Rsegs)) { const f = F0.R || F0.Rsegs[iR++]; if (f) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, f), c); return; } }
           const special = Speciaux[b.x] && Speciaux[b.x](A, b, L, H, code, R, q[0] - p[0], q[1] - p[1]);
           if (special) return;
           mur(A, L, H, c);
@@ -599,32 +745,51 @@ const Ville = (() => {
         u.quad([x1, y0, zb], [x1, y0, 0], [x1, y1, 0], [x1, y1, zb + k], fonce(metal, .85));
       };
       if (code === "M" && nord) {
-        const yb = 3.0, r = 1.7, beige = teinte("#eadfc8");
+        const yb = 3.0, r = 3.0, beige = teinte("#eadfc8"); // r : la profondeur du creux sous le bloc
         // le bloc de béton cannelé, avec la grande enseigne carrée pis la boîte de ventilation
         u.quad([0, yb, 0], [L, yb, 0], [L, yv, 0], [0, yv, 0], [fonce(beige, .9), fonce(beige, .9), beige, beige]);
         for (let x = .12; x < L - .1; x += .3) u.boite(x, yb + .4, 0, x + .14, yv - .05, .07, mele(beige, BLANC, .3));
-        u.boite(-.02, yb, 0, L + .02, yb + .4, .12, teinte("#2f3340")); A.ens.panneau(.45, yb + .03, .13, 4.4, .34, BLANC, sg.guichets);
-        const t = 2.9, cx = L * .57; u.boite(cx - t / 2 - .09, 3.95, .05, cx + t / 2 + .09, 3.95 + t + .18, .16, teinte("#eef2f7")); A.ens.panneau(cx - t / 2, 4.04, .17, t, t, BLANC, sg.grand);
-        u.boite(.3, 6.5, .07, 1.6, 7.3, .78, teinte("#9aa3b3"), { haut: teinte("#c3cad6") }); for (const x of [.55, 1.05]) u.cyl(x, 6.85, .79, .18, .18, .02, 10, teinte("#5a6172"));
-        // Le rez-de-chaussée est en retrait pis PLUS BAS que le trottoir : on descend des marches le long du trottoir,
-        // derrière un garde-corps noir avec des panneaux de grillage. Le gazon du monde est troué là (TROUS).
-        const yb0 = -.95, xm = L - 3.9, gr = teinte("#9aa0ab");
-        A.deco.panneau(0, yb0, -r, L, yb - yb0, BLANC, uvDeco("verreNoir"));
-        u.quad([0, yb, -r], [L, yb, -r], [L, yb, 0], [0, yb, 0], teinte("#cfd4dc"));
+        u.boite(-.02, yb, 0, L + .02, yb + .4, .12, teinte("#2f3340"));
+        const tw = 1.95, th = 2.8, cx = L * .33; u.boite(cx - tw / 2 - .07, 4.0, .05, cx + tw / 2 + .07, 4.0 + th + .14, .16, teinte("#eef2f7")); A.ens.panneau(cx - tw / 2, 4.07, .17, tw, th, BLANC, sg.grand);
+        u.boite(L * .64, 5.6, .07, L * .84, 6.45, .78, teinte("#d7d2c6"), { haut: teinte("#e6e1d6") }); u.boite(L * .65, 6.5, .07, L * .83, 7.25, .55, teinte("#3a3d45")); // la boîte de béton pis la grille noire au-dessus
+        // Le rez-de-chaussée est en retrait pis PLUS BAS que le trottoir (photo de Lasnier pis Street View) : au bout nord du bloc de béton,
+        // à côté du pilier gris, une descente avec ses rampes des deux bords part du trottoir pis descend vers les portes vitrées, en bas.
+        // Le long du trottoir, le reste du creux est derrière le garde-corps noir à grillage. La porte est plus basse que le trottoir.
+        // Ici x = 0 au bout nord (côté stationnement), x = L au bout sud. Le gazon du monde est troué là (TROUS).
+        const yb0 = -1.05, xe0 = .3, xe1 = 1.65, nm = 7, pz = 2.1 / nm, gr = teinte("#aeb4be"), bc = teinte("#c9ced6"), alu = teinte("#c7ccd4");
+        A.deco.panneau(0, yb0, -r, L, yb - yb0, BLANC, uvDeco("verreNoir"));                                           // le mur de verre foncé, du fond jusqu'au plafond
+        u.quad([0, yb, -r], [L, yb, -r], [L, yb, 0], [0, yb, 0], teinte("#cfd4dc"));                                     // le dessous du bloc de béton
         u.quad([0, yb0, 0], [0, yb0, -r], [0, yb, -r], [0, yb, 0], beton); u.quad([L, yb0, -r], [L, yb0, 0], [L, yb, 0], [L, yb, -r], beton);
-        u.quad([-.6, yb0, .35], [L + .6, yb0, .35], [L + .6, yb0, -r - .6], [-.6, yb0, -r - .6], gr);          // le fond de la descente
-        u.quad([L, yb0, 0], [0, yb0, 0], [0, HT, 0], [L, HT, 0], teinte("#b9bec8"));                              // le muret sous le trottoir
-        const nm = 8, lm = (L - .25 - xm) / nm;
-        for (let i = 0; i < nm; i++) { const x1 = L - .25 - i * lm, y = HT + (yb0 - HT) * ((i + 1) / nm); u.boite(x1 - lm, yb0 - .02, -r + .05, x1, y, -.06, teinte(i % 2 ? "#c3c8d0" : "#b3b9c4")); }
-        for (const [x0, x1, y0, y1] of [[1, 1.06, yb0 + .05, yb0 + 2.2], [1.86, 1.92, yb0 + .05, yb0 + 2.2], [2.72, 2.78, yb0 + .05, yb0 + 2.2], [1, 2.78, yb0 + 2.16, yb0 + 2.22]]) u.boite(x0, y0, -r + .01, x1, y1, -r + .07, noir);
-        for (const x of [1.35, 2.2]) u.boite(x, yb0 + 1, -r + .05, x + .3, yb0 + 1.05, -r + .1, teinte("#c9ced8"));
-        // garde-corps : poteaux, mains courantes, grillage
-        const xg = L - 1.55;
-        for (let x = .2; x < xg + .01; x += (xg - .2) / Math.max(1, Math.round((xg - .2) / 1.25))) u.boite(x - .03, HT, -.09, x + .03, HT + 1.08, -.03, noir);
-        u.boite(.17, HT + 1.04, -.1, xg + .03, HT + 1.1, -.02, noir); u.boite(.17, HT + .06, -.1, xg + .03, HT + .11, -.02, noir);
-        A.grille.quad([.2, HT + .11, -.06], [xg, HT + .11, -.06], [xg, HT + 1.04, -.06], [.2, HT + 1.04, -.06], noir, [0, 0, (xg - .2) * 1.1, 1.1]);
-        A.grille.quad([xg, HT + .11, -.06], [.2, HT + .11, -.06], [.2, HT + 1.04, -.06], [xg, HT + 1.04, -.06], noir, [0, 0, (xg - .2) * 1.1, 1.1]);
-        u.tige([L - .3, HT + 1.05, -r + .12], [xm + .2, yb0 + 1.05, -r + .12], .025, 5, noir);
+        u.boite(-.05, yb0, -.45, .3, yb, 0, teinte("#b9bec7"));                                                            // le pilier gris du coin
+        u.quad([0, yb0 + .002, 0], [L, yb0 + .002, 0], [L, yb0 + .002, -r], [0, yb0 + .002, -r], gr);                    // le fond du creux pis le palier
+        u.quad([L, yb0, -.02], [xe1, yb0, -.02], [xe1, HT, -.02], [L, HT, -.02], fonce(bc, .92));                         // le muret sous le trottoir, côté creux
+        u.boite(xe1, HT - .02, -.12, L + .02, HT + .06, .02, bc);                                                          // la bordure où le garde-corps est planté
+        for (let i = 0; i < nm; i++) {                                                                                   // l'escalier : du trottoir jusqu'au palier, vers l'intérieur
+          const z0 = -i * pz, y = HT + (yb0 - HT) * ((i + 1) / nm);
+          u.boite(xe0, yb0, z0 - pz, xe1, y, z0, i % 2 ? bc : fonce(bc, .9), { haut: mele(bc, BLANC, .25) });
+          u.boite(xe0, y - .012, z0 - .045, xe1, y + .002, z0, teinte("#6c7280"));                                        // le nez de marche
+        }
+        // les deux rampes de l'escalier, des deux bords : poteaux, main courante pis lisse qui descendent avec les marches
+        for (const x of [xe0 + .05, xe1 - .05]) {
+          u.tige([x, HT + .95, .02], [x, yb0 + .95, -2.1], .024, 6, noir); u.tige([x, HT + .5, .02], [x, yb0 + .5, -2.1], .016, 5, noir);
+          u.tige([x, yb0 + .95, -2.1], [x, yb0 + .95, -2.55], .024, 6, noir);
+          for (const t of [0, .5, 1]) { const z = -2.1 * t, y = melange(HT, yb0, t); u.boite(x - .025, y, z - .025, x + .025, y + .95, z + .025, noir); }
+        }
+        // les portes vitrées en bas, au fond, face à l'escalier : cadre noir, poignées d'aluminium, imposte
+        for (const [x0, x1, y0, y1] of [[.3, .37, yb0, yb0 + 2.3], [1.17, 1.21, yb0, yb0 + 2.3], [2.05, 2.12, yb0, yb0 + 2.3], [.3, 2.12, yb0 + 2.24, yb0 + 2.32], [.3, 2.12, yb0, yb0 + .1]]) u.boite(x0, y0, -r + .01, x1, y1, -r + .08, noir);
+        for (const x of [.98, 1.36]) u.boite(x, yb0 + .9, -r + .08, x + .05, yb0 + 1.35, -r + .13, alu);
+        for (let x = 3.4; x < L - .05; x += 1.3) u.boite(x - .03, yb0, -r + .01, x + .03, yb, -r + .06, noir);            // les meneaux du mur de verre
+        u.boite(0, yb0 + 2.3, -r + .01, L, yb0 + 2.36, -r + .06, noir);
+        // le garde-corps le long du trottoir, du haut de l'escalier jusqu'au bout sud : poteaux carrés, main courante, grillage
+        const xg0 = xe1, xg = L - .1, nP = Math.max(2, Math.round((xg - xg0) / 1.3)), pp = (xg - xg0) / nP;
+        for (let i = 0; i <= nP; i++) { const x = xg0 + i * pp; u.boite(x - .03, HT, -.1, x + .03, HT + 1.08, -.04, noir); }
+        u.boite(xg0 - .03, HT + 1.03, -.11, xg + .03, HT + 1.09, -.03, noir); u.boite(xg0, HT + .07, -.1, xg, HT + .12, -.05, noir);
+        for (let i = 0; i < nP; i++) {
+          const a = xg0 + i * pp + .05, e = xg0 + (i + 1) * pp - .05;
+          u.boite(a, HT + .9, -.085, e, HT + .93, -.065, noir);
+          for (let x = a + .1; x < e - .02; x += .12) u.boite(x - .003, HT + .12, -.077, x + .003, HT + .9, -.073, noir);
+          for (let y = HT + .24; y < HT + .9; y += .12) u.boite(a, y - .003, -.077, e, y + .003, -.073, noir);
+        }
         TROUS.push([monde(u.M, 0, 0, 0), monde(u.M, L, 0, 0), monde(u.M, L, 0, -r), monde(u.M, 0, 0, -r)]);
         bande(0, L); couronne(-1.6, L, 1.5);
         return true;
@@ -632,7 +797,7 @@ const Ville = (() => {
       if (code === "M") {
         // le pilier de pierre blanche avec sa petite enseigne, pis le mur-rideau vert
         bloc(A.pierre, 0, 0, 0, 2.6, yc, .3, teinte("#f6f3ec"), 4);
-        u.boite(.7, 7.85, .3, 1.9, 9.05, .36, teinte("#eef2f7")); A.ens.panneau(.76, 7.91, .37, 1.08, 1.08, BLANC, sg.petit);
+        u.boite(.7, 7.7, .3, 1.9, 9.2, .36, teinte("#eef2f7")); A.ens.panneau(.76, 7.76, .37, 1.08, 1.48, BLANC, sg.petit);
         const g1 = teinte("#2f7568"), g2 = teinte("#8ad3c0"), x0 = 2.6, nb = 8, pb = (L - x0) / nb;
         u.quad([x0, 0, .02], [L, 0, .02], [L, yv, .02], [x0, yv, .02], [g1, g1, g2, g2]);
         for (let i = 0; i < nb; i += 3) { const a = x0 + i * pb + .3; u.quad([a, .6, .03], [a + .55, .6, .03], [a + 1.25, yv - .4, .03], [a + .7, yv - .4, .03], mele(g2, BLANC, .45)); }
@@ -643,8 +808,18 @@ const Ville = (() => {
       }
       // les autres murs : béton, bandeau de verre foncé, couronne
       mur(A, L, yv, beton, "uni");
-      if (nord && dx > .5 * L) { // celui qui regarde la petite place
-        A.deco.panneau(L - 8.6, 3.6, .02, 2.8, 3.4, BLANC, uvDeco("verreNoir"));
+      if (nord && dx > .5 * L) { // le mur du côté du stationnement (photo de Lasnier) : x = L au coin de Monk
+        const X = (d) => L - d, gris = teinte("#c3c6cb"), fonceG = teinte("#2b2e35"), noirL = teinte("#191b20"), sgn = panneauxCaisse();
+        u.boite(X(10.4), 0, 0, X(.45), 2.62, .03, gris);                                                                   // le rez : béton gris clair
+        A.deco.panneau(X(2.7), 0, .04, 2.2, 2.62, BLANC, uvDeco("verreNoir")); u.boite(X(2.72), 0, .03, X(2.62), 2.62, .1, noirL); // la porte vitrée foncée, près du coin
+        u.boite(X(3.9), .9, .03, X(3.3), 1.7, .1, teinte("#a9adb4"));                                                       // la boîte électrique grise
+        u.boite(X(6.0), 0, 0, X(5.6), 7.4, .2, teinte("#b4b8be"));                                                         // le pilier de béton
+        for (let y = .08; y < 2.55; y += .16) u.boite(X(10.2), y, .03, X(6.05), y + .12, .07, fonceG);                      // la porte de garage à lattes
+        u.boite(X(10.4), 2.62, 0, X(.45), 3.32, .06, teinte("#d4d6da"));                                                   // la bande où sont les pancartes
+        A.ens.panneau(X(10.8), 2.7, .07, 2.6, .55, BLANC, sgn.reserve); A.ens.panneau(X(7.5), 2.72, .07, 1.0, .5, BLANC, sgn.glace); A.ens.panneau(X(2.3), 2.72, .07, 1.0, .5, BLANC, sgn.glace);
+        A.ens.panneau(X(5.95), 2.3, .21, .35, .72, BLANC, sgn.avis);                                                       // l'« AVIS » jaune sur le pilier
+        for (const [a, e] of [[10.4, 6.0], [5.6, .45]]) { A.deco.panneau(X(a), 3.42, .03, a - e, 2.05, BLANC, uvDeco("verreNoir")); for (let d = e + 1.6; d < a - .2; d += 1.6) u.boite(X(d) - .03, 3.42, .03, X(d) + .03, 5.47, .08, noirL); }
+        u.boite(X(10.4), 5.5, 0, X(.45), 7.32, .14, noirL); for (let y = 5.62; y < 7.25; y += .14) u.boite(X(10.4), y, .14, X(.45), y + .05, .2, teinte("#2a2d34")); // la bande noire à persiennes
         bande(0, L); couronne(L - 9.5, L + 1.55, 1.5); couronne(0, L - 9.5, .25);
       } else { bande(0, L); couronne(0, L, .25); }
       return true;
@@ -825,14 +1000,42 @@ const Ville = (() => {
     },
   });
   // Les enseignes de la caisse : juste du vert pis des mots, pas de logo.
+  let uvPancartes = null;
+  function panneauxCaisse() { // les pancartes sur le mur du stationnement, avec leur texte (photo de Lasnier)
+    if (uvPancartes) return uvPancartes;
+    const reserve = Enseignes.dessine(260, 56, (g, w, h) => { g.fillStyle = "#f7f7f5"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2b2e35"; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#1f4fae"; g.beginPath(); g.arc(22, h / 2, 15, 0, TAU); g.fill(); texteAjuste(g, "P", 22, h / 2 + 1, 20, 22, { col: "#ffffff" });
+      texteAjuste(g, "RÉSERVÉ", 92, 20, 96, 26, { col: "#1b1c20" }); texteAjuste(g, "AUX CLIENTS", 196, 14, 104, 12, { col: "#1b1c20" }); texteAjuste(g, "DE LA CAISSE", 196, 28, 104, 12, { col: "#1b1c20" });
+      texteAjuste(g, "REMORQUAGE À VOS FRAIS", 150, 45, 210, 14, { col: "#b0181f" }); });
+    const glace = Enseignes.dessine(100, 50, (g, w, h) => { g.fillStyle = "#f7f7f5"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2b2e35"; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#1b1c20"; g.beginPath(); g.moveTo(8, 38); g.lineTo(20, 12); g.lineTo(32, 38); g.closePath(); g.fill();
+      texteAjuste(g, "ATTENTION", 66, 14, 58, 11, { col: "#b0181f" }); texteAjuste(g, "RISQUE DE", 66, 27, 58, 10, { col: "#1b1c20" }); texteAjuste(g, "CHUTE DE GLACE", 66, 39, 60, 9, { col: "#1b1c20" }); });
+    const avis = Enseignes.dessine(36, 72, (g, w, h) => { g.fillStyle = "#f2c230"; g.fillRect(0, 0, w, h); texteAjuste(g, "AVIS", w / 2, 9, w - 6, 9, { col: "#1b1c20" });
+      g.fillStyle = "#1b1c20"; g.fillRect(6, 20, w - 12, 18); texteAjuste(g, "24", w / 2, 29, w - 16, 12, { col: "#f2c230" }); for (let i = 0; i < 3; i++) g.fillRect(6, 46 + i * 7, w - 12, 2); });
+    return (uvPancartes = { reserve, glace, avis });
+  }
   function signesCaisse() {
     if (uvCaisse) return uvCaisse;
     const vert = "#14935a", vertF = "#0c6b40", pale = "#d8f5e4";
-    const grand = Enseignes.dessine(256, 256, (g, w, h) => { g.fillStyle = vertF; g.fillRect(0, 0, w, h); g.fillStyle = vert; g.fillRect(8, 8, w - 16, h - 16); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.strokeRect(22, 22, w - 44, h - 44); texteAjuste(g, "CAISSE", w / 2, 102, 190, 66, { col: "#ffffff" }); texteAjuste(g, "SUD-OUEST", w / 2, 160, 180, 32, { col: pale }); texteAjuste(g, "DE MONTRÉAL", w / 2, 197, 180, 28, { col: pale }); });
-    const petit = Enseignes.dessine(96, 96, (g, w, h) => { g.fillStyle = vert; g.fillRect(0, 0, w, h); g.strokeStyle = "#fff"; g.lineWidth = 3; g.strokeRect(8, 8, w - 16, h - 16); texteAjuste(g, "CAISSE", w / 2, h / 2 + 2, 70, 22, { col: "#ffffff" }); });
-    const guichets = Enseignes.dessine(520, 40, (g, w, h) => { g.fillStyle = vert; g.fillRect(0, 0, w, h); texteAjuste(g, "GUICHETS AUTOMATIQUES", w / 2, h / 2 + 1, w - 30, 28, { col: "#ffffff" }); });
-    const banniere = Enseignes.dessine(72, 288, (g, w, h) => { g.fillStyle = vertF; g.fillRect(0, 0, w, h); g.fillStyle = vert; g.fillRect(5, 5, w - 10, h - 10); [..."CAISSE"].forEach((l, i) => texteAjuste(g, l, w / 2, 36 + i * 43, 48, 38, { col: "#ffffff" })); });
-    return (uvCaisse = { grand, petit, guichets, banniere });
+    // la grande enseigne du bloc (photo de Lasnier) : le haut vert, le bas blanc avec « Desjardins » en vert pis le nom de la caisse en gris
+    const grand = Enseignes.dessine(196, 280, (g, w, h) => {
+      g.fillStyle = "#f4f6f4"; g.fillRect(0, 0, w, h); g.fillStyle = vert; g.fillRect(0, 0, w, h * .5);
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h * .5 - 28);
+      texteAjuste(g, "Desjardins", w / 2, h * .6, w - 22, 34, { col: vertF });
+      [["Caisse", .72], ["du Sud-Ouest", .8], ["de Montréal", .88]].forEach(([t, y]) => texteAjuste(g, t, w / 2, h * y, w - 40, 20, { col: "#4a4f57" }));
+    });
+    const petit = Enseignes.dessine(96, 132, (g, w, h) => { g.fillStyle = vert; g.fillRect(0, 0, w, h * .7); g.fillStyle = "#f4f6f4"; g.fillRect(0, h * .7, w, h * .3); texteAjuste(g, "Desjardins", w / 2, h * .85, w - 10, 20, { col: vertF }); });
+    const guichets = null;
+    // l'enseigne sur poteau du stationnement : vert, la bande blanche « Desjardins », la bande bleue avec les cartes
+    const banniere = Enseignes.dessine(110, 230, (g, w, h) => {
+      g.fillStyle = vert; g.fillRect(0, 0, w, 110); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.strokeRect(9, 9, w - 18, 92);
+      g.fillStyle = "#f4f6f4"; g.fillRect(0, 110, w, 42); texteAjuste(g, "Desjardins", w / 2, 131, w - 12, 24, { col: vertF });
+      g.fillStyle = "#1f3f9e"; g.fillRect(0, 152, w, 78);
+      g.fillStyle = "#f4f6f4"; g.fillRect(12, 168, 34, 22); g.fillStyle = "#c9d3e6"; g.fillRect(12, 174, 34, 4);
+      g.fillStyle = "#f1c232"; g.fillRect(56, 168, 16, 14); g.fillStyle = "#f4f6f4"; g.fillRect(78, 168, 20, 14); g.fillRect(56, 192, 18, 12); g.fillRect(80, 192, 18, 12);
+    });
+    const numero = Enseignes.dessine(84, 36, (g, w, h) => { g.fillStyle = "#16171b"; g.fillRect(0, 0, w, h); texteAjuste(g, "6000", w / 2, h / 2 + 1, w - 12, 26, { col: "#ffffff" }); });
+    return (uvCaisse = { grand, petit, guichets, banniere, numero });
   }
 
   // Le graffiti du stop vert, comme celui qui est sur le mur de brique.
@@ -1065,15 +1268,17 @@ const Ville = (() => {
     });
     for (let i = 0; i < 6; i++) { const s = n0 + .6 + i * 1.2, p = P(s, l + .5), u = ch.f("uni", s); u.boule(p[0], HT + .3, p[2], .5 + R() * .12, .4, .34, teinte("#3f8f3a"), teinte("#8fd65a"), 8, 6); }
     solide(n0, l, n1, l);
-    const uv = signesCaisse().banniere;
-    auBord(n1 - .35, -12.45, HT, (A) => {
-      const u = A.uni; u.cyl(0, 0, 0, .09, .07, 6.4, 8, N); u.boule(0, 6.45, 0, .1, .1, .1, N); for (const y of [3.2, 6.0]) u.boite(-.03, y, 0, .03, y + .06, .95, N);
-      A.ens.empile(0, 0, 0, Math.PI / 2); A.ens.panneau(-.9, 3.25, .02, .72, 2.8, BLANC, uv); A.ens.depile();
-      A.ens.empile(0, 0, 0, -Math.PI / 2); A.ens.panneau(.18, 3.25, .02, .72, 2.8, BLANC, uv); A.ens.depile();
+    const sc = signesCaisse(), uv = sc.banniere;
+    auBord(n1 - .35, -12.45, HT, (A) => { // le poteau noir, la boîte d'enseigne (des deux bords) pis le « 6000 » en dessous
+      const u = A.uni; u.boite(-.1, 0, -.1, .1, 3.0, .1, N);
+      u.boite(-.08, 3.0, -.62, .08, 5.42, .62, teinte("#1e9e5e"));
+      A.ens.empile(0, 0, 0, Math.PI / 2); A.ens.panneau(-.58, 3.04, .09, 1.16, 2.34, BLANC, uv); A.ens.panneau(-.24, 2.6, .11, .48, .22, BLANC, sc.numero); A.ens.depile();
+      A.ens.empile(0, 0, 0, -Math.PI / 2); A.ens.panneau(-.58, 3.04, .09, 1.16, 2.34, BLANC, uv); A.ens.panneau(-.24, 2.6, .11, .48, .22, BLANC, sc.numero); A.ens.depile();
+      u.boite(-.12, 2.55, -.26, .12, 2.86, .26, N);
     });
     poteau(n1 - .35, -12.45, .12);
-    banc(164.6, -8.95); banc(168.3, -8.95);
-    auto(158.4, -18.6, "#f7f7fb", 0, false);
+    banc(172.7, -8.95); banc(176.5, -8.95); // devant le mur-rideau vert, pas devant la descente (photo)
+    auto(158.4, -18.6, "#f4f5f7", "vus", false);
   }
   // Le cône orange de Québec : grand baril, deux bandes blanches, base de caoutchouc noire.
   function coneQc(u) {
@@ -1121,7 +1326,24 @@ const Ville = (() => {
     carre(s0, s1, 4.3, 6.5);
     let prev = null; for (let s = s0 + .2; s <= s1 - .1; s += (s1 - s0 - .3) / 5) { auBord(s, 6.62, HT, (A) => { A.uni.cyl(0, 0, 0, .07, .06, .85, 8, N); A.uni.boule(0, .86, 0, .07, .05, .07, N); }); const p = P(s, 6.62, HT + .72); if (prev) fil(prev, p, .12, .02); prev = p; }
   }
+  // Plate-bande dans une avancée de trottoir : bordure de béton, paillis, vivaces avec des fleurs roses (photos du Green Stop).
+  function platebande(s0, s1, c, l0, l1, R) {
+    const L = s1 - s0, w = l1 - l0, bord = teinte("#d6d0c4"), paillis = teinte("#7a5a3e");
+    auBord((s0 + s1) / 2, c * (l0 + l1) / 2, 0, (A) => {
+      const u = A.uni, h = L / 2, d = w / 2; u.boite(-h, 0, -d, h, HT + .06, d, bord, { haut: mele(bord, BLANC, .25) }); u.boite(-h + .12, HT, -d + .12, h - .12, HT + .08, d - .12, paillis);
+      for (let x = -h + .5; x < h - .35; x += .62) for (let z = -d + .45; z < d - .3; z += .7) {
+        if (R() < .22) continue; const t = .35 + R() * .4, xx = x + (R() - .5) * .3, zz = z + (R() - .5) * .3;
+        u.boule(xx, HT + .06 + t * .42, zz, .3 + R() * .12, t * .5, .3 + R() * .1, teinte("#3f8a32"), teinte("#7cc24a"), 6, 4);
+        if (R() < .4) for (let k = 0; k < 4; k++) u.boule(xx + (R() - .5) * .38, HT + .1 + t * .82, zz + (R() - .5) * .38, .055, .045, .055, teinte(R() < .5 ? "#d4508a" : "#b8306a"), undefined, 5, 4);
+      }
+    });
+    carre(s0, s1, c > 0 ? l0 : -l1, c > 0 ? l1 : -l0);
+  }
+  // Banc de métal gris à lattes foncées, sans dossier (au bout nord de l'avancée du Green Stop).
+  function bancMetal(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni, g = teinte("#8e9398"), f = teinte("#3a3d42"); for (const x of [-.8, .72]) u.boite(x, 0, -.24, x + .08, .44, .24, g); u.boite(-.86, .42, -.27, .86, .46, .27, g); for (let z = -.24; z < .25; z += .12) u.boite(-.86, .46, z, .86, .5, z + .08, f); }); carre(s - .9, s + .9, lat - .3, lat + .3); }
   function coinsJolicoeur(R) {
+    // devant le Green Stop : l'avancée de trottoir avec sa plate-bande pis ses deux jeunes arbres, le banc de métal au bout nord
+    platebande(306.4, 320.8, -1, 4.45, 7.3, R); bancMetal(305.9, -5.3); potelet(313.6, -4.6);
     // nord-est (Green Stop) : gros pot, potelet, lanterne; sur Jolicoeur l'arrêt de la 37, la poubelle noire pis l'abribus
     jardiniere(324.0, -8.9, R); potelet(321.4, -7.2); lanterne(322.2, -9.6);
     arretJoli(324.1, -14.2, "37"); poubelleNoire(324.0, -15.6); abribusJoli(322.95, -19.2);
@@ -1268,22 +1490,25 @@ const Ville = (() => {
   let uvBarree = null, uvRayures = null, uvDetour = null;
 
   // Autos stationnées (solides)
-  function auto(s, lat, col, type, inverse) {
-    const p = Trajet.point(s, lat), u = ch.f("uni", s), L = type === 1 ? 4.5 : 4.1, l = 1.86;
-    u.empile(p.x, 0, p.z, p.cap + (inverse ? Math.PI : 0)); dessineAuto(u, col, type); u.depile(); carre(s - L / 2, s + L / 2, lat - l / 2, lat + l / 2);
+  const GAREES = [];
+  function auto(s, lat, col, type, inverse) { // un char stationné : un vrai modèle (berline, hatchback, VUS, fourgonnette)
+    const nom = typeof type === "string" ? type : TYPES_CHARS[((s * 7.3 + Math.abs(lat) * 3.1) | 0) % TYPES_CHARS.length], M = MODELES_AUTO[nom], p = Trajet.point(s, lat);
+    GAREES.push({ nom, col, x: p.x, z: p.z, cap: p.cap + (inverse ? Math.PI : 0) }); carre(s - M.L / 2, s + M.L / 2, lat - M.W / 2, lat + M.W / 2);
   }
-  function dessineAuto(u, col, type) {
-    const c = teinte(col), v = teinte("#bfe6fb"), vs = teinte("#3d4a75"), L = type === 1 ? 4.5 : 4.1, l = 1.86, hc = type === 1 ? .95 : .78;
-    u.bombe(0, .62, 0, l, .72, L, .26, fonce(c, .86), { haut: mele(c, BLANC, .12), n: 2 });
-    const z0 = type === 1 ? -L / 2 + .25 : -L / 2 + .55, z1 = type === 1 ? .75 : .7;
-    u.bombe(0, .98 + hc / 2 - .12, (z0 + z1) / 2, l - .26, hc, z1 - z0, .3, vs, { haut: c, n: 2 }); u.boite(-l / 2 + .3, .98 + hc - .2, z0 + .3, l / 2 - .3, .98 + hc - .05, z1 - .3, mele(c, BLANC, .15));
-    for (const x of [-1, 1]) { u.quad(x > 0 ? [l / 2 - .115, 1.02, z1 - .35] : [-l / 2 + .115, 1.02, z0 + .35], x > 0 ? [l / 2 - .115, 1.02, z0 + .35] : [-l / 2 + .115, 1.02, z1 - .35], x > 0 ? [l / 2 - .135, .86 + hc - .08, z0 + .42] : [-l / 2 + .135, .86 + hc - .08, z1 - .5], x > 0 ? [l / 2 - .135, .86 + hc - .08, z1 - .5] : [-l / 2 + .135, .86 + hc - .08, z0 + .42], v); u.boite(x * .88 - .08, 1.0, .5, x * .88 + .08, 1.14, .68, c); }
-    u.quad([-.64, 1.02, z1 + .012], [.64, 1.02, z1 + .012], [.58, .84 + hc - .1, z1 + .008], [-.58, .84 + hc - .1, z1 + .008], v); u.quad([.64, 1.02, z0 - .012], [-.64, 1.02, z0 - .012], [-.58, .84 + hc - .1, z0 - .008], [.58, .84 + hc - .1, z0 - .008], v);
-    for (const x of [-.62, .62]) { u.boite(x - .2, .62, L / 2 - .06, x + .2, .82, L / 2 + .02, teinte("#fff6c8")); u.boite(x - .2, .66, -L / 2 - .02, x + .2, .84, -L / 2 + .06, teinte("#ff3b3b")); }
-    u.boite(-.82, .3, L / 2 - .12, .82, .5, L / 2 + .05, N); u.boite(-.82, .3, -L / 2 - .05, .82, .5, -L / 2 + .12, N); u.boite(-.26, .52, -L / 2 - .035, .26, .68, -L / 2, teinte("#eef4ff"));
-    for (const x of [-1, 1]) for (const z of [-L * .3, L * .31]) { u.empile(x * .8, .34, z, 0, 1, 1, 1, 0, -x * Math.PI / 2); u.tour(0, 0, 0, [[.34, -.12], [.34, .1], [.22, .15]], 10, N); u.tour(0, 0, 0, [[.22, .15], [0, .1]], 10, teinte("#e6ebf6")); u.depile(); }
+  function livreGarees(scene) { // tous les chars stationnés dans deux maillages (carrosseries pis vitres) : deux dessins pour toute la rue
+    const fusion = (cle) => {
+      let nv = 0, ni = 0; for (const a of GAREES) { const g = geomAuto(a.nom, a.col)[cle]; nv += g.attributes.position.count; ni += g.index.count; }
+      const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni); let ov = 0, oi = 0;
+      for (const a of GAREES) {
+        const g = geomAuto(a.nom, a.col)[cle], pp = g.attributes.position.array, nn = g.attributes.normal.array, cc = g.attributes.color.array, ii = g.index.array, c = Math.cos(a.cap), sn = Math.sin(a.cap);
+        for (let k = 0; k < pp.length; k += 3) { const x = pp[k], z = pp[k + 2]; P[ov * 3 + k] = a.x + x * c + z * sn; P[ov * 3 + k + 1] = pp[k + 1]; P[ov * 3 + k + 2] = a.z - x * sn + z * c; N[ov * 3 + k] = nn[k] * c + nn[k + 2] * sn; N[ov * 3 + k + 1] = nn[k + 1]; N[ov * 3 + k + 2] = -nn[k] * sn + nn[k + 2] * c; C[ov * 3 + k] = cc[k]; C[ov * 3 + k + 1] = cc[k + 1]; C[ov * 3 + k + 2] = cc[k + 2]; }
+        for (let k = 0; k < ii.length; k++) I[oi + k] = ii[k] + ov; ov += pp.length / 3; oi += ii.length;
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
+    };
+    if (!GAREES.length) return;
+    const m = materiauxAutos(), corps = new THREE.Mesh(fusion("corps"), m.corps); corps.castShadow = true; corps.receiveShadow = true; scene.add(corps); scene.add(new THREE.Mesh(fusion("vitres"), m.vitres));
   }
-
   function mobilier() {
     const R = hasard(2026), feuille = (t, f) => { for (let i = 0; i < t.length; i += 2) { const q = Trajet.projette(t[i], t[i + 1]); f(q.s, q.lat); } };
     const pousse = (lat, m) => (Math.abs(lat) < m ? Math.sign(lat) * m : lat);
@@ -1343,12 +1568,20 @@ const Ville = (() => {
     for (const [sB, sens] of [[456.2, 0], [552.8, Math.PI]]) for (const l of [-72.3, -75.6, -78.9]) { const p = Trajet.point(sB, l), A = atelier(sB); dans(A, p.x, 0, p.z, p.cap + sens, () => treteau(A, l === -75.6)); }
     solide(455.6, -12.4, 455.6, -84.6); solide(553.4, -12.4, 553.4, -84.6); solide(455.6, -84.6, 553.4, -84.6);
     // autos
-    const cols = ["#f0473e", "#3d8ff0", "#ffd034", "#f7f7fb", "#34c08a", "#ff8a3c", "#9a6cf0", "#4a5170", "#ff7fb0", "#58cfe0"];
-    for (const [s, c, t] of [[26.5, 1, 0], [32.8, 1, 1], [52, 1, 0], [58.4, 1, 1], [64.8, 1, 0], [84, 1, 1], [52, -1, 0], [64.8, -1, 1], [90.4, -1, 0], [96.8, -1, 0], [148, 1, 1], [154.4, 1, 0], [167.2, 1, 0], [180, 1, 1], [160.8, -1, 0], [173.6, -1, 1], [186.4, -1, 0], [199.2, -1, 0], [263.2, 1, 0], [269.6, 1, 0], [263.2, -1, 1], [352.8, -1, 0], [359.2, -1, 1], [378.4, 1, 0], [384.8, 1, 1], [397.6, 1, 0], [410.4, 1, 0], [384.8, -1, 0], [391.2, -1, 0], [404, -1, 1], [416.8, -1, 0], [423.2, 1, 1], [480.8, 1, 0], [487.2, 1, 1], [571, 1, 0], [577, -1, 1], [603, 1, 1], [609, -1, 0]]) if (libreIci(s, c * 5.28, 2.3)) auto(s, c * 5.28, cols[(R() * cols.length) | 0], t, c < 0);
-    for (const [s, l, t] of [[268, -20, 1], [272, -20.2, 0], [276, -20, 0], [284, -20.1, 1], [288, -20, 0]]) auto(s, l, cols[(R() * 10) | 0], t, true); // le stationnement
+    const cols = COULEURS_CHARS;
+    for (const [s, c, t] of [[26.5, 1, 0], [32.8, 1, 1], [52, 1, 0], [58.4, 1, 1], [64.8, 1, 0], [84, 1, 1], [52, -1, 0], [64.8, -1, 1], [90.4, -1, 0], [96.8, -1, 0], [148, 1, 1], [154.4, 1, 0], [167.2, 1, 0], [180, 1, 1], [160.8, -1, 0], [173.6, -1, 1], [186.4, -1, 0], [199.2, -1, 0], [263.2, 1, 0], [269.6, 1, 0], [263.2, -1, 1], [352.8, -1, 0], [359.2, -1, 1], [378.4, 1, 0], [384.8, 1, 1], [397.6, 1, 0], [410.4, 1, 0], [384.8, -1, 0], [391.2, -1, 0], [404, -1, 1], [416.8, -1, 0], [423.2, 1, 1], [480.8, 1, 0], [487.2, 1, 1], [571, 1, 0], [577, -1, 1], [603, 1, 1], [609, -1, 0]]) if (libreIci(s, c * 5.28, 2.3) && bordure(c, s) > 6) auto(s, c * 5.28, cols[(R() * cols.length) | 0], t, c < 0);
+    for (const [s, l, t] of [[268, -20, 1], [272, -20.2, 0], [276, -20, 0], [284, -20.1, 1], [288, -20, 0]]) auto(s, l, cols[(R() * cols.length) | 0], t, true); // le stationnement
   }
 
   // ================================================================= ARBRES
+  // Jeune arbre planté dans une plate-bande (Green Stop, Subway) : tronc mince, petite couronne claire, pas de carré d'arbre.
+  function jeuneArbre(x, z, R) {
+    const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#8a6a52"), bas = teinte("#4d9e3a"), haut = teinte("#a6e05a"), h = 4.6 + R() * .5;
+    u.empile(x, HT + .06, z, R() * TAU); u.tour(0, 0, 0, [[.07, 0, br], [.05, h * .5, br], [.035, h * .82, br]], 6, br, { lisse: true });
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + R(), k = .35 + R() * .3, y = h * (.55 + R() * .3), r = .42 + R() * .2; u.boule(Math.cos(a) * k, y, Math.sin(a) * k, r, r * .85, r, bas, mele(bas, haut, .7), 6, 5); }
+    u.boule(0, h * .9, 0, .5, .45, .5, mele(bas, haut, .4), haut, 6, 5); u.depile();
+    ronds.push({ x, z, r: .12 });
+  }
   function arbre(x, z, h, R, vif) {
     const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#9a6a48"), pal = [["#3fa83c", "#9be84a"], ["#2f9a4a", "#7fdc5a"], ["#5cb52f", "#c2f04f"], ["#37a35c", "#93e67a"]][(R() * 4) | 0], bas = teinte(pal[0]), haut = teinte(pal[1]), r = h * (vif ? .3 : .25), y = Math.abs(q.lat) > DEMI_RUE ? HT : 0;
     u.empile(x, y, z, R() * TAU); const ht = h * (vif ? .42 : .46); u.tour(0, 0, 0, [[h * .045 + .04, 0, fonce(br, .8)], [h * .026 + .03, ht * .5, br], [h * .03 + .02, ht * 1.3, br]], 7, br, { lisse: true });
@@ -1358,6 +1591,7 @@ const Ville = (() => {
     u.boule(r * .15, h * .9, 0, r * .6, r * .52, r * .6, mele(bas, haut, .4), haut, 7, 5); u.depile();
     ronds.push({ x, z, r: vif ? .42 : .26 });
   }
+  const JEUNES = new Set([19, 20, 44]); // les jeunes arbres des plates-bandes devant le Green Stop pis le Subway (photos)
   function vegetation() {
     const R = hasard(808), t = CARTE.arbres, D = (s, c) => CARTE.ouvertures.some((o) => o[1] === c && Math.abs(o[0] - s) < o[2] + .6);
     for (let i = 0; i < t.length; i += 2) {
@@ -1365,7 +1599,8 @@ const Ville = (() => {
       if (Math.abs(q.lat) < 11 && D(q.s, Math.sign(q.lat))) continue;
       if (!libreIci(q.s, q.lat, .4)) continue;
       let x = t[i], z = t[i + 1];
-      if (Math.abs(q.lat) < DEMI_RUE + .85) { const p = P(q.s, Math.sign(q.lat || 1) * (DEMI_RUE + .85)); x = p[0]; z = p[2]; } // le carré d'arbre dépasse pas dans' rue
+      if (JEUNES.has(i / 2)) { jeuneArbre(x, z, R); continue; }
+      if (Math.abs(q.lat) < bordure(Math.sign(q.lat) || 1, q.s) + .85) { const p = P(q.s, Math.sign(q.lat || 1) * (DEMI_RUE + .85)); x = p[0]; z = p[2]; } // le carré d'arbre dépasse pas dans' rue
       arbre(x, z, parc ? 8 + R() * 3.5 : Math.abs(q.lat) > 11 ? 7 + R() * 2 : 5 + R() * 1.5, R, parc || Math.abs(q.lat) > 11);
     }
 
@@ -1433,6 +1668,7 @@ const Ville = (() => {
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
     ch.livre(scene, mats, ["mur", "pierre", "uni"]);
+    livreGarees(scene);
     for (const { cv, pts } of PEINTURES) { const f = new Forge(); f.quad(...pts, BLANC, [0, 0, 1, 1]); const m = new THREE.Mesh(f.geometrie(), new THREE.MeshLambertMaterial({ map: textureDe(cv, false, 8), transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m); }
     // la porte de garage qui roule vers le haut quand les pompiers sortent
     const porte = { s: PORTE.s, mesh: null };
@@ -1445,15 +1681,14 @@ const Ville = (() => {
 
   // Ce qu'il y a sous les roues : hauteur et type de surface.
   function sousRoues(s, lat) {
-    const a = Math.abs(lat);
-    if (a < DEMI_RUE) return { h: 0, type: "rue" };
-    const c = lat > 0 ? 1 : -1;
+    const a = Math.abs(lat), c = lat > 0 ? 1 : -1, bl = bordure(c, s);
+    if (a < bl) return { h: 0, type: "rue" };
     for (const o of CARTE.ouvertures) if (o[1] === c && Math.abs(o[0] - s) < o[2] && (RUE(o) || (a > EXT && BATEAU(o)))) return { h: 0, type: "rue" };
-    const h = hTrot(c, s) * borne((a - DEMI_RUE) / .25, 0, 1);
+    const h = hTrot(c, s) * borne((a - bl) / .25, 0, 1);
     if (c < 0 && s > 452 && s < 556 && a > 71 && a < 80.2) return { h: 0, type: "rue" }; // rue Briand
     if (c < 0 && s > 470 && s < 539.5 && a > 12.3 && a < 66.5) return { h: HT + .02, type: "gazon" }; // le parc
     if ((c < 0 && ((s > 44 && s < 104) || (s > 104.3 && s < 112.1) || (s > 261 && s < 274.5) || (s > 281 && s < 292.3)) && a > 10.5 && a < 17.3) || (c > 0 && s > 127.5 && s < 146 && a > 10.6)) return { h, type: "gazon" };
     return { h, type: "trottoir" };
   }
-  return { batir, murs, ronds, cones, sousRoues, NIDS, FEUX, VELOS, dessineAuto, veloBixi, coneQc, P };
+  return { batir, murs, ronds, cones, sousRoues, bordure, NIDS, FEUX, VELOS, veloBixi, coneQc, P };
 })();
