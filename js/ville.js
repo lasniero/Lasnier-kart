@@ -441,6 +441,16 @@ const Ville = (() => {
   }
   const cadreBoites = (u, x0, y0, x1, y1, ep, z0, z1, col) => { u.boite(x0 - ep, y0 - ep, z0, x1 + ep, y0, z1, col); u.boite(x0 - ep, y1, z0, x1 + ep, y1 + ep, z1, col); u.boite(x0 - ep, y0, z0, x0, y1, z1, col); u.boite(x1, y0, z0, x1 + ep, y1, z1, col); };
   const ELEMENTS = {
+    // une rampe d'accès le long de la façade : le plan incliné en béton, de 0 au palier (haut), large de « larg », avec son garde-corps noir
+    // du bord de la rue; sens = 1 : ça monte vers z, -1 : ça monte vers a (relevé des entrées, déc. 2026)
+    rampe(A, L, e) {
+      const [, a, z, haut, larg, sens, palier] = e, u = A.uni, beton = teinte("#c4c0b8"), fer = teinte("#1e2023"), x0 = a * L, x1 = z * L, P = (palier || 0) * L;
+      const y = (x) => HT + haut * borne(sens > 0 ? (x - x0) / Math.max(.1, x1 - P - x0) : (x1 - x) / Math.max(.1, x1 - x0 - P), 0, 1), n = 8;
+      for (let i = 0; i < n; i++) { const p = x0 + ((x1 - x0) * i) / n, q = x0 + ((x1 - x0) * (i + 1)) / n; u.boite(p, HT - .05, .02, q, Math.max(y(p), y(q)), larg, beton); }
+      const rail = (xa, xb) => { const k = Math.max(2, Math.round((xb - xa) / 1.2)); for (let i = 0; i <= k; i++) { const x = xa + ((xb - xa) * i) / k; u.boite(x - .025, y(x), larg - .08, x + .025, y(x) + .95, larg - .03, fer); }
+        for (let i = 0; i < k; i++) { const p = xa + ((xb - xa) * i) / k, q = xa + ((xb - xa) * (i + 1)) / k; u.quad([p, y(p) + .92, larg - .05], [q, y(q) + .92, larg - .05], [q, y(q) + .97, larg - .05], [p, y(p) + .97, larg - .05], fer); u.quad([q, y(q) + .92, larg - .05], [p, y(p) + .92, larg - .05], [p, y(p) + .97, larg - .05], [q, y(q) + .97, larg - .05], fer); } };
+      rail(x0, x1);
+    },
     bande(A, L, e, c, t, trous) { // les bandes sont trouées vis-à-vis des portes reculées
       const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, coupe = (trous || []).filter(([p, q, h]) => q > x0 + .01 && p < x1 - .01 && h > y0 + .01);
       if (coupe.length) { let x = x0; for (const [p, q, h] of coupe.sort((u, v) => u[0] - v[0])) { if (p > x) ELEMENTS.bande1(A, x, p, y0, y1, e); if (y1 > h) ELEMENTS.bande1(A, Math.max(p, x0), Math.min(q, x1), h, y1, e); x = q; } if (x < x1) ELEMENTS.bande1(A, x, x1, y0, y1, e); return; }
@@ -606,7 +616,7 @@ const Ville = (() => {
         const p = pts[k], q = pts[(k + 1) % m], code = fc[k];
         FACE(A, p, q, (L) => {
           const gauche = Math.abs(Trajet.projette(q[0], q[1]).lat) < Math.abs(Trajet.projette(p[0], p[1]).lat); // la rue Monk est à gauche de cette façade
-          if (code === "M" && F0) { const f = F0.el ? F0 : F0.segs ? F0.segs[iM++] : null; if (f && f.el) { facadeReelle(A, b, L, H, f, c); return; } }
+          if (code === "M" && F0) { const f = F0.el ? F0 : F0.segs ? F0.segs[iM++] : null; if (f && f.el) { facadeReelle(A, b, L, H, f, c); if (b.x === "tourelle" && L > 6) tourelle(A, L, H); return; } }
           if (code === "R" && F0 && (F0.R || F0.Rsegs)) { const f = F0.R || F0.Rsegs[iR++]; if (f) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, f), c); return; } }
           const special = Speciaux[b.x] && Speciaux[b.x](A, b, L, H, code, R, q[0] - p[0], q[1] - p[1]);
           if (special) return;
@@ -688,6 +698,7 @@ const Ville = (() => {
       vitrine(A, X(.15), .5, 4.75 * k, 2.15, 3, alu);
       vitrine(A, X(5.15), .5, 3.15 * k, 2.15, 2, alu); vitrine(A, X(9.05), .5, 1.85 * k, 2.15, 1, alu); // un pilier de brique entre les deux
       porte(A, X(10.2), 1.6 * k, 2.6, blanc, 2); A.ens.panneau(X(10.2) + .5 * k, 2.66, .07, .6 * k, .2, BLANC, uvNumero("6145"));
+      u.boite(X(10.2) - .05, 0, 0, X(10.2) + 1.6 * k + .05, .16, .55, teinte("#8a5a36")); // la marche de bois devant la double porte (relevé des entrées)
       vitrine(A, X(11.95), .5, 2.9 * k, 2.15, 2, alu);
       u.boite(L - .85, 0, .02, L - .15, 2.4, .09, noir); u.boite(L - .9, 2.4, 0, L - .1, 2.5, .1, noir); // la porte noire au bout
       return true;
@@ -758,7 +769,10 @@ const Ville = (() => {
     caserne(A, b, L, H, code) {
       if (code !== "M") return false;
       const c = teinte(b.c), u = A.uni, gris = teinte("#5b617f"), creme = teinte("#ffe3bf"), xp = 1.2 + 5.6;
-      murTrou(A, L, H, c, xp - .02, xp + 4.52, 4.5);
+      // le rez de la biblio d'après Street View (relevé des entrées, déc. 2026), en fractions de la façade : la porte du 6040, les vitres avec
+      // la rampe devant, l'entrée de la bibliothèque reculée de 1,5 m entre deux piliers de brique, pis les deux panneaux des noms
+      const fx = (k) => (k / 39.1) * L, e0 = fx(29.4), e1 = fx(33.3);
+      murTrous(A, L, H, c, "mur", 2.4, [[xp - .02, xp + 4.52, 4.5], [e0, e1, 3.3]]);
       const m = L * .47; // viewer : nord à gauche (la caserne), sud à droite (la biblio)
       for (let i = 0; i < 3; i++) {
         const x = 1.2 + i * 5.6;
@@ -772,8 +786,19 @@ const Ville = (() => {
       }
       enseigne(A, "CASERNE 33", "#c9252b", "#ffd34d", 9, 4.72, 8, 1);
       for (const x of [.6, 6.5, 12.1, 17.4]) { u.boite(x - .05, 5.1, .1, x + .05, 8, .2, teinte("#e6ebf3")); A.uni.quad([x + .05, 6.6, .25], [x + 1.5, 6.4, .6], [x + 1.5, 7.5, .6], [x + .05, 7.7, .25], teinte("#2f6fd0")); A.uni.quad([x + 1.5, 6.4, .59], [x + .05, 6.6, .24], [x + .05, 7.7, .24], [x + 1.5, 7.5, .59], teinte("#2f6fd0")); }
-      for (let i = 0; i < 4; i++) { const w = (L - m - 1.2) / 4, x = m + .6 + i * w; for (let e = 0; e < 3; e++) A.deco.panneau(x + .35, .5 + e * 3.2, .06, w - .7, 2.95, BLANC, uvDeco("verreNoir")); u.boite(x - .2, 0, 0, x + .2, H, .3, fonce(c, .86)); }
-      enseigne(A, "BIBLIOTHÈQUE MARIE-UGUAY", "#33406b", "#ffffff", m + (L - m) / 2, 3.4, L - m - 2, 1);
+      for (let i = 0; i < 4; i++) { const w = (L - m - 1.2) / 4, x = m + .6 + i * w; for (let e = 1; e < 3; e++) A.deco.panneau(x + .35, .5 + e * 3.2, .06, w - .7, 2.95, BLANC, uvDeco("verreNoir")); u.boite(x - .2, 3.3, 0, x + .2, H, .3, fonce(c, .86)); }
+      { // le rez-de-chaussée de la biblio
+        const alu = teinte("#b8bcc4"), fonceP = teinte("#3a3d45");
+        u.boite(fx(18.5), .05, .02, fx(22.9), 3.2, .06, fonceP); A.deco.panneau(fx(18.6), .14, .1, fx(19.6) - fx(18.6), 2.3, BLANC, uvDeco("p3")); // la porte du 6040 pis ses panneaux foncés
+        A.deco.panneau(fx(19.8), 1.0, .1, fx(22.8) - fx(19.8), 2.0, BLANC, uvDeco("verreNoir")); A.ens.panneau(fx(18.65), 2.5, .1, .5, .2, BLANC, uvNumero("6040"));
+        A.deco.panneau(fx(23.7), .5, .06, fx(28.5) - fx(23.7), 2.6, BLANC, uvDeco("verreNoir"));
+        for (const [p0, p1] of [[22.9, 23.6], [28.5, 29.4], [33.3, 34.5]]) u.boite(fx(p0), 0, 0, fx(p1), 3.3, .3, fonce(c, .86)); // les piliers de brique du rez
+        ELEMENTS.rampe(A, L, ["rampe", fx(25.1) / L, fx(28.5) / L, .15, 1.3, 1, .02]);
+        niche(A, e0, e1, 3.3, 1.5, c, "#a9a49c"); A.deco.empile(0, 0, -1.5, 0); A.uni.empile(0, 0, -1.5, 0);
+        A.deco.panneau(fx(30.5), .14, .05, fx(32.8) - fx(30.5), 2.5, BLANC, uvDeco("verreNoir")); u.boite(fx(30.45), .14, 0, fx(32.85), 2.7, .08, alu);
+        A.deco.depile(); A.uni.depile();
+        for (const [t, y] of [["MAISON DE LA CULTURE MARIE-UGUAY", 5.0], ["BIBLIOTHÈQUE MARIE-UGUAY", 3.9]]) enseigne(A, t, "#3b4250", "#ffffff", fx(35.95), y, fx(36.7) - fx(35.2), .9);
+      }
       u.boite(-.05, H - .35, 0, L + .05, H + .25, .3, gris);
       return true;
     },
@@ -785,8 +810,14 @@ const Ville = (() => {
       u.boite(-.1, H - .1, -.1, L + .1, H + .25, .25, teinte("#e6eef8")); u.boite(-.05, 6.9, 0, L + .05, 7.15, .2, teinte("#2aa7ba"));
       if (code === "P" || L < 4) return true;
       if (code === "M") {
-        u.boite(.8, .25, 0, L - .8, 5.4, .14, teinte("#26b5c8")); const n = Math.max(1, Math.round(L / 6)), p = (L - 2) / n; for (let i = 0; i < n; i++) { A.deco.panneau(1 + i * p + .1, .45, .16, p - .2, 2.7, BLANC, uvDeco("vCafe")); A.deco.panneau(1 + i * p + .1, 3.2, .16, p - .2, 2.1, BLANC, uvDeco("vCafe")); }
-        enseigne(A, "MONK CAFÉ", "#23324f", "#ffffff", L / 2, 5.6, 7, 1.1); drapeau(A, "tasse", L * .2, 3.6, "#23324f");
+        u.boite(.8, .25, 0, L - .8, 5.4, .14, teinte("#26b5c8")); const n = Math.max(1, Math.round(L / 6)), p = (L - 2) / n; for (let i = 0; i < n; i++) { const g0 = 1 + i * p + .1, g1 = g0 + p - .2; if (!(g1 > L * .31 && g0 < L * .43)) A.deco.panneau(g0, .45, .16, p - .2, 2.7, BLANC, uvDeco("vCafe")); else { if (L * .31 - g0 > .4) A.deco.panneau(g0, .45, .16, L * .31 - g0, 2.7, BLANC, uvDeco("vCafe")); if (g1 - L * .43 > .4) A.deco.panneau(L * .43, .45, .16, g1 - L * .43, 2.7, BLANC, uvDeco("vCafe")); } A.deco.panneau(g0, 3.2, .16, p - .2, 2.1, BLANC, uvDeco("vCafe")); }
+        // l'entrée du café comme sur Street View (relevé des entrées, déc. 2026) : la double porte vitrée à ras du trottoir, le « 6270 » sur son
+        // panneau rouge juste au nord, pis l'enseigne MONK CAFÉ juste au-dessus de la porte
+        { const d0 = L * .345, d1 = L * .415, alu = teinte("#c9ced6"); u.boite(L * .31, .14, .14, L * .43, 2.9, .17, teinte("#26b5c8"));
+          A.deco.panneau(d0, .16, .19, d1 - d0, 2.45, BLANC, uvDeco("verreNoir")); for (const x of [d0, (d0 + d1) / 2, d1]) u.boite(x - .04, .14, .17, x + .04, 2.65, .22, alu); u.boite(d0 - .04, 2.6, .17, d1 + .04, 2.68, .22, alu);
+          u.boite(L * .315, .5, .17, L * .34, 2.3, .2, teinte("#d9342b")); A.ens.panneau(L * .316, 2.0, .21, L * .023, .22, BLANC, uvNumero("6270"));
+          enseigne(A, "MONK CAFÉ", "#23324f", "#ffffff", (d0 + d1) / 2, 2.95, 3.2, .8); }
+        drapeau(A, "tasse", L * .2, 3.6, "#23324f");
         for (let i = 0; i < 4; i++) A.deco.panneau(1.2 + (i * (L - 2)) / 4, 7.9, .14, 2, 1.7, BLANC, uvDeco("large2"));
       } else etages(A, { id: 4, t: "#39b5c4" }, L, .4, 3, R, false);
       return true;
@@ -795,11 +826,21 @@ const Ville = (() => {
       return false; // pas de murale : elle est pas sur les photos
     },
     ecole(A, b, L, H, code, R) {
-      const c = teinte(b.c), u = A.uni, cr = teinte(b.t); mur(A, L, H, c);
+      const c = teinte(b.c), u = A.uni, cr = teinte(b.t), xe = Math.min(L - 3, 19.2), avecEntree = code === "M" && L > 9 && !ecoleFait;
+      if (avecEntree) murTrous(A, L, H, c, "mur", 2.4, [[xe, xe + 2.4, 3.3]]); else mur(A, L, H, c); // le trou du vestibule reculé
       if (L < 1.5) return true;
       u.boite(0, 0, 0, L, 1.1, .12, teinte("#e6dccd")); u.boite(0, 8.6, 0, L, 9, .1, cr); u.boite(-.04, H - .35, 0, L + .04, H + .08, .16, cr);
-      if (L > 2) { const n = Math.max(1, Math.round((L - .4) / 1.75)), p = L / n; for (let e = 0; e < 3; e++) for (let i = 0; i < n; i++) if (n < 3 || i % 5 !== 4) fenetre(A, "f" + (R() < .6 ? 0 : 1), p * (i + .5) - .6, 1.75 + e * 3.1, 1.2, 2, i % 2 ? null : cr); }
-      if (code === "M" && L > 9 && !ecoleFait) { ecoleFait = true; u.boite(L / 2 - 2.2, 4, 0, L / 2 + 2.2, 4.3, 2, cr); for (const x of [-2, 1.8]) u.boite(L / 2 + x, 0, 1.7, L / 2 + x + .2, 4, 1.9, cr); A.deco.panneau(L / 2 - .8, .4, .14, 1.6, 2.8, BLANC, uvDeco("p2")); }
+      if (L > 2) { const n = Math.max(1, Math.round((L - .4) / 1.75)), p = L / n; for (let e = 0; e < 3; e++) for (let i = 0; i < n; i++) if ((n < 3 || i % 5 !== 4) && !(avecEntree && e === 0 && p * (i + .5) + .7 > xe - .2 && p * (i + .5) - .7 < xe + 2.6)) fenetre(A, "f" + (R() < .6 ? 0 : 1), p * (i + .5) - .6, 1.75 + e * 3.1, 1.2, 2, i % 2 ? null : cr); }
+      if (code === "M" && L > 9 && !ecoleFait) { // l'entrée comme sur Street View (relevé des entrées, déc. 2026) : un vestibule reculé
+        // à 19 m du coin nord, la porte au niveau du plancher (1 m), 6 marches pour monter, pis la longue rampe avec garde-corps qui longe
+        // la façade vers le sud jusqu'au palier
+        ecoleFait = true; const w = 2.4, gris = teinte("#9a9ca0");
+        niche(A, xe, xe + w, 3.3, 1.3, teinte("#e6dccd"), "#a9a49c");
+        A.uni.empile(0, 0, -1.3, 0); u.boite(xe + .3, 1.0, 0, xe + w - .3, 3.2, .06, teinte("#3a4048")); A.deco.panneau(xe + .4, 1.1, .08, w - .8, 2.0, BLANC, uvDeco("p2")); A.uni.depile();
+        u.boite(xe - .1, 3.3, 0, xe + w + .1, 3.5, 1.5, gris); // la marquise
+        for (let i = 0; i < 6; i++) u.boite(xe + .2, 0, 0, xe + w - .2, (i + 1) * .17, (6 - i) * .3, teinte("#cfc8bc"));
+        ELEMENTS.rampe(A, L, ["rampe", (xe + w) / L, Math.min(L - .5, xe + w + 12.5) / L, .86, 1.5, -1, 1.6 / L]);
+      }
       return true;
     },
     // La caisse du boulevard : couronne de métal à facettes qui dépasse, bandeau de verre foncé,
@@ -1037,6 +1078,12 @@ const Ville = (() => {
       for (let i = 0; i < nv; i++) { A.deco.panneau(x0 + .35 + i * pv, .45, .13, pv - .3, 2.25, BLANC, uvDeco("v" + (i % 4))); u.boite(x0 + .3 + i * pv, .3, .13, x0 + .3 + (i + 1) * pv, .45, .28, noir); }
       u.boite(x0 + .2, 2.85, 0, x0 + wN - .2, 3.95, .32, noir); A.ens.panneau(x0 + wN / 2 - 1.95, 2.9, .33, 3.9, 1.0, BLANC, uvMoods());
       if (code === "M" && L > wN + 2) { const x1 = wN; u.boite(x1, 0, 0, L - .04, 3.75, .1, teinte("#e9e2d6")); const n2 = Math.max(1, Math.round((L - x1) / 5)), p2 = (L - x1) / n2; for (let i = 0; i < n2; i++) A.deco.panneau(x1 + i * p2 + .3, .1, .12, p2 - .6, 2.72, BLANC, uvDeco(i % 2 ? "p1" : "v2")); u.boite(x1, 2.9, 0, L, 3.75, .18, teinte(b.t)); }
+      if (code === "M") { // les deux portes sur Monk (relevé des entrées, déc. 2026) : celle du local, un peu reculée à côté de son panneau gris,
+        // pis la porte noire des logements au bout sud, avec une marche
+        const xa = Math.min(L - 3, L * .27); u.boite(xa - .6, .14, .12, xa, 2.6, .3, teinte("#8e9196")); u.boite(xa + 1.05, .14, .12, xa + 1.2, 2.6, .3, teinte("#1d1e21"));
+        A.deco.panneau(xa + .05, .16, .14, .95, 2.35, BLANC, uvDeco("p3")); // le panneau gris pis le pilier qui dépassent : la porte a l'air reculée
+        const xs = L - 1.7; A.deco.panneau(xs, .32, .14, 1.0, 2.3, BLANC, uvDeco("p3")); u.boite(xs - .1, .14, 0, xs + 1.1, .31, .4, teinte("#b9b5ad"));
+      }
       etages(A, b, L, 3.85, 1, R, true); couronne(A, b, L, H, c);
       return true;
     },
