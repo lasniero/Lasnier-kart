@@ -13,7 +13,7 @@ const Ville = (() => {
   const cones = [];        // cônes qu'on peut revirer : { x, z }
   const ch = new Chantier();
   const P = (s, lat, y = 0) => { const p = Trajet.point(s, lat); return [p.x, y, p.z]; };
-  const MATS = ["mur", "pierre", "uni", "deco", "ens", "grille"];
+  const MATS = ["mur", "pierre", "uni", "deco", "ens", "grille", "photo"];
   const atelier = (s) => { const a = {}; for (const m of MATS) a[m] = ch.f(m, s); return a; };
   const dans = (A, x, y, z, ry, fn) => { for (const m of MATS) A[m].empile(x, y, z, ry); fn(); for (const m of MATS) A[m].depile(); };
   // Pose un objet sur le boulevard, face à la rue (z local = vers le centre).
@@ -459,6 +459,8 @@ const Ville = (() => {
       if (cotes.includes("g")) g.quad([x0 + .03, y, 0], [x0 + .03, y, prof], [x0 + .03, y + .95, prof], [x0 + .03, y + .95, 0], fer, [0, 0, prof, .95]);
       if (cotes.includes("d")) g.quad([x1 - .03, y, prof], [x1 - .03, y, 0], [x1 - .03, y + .95, 0], [x1 - .03, y + .95, prof], fer, [0, 0, prof, .95]);
     },
+    // une vraie photo (avec permission) collée derrière la vitre : x0, x1, y0, y1, nom dans PHOTOS (facades.js)
+    photo(A, L, [, a, z, y0, y1, nom]) { A.photo.panneau(a * L, y0, .08, (z - a) * L, y1 - y0, BLANC, Photos.uv(nom)); },
     bande(A, L, e, c, t, trous) { // les bandes sont trouées vis-à-vis des portes reculées
       const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, coupe = (trous || []).filter(([p, q, h]) => q > x0 + .01 && p < x1 - .01 && h > y0 + .01);
       if (coupe.length) { let x = x0; for (const [p, q, h] of coupe.sort((u, v) => u[0] - v[0])) { if (p > x) ELEMENTS.bande1(A, x, p, y0, y1, e); if (y1 > h) ELEMENTS.bande1(A, Math.max(p, x0), Math.min(q, x1), h, y1, e); x = q; } if (x < x1) ELEMENTS.bande1(A, x, x1, y0, y1, e); return; }
@@ -1929,6 +1931,7 @@ const Ville = (() => {
     const etapes = [() => sol(scene, mats), marquage, batiments, () => terrain(scene, mats), mobilier, vegetation, () => { arcDeRue(S_DEPART, "DÉPART · ARRIVÉE", "#1f7fe0", "#ffffff"); nomsDeRue(); }];
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
+    mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     ch.livre(scene, mats, ["mur", "pierre", "uni"]);
     livreGarees(scene);
     for (const { cv, pts } of PEINTURES) { const f = new Forge(); f.quad(...pts, BLANC, [0, 0, 1, 1]); const m = new THREE.Mesh(f.geometrie(), new THREE.MeshLambertMaterial({ map: textureDe(cv, false, 8), transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m); }

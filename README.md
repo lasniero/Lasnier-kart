@@ -100,4 +100,7 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - AirMax (6085-6087) refait d'après la photo de Lasnier (déc. 2026) : l'enseigne « AirMax » est enlevée (juste la trace pâle du rond pis
   des lettres sur la bande d'aluminium blanc), le rez en aluminium argent avec ses affiches telles quelles, la porte 6087 (une marche, pas
   reculée : en 2024 elle était juste ouverte), la porte 6085, pis le balcon de fer forgé noir posé sur la bande, au deuxième.
+- La vitre du milieu de l'AirMax montre la vraie affiche (la propriétaire de la compagnie, la sœur de Lasnier, qui a donné sa permission), redressée
+  à partir de la photo de Lasnier. Les vraies photos sont dans PHOTOS (js/facades.js), une case de 256 x 512 chacune, collées avec l'élément
+  ["photo", x0, x1, y0, y1, nom]. Garder la permission par écrit, au cas où.
 
