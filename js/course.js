@@ -67,7 +67,7 @@ function texBikexi(sorte) {
 // Le kart, le bikexi électrique pis le quadriporteur. On choisit la sienne; les deux autres courent contre nous.
 // Mêmes caractéristiques pour les trois : même vitesse, même largeur hors tout (1,40 m, celle du kart).
 const MONTURES = {
-  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echap: [.433, 1.08, -.83], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
+  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echap: [.84, .385, -.84], echapCote: 1, cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
   hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
 };

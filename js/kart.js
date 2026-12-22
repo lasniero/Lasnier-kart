@@ -66,12 +66,14 @@ function fabriqueKart(matEns) {
   f.bombe(0, .11, 1.0, 1.08, .12, .12, .05, jaune);                                    // pare-chocs avant
   f.bombe(0, .17, -.87, 1.34, .18, .17, .07, jaune);                                   // pare-chocs arrière
   f.bombe(.36, .25, -.47, .24, .23, .3, .05, gris, { haut: grisP });                   // moteur, à gauche comme les vrais
-  // le tuyau d'échappement : sort du moteur, fait un coude pis monte droit en arrière du pilote (chrome, bout noirci par la boucane)
+  // le muffler sur le côté (déc. 2026) : le tuyau sort du moteur, recule en arrière de la roue, pis le muffler couché pointe vers la gauche,
+  // par-dessus le pare-chocs, avec son bout noirci qui dépasse du kart (c'est par là que sort la boucane noire)
   const chrome = teinte("#d9dee8"), chromeF = teinte("#9aa3b5");
-  f.tige([.36, .27, -.6], [.39, .3, -.72], .042, 10, chromeF); f.tige([.39, .3, -.72], [.42, .4, -.79], .042, 10, chromeF);
-  f.tige([.42, .4, -.79], [.43, .98, -.82], .04, 12, chrome); f.tige([.43, .98, -.82], [.433, 1.06, -.83], .048, 12, N);
-  for (const y of [.55, .8]) f.tige([.421, y, -.799], [.4245, y + .05, -.805], .052, 12, chromeF);                // colliers
-  f.tige([.36, .3, -.62], [.42, .48, -.8], .012, 5, N);                                                          // support
+  f.tige([.36, .27, -.6], [.4, .3, -.72], .042, 10, chromeF); f.tige([.4, .3, -.72], [.46, .37, -.84], .042, 10, chromeF);
+  f.tige([.44, .38, -.84], [.72, .38, -.84], .085, 14, chrome);                                                  // le muffler
+  for (const x of [.5, .66]) f.tige([x, .38, -.84], [x + .022, .38, -.84], .093, 14, chromeF);                   // colliers
+  f.tige([.72, .38, -.84], [.8, .385, -.84], .05, 12, chromeF); f.tige([.8, .385, -.84], [.835, .385, -.84], .057, 12, N); // le bout noirci
+  for (const x of [.51, .67]) f.tige([x, .2, -.84], [x, .31, -.84], .014, 5, N);                                 // supports sur le pare-chocs
   f.empile(0, .3, -.36, 0, 1, 1, 1, -.32); f.bombe(0, 0, 0, .42, .5, .14, .05, N, { haut: teinte("#4a4f74") }); f.depile(); // dossier
   f.bombe(0, .12, -.24, .4, .12, .34, .05, N);                                          // siège
   f.tige([0, .16, .52], [0, .47, .21], .02, 6, N);                                       // colonne de direction

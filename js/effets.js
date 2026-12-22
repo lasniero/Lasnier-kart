@@ -67,12 +67,12 @@ class Echappement {
     const f = new Forge(); f.boule(0, 0, 0, 1, 1, 1, teinte("#1c1c20"), BLANC, 8, 6);
     this.p = Array.from({ length: n }, () => ({ v: 0 })); this.i = 0;
     this.m = new THREE.InstancedMesh(f.geometrie(false), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false }), n); this.m.frustumCulled = false; scene.add(this.m);
-    this.c = new THREE.Color(); for (let i = 0; i < n; i++) { const g = .1 + Math.random() * .12; this.c.setRGB(g, g, g * 1.06); this.m.setColorAt(i, this.c); } this.maj(0);
+    this.c = new THREE.Color(); for (let i = 0; i < n; i++) { const g = .05 + Math.random() * .08; this.c.setRGB(g, g, g * 1.06); this.m.setColorAt(i, this.c); } this.maj(0); // noire pour vrai
   }
   // force : 0 au ralenti, 1 à fond de train
-  souffle(x, y, z, vx, vz, force) {
+  souffle(x, y, z, vx, vz, force, vy0) {
     const p = this.p[this.i++ % this.p.length];
-    Object.assign(p, { x, y, z, vx: vx + (Math.random() - .5) * .5, vy: .9 + force * .8 + Math.random() * .3, vz: vz + (Math.random() - .5) * .5, v: 1, d: 1.6 + force * .3, t: .04 + force * .05, g: .1 + force * .2 + Math.random() * .06 });
+    Object.assign(p, { x, y, z, vx: vx + (Math.random() - .5) * .5, vy: (vy0 != null ? vy0 : .9 + force * .8) + Math.random() * .3, vz: vz + (Math.random() - .5) * .5, v: 1, d: 1.6 + force * .3, t: .04 + force * .05, g: .1 + force * .2 + Math.random() * .06 });
   }
   maj(dt) {
     const e = this.m.instanceMatrix.array; e.fill(0); const fr = Math.exp(-dt * 2.6);

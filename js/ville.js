@@ -94,7 +94,7 @@ const Ville = (() => {
     const cRue = teinte("#8d93b4"), cRuelle = teinte("#aaa6bd"), cPave = teinte("#ffffff");
     for (let s = Trajet.debut + 1; s < Trajet.fin - 8; s += 7) dalle(ch.f("route", s), s, s + 7, -DEMI_RUE - .05, DEMI_RUE + .05, 0, cRue, 8);
     for (const [nom, type, l] of CARTE.rues) {
-      if (nom === "Rue De Biencourt") ruban("pave", paires(l), 2.3, -.012, teinte("#c2c3cf"), 2); // rue de pavés gris, étroite
+      if (nom === "Rue De Biencourt") ruban("route", paires(l), 2.3, -.012, cRue); // rue étroite en asphalte (photo de Lasnier, déc. 2026)
       else ruban("route", paires(l), nom === "Rue du Parc-Garneau" ? PG.route : type === "v" ? 4 : 5, -.012, type === "v" ? teinte("#b9a9b8") : cRue);
     }
     for (const l of CARTE.ruelles) ruban("route", paires(l), 2.5, -.02, cRuelle);
@@ -227,7 +227,7 @@ const Ville = (() => {
     zone("gazon", 44, 104, -20, -10.5, HT + .012, gaz, 5);                  // pelouse de l'Habitation Lévis
     // la place au coin De Biencourt : bandes de gazon, promenade en pavés
     zone("gazon", 104.3, 112.1, -46, -10.5, HT + .012, gaz, 5);
-    zone("pave", 112.1, 116.3, -46, -10.5, HT + .008, teinte("#f6e9d3"), 2);
+    zone("pave", 112.1, 116.3, -52, -10.5, HT + .008, teinte("#f6e9d3"), 2);
     zone("route", 155.6, 162.8, -24, -13.05, HT + .03, teinte("#a5a3bd"), 8);    // au nord de la caisse : un stationnement, pas une place
     zone("trottoir", 86, 127.5, 12.2, 19, HT - .004, teinte("#e9dccb"), 3);   // parvis de l'église
     zone("gazon", 127.5, 146, 10.6, 48, HT + .012, gaz, 5);                  // jardin
@@ -1476,13 +1476,62 @@ const Ville = (() => {
   function potelet(s, lat) { auBord(s, lat, HT, (A) => { A.uni.cyl(0, 0, 0, .09, .08, .9, 8, N); A.uni.boule(0, .9, 0, .085, .06, .085, N); A.uni.boite(-.095, .62, -.095, .095, .68, .095, teinte("#ffd34d")); }); poteau(s, lat, .12); }
   function coinBiencourt(R) {
     saillie(99.2, 115.6, -1, R); saillie(124.6, 129.7, -1, R);
-    tablePique(106.3, -14.6); tablePique(106.3, -20.6); chaiseLongue(110.9, -13.4, "#2fb6c8"); chaiseLongue(110.9, -19.1, "#ff7aa8");
     for (const s of [112.7, 114.1, 115.5]) potelet(s, -10.9);
+    // d'après les photos de Lasnier (déc. 2026, vues du coin de la rue Briand, sans la neige) : le kiosque au toit en pente avec ses lumières,
+    // le banc foncé, les deux petites cabanes, les jeunes arbres sur leurs tuteurs jaunes, les lampadaires à globes, pis les plaques au coin de Briand
+    kiosque(112.7, -43.5, R); bancFonce(115.7, -39.4); cabane(115.0, -33.6); cabane(115.0, -30.9);
+    for (const [s, l] of [[113.0, -16.4], [113.0, -22.0], [113.1, -10.8], [109.1, -21.3], [122.5, -17.2], [122.4, -23.6], [122.6, -10.8]]) tuteurs(s, l);
+    lampadaire(114.4, -50.4); lampadaire(117.6, -27.5); lampadaire(123.1, -40.5);
+    coinBriand(117.4, -66.4);
     // plaques podotactiles au bout des passages
     for (const [a, b] of [[113.1, 114.3], [126.3, 127.5]]) for (const c of [1, -1]) dalle(ch.f("uni", a), a, b, c > 0 ? 6.72 : -7.32, c > 0 ? 7.32 : -6.72, HT + .006, teinte("#b5483a"));
-    // le nom de la rue peint sur les pavés (sa propre texture, mélangée en transparence pour rester lisible de loin)
-    const [cv, g] = toile(512, 256); texteAjuste(g, "RUE DE", 256, 68, 300, 104, { col: "#ffffff" }); texteAjuste(g, "BIENCOURT", 256, 188, 490, 104, { col: "#ffffff" });
-    PEINTURES.push({ cv, pts: [P(118.4, -13.4, .004), P(122.2, -13.4, .004), P(122.2, -15.4, .004), P(118.4, -15.4, .004)] });
+  }
+  // Le kiosque de la place : six poteaux, le toit à deux pentes (le faîte dans le sens de la rue), pis les lumières qui pendent en dessous
+  function kiosque(s, lat, R) { // le toit à deux pentes raides (le faîte dans le sens de la rue), les planches épaisses du pignon, les lumières en dessous
+    auBord(s, lat, HT, (A) => {
+      const u = A.uni, fer = teinte("#8e9399"), cadre = teinte("#4a4d53"), toit = teinte("#3d4045"), toitD = teinte("#5a5e65"), lum = teinte("#ffd98a"), fil = teinte("#2a2b2e"), W = 1.5, Lz = 2.55, he = 2.3, hf = 3.75, ov = .3;
+      for (const x of [-W, W]) { for (const z of [-Lz, 0, Lz]) u.boite(x - .07, 0, z - .07, x + .07, he, z + .07, fer); u.boite(x - .08, he - .14, -Lz - .1, x + .08, he, Lz + .1, cadre); }
+      u.boite(-.06, hf - .12, -Lz - ov, .06, hf, Lz + ov, cadre); // le faîte
+      for (const z of [-Lz, 0, Lz]) for (const k of [-1, 1]) u.tige([k * W, he - .02, z], [0, hf - .06, z], .05, 5, cadre); // les chevrons
+      const bord = (k) => [k * (W + .32), he - .2]; // le bas du toit, un peu en dehors des poteaux
+      for (const k of [-1, 1]) { const [bx, by] = bord(k), a = [bx, by, -Lz - ov], b = [bx, by, Lz + ov], c = [0, hf + .05, Lz + ov], d = [0, hf + .05, -Lz - ov];
+        u.quad(k > 0 ? b : a, k > 0 ? a : b, k > 0 ? d : c, k > 0 ? c : d, toit); u.quad(k > 0 ? a : b, k > 0 ? b : a, k > 0 ? c : d, k > 0 ? d : c, toitD);
+        for (const z of [-Lz - ov, Lz + ov]) u.tige([bx, by - .02, z], [0, hf + .02, z], .1, 6, cadre); } // les grosses planches du pignon
+      // les guirlandes : le long des pentes du pignon, pis des fils d'un bout à l'autre sous le toit, qui pendent un peu
+      for (const z of [-Lz - ov + .12, Lz + ov - .12]) for (const k of [-1, 1]) for (let i = 1; i < 9; i++) { const t = i / 9, [bx, by] = bord(k); u.boule(bx * (1 - t), by + (hf - by) * t - .14, z, .05, .065, .05, lum, undefined, 5, 4); }
+      for (const x of [-1.1, -.55, 0, .55, 1.1]) { const y0 = he + (W + .32 - Math.abs(x)) / (W + .32) * (hf - he) - .25; for (let i = 0; i <= 16; i++) { const z = -Lz + (2 * Lz * i) / 16, y = y0 - Math.sin((Math.PI * i) / 16) * .25;
+        if (i < 16) u.tige([x, y, z], [x, y0 - Math.sin((Math.PI * (i + 1)) / 16) * .25, z + (2 * Lz) / 16], .006, 3, fil); u.boule(x, y - .04, z, .045, .06, .045, lum, undefined, 5, 4); } }
+    });
+    carre(s - 1.7, s + 1.7, lat - 2.8, lat + 2.8);
+  }
+  function bancFonce(s, lat) { // le banc noir au bord du trottoir, qui regarde la rue
+    auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#2c2e33"), m = teinte("#1d1f23"); for (const x of [-.8, .72]) u.boite(x, 0, -.24, x + .08, .44, .26, m); u.boite(-.95, .42, -.26, .95, .5, .28, b); u.boite(-.95, .55, -.34, .95, .95, -.26, b); u.boite(-.95, .5, -.32, .95, .55, -.26, m); }, Math.PI / 2);
+  }
+  function cabane(s, lat) { // les petites cabanes de bois sur pattes, au toit en pente
+    auBord(s, lat, HT, (A) => { const u = A.uni, bois = teinte("#8a6a4c"), boisF = teinte("#6c5038"), toit = teinte("#4a4d52");
+      for (const x of [-.55, .5]) for (const z of [-.38, .33]) u.boite(x, 0, z, x + .06, .7, z + .06, boisF);
+      u.boite(-.6, .7, -.42, .6, 1.45, .42, bois); u.boite(-.5, .82, .42, .5, 1.36, .44, teinte("#3a3227"));
+      for (const k of [-1, 1]) u.quad([k > 0 ? -.72 : .72, 1.42, k * .55], [k > 0 ? .72 : -.72, 1.42, k * .55], [k > 0 ? .72 : -.72, 1.82, 0], [k > 0 ? -.72 : .72, 1.82, 0], toit);
+      u.boite(-.6, 1.45, -.02, .6, 1.8, .02, bois); }, Math.PI / 2);
+  }
+  function tuteurs(s, lat) { // les trois piquets jaunes autour d'un jeune arbre
+    auBord(s, lat, HT, (A) => { const u = A.uni, j = teinte("#f2c02e"); for (let i = 0; i < 3; i++) { const a = (i * TAU) / 3 + .4, x = Math.cos(a) * .38, z = Math.sin(a) * .38; u.cyl(x, 0, z, .03, .028, 1.85, 5, j); u.tige([x, 1.2, z], [x * .2, 1.2, z * .2], .012, 3, teinte("#3a3d42")); } });
+  }
+  function coinBriand(s, lat) { // au coin de la rue Briand : le poteau avec les deux plaques, le « cédez aux piétons » pis le 20 km/h
+    const plaque = (txt) => Enseignes.unique("rue" + txt, 300, 60, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = "#e8322c"; g.fillRect(4, 4, w - 8, 8); texteAjuste(g, txt, w / 2, 35, w - 24, 36, { col: ENCRE }); });
+    const cede = Enseignes.unique("cedePietons", 96, 150, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#1d1e21"; g.lineWidth = 4; g.strokeRect(3, 3, w - 6, h - 6);
+      g.strokeStyle = "#e8322c"; g.lineWidth = 7; g.beginPath(); g.moveTo(14, 16); g.lineTo(w - 14, 16); g.lineTo(w / 2, 72); g.closePath(); g.stroke();
+      g.fillStyle = "#1d1e21"; g.beginPath(); g.arc(w / 2 + 6, 86, 7, 0, TAU); g.fill(); g.lineWidth = 6; g.strokeStyle = "#1d1e21"; g.beginPath(); g.moveTo(w / 2 + 4, 94); g.lineTo(w / 2 - 2, 118); g.lineTo(w / 2 - 12, 138); g.moveTo(w / 2 - 2, 118); g.lineTo(w / 2 + 10, 138); g.moveTo(w / 2 - 14, 104); g.lineTo(w / 2 + 16, 108); g.stroke(); });
+    const vingt = Enseignes.unique("max20", 90, 110, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#1d1e21"; g.lineWidth = 4; g.strokeRect(3, 3, w - 6, h - 6); texteAjuste(g, "20", w / 2, h * .58, w - 22, h * .55, { col: "#1d1e21" }); g.lineWidth = 3; g.strokeRect(10, 24, w - 20, h - 34); });
+    const p = Trajet.point(s, lat), A = atelier(s);
+    dans(A, p.x, HT, p.z, p.cap + Math.PI, () => {
+      A.uni.cyl(0, 0, 0, .05, .05, 3.5, 6, N);
+      const uvB = plaque("BRIAND"), uvD = plaque("DE BIENCOURT");
+      A.ens.panneau(-.05, 3.15, .06, 1.6, .32, BLANC, uvB); A.ens.empile(0, 0, 0, Math.PI); A.ens.panneau(-1.55, 3.15, .06, 1.6, .32, BLANC, uvB); A.ens.depile();
+      A.ens.empile(0, 0, 0, Math.PI / 2); A.ens.panneau(-.05, 2.78, .06, 1.9, .32, BLANC, uvD); A.ens.empile(0, 0, 0, Math.PI); A.ens.panneau(-1.85, 2.78, .06, 1.9, .32, BLANC, uvD); A.ens.depile(); A.ens.depile();
+      A.ens.empile(0, 0, 0, -Math.PI / 2); A.ens.panneau(-.3, 1.75, .07, .6, .9, BLANC, cede); A.ens.panneau(-.28, 1.02, .07, .56, .68, BLANC, vingt); A.ens.depile();
+    });
+    poteau(s, lat, .14);
   }
   // ---------------------------------------------------- la petite place de la caisse
   function placeCaisse(R) {
@@ -1863,7 +1912,7 @@ const Ville = (() => {
       if (Math.abs(q.lat) < 11 && D(q.s, Math.sign(q.lat))) continue;
       if (!libreIci(q.s, q.lat, .4)) continue;
       let x = t[i], z = t[i + 1];
-      if (JEUNES.has(i / 2)) { jeuneArbre(x, z, R); continue; }
+      if (JEUNES.has(i / 2) || (q.s > 100 && q.s < 125 && q.lat < -9 && q.lat > -26)) { jeuneArbre(x, z, R); continue; } // De Biencourt : des jeunes arbres sur leurs tuteurs (photos de Lasnier, déc. 2026)
       { const c = Math.sign(q.lat || 1), bl = bordure(c, q.s); if (Math.abs(q.lat) < 11 && Math.abs(q.lat) < bl + .95) { const p = P(q.s, c * (bl + .95)); x = p[0]; z = p[2]; } } // le carré d'arbre dépasse jamais dans la rue : 20 cm de trottoir entre les deux
       arbre(x, z, parc ? 8 + R() * 3.5 : Math.abs(q.lat) > 11 ? 7 + R() * 2 : 5 + R() * 1.5, R, parc || Math.abs(q.lat) > 11);
     }

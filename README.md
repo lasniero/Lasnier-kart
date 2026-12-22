@@ -103,4 +103,9 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - La vitre du milieu de l'AirMax montre la vraie affiche (la propriétaire de la compagnie, la sœur de Lasnier, qui a donné sa permission), redressée
   à partir de la photo de Lasnier. Les vraies photos sont dans PHOTOS (js/facades.js), une case de 256 x 512 chacune, collées avec l'élément
   ["photo", x0, x1, y0, y1, nom]. Garder la permission par écrit, au cas où.
+- La rue De Biencourt refaite d'après les photos de Lasnier (déc. 2026, prises au zoom du coin de la rue Briand), sans la neige : en asphalte
+  (plus en pavés), le kiosque au toit en pente raide avec ses lumières, le banc noir, les deux petites cabanes, les jeunes arbres sur leurs
+  tuteurs jaunes, les lampadaires à globes, pis au coin de Briand le poteau avec les plaques, le « cédez aux piétons » pis le 20 km/h.
+  Les chevalets « RUE BARRÉE » restent : ils montrent que la course passe pas par là.
+- Le kart : le muffler est couché sur le côté gauche, en arrière de la roue, pis la boucane noire part de côté.
 
