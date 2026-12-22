@@ -174,11 +174,44 @@ Vitres.ajoute("primeTime", (g, w, h) => { g.fillStyle = "rgba(240,240,238,.92)";
 Vitres.ajoute("coiffureModeles", (g, w, h) => { const R = hasard(61); for (let i = 0; i < 6; i++) { const x = w * (.04 + (i % 3) * .32), y = h * (.08 + ((i / 3) | 0) * .45), aw = w * .27, ah = h * .38; g.fillStyle = ["#e8e2d8", "#cfd8e2", "#f2d8c8"][(R() * 3) | 0]; g.fillRect(x, y, aw, ah); g.fillStyle = ["#3a2a20", "#8a5a30", "#c8a060", "#1a1a1a"][(R() * 4) | 0]; g.beginPath(); g.ellipse(x + aw * .5, y + ah * .4, aw * .3, ah * .3, 0, 0, TAU); g.fill(); g.fillStyle = "#e8c0a0"; g.beginPath(); g.ellipse(x + aw * .5, y + ah * .5, aw * .18, ah * .2, 0, 0, TAU); g.fill(); } });
 Vitres.ajoute("soupeMission", (g, w, h) => { ecrit(g, "SOUPE POPULAIRE", w * .5, h * .16, w * .7, h * .06, "#ffffff"); ecrit(g, "MISSION", w * .5, h * .27, w * .8, h * .13, "#ffffff", { gras: "900" }); ecrit(g, "Au nom de l'amour", w * .5, h * .4, w * .8, h * .08, "#ffffff", { police: "Georgia, serif", gras: "400" }); });
 Vitres.ajoute("courtier", (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#d8323a"; g.beginPath(); g.moveTo(0, 0); g.lineTo(w * .62, 0); g.lineTo(w * .5, h * .7); g.lineTo(0, h * .7); g.fill(); g.fillStyle = "rgba(255,255,255,.85)"; for (let i = 0; i < 3; i++) g.fillRect(w * .05, h * (.15 + i * .15), w * .3, h * .06); g.fillStyle = "#555"; for (let i = 0; i < 2; i++) g.fillRect(w * .05, h * (.78 + i * .1), w * (.6 - i * .2), h * .05); });
-Vitres.ajoute("airmax", (g, w, h) => { // les grandes photos publicitaires de climatiseurs pis la femme qui fait un pouce en l'air, le bas bleu
-  g.fillStyle = "#e8eef4"; g.fillRect(0, 0, w, h); g.fillStyle = "#2f7fd0"; g.fillRect(0, h * .7, w, h * .3); g.fillStyle = "#f4f6f8"; g.fillRect(w * .62, h * .25, w * .3, h * .22); g.strokeStyle = "#9aa4ae"; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(w * .64, h * (.3 + i * .04)); g.lineTo(w * .9, h * (.3 + i * .04)); g.stroke(); }
-  g.fillStyle = "#f2d6b8"; g.beginPath(); g.ellipse(w * .45, h * .3, w * .05, h * .1, 0, 0, TAU); g.fill(); g.fillStyle = "#e6c060"; g.beginPath(); g.ellipse(w * .45, h * .24, w * .06, h * .1, 0, 0, TAU); g.fill(); g.fillStyle = "#3a5fa0"; g.fillRect(w * .39, h * .4, w * .12, h * .3);
-  g.fillStyle = "#4a4f58"; g.fillRect(w * .1, h * .45, w * .18, h * .2);
+// AirMax (6085-6087), d'après la photo de Lasnier (déc. 2026) : l'enseigne est enlevée, il reste juste la trace pâle de l'ancien rond pis des lettres
+Vitres.ajoute("fantomeAirmax", (g, w, h) => {
+  const k = "rgba(118,108,98,.26)"; g.strokeStyle = k; g.lineWidth = Math.max(2, h * .05); g.beginPath(); g.arc(h * .55, h * .48, h * .4, 0, TAU); g.stroke();
+  ecrit(g, "AirMax", w * .58, h * .66, w * .66, h * .46, k, { gras: "900" });
 });
+const vague = (g, w, h, y, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * y); for (let i = 0; i <= 8; i++) g.lineTo(w * i / 8, h * (y + Math.sin(i * 1.3) * .02)); g.lineTo(w, h); g.closePath(); g.fill(); };
+const vitreReflet = (g, w, h, y0, y1, c0, c1) => { const d = g.createLinearGradient(0, h * y0, w, h * y1); d.addColorStop(0, c0); d.addColorStop(1, c1); g.fillStyle = d; g.fillRect(0, h * y0, w, h * (y1 - y0)); };
+Vitres.ajoute("airmaxG", (g, w, h) => { // la petite vitre du coin : les heures d'ouverture collées, la vague bleue en bas
+  vitreReflet(g, w, h, 0, .32, "#a9bccb", "#cdd8e0"); vitreReflet(g, w, h, .32, 1, "#7d93a4", "#a3b5c2"); vague(g, w, h, .83, "#4fc3f0");
+  g.fillStyle = "#30353d"; g.fillRect(w * .3, h * .63, w * .38, h * .13); g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.strokeRect(w * .3, h * .63, w * .38, h * .13);
+  ["lundi au vendredi", "8h à 17h", "samedi", "11 à 14h", "fermé de midi à 13h"].forEach((t, i) => ecrit(g, t, w * .49, h * (.645 + i * .024), w * .34, h * .02, "#ffffff", { gras: "400" }));
+});
+Vitres.ajoute("airmax1", (g, w, h) => { // « Parce qu'au Québec, » en haut; en bas le lettrage blanc, le téléphone, le site, deux fournaises, la vague bleue
+  vitreReflet(g, w, h, 0, .32, "#8ea3b4", "#b8c7d2"); vitreReflet(g, w, h, .32, 1, "#6c8192", "#93a7b6");
+  ecrit(g, "Parce qu'au Québec,", w / 2, h * .17, w * .9, h * .06, "#ffffff", { gras: "400" });
+  ecrit(g, "Climatisation Géothermie", w / 2, h * .38, w * .88, h * .045, "#ffffff", { gras: "400" }); ecrit(g, "Thermopompe Chauffage", w / 2, h * .43, w * .84, h * .045, "#ffffff", { gras: "400" });
+  ecrit(g, "514-732-6177", w / 2, h * .5, w * .7, h * .055, "#ffffff"); ecrit(g, "www.Air-max.ca", w / 2, h * .56, w * .7, h * .045, "#ffffff");
+  vague(g, w, h, .82, "#4fc3f0");
+  g.fillStyle = "#4a2a30"; g.fillRect(w * .16, h * .66, w * .3, h * .33); g.fillStyle = "#7a3e48"; g.fillRect(w * .52, h * .68, w * .36, h * .3);
+  g.strokeStyle = "#5c2c34"; g.lineWidth = 1; for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(w * (.52 + i * .04), h * .7); g.lineTo(w * (.52 + i * .04), h * .96); g.stroke(); }
+});
+Vitres.ajoute("airmax2", (g, w, h) => { // « l'hiver y fait froid... » en bleu; en bas la femme aux bras ouverts sur le bleu
+  g.fillStyle = "#bfe6f7"; g.fillRect(0, 0, w, h * .32); ecrit(g, "l'hiver y fait froid...", w / 2, h * .17, w * .9, h * .06, "#2a6fc0", { gras: "italic 700" });
+  vitreReflet(g, w, h, .32, 1, "#8fa5b5", "#c3d0da"); g.fillStyle = "#2f9fe0"; g.beginPath(); g.moveTo(w * .1, h); g.quadraticCurveTo(w * .4, h * .7, w, h * .62); g.lineTo(w, h); g.fill();
+  g.fillStyle = "#9a93ad"; g.fillRect(w * .36, h * .56, w * .26, h * .44); // le chandail
+  g.strokeStyle = "#9a93ad"; g.lineWidth = Math.max(2, w * .06); g.beginPath(); g.moveTo(w * .4, h * .6); g.lineTo(w * .14, h * .5); g.moveTo(w * .58, h * .6); g.lineTo(w * .86, h * .44); g.stroke();
+  g.fillStyle = "#e9c46a"; g.beginPath(); g.ellipse(w * .49, h * .47, w * .12, h * .085, 0, 0, TAU); g.fill(); g.fillStyle = "#f1d2b6"; g.beginPath(); g.ellipse(w * .49, h * .48, w * .08, h * .06, 0, 0, TAU); g.fill();
+});
+Vitres.ajoute("airmax3", (g, w, h) => { // « ...mais l'été y fait chaud! » en rouge; en bas les climatiseurs blancs sur le bleu (pas de marque)
+  g.fillStyle = "#bfe6f7"; g.fillRect(0, 0, w, h * .32); ecrit(g, "...mais l'été y fait chaud!", w / 2, h * .17, w * .92, h * .06, "#d8282a", { gras: "italic 700" });
+  g.fillStyle = "#2f9fe0"; g.fillRect(0, h * .32, w, h * .68);
+  g.fillStyle = "#f4f5f6"; g.fillRect(w * .45, h * .38, w * .5, h * .2); g.strokeStyle = "#9aa3ab"; g.lineWidth = 1; g.beginPath(); g.arc(w * .62, h * .48, h * .07, 0, TAU); g.stroke();
+  g.fillStyle = "#f4f5f6"; g.fillRect(w * .05, h * .63, w * .85, h * .1); g.fillStyle = "#1f2226"; g.fillRect(0, h * .78, w * .62, h * .1); g.fillStyle = "#f4f5f6"; g.fillRect(w * .03, h * .8, w * .56, h * .03);
+});
+Vitres.ajoute("porteAirmax87", (g, w, h) => { vitreReflet(g, w, h, 0, .48, "#8ea3b3", "#b5c4cf"); g.fillStyle = "#f4f5f6"; g.fillRect(w * .06, h * .02, w * .22, h * .07); vague(g, w, h, .48, "#4fc3f0"); g.fillStyle = "#c9cdd2"; g.fillRect(0, h * .7, w, h * .3); });
+Vitres.ajoute("porteAirmax85", (g, w, h) => { vitreReflet(g, w, h, 0, .72, "#7d93a4", "#b3c2cd"); g.fillStyle = "#c9cdd2"; g.fillRect(0, h * .72, w, h * .28); });
+Vitres.ajoute("n6087", (g, w, h) => { vitreReflet(g, w, h, 0, 1, "#9db1c1", "#c6d3dc"); ecrit(g, "6087", w * .42, h * .55, w * .6, h * .6, "#1f3a6b", { gras: "900" }); });
+Vitres.ajoute("n6085", (g, w, h) => { vitreReflet(g, w, h, 0, 1, "#9db1c1", "#c6d3dc"); ecrit(g, "6085", w * .5, h * .55, w * .7, h * .6, "#1f3a6b", { gras: "900" }); });
 Vitres.ajoute("mosaique", (g, w, h) => { // les vitres en petits carreaux de verre gris-vert du temple
   const R = hasard(12); for (let y = 0; y < h; y += h / 14) for (let x = 0; x < w; x += w / 10) { const v = 120 + R() * 50 | 0; g.fillStyle = `rgb(${v - 10},${v + 4},${v})`; g.fillRect(x + 1, y + 1, w / 10 - 2, h / 14 - 2); } });
 Vitres.ajoute("yoga", (g, w, h) => { const x = w * .35, y = h * .25, aw = w * .3, ah = h * .5; g.fillStyle = "#f4e8f0"; g.fillRect(x, y, aw, ah); ecrit(g, "Yoga", x + aw / 2, y + ah * .15, aw * .8, ah * .14, "#3a6fb0", { police: "Georgia, serif" }); g.fillStyle = "#e8a0b8"; g.beginPath(); g.ellipse(x + aw * .5, y + ah * .6, aw * .2, ah * .25, 0, 0, TAU); g.fill(); });
@@ -218,11 +251,13 @@ Vitres.ajoute("eddyEnseigne", (g, w, h) => { // les silhouettes de vélos peinte
   g.strokeStyle = "#f4f4f2"; g.lineWidth = Math.max(1, h * .05); for (let i = 0; i < 4; i++) { const cx = w * (.08 + i * .1), r = h * .2; for (const dx of [-r * 1.3, r * 1.3]) { g.beginPath(); g.arc(cx + dx, h * .6, r, 0, TAU); g.stroke(); } g.beginPath(); g.moveTo(cx - r * 1.3, h * .6); g.lineTo(cx, h * .3); g.lineTo(cx + r * 1.3, h * .6); g.lineTo(cx, h * .6); g.closePath(); g.stroke(); }
   ecrit(g, "Bicycles", w * .62, h * .52, w * .14, h * .5, "#ffffff", { gras: "italic 700" }); ecrit(g, "EDDY", w * .8, h * .52, w * .2, h * .78, "#ffffff", { gras: "italic 900" }); });
 Vitres.ajoute("cannondale", (g, w, h) => { g.fillStyle = "rgba(20,20,22,.85)"; g.fillRect(0, h * .04, w, h * .12); ecrit(g, "cannondale", w / 2, h * .1, w * .7, h * .09, "#ffffff", { gras: "400" }); g.fillStyle = "#e8eef4"; g.fillRect(w * .62, h * .3, w * .28, h * .4); g.strokeStyle = "#1d1e21"; g.lineWidth = Math.max(1, w * .006); g.beginPath(); g.arc(w * .69, h * .6, w * .04, 0, TAU); g.arc(w * .83, h * .6, w * .04, 0, TAU); g.stroke(); });
-Vitres.ajoute("smith", (g, w, h) => { // deux panneaux : à gauche le haut blanc au nom foncé, à droite le nom blanc sur le foncé; « Suis ton instinct. » en bas
-  g.fillStyle = "#2b2c31"; g.fillRect(0, 0, w, h); g.fillStyle = "#ecebe7"; g.fillRect(0, 0, w * .49, h * .16); g.fillStyle = "#4a4d55"; g.fillRect(0, h * .16, w * .49, h * .84);
-  g.fillStyle = "#3a3d44"; g.fillRect(w * .51, h * .16, w * .49, h * .84);
-  ecrit(g, "SMITH", w * .245, h * .085, w * .36, h * .08, "#5a5c62", { gras: "400" }); ecrit(g, "SMITH", w * .755, h * .085, w * .36, h * .08, "#ffffff", { gras: "700" });
-  ecrit(g, "Suis ton instinct.", w * .245, h * .9, w * .3, h * .04, "#ffffff", { gras: "400" }); ecrit(g, "Suis ton instinct.", w * .755, h * .9, w * .3, h * .04, "#ffffff", { gras: "400" });
+Vitres.ajoute("smithG", (g, w, h) => { // l'affiche de gauche : le haut blanc avec SMITH en foncé, « Suis ton instinct. » en bas (lettres simples, pas de logo)
+  g.fillStyle = "#4a4d55"; g.fillRect(0, 0, w, h); g.fillStyle = "#ecebe7"; g.fillRect(0, 0, w, h * .16);
+  ecrit(g, "SMITH", w / 2, h * .085, w * .62, h * .08, "#5a5c62", { gras: "400" }); ecrit(g, "Suis ton instinct.", w / 2, h * .9, w * .7, h * .045, "#ffffff", { gras: "400" });
+});
+Vitres.ajoute("smithD", (g, w, h) => { // l'affiche de droite : SMITH en blanc sur le foncé
+  g.fillStyle = "#33363d"; g.fillRect(0, 0, w, h);
+  ecrit(g, "SMITH", w / 2, h * .085, w * .62, h * .08, "#ffffff", { gras: "700" }); ecrit(g, "Suis ton instinct.", w / 2, h * .9, w * .7, h * .045, "#ffffff", { gras: "400" });
 });
 Vitres.ajoute("eddyVitrine", (g, w, h) => { ecrit(g, "Bicycles", w * .3, h * .1, w * .25, h * .07, "#ffffff", { gras: "italic 700" }); ecrit(g, "EDDY", w * .55, h * .1, w * .25, h * .09, "#ffffff", { gras: "italic 900" }); g.strokeStyle = "#2b2d33"; g.lineWidth = Math.max(1, w * .006); for (let i = 0; i < 3; i++) { const x = w * (.2 + i * .25); g.beginPath(); g.arc(x - w * .05, h * .72, w * .04, 0, TAU); g.arc(x + w * .05, h * .72, w * .04, 0, TAU); g.stroke(); } });
 Vitres.ajoute("impot1", (g, w, h) => { g.fillStyle = "#1f5fc8"; g.fillRect(w * .04, h * .06, w * .92, h * .86); g.fillStyle = "#ffffff"; g.fillRect(w * .04, h * .06, w * .92, h * .14); ecrit(g, "Impôt Montréal Taxe", w / 2, h * .13, w * .85, h * .1, "#1f5fc8");
@@ -659,12 +694,22 @@ const FACADES = {
     ...rangee(4.3, 5.8, [[.15, .42, "noir+rideau"], [.6, .9, "noir+voile"]], "coul", "#55575c"),
     ...rangee(7.4, 8.9, [[.17, .43, "noir+voile"], [.48, .56, "noir"], [.64, .92, "noir", { clim: true }]], "coul", "#55575c"),
   ] },
-  // 6083-6089 boul. Monk : AirMax. 2 étages de brique brune avec les arcs de brique au deuxième, la vitrine pleine de grandes photos
-  // (climatiseurs, la femme qui fait un pouce), le bas bleu, l'enseigne « AirMax » en lettres bleues (sans le logo).
-  1046862576: { n: 2, mur: "#7a5a46", mat: "brique", t: "#d9d3c9", p: "plat", el: [
-    ["ens", .05, .7, 3.05, 3.65, "AirMax", "#f4f6f8", "#1f4f9a", { boite: true, bord: "#d6dade", gras: "900" }], ["bande", .7, 1, 3.05, 3.65, "#e8ebee", .05],
-    ["vit", .02, .11, .4, 2.95, "dedans:#3aa0d8", "#c9ced4"], ["porte", .12, .22, 2.5, "verre", { cadre: "#c9ced4", recul: .5 }], ["vit", .24, .8, .4, 2.95, "aff:airmax", "#c9ced4", { meneaux: [.5] }], ["porte", .82, .96, 2.5, "verre", { cadre: "#c9ced4" }],
-    ...rangee(4.4, 5.9, [[.1, .22, "noir"], [.4, .52, "noir+voile"], [.7, .82, "noir"]], "fixe", "#5a4a3c", { arc: "#5a3a2a" }), ["dents", 6.25, 6.55, "#5a3a2a"],
+  // 6083-6089 boul. Monk : AirMax, d'après la photo de Lasnier (déc. 2026) pis Street View de face (août 2024). Le rez au complet en aluminium
+  // argent : la petite vitre du coin (les heures collées), la porte 6087 (une marche, son numéro dans l'imposte), les trois grandes vitres
+  // avec leurs affiches (« Parce qu'au Québec, / l'hiver y fait froid... / ...mais l'été y fait chaud! », le téléphone, le site,
+  // les fournaises, la femme aux bras ouverts, les climatiseurs, la vague bleue), le panneau plein, la porte 6085, pis le panneau de l'interphone.
+  // En haut, la grande bande d'aluminium blanc : l'enseigne est enlevée, il reste la trace pâle du rond pis des lettres. Le balcon de fer forgé
+  // noir est posé dessus, au deuxième, du côté de la ruelle.
+  1046862576: { n: 2, mur: "#8c6c54", mat: "brique", t: "#d9d3c9", p: "plat", el: [
+    ["boite", 0, 1, 2.75, 3.95, .25, "#eceeef"], ["ens", .04, .62, 3.05, 3.75, "", null, "#000000", { z: .256, dessin: "aff:fantomeAirmax" }],
+    ["bande", 0, .14, 0, .75, "#c9cdd2", .03], ["bande", .251, .615, 0, .75, "#c9cdd2", .03], ["bande", .615, .79, 0, .75, "#aeb4ba", .03],
+    ["bande", .79, .845, 0, 2.75, "#d6dade", .03], ["bande", .947, 1, 0, 2.75, "#cfd3d7", .03], ["boite", .962, .985, 1.3, 1.46, .06, "#8a8f95"],
+    ["vit", .011, .134, .75, 2.7, "aff:airmaxG", "#c3c7cc", { traverse: [2.08] }],
+    ["porte", .14, .251, 2.05, "verre", { cadre: "#c3c7cc", contenu: "aff:porteAirmax87", imposte: .62, contImposte: "aff:n6087", marches: 1 }],
+    ["vit", .256, .79, .75, 2.7, "noir", "#c3c7cc", { meneaux: [.331, .672], traverse: [2.08], vitres: ["aff:airmax1", "aff:airmax2", "aff:airmax3"] }],
+    ["porte", .845, .947, 2.05, "verre", { cadre: "#c3c7cc", contenu: "aff:porteAirmax85", imposte: .62, contImposte: "aff:n6085" }],
+    ["balcon", .13, .44, 3.95, .3, "#eceeef", "#1e2023"],
+    ...rangee(4.4, 5.9, [[.1, .22, "noir"], [.4, .52, "noir+voile"], [.7, .82, "noir"]], "fixe", "#efefec", { arc: "#5a3a2a" }), ["dents", 6.25, 6.55, "#5a3a2a"],
   ] },
   // 6211 boul. Monk : 3 étages de brique brun-rouge avec les cadres de béton beige autour des rangées de fenêtres,
   // le rez beige avec deux panneaux en creux pis le numéro, deux vitrines fermées par des grilles blanches, la porte noire.
@@ -909,7 +954,7 @@ const FACADES = {
     ["porte", .02, .08, 2.4, "pleine", { couleur: "#1d1e21", y: .48, hublot: true }],
     ["vit", .1, .168, .6, 2.9, "noir+aff:cannondale", "#2a2b2f"],
     ["porte", .17, .22, 2.4, "verre", { cadre: "#8e9196", y: .48 }], // la porte vitrée du Cannondale, entre ses deux vitrines
-    ["vit", .222, .33, .6, 2.9, "noir+aff:smith", "#2a2b2f", { meneaux: [.5] }], // les deux affiches SMITH (le nom en lettres simples, pas de logo)
+    ["vit", .222, .33, .6, 2.9, "noir", "#2a2b2f", { meneaux: [.5], vitres: ["noir+aff:smithG", "noir+aff:smithD"] }], // les deux affiches SMITH (le nom en lettres simples, pas de logo)
     // l'alcôve des logements, reculée au niveau du palier : les deux portes noires (6351-6349 pis 6347-6345) avec leur petite fenêtre,
     // pis le panneau gris avec la boîte aux lettres blanche
     ["porte", .35, .535, 2.4, "pleine", { couleur: "#1d1e21", hublot: true, recul: 1.2, y: .48, dans: [[.358, .404], [.418, .464]], fond: "#9a9ea4", boiteLettres: .505, cadre: "#26272b", sol: "#bdb8b0" }],

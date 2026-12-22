@@ -97,4 +97,7 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   (2e porte, escalier en V), le local du temple, pis une vingtaine de marches ajoutées (Instacrispy, dépanneur, Spooks, Spa Mimi, Rembourrage, etc.).
 - Pas vues de près : la porte noire du 6027, la porte noire du 6067, l'entrée de la boutique du 6245, le fond de l'entrée du Laminage.
 - Les lampadaires « aux 34 m » (là où la carte en a pas) ne sont pas sur les photos à certains endroits (devant l'Eddy, devant le 5943) : à relever.
+- AirMax (6085-6087) refait d'après la photo de Lasnier (déc. 2026) : l'enseigne « AirMax » est enlevée (juste la trace pâle du rond pis
+  des lettres sur la bande d'aluminium blanc), le rez en aluminium argent avec ses affiches telles quelles, la porte 6087 (une marche, pas
+  reculée : en 2024 elle était juste ouverte), la porte 6085, pis le balcon de fer forgé noir posé sur la bande, au deuxième.
 
