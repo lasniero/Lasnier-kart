@@ -269,7 +269,7 @@ const Jeu = (() => {
       const crache = (x0, y0, z0, cap, vit, gaz, vx, vz, ech) => {
         const k = borne(Math.abs(vit) / REGL.vmax, 0, 1), f = borne(k * .85 + (gaz ? .25 : 0), 0, 1), sx = Math.sin(cap), cx = Math.cos(cap), [x, y, z] = ech;
         echappement.souffle(x0 + cx * x + sx * z, y0 + y, z0 - sx * x + cx * z, vx * .8 - sx * .35, vz * .8 - cx * .35, f); // suit presque le kart : la boucane reste en arrière du pilote sans revoler dans la caméra
-        return .26 - f * .2;
+        return (.26 - f * .2) * 2; // deux fois moins de bouffées (demande de déc. 2026)
       };
       if (MONTURES[kart.sorte].echap) echT = crache(kart.x, kart.y, kart.z, kart.cap, kart.avance, cmd.gaz && etat === "course", kart.vx, kart.vz, MONTURES[kart.sorte].echap);
       for (const c of coureurs) if (c.p.echap && c.racine.visible) echT = Math.min(echT, crache(c.x, 0, c.z, c.cap, c.v, c.v > 2, Math.sin(c.cap) * c.v, Math.cos(c.cap) * c.v, c.p.echap));
