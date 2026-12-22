@@ -40,23 +40,15 @@ const Route = (() => {
   return { point, suit, virage, total, cum, seg, nouveau: () => ({ i: 0, d: 0, fini: false }) };
 })();
 
-// ------------------------------------------------------------------ l'écriture « bikexi »
-// Comme sur les vrais BIXI (photos de bixi.com) : des minuscules penchées faites de gros traits aux bouts ronds,
-// en blanc. Le nom est pour rire pis les lettres sont dessinées ici, trait par trait : c'est pas leur logo.
+// ------------------------------------------------------------------ l'écriture « BIKEXI »
+// Le nom est pour rire. En lettres simples, droites, en blanc, comme nos autres enseignes :
+// rien du lettrage ni du logo des vrais BIXI.
 const BLEU_BIKEXI = "#2aa7df", ROUGE_BIKEXI = "#e8322c";
+const POLICE_BIKEXI = (u) => "bold " + Math.round(u / .716) + "px Arial, Helvetica, sans-serif"; // u : hauteur d'une majuscule, en pixels
 function ecritBikexi(g, x, y, u, couleur) {
-  // x, y : début de la ligne de base; u : hauteur d'une minuscule, en pixels. Retourne la largeur.
-  g.save(); g.translate(x, y); g.transform(1, 0, -.36, 1, 0, 0); g.strokeStyle = couleur; g.lineWidth = u * .34; g.lineCap = g.lineJoin = "round";
-  const L = (a, b, c, d) => { g.beginPath(); g.moveTo(a * u, b * u); g.lineTo(c * u, d * u); g.stroke(); };
-  let p = 0; const pas = .3;
-  const i = () => { L(p + .17, -.95, p + .17, 0); L(p + .1, -1.36, p + .32, -1.52); p += .34 + pas; };
-  L(p + .17, -1.52, p + .17, 0); g.beginPath(); g.ellipse((p + .6) * u, -.47 * u, .43 * u, .45 * u, 0, 0, TAU); g.stroke(); p += 1.03 + pas; // b
-  i();
-  L(p + .17, -1.52, p + .17, 0); L(p + .95, -.95, p + .25, -.42); L(p + .5, -.62, p + 1.0, 0); p += 1.0 + pas; // k
-  g.beginPath(); g.moveTo((p + .14) * u, -.47 * u); g.lineTo((p + .98) * u, -.47 * u); g.arc((p + .56) * u, -.47 * u, .42 * u, 0, Math.PI * .3, true); g.stroke(); p += 1.0 + pas; // e
-  L(p + .05, -.95, p + .92, 0); L(p + .92, -.95, p + .05, 0); p += .97 + pas; // x
-  i();
-  g.restore(); return (p - pas) * u;
+  // x, y : début de la ligne de base; u : hauteur d'une majuscule, en pixels. Retourne la largeur.
+  g.save(); g.font = POLICE_BIKEXI(u); g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = couleur;
+  g.fillText("BIKEXI", x, y); const w = g.measureText("BIKEXI").width; g.restore(); return w;
 }
 // « panneau » : le panneau rouge du panier avant (BIXI ordinaire, gris); « tube » : le gros tube bleu du BIXI électrique.
 const _texBikexi = {};
@@ -66,8 +58,8 @@ function texBikexi(sorte) {
   c.width = panneau ? 256 : 512; c.height = panneau ? 192 : 96;
   if (panneau) { g.fillStyle = ROUGE_BIKEXI; g.beginPath(); g.moveTo(20, 0); g.arcTo(256, 0, 256, 192, 20); g.arcTo(256, 192, 0, 192, 20); g.arcTo(0, 192, 0, 0, 20); g.arcTo(0, 0, 256, 0, 20); g.fill(); }
   else { g.fillStyle = BLEU_BIKEXI; g.fillRect(0, 0, 512, 96); }
-  const u = panneau ? 33 : 50, w = 6.18 * u + .55 * u;
-  ecritBikexi(g, (c.width - w) / 2 + .55 * u, c.height / 2 + .62 * u, u, "#ffffff");
+  const u = panneau ? 45 : 56; g.font = POLICE_BIKEXI(u); const w = g.measureText("BIKEXI").width;
+  ecritBikexi(g, (c.width - w) / 2, c.height / 2 + u / 2, u, "#ffffff");
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (_texBikexi[sorte] = t);
 }
 

@@ -29,7 +29,7 @@ Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** 
 - Après Jolicoeur, la police du SPVM arrive en sens inverse avec la sirène pis dépasse dans ta voie (l'autobus se tasse pour la laisser passer). Ensuite, elle est stationnée en plein devant le Singh Horton, proche du coin, pis les deux gros policiers sont sur le trottoir à manger des gros beignes roses.
 - Une fois stationnée, les deux policiers (grandeur normale) sont debout sur la pointe du coin nord-ouest de Jolicoeur, à côté de la borne-fontaine, tournés vers le monde qui remonte Monk : ils mangent leurs beignes roses (le bras monte, la bouchée, ils mâchent, pis ça redescend). La boîte de beignes est sur le capot.
 - L'auto de police est en style réaliste, pas cartoon comme les autres chars : une vraie Charger blanche (peinture lustrée, vitres teintées, roues d'acier noires avec le capuchon chromé, feu d'en arrière d'un bord à l'autre, gyrophares rouge pis bleu) avec la livrée des photos : la bande bleue qui monte dans la porte d'en arrière, POLICE, Montréal, 15-3, 9-1-1. Le POLICE sur le capot est écrit du bon sens (sur la vraie, il est à l'envers pour se lire dans le miroir).
-- Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« bikexi » écrit sur le panneau rouge du panier, comme sur les vrais).
+- Les piétons qui se font frapper revolent en sacrant; les vélos de la station se font revoler aussi (« BIKEXI » écrit en lettres simples sur le panneau rouge du panier).
 - Pas de voix : ce que le monde dit est écrit dans les bulles, toujours du bon sens.
 
 ## Plein écran
@@ -73,7 +73,7 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 
 - Rues, bâtiments, arbres et mobilier : © les contributeurs d'OpenStreetMap, licence ODbL (openstreetmap.org/copyright). Les formes au sol des bâtiments sont les vraies, à la vraie grandeur.
 - OSM a pas la hauteur de ces bâtiments : le nombre d'étages, les couleurs, les enseignes, les portes pis les vitrines viennent de photos de la rue. Une bâtisse sans enseigne lisible sur les photos a pas d'enseigne dans le jeu.
-- Le « Singh Horton », le « Moods Shawarma » pis le « bikexi » sont des clins d'œil : aucun vrai logo. La caisse, les vélos BIXI, le camion de pompier pis l'auto de police ont pas de logo officiel non plus.
+- Le « Singh Horton », le « Moods Shawarma » pis le « bikexi » sont des clins d'œil : aucun vrai logo. « BIKEXI » est écrit en lettres simples, droites (Arial gras), pas dans le lettrage des vrais BIXI. « STM » est écrit nulle part dans le jeu. La caisse, les vélos BIXI, le camion de pompier pis l'auto de police ont pas de logo officiel non plus.
 
 ## Les façades (js/facades.js)
 
