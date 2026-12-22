@@ -3,7 +3,7 @@
 
 const BUS = { L: 10, l: 2.56, bas: .34, flanc: 2.3, haut: 2.794 }; // longueur, largeur, dessous, hauteur du flanc plat, hauteur totale le long de la paroi
 // Où l'autobus attend le camion de pompier : 10 m avant la porte de la caserne, tassé à droite (centre à 4,88 m de la ligne).
-const BLOC_BUS = { ds: -10, decal: 2.85 - 4.88 };
+const BLOC_BUS = { ds: -10, decal: 2.85 - 5.1 }; // collé sur le trottoir (5,1 + 1,28 = 6,38) : les chars passent à côté sans le toucher
 
 function dessineBus(num = "36", nom = "MONK") {
   const [c, g] = toile(1024, 1024), bleu = "#2aa2ea", bleuF = "#1769c4", blanc = "#ffffff", noir = "#23263a", lime = "#d8e81e", navy = "#14305e", ambre = "#ffb21a";
@@ -131,6 +131,15 @@ class Autobus {
   majDetour(dt, roule) {
     let voulu = roule ? 7.5 : 0; const vr = Route.virage(this.detour); if (vr.angle > .2) voulu = Math.min(voulu, Math.sqrt(16 + 2 * 3.5 * Math.max(0, vr.dist - 3)));
     const g = this.libreDevant(); if (g < 14) voulu = Math.min(voulu, Math.max(0, (g - 1.5) * .9));
+    // le virage de la rue du parc vers Monk (vers le nord) : on cède le passage à ce qui monte Monk dans la voie, à la ligne d'arrêt
+    const arret = Route.cum[7] - 2;
+    let cede = false;
+    if (this.detour > Route.cum[5] && this.detour < arret + .5 && (this.attCede || 0) < 6) for (const a of this.voisins || []) { // 6 s au plus : jamais bloqué pour de bon
+      if (a === this || a.vieux || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
+      const vs = a.vs ?? 0;
+      if (a.lat < -.5 && a.lat > -5.2 && a.s > 527 && a.s < 585 && (vs < -1 ? (a.s - 533) / -vs < 4.5 : a.s < 547)) { voulu = Math.min(voulu, Math.sqrt(2 * 4 * Math.max(0, arret - this.detour))); cede = true; break; }
+    }
+    this.attCede = cede && this.v < .3 ? (this.attCede || 0) + dt : cede ? this.attCede || 0 : 0;
     if (this.detour < Route.cum[1] - .5 && typeof occupeParc === "function" && occupeParc(this.voisins, this)) voulu = Math.min(voulu, Math.sqrt(2 * 4 * Math.max(0, Route.cum[1] - 2 - this.detour)));
     this.v += borne(voulu - this.v, -6 * dt, 2 * dt); this.detour += this.v * dt; this.angle += (this.v * dt) / .5;
     if (this.detour >= Route.cum[8] + 2) { const a = Route.point(this.detour); this.detour = null; this.sens = -1; this.decal = this.decalVoulu = 0; this.s = a.s; this.place(); return; }
@@ -151,7 +160,11 @@ class Autobus {
   recycle(kart) {
     const face = Math.cos(kart.cap - Trajet.point(kart.s).cap) < 0 ? -1 : 1, devant = (this.s - kart.s) * face, dans = (s, sens) => s > 16 && s < (sens > 0 ? 440 : 560);
     const loin = kart.s + face * 178, dos = kart.s - face * 95;
-    if (dans(loin, -face)) { this.sens = -face; this.s = loin; } else if (dans(dos, face) && Math.abs(devant) > 110) { this.sens = face; this.s = dos; } else return false;
+    // une place libre dans la voie (rien à moins de 14 m devant ou derrière) : on essaie un peu plus loin ou un peu plus proche
+    const libre = (s, sens) => (this.voisins || []).concat(this.trafic ? this.trafic.tous() : []).every((a) => a === this || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false) || Math.abs(a.s - s) > BUS.L / 2 + (a.L || 2) / 2 + 6 || Math.abs(a.lat - sens * 2.85) > (a.demi || .9) + BUS.l / 2 + .3);
+    const place = (s0, sens) => [0, 14, -14, 28].map((d) => s0 + d * sens * -1).find((s) => dans(s, sens) && libre(s, sens));
+    let s;
+    if (dans(loin, -face) && (s = place(loin, -face)) != null) { this.sens = -face; this.s = s; } else if (dans(dos, face) && Math.abs(devant) > 110 && (s = place(dos, face)) != null) { this.sens = face; this.s = s; } else return false;
     this.detour = null; this.vire = null; this.decal = this.decalVoulu = 0; this.fait = true; this.v = 8; this.actif = true; this.racine.visible = true; this.place(); return true;
   }
   maj(dt, kart, roule, evenement, pompier) {
@@ -163,7 +176,8 @@ class Autobus {
     const ds = (kart.s - this.s) * this.sens, voie = Math.abs(kart.lat - this.lat);
     let voulu = roule ? 8.4 : 0;
     // la police s'en vient en sens inverse avec la sirène : on se tasse à droite pis on arrête, comme la loi le demande
-    const P = this.police, cede = P && P.sirene && P.racine.visible && this.sens > 0 && P.s > this.s - 4 && P.s - this.s < 95;
+    // (pis vers le nord, quand elle arrive en arrière de nous : on se tasse sur le bord pis on arrête, comme les chars)
+    const P = this.police, cede = P && P.sirene && P.racine.visible && ((this.sens > 0 && P.s > this.s - 4 && P.s - this.s < 95) || (this.sens < 0 && P.etat === "arrive" && P.s > this.s - 3 && P.s - this.s < 70));
     if (cede) { this.decalVoulu = BLOC_BUS.decal; voulu = 0; this.cedeP = true; } else if (this.cedeP) { this.cedeP = false; this.decalVoulu = 0; }
     // Rendez-vous avec le camion de pompier : l'autobus arrive juste avant la caserne, se tasse à droite contre le trottoir
     // (comme la loi le demande quand un véhicule d'urgence sort), pis y attend. Le camion sort le nez jusqu'à toucher l'autobus.
@@ -180,8 +194,16 @@ class Autobus {
       }
     }
     const dAvant = this.decal, rL = .25 + this.v * .13;
-    this.decal += borne(this.decalVoulu - this.decal, -dt * rL, dt * rL);
-    this.pente = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -.3, .3) : this.pente * Math.max(0, 1 - dt * 3);
+    // on revient dans la voie (après le camion de pompier ou la police) : seulement quand y a personne à côté de nous dans la voie
+    let retient = false;
+    if (this.decalVoulu > this.decal + .01) for (const a of this.voisins || []) {
+      if (a === this || a.vieux || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
+      const ds = (a.s - this.s) * this.sens, Lm = BUS.L / 2 + (a.L || 2) / 2; // à côté ou en avant (ce qui est en arrière de nous attend qu'on sorte)
+      if (ds > -Lm + .5 && ds < Lm + 2.5 && Math.abs(a.lat - this.sens * 2.85) < (a.demi || .9) + BUS.l / 2 + .25) { retient = true; break; }
+    }
+    if (retient) voulu = 0;
+    this.decal += borne((retient ? this.decal : this.decalVoulu) - this.decal, -dt * rL, dt * rL);
+    const pm = .08 * Math.min(1, this.v / 3); // le derrière de l'autobus (5 m) balaie la voie d'à côté quand il penche : on le garde presque droit this.pente = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -pm, pm) : this.pente * Math.max(0, 1 - dt * 3); // pas trop de travers : le derrière (10 m de long) balaierait la voie d'à côté
     if (this.sens > 0 && !this.fait && this.s > 292) { voulu = Math.min(voulu, Math.max(0, (309 - this.s) * .8)); if (this.s > 308) { this.arret += dt; if (this.arret > 4.5) this.fait = true; } }
     if (pompier && pompier.etat === "roule") { // le camion de pompier a la priorité
       const fin = POMPIER.sortie + (Math.PI / 2) * POMPIER.rayon, a = (pompier.porte.s - this.s) * this.sens;
@@ -190,6 +212,21 @@ class Autobus {
     }
     if (ds > 0 && ds < 7.5 + this.v * 1.25 && voie < 2.25) { voulu = Math.min(voulu, Math.max(0, (ds - 7) * 1.1)); if (this.klaxon <= 0 && ds < 16) { this.klaxon = 3; evenement("klaxon"); } }
     this.klaxon -= dt;
+    // Ce qu'il y a devant dans notre voie (chars, police, camion de pompier, coureurs, l'autre autobus) : on suit à distance pis on
+    // arrête s'il le faut. On passe jamais au travers de personne. Le kart a sa règle à lui (plus haut, avec le klaxon).
+    for (const a of this.voisins || []) {
+      if (a === this || a === kart || a.vieux || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
+      const ds = (a.s - this.s) * this.sens; if (ds <= 0 || ds > 40) continue;
+      if (Math.abs(a.lat - this.lat) > (a.demi || .9) + BUS.l / 2 + .1) continue;
+      const g = ds - (a.L || 2) / 2 - BUS.L / 2 - 2, va = Math.max(0, (a.vs ?? 0) * this.sens);
+      voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, g)) + va * .85);
+    }
+    // le feu de Jolicoeur : au rouge (ou au jaune), on arrête à la ligne comme tout le monde
+    const F = this.feux, avant = this.s + this.sens * BUS.L / 2;
+    if (F && F.monkRouge && !this.detour) {
+      if (this.sens > 0 && avant < 321.6 && avant > 290) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, 320.8 - avant)));
+      if (this.sens < 0 && avant > 342.2 && avant < 372) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, avant - 343.2)));
+    }
     for (const o of this.voisins || []) if (o.vieux) { const fx = Math.sin(this.cap), fz = Math.cos(this.cap), dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz; // les petits vieux du coin de l'église devant nous : on arrête
       if (av > BUS.L / 2 + .3 && av < 40 && Math.abs(dx * fz - dz * fx) < BUS.l / 2 + o.demi + .3) voulu = Math.min(voulu, Math.max(0, (av - BUS.L / 2 - o.L / 2 - 1.5) * .9)); }
     this.v += borne(voulu - this.v, -7 * dt, 2.4 * dt); if (this.v < .02) this.v = 0;

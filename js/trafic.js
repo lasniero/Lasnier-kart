@@ -72,7 +72,7 @@ class Trafic {
   // La vitesse selon le rôle : dans notre sens, des lambins qu'on doit dépasser; en face, du monde normal pis des matantes.
   vitesse(c, role) { const R = this.R; return c.cyclo ? 5 + R() * 1.5 : role === "lent" ? 7.2 + R() * 2.4 : role === "matante" ? 6.8 + R() * 1.4 : 11 + R() * 2.5; }
   remets() {
-    const R = this.R, depart = [[42, 1, "lent"], [96, 1, "lent"], [150, 1, "lent"], [204, 1, "lent"], [262, 1, "lent"], [378, 1, "lent"], [418, 1, "lent"],
+    const R = this.R, depart = [[42, 1, "lent"], [126, 1, "lent"], [150, 1, "lent"], [204, 1, "lent"], [262, 1, "lent"], [378, 1, "lent"], [418, 1, "lent"],
       [64, -1, "n"], [118, -1, "n"], [172, -1, "matante"], [194, -1, "n"], [250, -1, "n"], [350, -1, "n"], [395, -1, "matante"], [417, -1, "n"], [470, -1, "n"], [520, -1, "matante"], [544, -1, "n"]];
     this.depEnCours = null;
     this.chars.forEach((c, i) => { if (i >= depart.length) { c.actif = false; c.m.visible = false; c.attente = 2 + i - depart.length; return; } const [s, sens, role] = depart[i]; this.lance(c, s, sens, this.vitesse(c, role)); });
@@ -118,7 +118,7 @@ class Trafic {
     const essaie = (c) => {
       const sens = R() < .5 ? -devant : devant, s = kart.s + devant * (175 + R() * 70);
       if (s > 20 && s < (sens > 0 ? 438 : 560) && liste.every((a) => a === c || Math.abs(a.s - s) > 14 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a === c || a.s == null || Math.abs(a.s - s) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) { const role = sens === devant ? "lent" : R() < .35 ? "matante" : "n"; this.lance(c, s, sens, this.vitesse(c, role));
-        if (role === "matante" && !c.cyclo) { const b = this.chars.find((x) => !x.actif && x.attente > .3); const s2 = s - sens * (16 + R() * 6); if (b && liste.every((a) => a === b || Math.abs(a.s - s2) > 9 || Math.sign(a.lat) !== sens)) this.lance(b, s2, sens, this.vitesse(b, "n")); }
+        if (role === "matante" && !c.cyclo) { const b = this.chars.find((x) => !x.actif && x.attente > .3); const s2 = s - sens * (16 + R() * 6); if (b && liste.every((a) => a === b || Math.abs(a.s - s2) > 9 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a.s == null || liste.includes(a) || Math.abs(a.s - s2) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) this.lance(b, s2, sens, this.vitesse(b, "n")); } // le 2e char, pas dans l'autobus non plus
         return true; }
       c.actif = false; c.m.visible = false; c.attente = 1.2 + R(); return false;
     };
@@ -144,17 +144,19 @@ class Trafic {
       const P = o.police; let tasse = false;
       if (P && P.sirene) { const e = (P.s - c.s) * -c.sens; if (Math.abs(P.s - c.s) < 55 && ((c.sens < 0 && P.s > c.s) || (c.sens > 0 && P.s < c.s + 60))) tasse = true; }
       c.tasse += borne((tasse ? 1 : 0) - c.tasse, -dt * .8, dt * .8); if (tasse) voulu = Math.min(voulu, Math.max(0, c.v - 6 * dt * 3));
-      const latDep = c.depVelo ? c.sens * 1.5 : -c.sens * 2.2; c.lat = c.lat0 + c.sens * c.tasse * (c.cyclo ? .4 : 1.3) + (c.dep || 0) * (latDep - c.lat0) + c.sens * (c.esq || 0);
+      const latDep = c.depVelo ? c.sens * 1.5 : -c.sens * 2.2; c.lat = c.lat0 + c.sens * c.tasse * (c.cyclo ? .4 : 2.4) + (c.dep || 0) * (latDep - c.lat0) + c.sens * (c.esq || 0);
       { const lim = Ville.bordure(Math.sign(c.lat) || 1, c.s) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; } // les avancées de trottoir : on rentre pas dedans
       // ce qu'il y a devant dans la voie (après 6 s arrêté sans raison, on repart pareil : jamais d'embouteillage éternel)
       const patience = c.arret > 6 && !feux.monkRouge; let esquive = false;
       for (const a of o.vehicules) {
         if (a === c || (patience && liste.includes(a)) || (a === c.depA && c.dep > .25)) continue;
         const ds = (a.s - c.s) * c.sens; if (ds <= 0 || ds > 32) continue;
-        if (Math.abs(a.lat - c.lat) > (a.demi || .9) + c.demi) continue;
+        if (a.vieux && ds < c.L / 2 + .3) continue; // les petits vieux à côté de nous (pas devant le pare-chocs) : on continue, y nous laissent passer
+        const dl = Math.min(Math.abs(a.lat - c.lat), c.dep > .01 && ((a.L || 0) > 4.9 || a.camion) && !liste.includes(a) ? Math.abs(a.lat - c.lat0) : 99); // en dépassement : un gros véhicule dans notre voie compte aussi
+        if (dl > (a.demi || .9) + c.demi) continue;
         // le kart nous arrive dans la face : on le voit tard, on freine pas assez, on klaxonne pis on se tasse un brin
         if (a === kart && !c.cyclo && (a.vs ?? 0) * c.sens < -2) { if (ds < 30) { voulu = Math.min(voulu, Math.max(0, c.v - 5 * dt)); esquive = true; if (c.klaxon <= 0) { c.klaxon = 3; o.evenement("klaxon"); } } continue; }
-        const g = ds - (a.L || 2) / 2 - c.L / 2 - 1.6, va = Math.max(0, (a.vs ?? 0) * c.sens);
+        const gros = ((a.L || 0) > 4.9 || a.camion) && !liste.includes(a), g = ds - (a.L || 2) / 2 - c.L / 2 - (gros ? 3.2 : 1.6), va = Math.max(0, (a.vs ?? 0) * c.sens); // derrière l'autobus (y freine sec) : on laisse plus de place
         voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, g)) + va * .85);
         if (a === kart && g < 6 && c.klaxon <= 0 && !c.cyclo) { c.klaxon = 4; o.evenement("klaxon"); }
       }
@@ -165,6 +167,8 @@ class Trafic {
     }
   }
   // Quelque chose dans la voie d'en face (ou à cheval sur la ligne), devant nous, à moins de « dist » (le kart : « distKart »)?
+  // Un gros véhicule (l'autobus, le camion de pompier, la police) dans notre voie, entre d0 pis d1 mètres en avant?
+  gros(c, o, liste, d0, d1) { return (o.vehicules || []).some((a) => !liste.includes(a) && a !== o.kart && a.s != null && a.lat != null && a.actif !== false && ((a.L || 0) > 4.9 || a.camion) && (a.s - c.s) * c.sens > d0 && (a.s - c.s) * c.sens < d1 && Math.abs(a.lat - c.lat0) < 3.6); }
   bloqueFace(c, o, dist, sauf, distKart) {
     for (const b of o.vehicules) {
       if (b === c || b === sauf || b.pieton || b.s == null || b.lat == null || Math.abs(b.lat) > 6.6) continue;
@@ -182,6 +186,7 @@ class Trafic {
       const a = c.depA, ds = (a.s - c.s) * c.sens;
       if (!a.actif || a.mode !== "monk" || ds < -((a.L || 2) / 2 + c.L / 2 + 2.5) || ds > 24 || (c.s > 292 && c.s < 370) || (c.depVelo && c.v < 1.5)) { c.depA = null; c.depT = 6; } // passé, ou rendu au coin de Jolicoeur : on revient dans sa voie
       else if (!c.depVelo && c.dep < .7 && this.bloqueFace(c, o, 30, a, 0)) { c.depA = null; c.depT = 4; } // ça vient en face (pas le kart) : on lâche
+      else if (!c.depVelo && c.dep < .7 && this.gros(c, o, liste, -4, 45)) { c.depA = null; c.depT = 4; } // un gros véhicule dans notre voie, en avant : pas de place pour revenir, on lâche
     } else if (c.depT <= 0 && c.mode === "monk" && c.s > 30 && c.s < 432 && !(c.s > 286 && c.s < 376) && c.tasse < .05 && !c.arret) {
       let lent = null, g = 99;
       for (const a of liste) {
@@ -190,6 +195,9 @@ class Trafic {
         if (a.vmax > c.vmax - 2.2 && !(a.choc > 0)) continue;
         lent = a; g = ds;
       }
+      // jamais de dépassement quand un gros véhicule (l'autobus, le camion, la police) est devant ou à côté : on passerait dedans
+      // (pis jusqu'à 70 m en avant dans notre voie : faut de la place pour revenir après le char lent)
+      if (lent && this.gros(c, o, liste, -12, 70)) lent = null;
       if (lent && this.R() < dt * 3) {
         const velo = !!lent.cyclo, dk = (kart.s - c.s) * c.sens, versKart = !velo && Math.abs(kart.lat) < 6.6 && dk > 50 && dk < 160 && !this.depEnCours;
         if (velo || (versKart && !this.bloqueFace(c, o, 110, lent, 50)) || (!versKart && (dk < -15 || dk > 230) && !this.bloqueFace(c, o, 130, lent, 130))) {
@@ -227,7 +235,7 @@ class Travers {
   // De l'est (dir +1, vers l'ouest) : à droite = vers le nord. De l'ouest (dir -1, vers l'est) : à droite = vers le sud.
   debutVirage(c) {
     const d = c.dir, latM = d > 0 ? -2.85 : 2.85, sens = d > 0 ? -1 : 1, sL = (l) => sJoli(l) + (d > 0 ? -2.45 : 2.45);
-    c.P = [[sL(c.lat), c.lat], [sL(latM), latM], [sL(latM) + sens * 9.5, latM]]; c.u = 0; c.mode = "tourne"; c.sensM = sens;
+    c.P = [[sL(c.lat), c.lat], [sL(latM), latM], [sL(latM) + sens * 9.5, latM]]; c.u = 0; c.mode = "tourne"; c.sensM = sens; c.latM = null; c.tasse = 0;
     const [a, b, e] = c.P; c.Lv = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(e[0] - b[0], e[1] - b[1]) + Math.hypot(e[0] - a[0], e[1] - a[1])) / 2;
   }
   poseLibre(c, s, lat, s2, l2) {
@@ -245,11 +253,22 @@ class Travers {
       if (c.u >= 1) { c.mode = "monk"; c.dir = 0; const e = c.P[2]; this.poseLibre(c, e[0], e[1], e[0] + c.sensM, e[1]); return; }
       const [s1, l1] = B(c.u), [s2, l2] = B(Math.min(1, c.u + .08)); this.poseLibre(c, s1, l1, s2, l2); return;
     }
+    // rendu sur Monk : la police s'en vient avec la sirène (de face ou en arrière) : on se tasse sur le bord pis on arrête, comme les autres
+    const P = this.policeT, proche = P && P.sirene && P.racine.visible && Math.abs(P.s - c.s) < 50;
+    c.tasse = borne((c.tasse || 0) + (proche ? dt : -dt) * .8, 0, 1); if (proche) c.v = Math.max(0, c.v - 18 * dt);
+    if (c.latM == null) c.latM = c.lat; c.lat = c.latM + c.sensM * c.tasse * 2.4;
+    { const lim = Ville.bordure(Math.sign(c.lat) || 1, c.s) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; }
     const s1 = c.s + c.sensM * c.v * dt; this.poseLibre(c, s1, c.lat, s1 + c.sensM, c.lat);
     if (s1 < 150 || s1 > 446) { c.actif = false; c.m.visible = false; c.mode = null; c.tourne = false; } // rendu loin en arrière des coureurs
   }
   place(c) {
-    c.s = sJoli(c.lat) + (c.dir > 0 ? -2.45 : 2.45); const p = Trajet.point(c.s, c.lat); c.x = p.x; c.z = p.z; c.cap = capDe(c.s, c.lat, .0263 * c.dir, c.dir);
+    const off = c.dir > 0 ? -2.45 : 2.45; c.s = sJoli(c.lat) + off;
+    if (Math.abs(c.lat) <= 14) { const p = Trajet.point(c.s, c.lat); c.x = p.x; c.z = p.z; c.cap = capDe(c.s, c.lat, .0263 * c.dir, c.dir); }
+    else { // loin de Monk, la voie continue en ligne droite (les coordonnées de Monk font un saut de 1,5 m vers lat -33 : les chars pis la 37 sautaient)
+      const sg = Math.sign(c.lat), l0 = sg * 14, p0 = Trajet.point(sJoli(l0) + off, l0), k = Math.abs(c.lat) - 14;
+      let ux = 0, uz = 0; for (const o of [-2.45, 2.45]) { const a = Trajet.point(sJoli(l0) + o, l0), b = Trajet.point(sJoli(l0 - sg) + o, l0 - sg); ux += (a.x - b.x) / 2; uz += (a.z - b.z) / 2; } // la même direction pour les deux voies : parallèles
+      c.x = p0.x + ux * k; c.z = p0.z + uz * k; c.cap = Math.atan2(ux * sg * c.dir, uz * sg * c.dir);
+    }
     c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = 0;
     if (c === this.bus) { c.racine.position.set(c.x, 0, c.z); c.racine.rotation.set(0, c.cap, 0); } else { c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap; }
   }
@@ -276,9 +295,11 @@ class Travers {
       if (this.coupe[k]) continue; const ok = k === 0 ? P.i === 0 && kart.s > 110 && kart.s < 300 : P.i === Route.seg.length - 1 && kart.s > 360 && kart.s < 540; if (!ok) continue;
       const v = Math.max(6, Math.abs(kart.avance)), T = Math.abs((k === 0 ? 332 : 331.5) - kart.s) / v, dist = 118 - 2.85;
       if (dist / T < 9.5) continue; // pas encore : on part quand il faut rouler à peu près à 9,5 m/s pour arriver en même temps
-      this.coupe[k] = true; B.actif = true; B.racine.visible = true; B.vu = true; B.coupe = k + 1; this.lance(B, k === 0 ? -1 : 1, dist / T); break;
+      this.coupe[k] = true; B.actif = true; B.racine.visible = true; B.vu = true; B.coupe = k + 1; this.lance(B, k === 0 ? -1 : 1, dist / T);
+      for (const c of this.chars) if (c.actif && c.dir === B.dir && !c.mode && Math.abs(c.lat - B.lat) < 16) { c.actif = false; c.m.visible = false; } // pas de char dans l'autobus : il disparaît dans la brume
+      break;
     }
-    const surMonk = o.monk || [], Pp = o.police, policeVient = Pp && Pp.sirene && Pp.racine.visible && Pp.s > 318 && Pp.s < 390;
+    this.policeT = o.police; const surMonk = o.monk || [], Pp = o.police, policeVient = Pp && Pp.sirene && Pp.racine.visible && Pp.s > 318 && Pp.s < 390;
     for (const c of tous) {
       if (c.mode) { this.majTourne(c, dt, tous.concat(surMonk)); continue; }
       if (c.tombe > 0) { c.tombe -= dt; c.v = 0; c.m.rotation.z = Math.min(1.35, (2.6 - c.tombe) * 3); this.place(c); continue; }
@@ -292,6 +313,7 @@ class Travers {
           if (ligne > 0 && besoin < Tb - .5) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ligne - .3)));
           else if (besoin >= Tb - .5) voulu = 14;
           if (ligne <= 0) voulu = Math.max(voulu, 7); // rendue dans l'intersection : elle traverse, elle reste pas plantée au milieu
+          else if (Pp && Pp.sirene && Pp.racine.visible && Pp.s > 318 && Pp.s < 460) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ligne - .3))); // la police s'en vient avec la sirène : elle attend à sa ligne
         } else { voulu = 9; if (reste < -12 || T <= 0) B.coupe = reste < -12 ? 0 : B.coupe; }
       } else if (!feux.joliVert || policeVient) { const ligne = c.dir > 0 ? -14.4 : 14.4; if ((nez - ligne) * c.dir < .2) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, (ligne - nez) * c.dir - .3))); } // au rouge, ou la police s'en vient : on attend à la ligne
       for (const a of tous.concat(o.monk)) {
@@ -334,7 +356,7 @@ class CharRuelle {
     if (this.etat === "attend") { if (tete.i === 0 && tete.s > 16.5) { this.etat = "sort"; this.v = 7.5; this.m.visible = true; this.actif = true; } else return; }
     if (this.etat === "fini") return;
     let voulu = this.d < 13 ? 11 : this.d < 22 ? 8.5 : 12.5; // y sort vite, pis y freine à peine pour tourner
-    if (this.d > 20) for (const a of vehicules) { if (a === this) continue; const ds = a.s - this.s; if (ds > 0 && ds < 30 && Math.abs(a.lat - this.lat) < (a.demi || .9) + 1.4) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, ds - (a.L || 2) / 2 - 3.6)) + Math.max(0, a.vs ?? 0)); }
+    if (this.d > 20) for (const a of vehicules) { if (a === this) continue; const ds = a.s - this.s; if (ds > 0 && ds < 30 && Math.abs(a.lat - this.lat) < (a.demi || .9) + 1.4) voulu = Math.min(voulu, Math.sqrt(2 * 6 * Math.max(0, ds - (a.L || 2) / 2 - this.L / 2 - 2)) + Math.max(0, a.vs ?? 0) * .85); }
     this.v += borne(voulu - this.v, -9 * dt, 6 * dt); this.d += this.v * dt; this.place();
     if (this.s > 575) { this.etat = "fini"; this.m.visible = false; this.actif = false; }
   }
@@ -392,7 +414,7 @@ class Police {
   // tete : le premier de la course { i, s, v }; auto : le char qui s'arrête pour la laisser passer
   maj(dt, tete, auto, temps) {
     this.t += dt; const m = 381.5; // vis-à-vis chez Ping
-    if (this.etat === "attend") { if (tete.i === 0 && tete.s > 334) { this.etat = "arrive"; this.racine.visible = true; this.sirene = true; this.s = 552; this.lat = -2.85; this.v = 15; auto.depart(m + 21); } else return; }
+    if (this.etat === "attend") { if (tete.i === 0 && tete.s > 334) { this.etat = "arrive"; this.racine.visible = true; this.sirene = true; this.s = 552; this.lat = -2.85; this.v = 15; auto.depart(m + 21, this.bus); } else return; }
     if (this.etat === "arrive" || this.etat === "fonce") {
       let voulu = 18;
       if (this.etat === "arrive") { const tL = tete.i === 0 ? (m - tete.s) / Math.max(4, tete.v) : 0; voulu = tL > .2 ? borne((this.s - m) / tL, 6, 22) : 22; }
@@ -402,14 +424,23 @@ class Police {
       // les coureurs (nous autres pis les deux autres) qui s'en viennent en face dans la voie où on est à contresens : on passe au ras de la ligne du centre
       const enFace = vois.some((o) => (o.coureur || o.joueur) && o.s < this.s && this.s - o.s < 45 && o.lat > -.8);
       // dans notre voie, au ras de la ligne du centre : les chars tassés sur le bord ont la place
-      const cible = this.s < m + 34 ? (busDevant || enFace ? .15 : 1.9) : -1.6, avant = this.lat; this.lat += borne(cible - this.lat, -dt * this.v * .42, dt * this.v * .42); this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.5, .5);
+      const cible = this.s < m + 34 ? (busDevant || enFace ? .15 : 1.9) : -1.6, avant = this.lat; const vl = Math.max(this.v, 2.4) * .42; this.lat += borne(cible - this.lat, -dt * vl, dt * vl); // arrêtée, elle peut encore se tasser (sinon elle reste prise face à face) this.dLat = borne((this.lat - avant) / Math.max(.05, this.v * dt), -.25, .25); // pas trop de travers : le nez pis le derrière balaieraient la voie d'à côté
       if (busDevant && Math.abs(B.lat - this.lat) < 2.3 && B.s < this.s) voulu = Math.min(voulu, Math.max(0, (this.s - B.s - 8) * 1.2)); // pas encore la place : on attend
+      // au coin de Jolicoeur : quelque chose qui traverse (la 37, un char) est dans l'intersection ou y arrive : on arrête avant la ligne
+      if (this.s - this.L / 2 > 343.5 && this.s < 410) for (const o of vois) {
+        if (o.dir == null || o.dir === 0 || o.lat == null || o.mode || o.actif === false) continue; // juste ceux qui roulent sur Jolicoeur
+        const dans = Math.abs(o.lat) < 7.8, arrive = Math.abs(o.lat) < 14.4 && o.lat * o.dir < 0 && (o.v || 0) > 1 && (Math.abs(o.lat) - 7.8) / o.v < 2.5; // (ceux en arrière de leur ligne arrêtent pour nous)
+        if (dans || arrive) voulu = Math.min(voulu, Math.sqrt(2 * 9 * Math.max(0, this.s - this.L / 2 - 343.5)));
+      }
       // On passe à travers de personne : ce qui est devant dans notre largeur (chars, vélos, autobus, coureurs, piétons), on freine.
       { const fx = Math.sin(this.cap), fz = Math.cos(this.cap); let g = 99;
         for (const o of vois) {
           if (o === this || o.x == null) continue;
-          const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx), w = (o.demi || o.rayon || .9) + this.demi + (o.coureur || o.joueur ? 1 : .3);
-          if (av > 0 && av < 36 && la < w) g = Math.min(g, av - (o.L ? o.L / 2 : o.long || 1) - this.L / 2 - 1.2);
+          // la vraie emprise de l'autre selon son angle : un autobus qui traverse en travers fait 10 m de large devant nous, pas 2,6
+          const dc = o.L && o.cap != null ? o.cap - this.cap : 0, cs = Math.abs(Math.cos(dc)), sn = Math.abs(Math.sin(dc));
+          const eL = o.L ? cs * o.L / 2 + sn * (o.demi || .9) : o.long || 1, eW = o.L ? sn * o.L / 2 + cs * (o.demi || .9) : o.demi || o.rayon || .9;
+          const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx), w = eW + this.demi + (o.coureur || o.joueur ? 1 : .3);
+          if (av > 0 && av < 36 && la < w) g = Math.min(g, av - eL - this.L / 2 - 1.2);
         }
         if (g < 36) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 9 * Math.max(0, g)))); }
       if (this.s < m - 2) this.etat = "fonce";
@@ -441,14 +472,21 @@ const N2 = () => teinte("#111216");
 class AutoArret {
   constructor(scene) { const a = nouveauChar(null, "vus", "#c3c9d1"); this.m = a.m; scene.add(this.m); this.L = a.L; this.demi = a.demi; this.remets(); }
   remets() { this.etat = "dodo"; this.m.visible = false; this.actif = false; this.v = 0; this.vs = 0; }
-  depart(s) { this.etat = "roule"; this.s = s + 26; this.lat = -2.85; this.v = 9; this.m.visible = true; this.actif = true; this.place(); }
+  depart(s, bus) { // jamais par-dessus l'autobus : s'il est là (vers le nord, dans la même voie), le char part juste en arrière de lui
+    let s0 = s + 26; if (bus && bus.racine.visible && bus.actif !== false && bus.detour == null && bus.vire == null && bus.sens < 0 && Math.abs(bus.s - s0) < BUS.L / 2 + this.L / 2 + 3) s0 = bus.s + BUS.L / 2 + this.L / 2 + 3;
+    this.etat = "roule"; this.s = s0; this.lat = -2.85; this.v = 9; this.m.visible = true; this.actif = true; this.place(); }
   place() { const p = Trajet.point(this.s, this.lat); this.x = p.x; this.z = p.z; this.cap = p.cap + Math.PI; this.vx = Math.sin(this.cap) * this.v; this.vz = Math.cos(this.cap) * this.v; this.m.position.set(this.x, 0, this.z); this.m.rotation.y = this.cap; }
-  maj(dt, police, cible) {
+  maj(dt, police, cible, vehicules = []) {
     if (this.etat === "dodo" || this.etat === "fini") return;
-    let voulu = 9;
+    let voulu = 9, suivi = 99;
+    for (const a of vehicules) { // ce qu'il y a devant dans la voie (l'autobus, entre autres) : on suit, jamais au travers
+      if (a === this || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
+      const ds = this.s - a.s; if (ds <= 0 || ds > 32 || Math.abs(a.lat - this.lat) > (a.demi || .9) + this.demi) continue;
+      suivi = Math.min(suivi, Math.sqrt(2 * 7 * Math.max(0, ds - (a.L || 2) / 2 - this.L / 2 - 1.8)) + Math.max(0, -(a.vs ?? 0)) * .85);
+    }
     if (police.etat === "arrive" && police.s > this.s) { this.lat += borne(-4.15 - this.lat, -dt * 1.4, dt * 1.4); voulu = Math.max(0, Math.min(9, (this.s - cible) * .9)); }
     else if (police.s < this.s - 8) { voulu = 9; this.lat += borne(-2.85 - this.lat, -dt, dt); }
-    this.v += borne(voulu - this.v, -8 * dt, 2.5 * dt); this.s -= this.v * dt; this.vs = -this.v; this.place();
+    voulu = Math.min(voulu, suivi); this.v += borne(voulu - this.v, -8 * dt, 2.5 * dt); this.s -= this.v * dt; this.vs = -this.v; this.place();
     if (this.s < 14) { this.etat = "fini"; this.m.visible = false; this.actif = false; }
   }
 }

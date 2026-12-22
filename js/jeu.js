@@ -32,7 +32,7 @@ const Jeu = (() => {
     pompier = new Pompier(scene, ville.porte);
     pietons = new Pietons(scene, 118); cones = new Cones(scene, Ville.cones); bouffees = new Bouffees(scene); boucane = new Boucane(scene); echappement = new Echappement(scene); echappement.cam = camera; confettis = new Confettis(scene);
     feux = new Feux(scene, Ville.FEUX); trafic = new Trafic(scene); travers = new Travers(scene); ruelle = new CharRuelle(scene); police = new Police(scene, rendu); mangeux = new Mangeux(scene); vieux = new PetitsVieux(scene); autoArret = new AutoArret(scene); velos = new VelosBixi(scene);
-    equipe(choix); police.bus = bus; bus.police = police;
+    equipe(choix); police.bus = bus; bus.police = police; bus.feux = feux; bus.trafic = trafic; // l'autobus arrête au rouge de Jolicoeur, pis réapparaît jamais sur un char
     Object.assign(kart, { L: 1.95, demi: .72, long: 1 }); Object.assign(bus, { L: BUS.L, demi: BUS.l / 2, long: BUS.L / 2 }); Object.assign(pompier, { L: 11.8, demi: 1.25, long: 6 }); Object.assign(police, { long: 2.55 });
     // les p'tits dessins sur la barre du trajet : l'église, le Green Stop, le parc
     for (const [id, d] of [["t-eglise", 92], ["t-stop", 278], ["t-parc", Route.cum[1]]]) $(id).style.left = ((d / Route.total) * 100).toFixed(1) + "%";
@@ -303,7 +303,7 @@ const Jeu = (() => {
     trafic.maj(dt, { kart, vehicules: tous.concat(vieuxO), feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
     travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs, police });
     ruelle.maj(dt, tete, tous);
-    police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21);
+    police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21, tous);
     const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
     // les coureurs rentrent pas dans les chars : le char les tasse (de côté ou par en arrière) pis y perdent de la vitesse
@@ -372,6 +372,6 @@ const Jeu = (() => {
   function erreur(m) { $("ch-mot").textContent = m; $("chargement").classList.add("panne"); montre("chargement", true); }
   function lance(progres) { brancheBoutons(); construit(progres); if (record) $("t-record").textContent = "Ton record : " + joli(record); montre("chargement", false); montre("titre", true); if (!test) requestAnimationFrame(boucle); }
   // Prise pour les essais automatiques
-  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart() { depart(); finSurvol(); }, survol: depart, passe: finSurvol, get survolT() { return survolT; }, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, equipe: (m) => choisit(m), get choix() { return choix; }, get MODS() { return MODS; }, get pietons() { return pietons; }, get mangeux() { return mangeux; }, get echappement() { return echappement; }, get vieux() { return vieux; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
+  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart() { depart(); finSurvol(); }, survol: depart, passe: finSurvol, get survolT() { return survolT; }, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, equipe: (m) => choisit(m), get choix() { return choix; }, get MODS() { return MODS; }, get pietons() { return pietons; }, get mangeux() { return mangeux; }, get autoArret() { return autoArret; }, get echappement() { return echappement; }, get vieux() { return vieux; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
   return { lance, erreur, essai };
 })();

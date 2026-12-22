@@ -123,3 +123,18 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   arrêtent pour eux, les coureurs passent à côté, eux autres laissent passer ce qui s'en vient; le kart rebondit dessus pis y nous engueulent.
 - La boucane du muffler : un panache noir en continu (des centaines de petits ronds flous face à la caméra), plus de boucane qu'avant,
   plus épaisse pis plus longue à fond de train. L'orientation se fait juste avant de dessiner (`echappement.oriente()`).
+
+## Autobus contre les chars (déc. 2026)
+- Banc d'essai (gardé à part, pas livré avec le jeu) : `essai/moniteur_bus.js` (`window.__surv`) regarde à chaque image si la boîte de l'autobus 36 ou de la 37 rentre dans un
+  char, la police, le camion de pompier ou l'autre autobus (boîtes orientées, plus de 12 cm de profondeur = un passage à travers).
+  `t68.py` (kart arrêté, promenades, écran titre), `t70.py <vitesse>` (course aller-retour au complet à une vitesse de kart donnée),
+  `t69.py` (scènes arrangées), `t71.py` (vues de Jolicoeur).
+- Avant : 8 à 15 passages à travers par course. Après : 0 sur les 5 scènes pis les 9 courses de 9 à 17 m/s.
+- La 36 suit ce qui roule devant elle dans sa voie (avec une marge de freinage), arrête au feu rouge de Jolicoeur, attend avant de
+  revenir dans sa voie si un char est à côté, se range collée au trottoir quand elle attend le camion de pompier, cède à la police qui
+  arrive en arrière, pis cède au trafic de Monk à la sortie du détour du parc. Quand elle est replacée loin du kart, elle prend une place libre.
+- La 37 : ses voies de Jolicoeur continuent en ligne droite au-delà de 14 m (le trajet sautait de 1,5 m, l'autobus virait d'un coup);
+  elle attend à sa ligne quand la police passe avec la sirène.
+- Les chars dépassent plus quand un autobus ou le camion est dans leur voie, laissent plus d'espace en arrière d'un gros véhicule,
+  se tassent plus pour la police; le char qui s'arrête pour la police, le char de ruelle pis le char « matante » rentrent plus
+  dans l'autobus. La police peut encore se tasser quand elle est arrêtée face à un char.

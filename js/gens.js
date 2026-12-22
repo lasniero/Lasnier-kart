@@ -250,7 +250,7 @@ class PetitsVieux {
     }
     this.gens = [this.vieille, this.vieux]; this.colere = 0; this.cri = 0; this.attenteV = 0; this.remets();
   }
-  remets() { this.etat = "attend"; this.lat = this.latA; this.sens = -1; this.pause = 0; this.colere = 0; this.cri = 0; this.marche = 0; this.attenteV = 0; for (const p of this.gens) p.cap = null; this.place(0); }
+  remets() { this.etat = "attend"; this.lat = this.latA; this.sens = -1; this.pause = 0; this.colere = 0; this.cri = 0; this.marche = 0; this.attenteV = 0; this.attend = false; for (const p of this.gens) p.cap = null; this.place(0); }
   // place les deux à leur latéral, face à où y s'en vont (ou à la rue s'y attendent)
   place(dt) {
     const lat = this.lat, sens = this.sens;
@@ -262,32 +262,32 @@ class PetitsVieux {
       const v = this.etat === "traverse" ? this.v : 0; p.vx = Math.sin(p.cap) * v; p.vz = Math.cos(p.cap) * v;
     }
   }
-  // Un véhicule dans leur chemin (là où y sont, un pas plus loin, ou qui va y être d'ici une seconde et demie)? Y le laissent
-  // passer, comme du vrai monde (2,5 s au plus : après, y repartent pareil).
+  // Un véhicule dans leur chemin (là où y sont, un pas plus loin, ou qui va y être d'ici trois secondes)? Y le laissent
+  // passer, comme du vrai monde, aussi longtemps qu'il le faut; un véhicule arrêté dans leur chemin, 8 s au plus (après, y repartent).
   bloque(vehicules) {
     for (const p of this.gens) {
       const a = Trajet.point(p.s, this.lat + this.sens * .8);
       for (const o of vehicules) {
         if (!o || o.x == null || o.actif === false || (o.m && o.m.visible === false) || (o.racine && o.racine.visible === false)) continue;
         const c = Math.cos(o.cap || 0), s = Math.sin(o.cap || 0), L = (o.L ? o.L / 2 : 1) + .45, W = (o.demi || o.rayon || .9) + .45, vx = o.vx || 0, vz = o.vz || 0;
-        for (const t of [0, .5, 1, 1.5]) for (const [x, z] of [[a.x, a.z], [p.cx, p.cz]]) { const dx = x - o.x - vx * t, dz = z - o.z - vz * t; if (Math.abs(dx * s + dz * c) < L && Math.abs(dx * c - dz * s) < W) return true; }
+        for (const t of [0, .5, 1, 1.5, 2, 2.5, 3]) for (const [x, z] of [[a.x, a.z], [p.cx, p.cz]]) { const dx = x - o.x - vx * t, dz = z - o.z - vz * t; if (Math.abs(dx * s + dz * c) < L && Math.abs(dx * c - dz * s) < W) return o; }
       }
     }
-    return false;
+    return null;
   }
   // etat : l'état du jeu (y partent au décompte); vehicules : tout ce qui roule sur Monk
   maj(dt, temps, etat, vehicules = []) {
     if (this.etat === "attend") { if (etat === "compte" || etat === "course" || etat === "libre") this.etat = "traverse"; }
     else if (this.etat === "traverse") {
-      const bloque = this.bloque(vehicules); this.attenteV = bloque ? this.attenteV + dt : 0;
-      const stop = this.colere > 2.2 || (bloque && this.attenteV < 2.5) ? 0 : 1; // y s'arrêtent net quand on vient de leur passer dedans, pis y laissent passer ce qui est dans leur chemin
+      const bv = this.bloque(vehicules), arrete = bv && Math.hypot(bv.vx || 0, bv.vz || 0) < .3; this.attenteV = bv && arrete ? this.attenteV + dt : 0;
+      this.attend = !!bv && this.attenteV < 8; const stop = this.colere > 2.2 || this.attend ? 0 : 1; // y s'arrêtent net quand on vient de leur passer dedans, pis y laissent passer ce qui est dans leur chemin
       this.lat += this.sens * this.v * dt * stop; this.marche += dt * stop;
       if ((this.sens < 0 && this.lat <= this.latB) || (this.sens > 0 && this.lat >= this.latA)) { this.lat = this.sens < 0 ? this.latB : this.latA; this.etat = "pause"; this.pause = 6; }
     } else if (this.etat === "pause") { this.pause -= dt; if (this.pause < 4.5) this.sens = this.lat < 0 ? 1 : -1; if (this.pause <= 0) this.etat = "traverse"; } // y se retournent, se reposent, pis repartent
     this.colere = Math.max(0, this.colere - dt); this.cri = Math.max(0, this.cri - dt);
     this.place(dt);
     // la vieille : elle avance la marchette par petits coups pis traîne les pieds
-    const W = this.vieille, ph = this.marche * 2.4, bouge = this.etat === "traverse" && this.colere <= 2.2 && !(this.attenteV > 0 && this.attenteV < 2.5);
+    const W = this.vieille, ph = this.marche * 2.4, bouge = this.etat === "traverse" && this.colere <= 2.2 && !this.attend;
     W.marchette.position.set(0, bouge ? Math.max(0, Math.sin(ph)) * .025 : 0, bouge ? Math.sin(ph) * .035 : 0); W.g.rotation.z = bouge ? Math.sin(ph * .5) * .025 : 0;
     // le vieux : les roues tournent, les bras poussent les mains courantes (ou le poing en l'air)
     const V = this.vieux; V.tourne += (bouge ? this.v : 0) * dt / .3; for (const r of V.roues) r.rotation.x = V.tourne;
