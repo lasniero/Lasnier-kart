@@ -432,12 +432,13 @@ const Ville = (() => {
     let x = 0; for (const [x0, x1, y1] of trous.slice().sort((a, z) => a[0] - z[0])) { q(x, x0, -.05, H); q(x0, x1, y1, H); x = x1; } q(x, L, -.05, H);
   }
   // Le renfoncement d'une porte reculée : les deux côtés, le plafond, le plancher.
-  function niche(A, x0, x1, y1, r, cMur, sol) {
+  function niche(A, x0, x1, y1, r, cMur, sol, yf = HT) { // yf : la hauteur du plancher (une entrée montée de quelques marches)
     const u = A.uni, m1 = fonce(cMur, .78), m2 = fonce(cMur, .62);
     u.quad([x0, -.05, 0], [x0, -.05, -r], [x0, y1, -r], [x0, y1, 0], [m1, m2, m2, m1]);
     u.quad([x1, -.05, -r], [x1, -.05, 0], [x1, y1, 0], [x1, y1, -r], [m2, m1, m1, m2]);
     u.quad([x0, y1, 0], [x0, y1, -r], [x1, y1, -r], [x1, y1, 0], fonce(cMur, .55));
-    u.quad([x0, HT + .01, 0], [x1, HT + .01, 0], [x1, HT + .01, -r], [x0, HT + .01, -r], teinte(sol || "#c9c3b8"));
+    u.quad([x0, yf + .01, 0], [x1, yf + .01, 0], [x1, yf + .01, -r], [x0, yf + .01, -r], teinte(sol || "#c9c3b8"));
+    if (yf > HT + .02) u.quad([x0, -.05, .002], [x1, -.05, .002], [x1, yf + .01, .002], [x0, yf + .01, .002], fonce(teinte(sol || "#c9c3b8"), .86)); // la contremarche du devant
   }
   const cadreBoites = (u, x0, y0, x1, y1, ep, z0, z1, col) => { u.boite(x0 - ep, y0 - ep, z0, x1 + ep, y0, z1, col); u.boite(x0 - ep, y1, z0, x1 + ep, y1 + ep, z1, col); u.boite(x0 - ep, y0, z0, x0, y1, z1, col); u.boite(x1, y0, z0, x1 + ep, y1, z1, col); };
   const ELEMENTS = {
@@ -450,6 +451,13 @@ const Ville = (() => {
       const rail = (xa, xb) => { const k = Math.max(2, Math.round((xb - xa) / 1.2)); for (let i = 0; i <= k; i++) { const x = xa + ((xb - xa) * i) / k; u.boite(x - .025, y(x), larg - .08, x + .025, y(x) + .95, larg - .03, fer); }
         for (let i = 0; i < k; i++) { const p = xa + ((xb - xa) * i) / k, q = xa + ((xb - xa) * (i + 1)) / k; u.quad([p, y(p) + .92, larg - .05], [q, y(q) + .92, larg - .05], [q, y(q) + .97, larg - .05], [p, y(p) + .97, larg - .05], fer); u.quad([q, y(q) + .92, larg - .05], [p, y(p) + .92, larg - .05], [p, y(p) + .97, larg - .05], [q, y(q) + .97, larg - .05], fer); } };
       rail(x0, x1);
+    },
+    // un garde-corps de fer (palier d'entrée) : le devant de a à z, à la hauteur y, à « prof » du mur; cotes : "g" (côté a), "d" (côté z)
+    garde(A, L, [, a, z, y, prof, cotes = "", col]) {
+      const g = A.grille, fer = teinte(col || "#1e2023"), x0 = a * L, x1 = z * L;
+      g.quad([x0, y, prof], [x1, y, prof], [x1, y + .95, prof], [x0, y + .95, prof], fer, [0, 0, x1 - x0, .95]);
+      if (cotes.includes("g")) g.quad([x0 + .03, y, 0], [x0 + .03, y, prof], [x0 + .03, y + .95, prof], [x0 + .03, y + .95, 0], fer, [0, 0, prof, .95]);
+      if (cotes.includes("d")) g.quad([x1 - .03, y, prof], [x1 - .03, y, 0], [x1 - .03, y + .95, 0], [x1 - .03, y + .95, prof], fer, [0, 0, prof, .95]);
     },
     bande(A, L, e, c, t, trous) { // les bandes sont trouées vis-à-vis des portes reculées
       const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, coupe = (trous || []).filter(([p, q, h]) => q > x0 + .01 && p < x1 - .01 && h > y0 + .01);
@@ -502,7 +510,7 @@ const Ville = (() => {
     },
     porte(A, L, [, a, z, h, sorte, o = {}], c) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, r = o.recul || 0, k = o.marches || 0, yb = o.y != null ? o.y : HT + k * .17, zz = r ? -r + .03 : .06, cad = teinte(o.cadre || "#2e3136"), col = teinte(o.couleur || "#6b4a34"), im = o.imposte || 0;
-      if (r) niche(A, X0, X1, yb + h + im, r, o.murNiche ? teinte(o.murNiche) : c, o.sol);
+      if (r) niche(A, X0, X1, yb + h + im, r, o.murNiche ? teinte(o.murNiche) : c, o.sol, o.y != null ? o.y : HT);
       for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
       const feuille = (x0, x1) => {
         const ww = x1 - x0;
@@ -512,14 +520,19 @@ const Ville = (() => {
         else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
         if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
       };
-      if (o.dans) { // une entrée reculée plus large que la porte : la porte à sa place dans le fond, le reste du fond en panneau (pis l'interphone)
-        const D0 = o.dans[0] * L, D1 = o.dans[1] * L, fond = teinte(o.fond || "#4a3f38");
-        if (D0 > X0 + .01) u.boite(X0, yb, zz - .02, D0, yb + h + im, zz + .02, fond); if (D1 < X1 - .01) u.boite(D1, yb, zz - .02, X1, yb + h + im, zz + .02, fond);
+      if (o.dans) { // une entrée reculée plus large que la porte : la ou les portes à leur place dans le fond, le reste du fond en panneau (pis l'interphone)
+        const portes = (Array.isArray(o.dans[0]) ? o.dans : [o.dans]).map(([a, b]) => [a * L, b * L]).sort((p, q) => p[0] - q[0]), fond = teinte(o.fond || "#4a3f38");
+        let xf = X0; for (const [D0, D1] of portes) { if (D0 > xf + .01) u.boite(xf, yb, zz - .02, D0, yb + h + im, zz + .02, fond); xf = D1; } if (xf < X1 - .01) u.boite(xf, yb, zz - .02, X1, yb + h + im, zz + .02, fond);
         if (o.interphone != null) { const xi = o.interphone * L; u.boite(xi - .11, yb + 1.15, zz + .02, xi + .11, yb + 1.5, zz + .06, teinte("#c9ccd1")); }
-        feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad);
+        if (o.boiteLettres != null) { const xi = o.boiteLettres * L; u.boite(xi - .17, yb + 1.25, zz + .02, xi + .17, yb + 1.6, zz + .12, teinte("#eceae6")); }
+        for (const [D0, D1] of portes) { feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad); }
       } else if (o.double) { feuille(X0, (X0 + X1) / 2); feuille((X0 + X1) / 2, X1); } else feuille(X0, X1);
       if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
+      if (o.main != null) { // la main courante noire : un poteau sur la marche du devant, la barre qui rentre jusqu'au cadre de la porte
+        const xm = o.main * L, fer = teinte("#1c1d20"), zf = .12;
+        u.boite(xm - .025, yb, zf - .025, xm + .025, yb + .95, zf + .025, fer); u.tige([xm, yb + .93, zf], [xm, yb + .93, zz + .05], .022, 5, fer); u.tige([xm, yb + .5, zf], [xm, yb + .5, zz + .05], .016, 5, fer);
+      }
     },
     ens(A, L, [, a, z, y0, y1, texte, fond, lettres, o = {}]) {
       const X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, W = borne(Math.round(w * 90), 64, 1400), Hh = borne(Math.round(h * 90), 24, 320);
@@ -560,7 +573,7 @@ const Ville = (() => {
   };
   function facadeReelle(A, b, L, H, F, c) {
     const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
-    const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, HT + (e[5].marches || 0) * .17 + e[3] + (e[5].imposte || 0)])
+    const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, (e[5].y != null ? e[5].y : HT + (e[5].marches || 0) * .17) + e[3] + (e[5].imposte || 0)])
       .concat(F.el.filter((e) => e[0] === "vit" && e[7] && e[7].recul).map((e) => [e[1] * L, e[2] * L, e[7].haut || e[4]])); // un rez vitré reculé sous l'étage
     murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
     const t = teinte(F.t || b.t || "#e2ddd4");
@@ -665,7 +678,7 @@ const Ville = (() => {
     // À côté, l'épicerie avec ses trois auvents vert pâle pis leurs vraies écritures.
     singh(A, b, L, H, code) {
       if (code !== "M" && code !== "R") return false;
-      mur(A, L, H, teinte(b.c));
+      if (code === "M") murTrous(A, L, H, teinte(b.c), "mur", 2.4, [[1.8, 3.25, 2.62]]); else mur(A, L, H, teinte(b.c)); // le trou de l'entrée reculée
       const u = A.uni, rouge = teinte("#e2474e"), charbon = teinte("#4b4547"), blanc = teinte("#f2f2ee"), gris = teinte("#9a9ca3"), alu = teinte("#c3c7ce"), noir = teinte("#2a2b30"), appui = teinte("#d6d3cc");
       u.boite(-.05, H - .3, 0, L + .05, H + .1, .2, teinte("#6b3320"));
       if (code === "R") { // côté Jolicoeur, près du coin : la vitrine avec son petit auvent rayé, la boîte grise, pis la porte avec ses marches
@@ -682,7 +695,7 @@ const Ville = (() => {
       // le Singh Horton (0 à 7,25 m, au coin de Jolicoeur)
       socle(A, 0, 7.25, .55, .1, gris, [[1.77, 3.28]]);
       vitrine(A, .45, .55, 1.3, 2.05, 1, blanc);
-      porte(A, 1.85, 1.35, 2.6, blanc);
+      vestibuleTH(A, 1.8, 3.25, .9); // l'entrée reculée (photo d'août 2024 au 6109)
       vitrine(A, 3.3, .55, 3.8, 2.05, 4, blanc);
       auvent(A, .05, 7.15, 2.65, 3.3, 1.05, rouge, charbon);
       const uv = uvSinghScript(); // les lettres attachées : une couche foncée en arrière pour l'épaisseur, la rouge en avant
@@ -1050,6 +1063,26 @@ const Ville = (() => {
     u.boite(xm - .05, y0 + .05, .1, xm + .05, y0 + .1, .11, teinte("#8f959d"));
     vitre(d0 + ep, dh + ep, d1 - d0 - 2 * ep, yh - dh - 2 * ep, uvGS("imposte"));                                       // l'imposte, avec les lanternes
     u.boite(c0, yh, 0, c1, yt, .1, bl);                                                                                  // la traverse du haut
+    u.depile(); A.ens.depile();
+  }
+  // L'entrée du Singh Horton (photo d'août 2024 au 6109) : reculée d'environ 90 cm, le plancher au niveau du trottoir. Au fond, la porte
+  // vitrée au cadre d'aluminium (la poignée à gauche, du côté de Jolicoeur) pis un panneau vitré fixe à côté, l'imposte vitrée par-dessus.
+  // Le côté nord est vitré; le côté sud, c'est le flanc du pilier blanc.
+  function vestibuleTH(A, x0, x1, r) {
+    const u = A.uni, alu = teinte("#c3c7ce"), bl = teinte("#eeeeea"), y0 = HT, yh = 2.62, dh = 2.22, ep = .05, xp = x0 + .97;
+    u.quad([x0, HT + .012, 0], [x1, HT + .012, 0], [x1, HT + .012, -r], [x0, HT + .012, -r], teinte("#b9b6b0"));        // le plancher
+    u.quad([x0, yh, 0], [x0, yh, -r], [x1, yh, -r], [x1, yh, 0], teinte("#d9dad6"));                                     // le plafond
+    u.quad([x0, -.05, 0], [x0, -.05, -r], [x0, yh, -r], [x0, yh, 0], bl);                                                // le flanc du pilier sud
+    u.quad([x1, -.05, -r], [x1, -.05, 0], [x1, yh, 0], [x1, yh, -r], fonce(alu, .8));                                   // le côté nord...
+    A.ens.quad([x1 - .006, y0 + .1, -r + ep], [x1 - .006, y0 + .1, -ep], [x1 - .006, yh - ep, -ep], [x1 - .006, yh - ep, -r + ep], BLANC, uvVitre()); // ...vitré
+    for (const z of [-r, -ep]) u.boite(x1 - .07, y0, z, x1, yh, z + ep, alu);
+    u.boite(x1 - .07, y0, -r, x1, y0 + .1, 0, alu); u.boite(x1 - .07, dh, -r, x1, dh + ep, 0, alu);
+    u.empile(0, 0, -r); A.ens.empile(0, 0, -r);
+    const vitre = (a, b, c, d) => { A.ens.panneau(a + ep, c + ep, .04, b - a - 2 * ep, d - c - 2 * ep, BLANC, uvVitre()); cadreBoites(u, a + ep, c + ep, b - ep, d - ep, ep, 0, .09, alu); };
+    vitre(x0, xp, y0 + .08, dh); u.boite(x0 + ep, y0, 0, xp - ep, y0 + .13, .09, alu);                                   // la porte, son bas
+    u.boite(x0 + .11, .95, .09, x0 + .15, 1.55, .16, teinte("#dfe2e6")); for (const y of [.97, 1.5]) u.boite(x0 + .09, y, .05, x0 + .15, y + .03, .12, teinte("#dfe2e6")); // la poignée
+    vitre(xp, x1, y0 + .08, dh);                                                                                          // le panneau fixe
+    vitre(x0, x1, dh, yh);                                                                                                // l'imposte
     u.depile(); A.ens.depile();
   }
   // Auvent en panneau incliné avec l'écriture dessus (les auvents de l'épicerie).

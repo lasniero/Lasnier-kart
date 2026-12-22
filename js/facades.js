@@ -218,6 +218,12 @@ Vitres.ajoute("eddyEnseigne", (g, w, h) => { // les silhouettes de vélos peinte
   g.strokeStyle = "#f4f4f2"; g.lineWidth = Math.max(1, h * .05); for (let i = 0; i < 4; i++) { const cx = w * (.08 + i * .1), r = h * .2; for (const dx of [-r * 1.3, r * 1.3]) { g.beginPath(); g.arc(cx + dx, h * .6, r, 0, TAU); g.stroke(); } g.beginPath(); g.moveTo(cx - r * 1.3, h * .6); g.lineTo(cx, h * .3); g.lineTo(cx + r * 1.3, h * .6); g.lineTo(cx, h * .6); g.closePath(); g.stroke(); }
   ecrit(g, "Bicycles", w * .62, h * .52, w * .14, h * .5, "#ffffff", { gras: "italic 700" }); ecrit(g, "EDDY", w * .8, h * .52, w * .2, h * .78, "#ffffff", { gras: "italic 900" }); });
 Vitres.ajoute("cannondale", (g, w, h) => { g.fillStyle = "rgba(20,20,22,.85)"; g.fillRect(0, h * .04, w, h * .12); ecrit(g, "cannondale", w / 2, h * .1, w * .7, h * .09, "#ffffff", { gras: "400" }); g.fillStyle = "#e8eef4"; g.fillRect(w * .62, h * .3, w * .28, h * .4); g.strokeStyle = "#1d1e21"; g.lineWidth = Math.max(1, w * .006); g.beginPath(); g.arc(w * .69, h * .6, w * .04, 0, TAU); g.arc(w * .83, h * .6, w * .04, 0, TAU); g.stroke(); });
+Vitres.ajoute("smith", (g, w, h) => { // deux panneaux : à gauche le haut blanc au nom foncé, à droite le nom blanc sur le foncé; « Suis ton instinct. » en bas
+  g.fillStyle = "#2b2c31"; g.fillRect(0, 0, w, h); g.fillStyle = "#ecebe7"; g.fillRect(0, 0, w * .49, h * .16); g.fillStyle = "#4a4d55"; g.fillRect(0, h * .16, w * .49, h * .84);
+  g.fillStyle = "#3a3d44"; g.fillRect(w * .51, h * .16, w * .49, h * .84);
+  ecrit(g, "SMITH", w * .245, h * .085, w * .36, h * .08, "#5a5c62", { gras: "400" }); ecrit(g, "SMITH", w * .755, h * .085, w * .36, h * .08, "#ffffff", { gras: "700" });
+  ecrit(g, "Suis ton instinct.", w * .245, h * .9, w * .3, h * .04, "#ffffff", { gras: "400" }); ecrit(g, "Suis ton instinct.", w * .755, h * .9, w * .3, h * .04, "#ffffff", { gras: "400" });
+});
 Vitres.ajoute("eddyVitrine", (g, w, h) => { ecrit(g, "Bicycles", w * .3, h * .1, w * .25, h * .07, "#ffffff", { gras: "italic 700" }); ecrit(g, "EDDY", w * .55, h * .1, w * .25, h * .09, "#ffffff", { gras: "italic 900" }); g.strokeStyle = "#2b2d33"; g.lineWidth = Math.max(1, w * .006); for (let i = 0; i < 3; i++) { const x = w * (.2 + i * .25); g.beginPath(); g.arc(x - w * .05, h * .72, w * .04, 0, TAU); g.arc(x + w * .05, h * .72, w * .04, 0, TAU); g.stroke(); } });
 Vitres.ajoute("impot1", (g, w, h) => { g.fillStyle = "#1f5fc8"; g.fillRect(w * .04, h * .06, w * .92, h * .86); g.fillStyle = "#ffffff"; g.fillRect(w * .04, h * .06, w * .92, h * .14); ecrit(g, "Impôt Montréal Taxe", w / 2, h * .13, w * .85, h * .1, "#1f5fc8");
   g.fillStyle = "rgba(255,255,255,.85)"; for (let i = 0; i < 5; i++) g.fillRect(w * .1, h * (.3 + i * .09), w * .5, h * .03); g.fillStyle = "#ffffff"; g.fillRect(w * .1, h * .8, w * .8, h * .08); ecrit(g, "Préparation d'impôts", w / 2, h * .84, w * .75, h * .06, "#1f5fc8"); });
@@ -233,6 +239,8 @@ Vitres.ajoute("impotPorte", (g, w, h) => { ecrit(g, "6335", w / 2, h * .08, w * 
 //   ["fen", x0, x1, y0, y1, sorte, cadre, contenu, o] sorte : "guil" | "fixe" | "coul" | "batt" | "imposte"; o.appui, o.linteau, o.cle, o.clim
 //   ["ens", x0, x1, y0, y1, texte, fond, lettres, o]  enseigne (fond null : lettres seules); o.boite, o.lignes, o.police, o.couleurs
 //   ["bande", x0, x1, y0, y1, couleur, prof, mat]     revêtement, panneau, pilier
+//   ["garde", x0, x1, y, prof, cotes, fer]           garde-corps de fer d'un palier (cotes : "g" côté x0, "d" côté x1)
+//   porte : o.y (porte montée, ex. sur une marche ou un palier), o.main (main courante), o.dans (une ou plusieurs portes au fond), o.boiteLettres
 //   ["balcon", x0, x1, y, prof, couleur, fer] ["auvent", x0, x1, y0, y1, prof, c1, c2] ["chaine", x, y0, y1, couleur] ["clim", x, y]
 const FACADES = {
   // 5831 boul. Monk (au nord du 5836) : 2 étages en brique rouge, le rez en brique peinte blanche, la grande vitrine du Centre éducatif Monk.
@@ -263,9 +271,9 @@ const FACADES = {
   // 5902-5916 boul. Monk, coin sud-est de Jacques-Hertel : une seule bâtisse de 3 étages en brique orangée, corniche de brique
   // en denticules, arcs de brique au-dessus des fenêtres. OSM la coupe en deux : 1046866436 (bout nord) pis 1046866435 (bout sud).
   1046866436: { n: 3, mur: "#b5583c", mat: "brique", t: "#e8e2d6", p: "plat", el: arcs([
-    ["porte", .005, .055, 2.4, "verre", { cadre: "#2b2726", recul: .3 }], /* la porte du commerce au coin, un peu reculée (relevé des entrées) */ ["vit", .065, .2, .55, 2.95, "dedans:#dcd6c8+affiches4:#ffffff,#2e86c1,#f4d03f,#e8453c", "#2b2726", { meneaux: [.5], allege: "#1d1d1f" }],
+    ["porte", .005, .055, 2.4, "verre", { cadre: "#2b2726", recul: .3, marches: 1 }], /* la porte du commerce au coin, un peu reculée (relevé des entrées) */ ["vit", .065, .2, .55, 2.95, "dedans:#dcd6c8+affiches4:#ffffff,#2e86c1,#f4d03f,#e8453c", "#2b2726", { meneaux: [.5], allege: "#1d1d1f" }],
     ["vit", .21, .37, .55, 2.95, "dedans:#dcd6c8+affiches3:#ffffff,#1e64b4,#ffffff", "#2b2726", { allege: "#1d1d1f" }], ["bande", 0, .38, 2.95, 3.4, "#2b2726", .08],
-    ["boite", .6, .69, 2.6, 3.3, .06, "#a74d34"], ["porte", .92, .99, 2.3, "vitree", { couleur: "#3a3a3c", imposte: .5 }],
+    ["boite", .6, .69, 2.6, 3.3, .06, "#a74d34"], ["porte", .92, .99, 2.3, "vitree", { couleur: "#3a3a3c", imposte: .5, marches: 1 }],
     ...rangee(4.4, 6.0, [[.19, .26, "noir+voile"], [.65, .73, "noir+store30"], [.87, .95, "noir+voile"]], "guil", "#ffffff"),
     ["porte", .45, .53, 2.15, "vitree", { couleur: "#ffffff", y: 4.3 }], ["porte", .45, .53, 2.15, "vitree", { couleur: "#ffffff", y: 7.4 }],
     ...rangee(7.5, 9.1, [[.19, .26, "noir+voile"], [.65, .73, "noir"], [.87, .95, "noir+store50"]], "guil", "#ffffff"),
@@ -358,7 +366,7 @@ const FACADES = {
     ["bande", 0, 1, 0, 3.1, "#3b5fc4", .04], ["bande", 0, 1, 0, .5, "#eceae4", .05], ["bande", 0, 1, 3.1, 3.9, "#efeeea", .06],
     ["porte", .01, .1, 2.5, "verre", { cadre: "#b08a3e", recul: .8, murNiche: "#3f63b8", sol: "#8e8f93" }], // l'entrée vitrée reculée au coin (relevé des entrées)
     ["vit", .13, .33, .65, 2.8, "noir+aff:verbeDeVie", "#2c3f7a"], ["vit", .4, .76, .65, 2.8, "noir+aff:verbeDeVie", "#2c3f7a"],
-    ["porte", .86, .95, 2.15, "pleine", { couleur: "#f4f3ef", imposte: .45, contImposte: "noir", chambranle: "#f4f3ef" }],
+    ["porte", .86, .95, 2.15, "pleine", { couleur: "#f4f3ef", imposte: .45, contImposte: "noir", chambranle: "#f4f3ef", marches: 1 }],
     ...rangee(4.45, 5.95, [[.14, .23, "noir+voile"], [.37, .46, "noir+voile"], [.6, .69, "noir+rideau"], [.78, .9, "papier"]], "guil", "#f4f3ef"),
     ...rangee(7.45, 8.95, [[.14, .22, "noir+voile"], [.4, .48, "noir+voile"], [.63, .71, "noir+voile"]], "guil", "#f4f3ef"),
   ] },
@@ -367,23 +375,34 @@ const FACADES = {
   // ---- relevés des entrées (déc. 2026), bâtisses qui étaient encore génériques ----
   // 5813 boul. Monk (au nord de Jacques-Hertel), partie sud : brique, bande de pierre au-dessus du rez, la porte vitrée noire du 5813 un peu reculée
   1046889130: { n: 3, mur: "#7a4535", mat: "brique", t: "#dcd6cc", p: "plat", el: [
-    ["bande", 0, 1, 2.95, 3.6, "#d9d4c8", .06, "pierre"], ["porte", .5, .68, 2.5, "verre", { cadre: "#1d1e21", recul: .3, marches: 1 }],
-    ["vit", .75, 1, .6, 2.7, "noir+voile", "#1d1e21"], ["bande", .74, 1, .14, .6, "#d9d4c8", .06, "pierre"],
+    ["bande", 0, 1, 2.95, 3.6, "#d9d4c8", .06, "pierre"], ["bande", 0, .97, 0, 2.95, "#d6d7d4", .03],
+    // la porte noire du 5821 au bout sud (grande vitre givrée, une marche dans son cadre), pis le local 5819 : deux vitrines sur leur muret
+    // de brique pis la porte vitrée au cadre blanc au milieu, avec sa marche de béton (Street View, août 2024)
+    ["porte", .035, .165, 2.35, "vitree", { couleur: "#1d1e21", contenu: "film:rgba(226,229,227,.92)", marches: 1 }],
+    ["bande", .22, .96, .14, .62, "#8a4a3a", .05, "brique"],
+    ["vit", .23, .41, .62, 2.75, "noir", "#f4f3ef"], ["porte", .42, .57, 2.45, "verre", { cadre: "#f4f3ef", marches: 1 }], ["vit", .58, .95, .62, 2.75, "noir", "#f4f3ef"],
     ...rangee(4.3, 5.9, [[.1, .35, "noir+voile"], [.6, .85, "noir"]], "fixe", "#1d1e21"), ...rangee(7.3, 8.9, [[.1, .35, "noir"], [.6, .85, "noir"]], "fixe", "#1d1e21"),
   ] },
   // partie nord du 5813 : les grandes vitres aux rideaux sur leur base de pierre, pis les deux portes noires vitrées côte à côte (une marche)
   1046889131: { n: 3, mur: "#7a4535", mat: "brique", t: "#dcd6cc", p: "plat", el: [
-    ["bande", 0, 1, 2.95, 3.6, "#d9d4c8", .06, "pierre"], ["bande", 0, .43, .14, .6, "#d9d4c8", .06, "pierre"],
-    ["vit", .0, .43, .6, 2.75, "noir+voile", "#1d1e21", { meneaux: [.33, .66] }],
-    ["porte", .49, .66, 2.45, "verre", { cadre: "#1d1e21", marches: 1 }], ["porte", .72, .88, 2.45, "verre", { cadre: "#1d1e21", marches: 1 }],
-    ...rangee(4.3, 5.9, [[.05, .4, "noir+voile"], [.5, .64, "noir"], [.74, .88, "noir"]], "fixe", "#1d1e21"), ...rangee(7.3, 8.9, [[.05, .4, "noir"], [.5, .64, "noir"], [.74, .88, "noir"]], "fixe", "#1d1e21"),
+    ["bande", 0, 1, 2.95, 3.6, "#d9d4c8", .06, "pierre"], ["bande", .25, .62, .14, .6, "#d9d4c8", .06, "pierre"],
+    // l'entrée du 5813 au bout sud : porte vitrée foncée reculée, au niveau du trottoir, entre le pilier de brique (boîte aux lettres) pis le numéro
+    ["porte", .11, .2, 2.35, "verre", { cadre: "#1d1e21", contenu: "noir", recul: .6, sol: "#a9a49c" }],
+    ["vit", .26, .61, .6, 2.75, "noir+voile", "#1d1e21", { meneaux: [.33, .66] }],
+    // le 5815 pis le 5817 : deux portes noires vitrées sur une seule longue marche de béton
+    ["boite", .58, .98, 0, .31, .38, "#c9c4bb"],
+    ["porte", .65, .76, 2.3, "verre", { cadre: "#1d1e21", y: .31 }], ["porte", .81, .92, 2.3, "verre", { cadre: "#1d1e21", y: .31 }],
+    ...rangee(4.3, 5.9, [[.26, .61, "noir+voile"], [.65, .76, "noir"], [.81, .92, "noir"]], "fixe", "#1d1e21"), ...rangee(7.3, 8.9, [[.26, .61, "noir"], [.65, .76, "noir"], [.81, .92, "noir"]], "fixe", "#1d1e21"),
   ] },
   // la petite maison de brique rouge avec l'escalier extérieur noir jusqu'au balcon du deuxième, la porte du rez en dessous; au nord, la maison en déclin blanc
   1046889132: { n: 2, mur: "#9b3a30", mat: "brique", t: "#e6e1d8", p: "plat", el: [
-    ["bande", .47, 1, 0, 6.4, "#ecebe6", .05], ["porte", .4, .49, 2.2, "pleine", { couleur: "#2a2b2f", marches: 1 }],
-    ["vit", .14, .24, 1.0, 2.3, "noir", "#f4f3ef"], ["escalier", .42, 1, 3.3, "#1e2023"], ["balcon", .42, .62, 3.3, 1.2, "#2b2d33", "#1e2023"],
-    ["vit", .8, .9, 1.0, 2.4, "noir+voile", "#f4f3ef"],
-    ...rangee(4.0, 5.5, [[.14, .24, "noir"], [.8, .9, "noir"]], "guil", "#f4f3ef"),
+    // la façade est toute en brique (le déclin crème, c'est la maison d'à côté). La porte du rez (blanche, vitrée) est sous le balcon, sur un palier monté de deux marches avec son garde-corps noir;
+    // l'escalier de fer part du trottoir au sud pis monte vers le nord jusqu'au balcon (Street View, août 2024)
+    ["boite", .55, .88, 0, .48, 1.1, "#8f5a4a"], ["boite", .72, .88, 0, .31, 1.4, "#bdb8b0"], ["garde", .55, .72, .48, 1.1, "g"],
+    ["porte", .58, .7, 2.2, "vitree", { couleur: "#f4f3ef", contenu: "noir", y: .48 }],
+    ["vit", .2, .36, 1.0, 2.3, "noir", "#f4f3ef"], ["escalier", .56, -1, 3.3, "#1e2023"], ["balcon", .53, .97, 3.3, 1.2, "#2b2d33", "#1e2023"],
+    ["porte", .58, .7, 2.1, "vitree", { couleur: "#f4f3ef", y: 3.4 }],
+    ...rangee(4.0, 5.5, [[.2, .36, "noir"], [.8, .9, "noir"]], "guil", "#f4f3ef"),
   ] },
   // entre Candylabs pis la caserne : le passage clôturé, avec sa grille de métal en retrait; le reste en brique pleine
   1046866424: { n: 2, mur: "#a14b3a", mat: "brique", t: "#e6e1d8", p: "plat", el: [
@@ -399,8 +418,9 @@ const FACADES = {
   ] },
   1046889128: { n: 3, mur: "#6b4637", mat: "brique", t: "#dcd6cc", p: "plat", el: [
     ["bande", 0, 1, 0, .6, "#eceae4", .05, "brique"], ["bande", 0, 1, 3.2, 3.8, "#d9d5cc", .06],
-    ["porte", .03, .1, 2.2, "pleine", { couleur: "#f4f3ef", imposte: .45, chambranle: "#f4f3ef" }],
-    ["porte", .13, .25, 2.5, "vitree", { couleur: "#8a6440", recul: .6, contenu: "dedans:#d9cfbf" }],
+    ["boite", 0, .27, 0, .31, .4, "#bdb8b0"], // la longue marche de béton devant les deux portes (Street View, août 2024)
+    ["porte", .03, .1, 2.2, "pleine", { couleur: "#f4f3ef", imposte: .45, chambranle: "#f4f3ef", y: .31 }],
+    ["porte", .13, .25, 2.4, "vitree", { couleur: "#8a6440", recul: .6, contenu: "dedans:#d9cfbf", y: .31 }],
     ["vit", .26, .86, .6, 3.0, "placard", "#7a5c3c", { meneaux: [.33, .66] }], ["bande", .86, 1, .6, 3.2, "#eceae4", .04, "brique"],
     ...rangee(4.45, 5.95, [[.1, .18, "noir+voile"], [.4, .48, "noir"], [.66, .77, "noir+store40"]], "guil", "#f4f3ef"),
     ...rangee(7.45, 8.95, [[.1, .17, "noir+voile"], [.4, .48, "noir"], [.64, .76, "noir+voile"]], "guil", "#f4f3ef"),
@@ -411,8 +431,8 @@ const FACADES = {
     ["bande", 0, 1, 0, 3.3, "#f3f1ec", .04, "brique"],
     ["ens", .16, .68, 2.78, 3.25, "Instacrispy", "#f4c534", "#c62828", { boite: true, bord: "#c9a02a", police: "Georgia, serif" }],
     ["ens", .68, .99, 2.78, 3.25, "", "#f4c534", "#ffffff", { boite: true, bord: "#c9a02a", lignes: [["好酒不见 U.", 1.4, "#ffffff"], ["Brochettes Frit Asiatique", .8, "#5a3a1a"]] }],
-    ["porte", .065, .16, 2.2, "pleine", { couleur: "#f6f6f4", hublot: true }],
-    ["porte", .2, .32, 2.4, "verre", { cadre: "#e6e4df", contenu: "dedans:#cfcbc2" }],
+    ["porte", .065, .16, 2.2, "pleine", { couleur: "#f6f6f4", hublot: true, marches: 1 }],
+    ["porte", .22, .33, 2.3, "verre", { cadre: "#e6e4df", contenu: "dedans:#cfcbc2", marches: 1 }], ["boite", .48, .63, 0, .31, .32, "#b9b4ab"],
     ["vit", .34, .97, .45, 2.7, "dedans:#e9e2d2+aff:instacrispy", "#e6e4df", { meneaux: [.33, .5] }],
     ...rangee(4.4, 5.9, [[.12, .24, "noir+voile"], [.62, .76, "noir+voile"]], "guil", "#f4f3ef", { linteau: "#cfc8bb" }),
     ["porte", .37, .47, 2.15, "vitree", { couleur: "#f4f3ef", y: 4.3 }], ["balcon", .27, .7, 4.25, 1.1, "#a29d96", "#1e2023"],
@@ -449,9 +469,9 @@ const FACADES = {
   // OSM la coupe en deux : 1046886051 (bout sud : Spooks & Spanks, les deux portes blanches) pis 1046886052 (bout nord : le dépanneur).
   1046886051: { n: 3, mur: "#523629", mat: "brique", t: "#d8d2c8", p: "plat", el: [
     ["bande", 0, .69, 0, 3.4, "#1d1d20", .04, "brique"],
-    ["vit", .02, .38, .5, 3.0, "noir", "#1d1d20"], ["porte", .39, .49, 2.5, "verre", { cadre: "#1d1d20", contenu: "noir", recul: .2 }], ["vit", .51, .69, .3, 3.0, "noir+aff:spooks", "#1d1d20"],
-    ["porte", .69, .81, 2.35, "pleine", { couleur: "#f4f3ef", imposte: .55, chambranle: "#f4f3ef", hublot: true }], ["bande", .81, .85, 0, 3.4, "#c64a2c", .05, "brique"],
-    ["porte", .85, .97, 2.35, "pleine", { couleur: "#f4f3ef", imposte: .55, chambranle: "#f4f3ef", hublot: true }], ["bande", .97, 1, 0, 3.4, "#c64a2c", .05, "brique"],
+    ["vit", .02, .38, .5, 3.0, "noir", "#1d1d20"], ["porte", .39, .49, 2.35, "verre", { cadre: "#1d1d20", contenu: "noir", recul: .2, marches: 2, marche: "#2a2b2e" }], ["vit", .51, .69, .3, 3.0, "noir+aff:spooks", "#1d1d20"],
+    ["porte", .69, .81, 2.25, "pleine", { couleur: "#f4f3ef", imposte: .55, chambranle: "#f4f3ef", hublot: true, marches: 1 }], ["bande", .81, .85, 0, 3.4, "#c64a2c", .05, "brique"],
+    ["porte", .85, .97, 2.25, "pleine", { couleur: "#f4f3ef", imposte: .55, chambranle: "#f4f3ef", hublot: true, marches: 1 }], ["bande", .97, 1, 0, 3.4, "#c64a2c", .05, "brique"],
     ...rangee(4.4, 5.9, [[.08, .17, "noir", { clim: true }], [.22, .31, "noir+voile"], [.54, .64, "noir+voile"]], "guil", "#f4f3ef", { linteau: "#cfc8bb" }),
     ["porte", .7, .79, 2.15, "vitree", { couleur: "#f4f3ef", y: 4.3 }], ["balcon", .34, .82, 4.25, 1.1, "#a29d96", "#1e2023"],
     ...rangee(7.5, 9.0, [[.13, .24, "noir"], [.58, .68, "noir+voile"]], "guil", "#f4f3ef", { linteau: "#cfc8bb" }),
@@ -461,7 +481,7 @@ const FACADES = {
   1046886052: { n: 3, mur: "#523629", mat: "brique", t: "#d8d2c8", p: "plat", el: [
     ["bande", 0, .07, 0, 3.4, "#c64a2c", .05, "brique"], ["bande", .9, 1, 0, 3.4, "#c64a2c", .05, "brique"], ["bande", .07, .9, 0, .6, "#f1efea", .05, "brique"],
     ["ens", .0, .45, 2.95, 3.5, "dépanneur", "#fbfbf9", "#1a1a1a", { gras: "900" }], ["ens", .48, .98, 2.95, 3.5, "dépanneur", "#fbfbf9", "#1a1a1a", { gras: "900" }],
-    ["vit", .08, .27, .6, 2.85, "dedans:#ece8e0+aff:bieresImportees", "#d9d9d6"], ["porte", .27, .42, 2.6, "verre", { cadre: "#d9d9d6", contenu: "dedans:#ece8e0+affiches3:#ffffff,#f2d58a,#ffffff" }],
+    ["vit", .08, .27, .6, 2.85, "dedans:#ece8e0+aff:bieresImportees", "#d9d9d6"], ["porte", .27, .42, 2.45, "verre", { cadre: "#d9d9d6", contenu: "dedans:#ece8e0+affiches3:#ffffff,#f2d58a,#ffffff", marches: 2 }],
     ["vit", .42, .9, .6, 2.85, "dedans:#ece8e0+aff:depanneurD", "#d9d9d6"],
     ...rangee(4.4, 5.9, [[.03, .14, "noir+voile"], [.54, .66, "noir+voile"]], "guil", "#f4f3ef", { linteau: "#cfc8bb" }),
     ["porte", .27, .38, 2.15, "vitree", { couleur: "#f4f3ef", y: 4.3 }], ["balcon", .17, .75, 4.25, 1.1, "#a29d96", "#1e2023"],
@@ -497,7 +517,12 @@ const FACADES = {
   // 5981-5985 boul. Monk : la maison de brique rouge, porte blanche, perron avec garde-corps noirs, balcon au deuxième, la petite clôture.
   1046862591: { n: 2, mur: "#9b4a3b", mat: "brique", t: "#e6e1d8", p: "plat", el: [
     ...rangee(.9, 2.6, [[.15, .29, "noir+voile"], [.7, .83, "noir+rideau"]], "guil", "#f4f3ef"),
-    ["porte", .42, .55, 2.2, "pleine", { couleur: "#f4f3ef", marches: 3, chambranle: "#f4f3ef" }],
+    // la galerie basse (3 marches) le long de la façade, avec son garde-corps noir : l'escalier arrive devant la porte du sud,
+    // pis la 2e porte blanche est au bout nord, sur la même galerie (Street View, août 2024)
+    ["boite", .18, .97, 0, .65, 1.3, "#8d8378"], ["boite", .42, .55, 0, .48, 1.6, "#9b968f"], ["boite", .42, .55, 0, .31, 1.9, "#9b968f"],
+    ["garde", .18, .42, .65, 1.3, "g"], ["garde", .55, .97, .65, 1.3, "d"],
+    ["porte", .42, .55, 2.2, "pleine", { couleur: "#f4f3ef", chambranle: "#f4f3ef", y: .65 }],
+    ["porte", .84, .96, 2.2, "pleine", { couleur: "#f4f3ef", chambranle: "#f4f3ef", y: .65 }],
     ["balcon", .25, .7, 3.9, 1.0, "#9b968f", "#1e2023"], ...rangee(4.4, 5.9, [[.15, .29, "noir+voile"], [.55, .68, "noir+voile"]], "guil", "#f4f3ef"),
     ["porte", .38, .5, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }],
   ] },
@@ -516,7 +541,7 @@ const FACADES = {
     ["vit", 0, 1, 3.25, 3.95, "noirmat:#141414", "#141414", { ep: .05 }], ["ens", .18, .82, 3.35, 3.9, "POULET FOU", null, "#f08a2a", { gras: "900", z: .1 }],
     ["vit", .01, .82, 2.75, 3.2, "aff:pouletFouAuvent", "#2f7fd0", { ep: .04 }],
     ["vit", .02, .33, .35, 2.7, "dedans:#2f5fb0+affiches2:#ffffff,#f2c230", "#e8e6e1"], ["porte", .34, .47, 2.4, "verre", { cadre: "#e8e6e1", contenu: "dedans:#d6d2ca+affiches1:#ffffff", marches: 1 }],
-    ["vit", .48, .8, .35, 2.7, "dedans:#2f5fb0+affiches2:#f2c230,#ffffff", "#e8e6e1"], ["porte", .84, .98, 2.5, "vitree", { couleur: "#e8562a" }],
+    ["vit", .48, .8, .35, 2.7, "dedans:#2f5fb0+affiches2:#f2c230,#ffffff", "#e8e6e1"], ["porte", .84, .98, 2.4, "vitree", { couleur: "#e8562a", marches: 1 }],
     ...rangee(4.45, 5.95, [[.22, .34, "noir+voile"], [.44, .56, "noir+store30"], [.7, .83, "noir", { clim: true }]], "guil", "#f4f3ef"),
     ["ens", .9, .98, 4.2, 6.6, "POULET", "#f2b630", "#c62828", { boite: true, prof: .45 }],
   ] },
@@ -525,8 +550,9 @@ const FACADES = {
   1046862588: { n: 3, mur: "#9d4c3b", mat: "brique", t: "#e3ddd2", p: "plat", el: [
     ["ens", .01, .38, 3.2, 3.7, "ONGLE SPA MIMI", "#55504c", "#d8b850", { police: "Georgia, serif", gras: "400" }], ["bande", .38, 1, 3.2, 3.75, "#ecebe7", .05],
     ["bande", .01, .99, 0, 3.2, "#b9a24c", .03], ["vit", .02, .27, .55, 2.6, "noir+aff:ongleSpa", "#b9a24c"], ["vit", .02, .27, 2.62, 3.12, "noirmat:#1f1f1f+aff:tel6017", "#b9a24c"],
-    ["porte", .27, .5, 2.5, "verre", { cadre: "#b9a24c", double: true, contenu: "dedans:#e6e2da+affiches2:#ffffff,#ffffff", recul: .8 }],
-    ["vit", .52, .78, .45, 3.0, "dedans:#d8cfc2+ouvert", "#b9a24c"], ["porte", .82, .96, 2.6, "verre", { cadre: "#b9a24c" }],
+    ["boite", .02, .52, 0, .31, .3, "#c4c0b8"], // la longue marche devant la vitrine de gauche pis l'entrée reculée
+    ["porte", .27, .5, 2.4, "verre", { cadre: "#b9a24c", double: true, contenu: "dedans:#e6e2da+affiches2:#ffffff,#ffffff", recul: .8, y: .31 }],
+    ["vit", .52, .78, .45, 3.0, "dedans:#d8cfc2+ouvert", "#b9a24c"], ["porte", .82, .96, 2.45, "verre", { cadre: "#b9a24c", marches: 1 }],
     ...rangee(4.4, 5.9, [[.17, .3, "noir+venitien80"], [.68, .8, "noir+voile"]], "guil", "#f4f3ef"), ["porte", .52, .6, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.25 }],
     ["balcon", .42, .82, 4.2, 1.1, "#a29d96", "#1e2023"], ...rangee(7.5, 9.0, [[.17, .29, "noir+venitien90"], [.5, .6, "noir+voile"], [.68, .78, "noir+voile"]], "guil", "#f4f3ef"),
     ["balcon", .42, .82, 7.3, 1.1, "#a29d96", "#1e2023"],
@@ -536,8 +562,8 @@ const FACADES = {
   1046862589: { n: 3, mur: "#a4533f", mat: "brique", t: "#e6e1d8", p: "plat", el: [
     ["ens", .0, .7, 3.2, 3.75, "REMBOURRAGE", "#f3e4e2", "#c62838", { boite: true, bord: "#2a2b33", police: "Georgia, serif" }], ["bande", .7, 1, 3.2, 3.75, "#ecebe7", .05],
     ["auvent", .0, .25, 2.65, 3.15, .7, "#2f5fb0"], ["auvent", .5, .77, 2.65, 3.15, .7, "#2f5fb0"], ["bande", .25, .5, 2.65, 3.15, "#c89a62", .06],
-    ["vit", .01, .25, .45, 2.6, "dedans:#e1d8cc+affiches2:#ffffff,#c62838", "#2a2b33"], ["porte", .27, .47, 2.5, "verre", { cadre: "#2a2b33", contenu: "dedans:#e1d8cc+affiches1:#ffffff" }],
-    ["vit", .5, .77, .45, 2.6, "dedans:#e1d8cc+affiches2:#c62838,#ffffff", "#2a2b33"], ["porte", .82, .95, 2.4, "pleine", { couleur: "#5c5f64", hublot: true }],
+    ["vit", .01, .25, .45, 2.6, "dedans:#e1d8cc+affiches2:#ffffff,#c62838", "#2a2b33"], ["porte", .27, .47, 2.4, "verre", { cadre: "#2a2b33", contenu: "dedans:#e1d8cc+affiches1:#ffffff", recul: .5, marches: 1, sol: "#b7ab98" }],
+    ["vit", .5, .77, .45, 2.6, "dedans:#e1d8cc+affiches2:#c62838,#ffffff", "#2a2b33"], ["porte", .82, .95, 2.4, "vitree", { couleur: "#8a8d92", contenu: "film:rgba(214,218,220,.9)", marches: 1 }],
     ...rangee(4.4, 5.9, [[.11, .26, "noir+voile"], [.79, .88, "noir+voile"]], "coul", "#f4f3ef"), ["porte", .43, .5, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.3 }], ["porte", .55, .62, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.3 }],
     ["balcon", .38, .72, 4.25, 1.0, "#ecebe7", "#1e2023"], ...rangee(7.5, 9.0, [[.11, .26, "noir+voile"], [.79, .88, "noir"]], "coul", "#f4f3ef"),
     ["porte", .43, .5, 2.1, "vitree", { couleur: "#f4f3ef", y: 7.4 }], ["porte", .55, .62, 2.1, "vitree", { couleur: "#f4f3ef", y: 7.4 }], ["balcon", .38, .72, 7.35, 1.0, "#ecebe7", "#1e2023"],
@@ -565,9 +591,9 @@ const FACADES = {
   // (sans leur logo), le néon « CARTES D'AFFAIRES », le bonhomme sourire, la porte grise découpée.
   1046862584: { n: 2, mur: "#8f6a52", mat: "brique", t: "#ddd6cb", p: "plat", el: [
     ["ens", .02, .98, 3.0, 3.75, "", "#fbfbf9", "#1f4fa0", { boite: true, bord: "#d9d9d6", lignes: [["TERRY & BILL  ·  Lettrage", 1.3, "#1f4fa0"], ["IMPRIMERIE · SIGNALISATION · CONCEPTION GRAPHIQUE", .9, "#1f4fa0"]] }],
-    ["porte", .03, .17, 2.4, "verre", { cadre: "#2a2a2c", contenu: "dedans:#e8e2d6+affiches2:#ffffff,#f2d58a" }],
+    ["porte", .03, .17, 2.3, "verre", { cadre: "#2a2a2c", contenu: "dedans:#e8e2d6+affiches2:#ffffff,#f2d58a", marches: 1 }],
     ["vit", .19, .78, .45, 2.85, "dedans:#e3ddd2+aff:cartesAffaires", "#2a2a2c", { meneaux: [.55] }],
-    ["porte", .82, .96, 2.4, "pleine", { couleur: "#9fa3a8", hublot: true }],
+    ["porte", .82, .96, 2.3, "pleine", { couleur: "#9fa3a8", hublot: true, marches: 1 }],
     ...rangee(4.3, 5.8, [[.15, .4, "noir+voile"], [.6, .85, "noir+store40"]], "coul", "#f4f3ef"),
   ] },
   // 6035-6045 boul. Monk : le H2O MMA. Le haut en béton gris à nervures verticales avec sa rangée de fenêtres,
@@ -589,14 +615,14 @@ const FACADES = {
     ["vit", .0, .86, 3.0, 3.6, "noirmat:#141414", "#141414", { ep: .04 }], ["ens", .2, .7, 3.05, 3.55, "LES TROUVAILLES", null, "#e8302a", { gras: "900", z: .1 }],
     ["ens", .03, .18, 3.1, 3.5, "LIQUIDATION", "#d8302a", "#ffffff", { z: .1 }], ["vit", .72, .85, 3.1, 3.5, "noirmat:#d8302a+aff:lignesBlanches", "#d8302a", { ep: .03 }],
     ["vit", .02, .64, .4, 2.85, "dedans:#e8e2d6+aff:trouvailles", "#2a2a2c"], ["porte", .66, .82, 2.5, "verre", { cadre: "#2a2a2c", contenu: "dedans:#e8e2d6+affiches2:#ffffff,#ffffff" }],
-    ["bande", .86, 1, 0, 3.6, "#d6d2ca", .04], ["porte", .88, .98, 2.3, "pleine", { couleur: "#f4f3ef", hublot: true }], ["vit", .89, .96, 2.55, 3.1, "aff:blocsVerre", "#d6d2ca"],
+    ["bande", .86, 1, 0, 3.6, "#d6d2ca", .04], ["porte", .88, .98, 2.2, "pleine", { couleur: "#f4f3ef", hublot: true, marches: 1 }], ["vit", .89, .96, 2.55, 3.1, "aff:blocsVerre", "#d6d2ca"],
     ...rangee(4.3, 5.8, [[.08, .34, "noir+voile"], [.46, .78, "noir+rideau"]], "coul", "#6b4a34", { appui: "#e3dccd" }),
   ] },
   // 6053 boul. Monk : Prime Time Training Studio. Brique peinte rouge, la vitrine givrée avec le lettrage rouge (« FERMÉ » sur la porte),
   // l'enseigne blanche en haut (cachée en partie par l'arbre), la porte blanche.
   1046862581: { n: 2, mur: "#8e2b2b", mat: "brique", t: "#e3ddd2", p: "plat", el: [
     ["ens", .1, .62, 3.05, 3.6, "Prime Time Training Studio", "#f4f3ef", "#2a2a2c", { boite: true, bord: "#d9d6d0" }],
-    ["vit", .05, .4, .45, 2.85, "aff:primeTime", "#d9d9d6"], ["porte", .4, .52, 2.55, "verre", { cadre: "#d9d9d6", contenu: "film:rgba(240,240,238,.9)+aff:ferme" }],
+    ["vit", .05, .4, .45, 2.85, "aff:primeTime", "#d9d9d6"], ["boite", 0, .8, 0, .31, .35, "#c4c0b8"], ["porte", .4, .52, 2.4, "verre", { cadre: "#d9d9d6", contenu: "film:rgba(240,240,238,.9)+aff:ferme", y: .31 }],
     ["vit", .52, .78, .45, 2.85, "aff:primeTime", "#d9d9d6"], ["porte", .84, .96, 2.3, "pleine", { couleur: "#f4f3ef", hublot: true }],
     ...rangee(4.3, 5.8, [[.12, .4, "noir+voile"], [.55, .78, "noir"]], "coul", "#f4f3ef"),
   ] },
@@ -701,14 +727,15 @@ const FACADES = {
   // boîte aux lettres, vitrine à affiches), la fenêtre à guillotine pis la grande fenêtre à rideaux avec son garde-corps de fer.
   // La bande noire aux lettres jaunes (ॐ) court sur les deux.
   547330005: { n: 2, H: 7.9, mur: "#efefec", mat: "brique", t: "#e2e2de", p: "plat", el: [
-    ["bande", .615, 1, 0, 7.9, "#5a3a2e", .02, "brique"], ["bande", .615, .86, .14, 3.0, "#d6cebf", .05],
-    ["porte", .675, .735, 2.2, "pleine", { couleur: "#a3a8ae", marches: 1, cadre: "#8a8f95" }], ["boite", .64, .66, 1.3, 1.6, .08, "#2b2d33"],
-    ["vit", .865, .99, .4, 2.9, "dedans:#e6e2da+affiches3:#f2d23a,#e8453c,#ffffff", "#c9ccd0", { meneaux: [.5], allege: "#d6cebf" }],
+    ["bande", .57, 1, 0, 7.9, "#5a3a2e", .02, "brique"], ["bande", .57, .69, .14, 3.0, "#d6cebf", .05],
+    ["porte", .608, .663, 2.2, "pleine", { couleur: "#a3a8ae", marches: 1, cadre: "#8a8f95" }], ["boite", .585, .6, 1.3, 1.6, .08, "#2b2d33"],
+    ["porte", .696, .751, 2.4, "verre", { cadre: "#c9ccd0", contenu: "dedans:#e6e2da+affiches1:#f2d23a" }], // la porte vitrée du local (au niveau, un seuil)
+    ["vit", .757, .967, .4, 2.9, "dedans:#e6e2da+affiches3:#f2d23a,#e8453c,#ffffff", "#c9ccd0", { meneaux: [.5], allege: "#d6cebf" }],
     ["fen", .69, .77, 4.6, 6.0, "guil", "#f4f3ef", "noir+voile"],
     ["fen", .84, .97, 4.5, 6.1, "fixe", "#f4f3ef", "noir+voile", { appui: false }], ["balcon", .835, .975, 4.45, .22, "#1e2023", "#1e2023"],
     ["boite", .795, .815, 6.9, 7.2, .05, "#b9ab94"],
     ["vit", .02, .45, .35, 2.95, "aff:mosaique", "#d9d9d6", { meneaux: [.2, .4, .6, .8] }],
-    ["rampe", .1, .535, .2, 1.25, 1, .09], // la rampe d'accès avec son garde-corps noir, devant les vitres, jusqu'aux deux portes (relevé des entrées)
+    ["rampe", .26, .615, .2, 1.25, 1, .175], // la rampe d'accès avec son garde-corps noir, devant les vitres, jusqu'aux deux portes (relevé des entrées)
     ["porte", .465, .525, 2.2, "pleine", { couleur: "#6b4a34", imposte: .35, marches: 1 }], ["porte", .54, .605, 2.2, "pleine", { couleur: "#f4f3ef", marches: 1 }],
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ["fen", .0769 * i + .016, .0769 * i + .061, 4.3, 6.4, "fixe", "#3a3c40", i === 4 ? "noir+store60" : "noir", { appui: false }]),
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ["bande", Math.max(0, .0769 * i - .016), Math.min(.615, .0769 * i + .016), 4.1, 6.6, "#f6f6f4", .09]),
@@ -723,9 +750,9 @@ const FACADES = {
     ["bande", .742, 1, .14, 3.4, "#ddd0b8", .06],
     ["vit", .01, .18, .6, 2.85, "papier+ouvert+aff:gatalBleue", "#9aa0a6", { allege: "#b9b2a6" }],
     ["vit", .18, .326, .6, 2.85, "papier", "#9aa0a6", { allege: "#b9b2a6" }],
-    ["porte", .36, .51, 2.3, "verre", { cadre: "#2a2b2f", recul: .9, marches: 2, contenu: "noir+aff:barreaux" }],
+    ["porte", .36, .51, 2.3, "verre", { cadre: "#2a2b2f", recul: .9, marches: 2, contenu: "noir+aff:barreaux", main: .4 }], // la main courante noire (photo de Lasnier)
     ["vit", .55, .742, .6, 2.85, "rayons+aff:biereVin", "#9aa0a6", { allege: "#cfc8bc" }],
-    ["porte", .818, .932, 2.25, "pleine", { couleur: "#6e5a48", recul: .2 }],
+    ["porte", .818, .932, 2.15, "pleine", { couleur: "#6e5a48", recul: .2, marches: 1 }],
     ["boite", 0, .742, 2.95, 3.4, .45, "#b9bcbf"],
     ["ens", 0, 1, 3.45, 4.3, "", "#4a4542", "#ffffff", { boite: true, prof: .2, bord: "#3a3532", dessin: "aff:gatalEnseigne" }],
     ["fen", .114, .303, 4.35, 5.75, "guil", "#e9e5dc", "noir+voile", { arc: "#4a3026" }],
@@ -786,7 +813,7 @@ const FACADES = {
   // Église du Christ : 2 étages de stuc blanc, le bandeau foncé « ÉGLISE du CHRIST », les marches avec leurs rampes.
   547330013: { n: 1.7, mur: "#eeeeea", mat: "uni", t: "#dcdcd8", p: "plat", el: [
     ["ens", .05, .55, 2.9, 3.4, "ÉGLISE du CHRIST", "#2a2b30", "#ffffff", { police: "Georgia, serif" }], ["bande", 0, .65, 3.35, 3.5, "#f6f6f4", .5],
-    ["porte", .58, .74, 2.3, "verre", { cadre: "#55575c", marches: 3 }], ...rangee(.9, 2.5, [[.08, .24, "noir+store50"], [.3, .48, "noir+store50"], [.82, .94, "noir"]], "fixe", "#55575c"),
+    ["porte", .58, .74, 2.3, "verre", { cadre: "#55575c", marches: 4 }], ...rangee(.9, 2.5, [[.08, .24, "noir+store50"], [.3, .48, "noir+store50"], [.82, .94, "noir"]], "fixe", "#55575c"),
     ...rangee(3.9, 5.2, [[.15, .3, "noir"], [.6, .75, "noir+voile"]], "fixe", "#55575c"),
   ] },
   // 6269 boul. Monk : le denturologiste. 2 étages de brique foncée, les balcons noirs, l'escalier de fer en colimaçon, la porte blanche,
@@ -830,7 +857,7 @@ const FACADES = {
   ] },
   // Le 6311 (sud du Laminage) : 3 étages de brique rouge, le petit auvent noir sur la porte vitrée, les balcons de fer noirs.
   547330028: { n: 3, H: 11.4, mur: "#9a4a3a", mat: "brique", t: "#e3ddd2", p: "plat", aplatir: true, el: [
-    ["vit", .4, .58, .8, 2.6, "noir", "#1d1e21"], ["porte", .66, .9, 2.4, "verre", { cadre: "#1d1e21" }], ["boite", .35, 1, 2.75, 2.9, .9, "#1d1e21"],
+    ["vit", .4, .58, .8, 2.6, "noir", "#1d1e21"], ["porte", .66, .9, 2.3, "verre", { cadre: "#1d1e21", marches: 1 }], ["boite", .35, 1, 2.75, 2.9, .9, "#1d1e21"],
     ["balcon", 0, .67, 4.6, 1.2, "#2b2d33", "#1e2023"], ["porte", .3, .42, 2.2, "vitree", { couleur: "#1d1e21", y: 4.7 }], ["fen", .82, 1, 5.0, 6.4, "guil", "#f4f3ef", "noir"],
     ["balcon", .03, .73, 8.0, 1.2, "#2b2d33", "#1e2023"], ["porte", .3, .42, 2.2, "vitree", { couleur: "#1d1e21", y: 8.1 }], ["fen", .82, 1, 8.4, 9.8, "guil", "#f4f3ef", "noir+voile"],
   ] },
@@ -856,7 +883,11 @@ const FACADES = {
   ] },
   // 6329-6333 : la même brique beige, l'autre escalier blanc, les balcons blancs; au sud, le bureau d'impôts d'un étage devant.
   547330033: { n: 3, mur: "#d8c08e", mat: "brique", t: "#f2f1ee", p: "plat", el: [
-    ["fen", .45, .55, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .78, .9, 2.2, "vitree", { couleur: "#f4f3ef", marches: 3 }], ["escalier", .72, -1, 3.95, "#f4f3ef"],
+    // relevé de face (Street View, août 2024) : la porte blanche collée sur le bureau d'impôts en haut de ses 4 marches, la fenêtre,
+    // l'escalier blanc en V (deux volées qui partent du même pied), pis la porte du nord en haut de ses marches
+    ["porte", .35, .4, 2.2, "vitree", { couleur: "#f4f3ef", marches: 4 }], ["fen", .42, .55, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"],
+    ["escalier", .47, 1, 3.95, "#f4f3ef"], ["escalier", .81, -1, 3.95, "#f4f3ef"],
+    ["porte", .84, .91, 2.2, "vitree", { couleur: "#f4f3ef", marches: 3 }],
     ["balcon", .04, .44, 4.4, 1.4, "#f2f1ee", "#f4f3ef"], ["porte", .1, .2, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.5 }], ["porte", .28, .38, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.5 }],
     ["balcon", .6, .96, 3.9, 1.4, "#f2f1ee", "#f4f3ef"], ["porte", .66, .76, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["porte", .82, .92, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.0 }],
     ["balcon", .04, .44, 7.3, 1.4, "#f2f1ee", "#f4f3ef"], ["porte", .1, .2, 2.2, "vitree", { couleur: "#f4f3ef", y: 7.4 }], ["porte", .28, .38, 2.2, "vitree", { couleur: "#f4f3ef", y: 7.4 }],
@@ -872,13 +903,19 @@ const FACADES = {
   547330036: { n: 3, mur: "#d6b98a", mat: "brique", t: "#e8e2d4", p: "plat", el: [
     ...[.0, .26, .52, .77].map((x) => ["bande", x, x + .03, 3.9, 10.7, "#9a4a36", .02, "brique"]),
     ["ens", .08, 1, 3.15, 3.7, "", "#141416", "#ffffff", { boite: true, prof: .12, bord: "#141416", dessin: "aff:eddyEnseigne" }],
-    ["porte", .02, .08, 2.4, "pleine", { couleur: "#1d1e21" }],
-    ["vit", .1, .33, .5, 3.0, "noir+aff:cannondale", "#2a2b2f", { meneaux: [.5] }],
-    // l'entrée des logements : une alcôve reculée d'environ 1,5 m entre la vitrine Cannondale pis la vitrine EDDY (Street View, août 2024);
-    // dans le fond, la porte vitrée à cadre blanc à droite, un panneau foncé avec l'interphone à gauche
-    ["porte", .35, .535, 2.5, "verre", { recul: 1.5, dans: [.455, .52], cadre: "#efefe9", fond: "#4a3f38", interphone: .4, sol: "#a9a49c" }],
-    ["vit", .55, .78, .5, 3.0, "dedans:#e8e8e4+aff:eddyVitrine+ouvert", "#2a2b2f"],
-    ["porte", .79, .86, 2.5, "verre", { cadre: "#2a2b2f" }], ["porte", .88, .94, 2.4, "pleine", { couleur: "#1d1e21" }],
+    // les marches (Street View d'août 2024 de face, pis les photos de Lasnier) : toute la devanture est montée de deux marches de béton
+    // qui font toute la largeur; les portes sont en haut, au niveau du palier
+    ["boite", 0, 1, 0, .31, .58, "#bfbab1"], ["boite", 0, 1, 0, .48, .28, "#c9c4bb"],
+    ["porte", .02, .08, 2.4, "pleine", { couleur: "#1d1e21", y: .48, hublot: true }],
+    ["vit", .1, .168, .6, 2.9, "noir+aff:cannondale", "#2a2b2f"],
+    ["porte", .17, .22, 2.4, "verre", { cadre: "#8e9196", y: .48 }], // la porte vitrée du Cannondale, entre ses deux vitrines
+    ["vit", .222, .33, .6, 2.9, "noir+aff:smith", "#2a2b2f", { meneaux: [.5] }], // les deux affiches SMITH (le nom en lettres simples, pas de logo)
+    // l'alcôve des logements, reculée au niveau du palier : les deux portes noires (6351-6349 pis 6347-6345) avec leur petite fenêtre,
+    // pis le panneau gris avec la boîte aux lettres blanche
+    ["porte", .35, .535, 2.4, "pleine", { couleur: "#1d1e21", hublot: true, recul: 1.2, y: .48, dans: [[.358, .404], [.418, .464]], fond: "#9a9ea4", boiteLettres: .505, cadre: "#26272b", sol: "#bdb8b0" }],
+    ["vit", .55, .78, .6, 3.0, "dedans:#e8e8e4+aff:eddyVitrine+ouvert", "#2a2b2f"],
+    ["porte", .79, .86, 2.5, "verre", { cadre: "#efefe9", y: .48 }], // la porte du magasin (6341), au cadre blanc
+    ["porte", .88, .94, 2.4, "pleine", { couleur: "#1d1e21", y: .48, hublot: true }],
     ...rangee(4.4, 6.0, [[.07, .13, "noir+voile"], [.17, .22, "noir"], [.29, .34, "noir+voile"], [.38, .43, "noir"], [.55, .6, "noir+voile"], [.64, .68, "noir"], [.82, .88, "noir+voile"], [.95, .99, "noir"]], "guil", "#f4f3ef"),
     ["balcon", 0, .15, 4.3, 1.0, "#2b2d33", "#1e2023"], ["balcon", .27, .6, 4.3, 1.0, "#2b2d33", "#1e2023"], ["balcon", .79, .97, 4.3, 1.0, "#2b2d33", "#1e2023"],
     ...rangee(7.5, 9.1, [[.18, .23, "noir"], [.38, .43, "noir+voile"], [.55, .6, "noir"], [.64, .68, "noir+voile"], [.73, .77, "noir"], [.82, .88, "noir+voile"]], "guil", "#f4f3ef"),

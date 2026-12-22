@@ -86,3 +86,15 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Entrées reculées : `porte` avec `recul` (profondeur en m), `dans: [a, z]` pour une porte plus étroite au fond d'une alcôve (le reste du fond en panneau, `interphone`), `murNiche` pour la couleur des côtés. Un rez vitré au complet peut reculer sous l'étage : `vit` avec `recul` pis `haut`.
 - Fenêtres pas encore relevées : juste la vitre foncée dans son cadre (plus de chat, de climatiseur, de rideau ni de vitrine remplie de boîtes). Les murs de côté (mitoyens) restent en brique, sans fenêtres inventées.
 - Relevé des entrées (déc. 2026) : chaque porte sur Monk, de Jacques-Hertel au parc, vérifiée une par une dans Street View (en biais pour voir la profondeur) : entrées reculées, marches, perrons, galeries, rampes d'accès (`rampe` : de a à z, hauteur, largeur, sens, palier). Les notes sont dans `releve/entrees.md`. Le bloc au sud de la rue du Parc-Garneau (hors du trajet) est encore à relever.
+
+## Tour des marches (déc. 2026)
+- Chaque entrée de Monk repassée sur Street View (août 2024), avec les marches en plus des portes : vues cbk `ll=…&yaw=255` (côté ouest) ou `75` (côté est),
+  `thumbfov=45` + `pitch=8` pour zoomer sur une porte. Notes complètes dans /home/claude/releve/marches.md.
+- Nouveaux réglages de porte : `y` (porte montée sur une marche ou un palier), `main` (main courante), `dans` à plusieurs portes, `boiteLettres`.
+  Nouvel élément `["garde", x0, x1, y, prof, cotes]` : le garde-corps de fer d'un palier.
+- Refaits : Bicycles Eddy (2 marches sur toute la devanture, alcôve aux 2 portes noires, porte Cannondale, affiches SMITH), l'entrée reculée du
+  Singh Horton, la maison rouge au nord du 5813, le 5813-5821 (portes manquantes), la galerie de la maison 5981-5985 (2e porte), le 6329-6333
+  (2e porte, escalier en V), le local du temple, pis une vingtaine de marches ajoutées (Instacrispy, dépanneur, Spooks, Spa Mimi, Rembourrage, etc.).
+- Pas vues de près : la porte noire du 6027, la porte noire du 6067, l'entrée de la boutique du 6245, le fond de l'entrée du Laminage.
+- Les lampadaires « aux 34 m » (là où la carte en a pas) ne sont pas sur les photos à certains endroits (devant l'Eddy, devant le 5943) : à relever.
+
