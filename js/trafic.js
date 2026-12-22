@@ -84,6 +84,7 @@ class Trafic {
     const fx = Math.sin(c.cap), fz = Math.cos(c.cap); let r = null;
     for (const a of liste) {
       if (a === c) continue; const dx = a.x - c.x, dz = a.z - c.z, av = dx * fx + dz * fz, la = Math.abs(dx * fz - dz * fx);
+      if (a.vieux && av < c.L / 2 + .3) continue; // les petits vieux du coin de l'église à côté du char (pas devant le pare-chocs) : on continue, y nous laissent passer
       if (av > 0 && av < 26 && la < (a.demi || .9) + c.demi + .2) { const g = av - (a.L || 2) / 2 - c.L / 2 - 1.4; if (!r || g < r.g) r = { g, va: Math.max(0, (a.vx || 0) * fx + (a.vz || 0) * fz) }; }
     }
     return r;

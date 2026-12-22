@@ -109,3 +109,17 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   Les chevalets « RUE BARRÉE » restent : ils montrent que la course passe pas par là.
 - Le kart : le muffler est couché sur le côté gauche, en arrière de la roue, pis la boucane noire part de côté.
 
+- Le Subway (6201, coin Jolicoeur) : les vitrines étaient cachées en arrière de la bande de pierre du rez (un bogue : la pierre avançait
+  plus que les vitres). La bande est maintenant trouée vis-à-vis de chaque vitrine pis porte (`{ troue: true }` sur une bande, avec un
+  dégradé continu d'un morceau à l'autre). Les vitres montrent ce qu'il y a dans Street View (août 2024), sans logo : la bande
+  « RESTAURANT », l'affiche « TOUT NOUVEAU / ROULÉS 12 POUCES / 6$ », l'affiche aux lettres vertes, les collants de la porte 6201
+  (un contenu par battant : `contenu: [gauche, droite]`), le « 6201 » de l'imposte, l'affiche du bol, du monde assis, les tables pis
+  les chaises à pattes en A. Les cadres sont gris pâle comme sur les photos. Les pancartes électorales du poteau (dehors) sont pas faites.
+- Dans l'entrée du Green Stop (js/gens.js, demande de Lasnier) : un gros monsieur laid en camisole tachée qui mange des hot-dogs (son
+  cabaret accoté sur sa bedaine) pis une grosse madame laide pis sale en bigoudis qui mange un burger, sa liqueur dans l'autre main.
+  Des mouches leur tournent autour. Le plan « Green Stop » du survol zoome sur eux (`fov` par plan dans SURVOL).
+- Au coin de l'église (le passage pour piétons vis-à-vis De Biencourt, s = 114,5) : une petite vieille à marchette pis un vieux en chaise
+  roulante qui traversent Monk à 35 cm/s. Y partent au décompte, se reposent de l'autre bord, pis reviennent. Les chars pis l'autobus
+  arrêtent pour eux, les coureurs passent à côté, eux autres laissent passer ce qui s'en vient; le kart rebondit dessus pis y nous engueulent.
+- La boucane du muffler : un panache noir en continu (des centaines de petits ronds flous face à la caméra), plus de boucane qu'avant,
+  plus épaisse pis plus longue à fond de train. L'orientation se fait juste avant de dessiner (`echappement.oriente()`).

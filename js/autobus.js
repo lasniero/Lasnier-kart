@@ -190,6 +190,8 @@ class Autobus {
     }
     if (ds > 0 && ds < 7.5 + this.v * 1.25 && voie < 2.25) { voulu = Math.min(voulu, Math.max(0, (ds - 7) * 1.1)); if (this.klaxon <= 0 && ds < 16) { this.klaxon = 3; evenement("klaxon"); } }
     this.klaxon -= dt;
+    for (const o of this.voisins || []) if (o.vieux) { const fx = Math.sin(this.cap), fz = Math.cos(this.cap), dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz; // les petits vieux du coin de l'église devant nous : on arrête
+      if (av > BUS.L / 2 + .3 && av < 40 && Math.abs(dx * fz - dz * fx) < BUS.l / 2 + o.demi + .3) voulu = Math.min(voulu, Math.max(0, (av - BUS.L / 2 - o.L / 2 - 1.5) * .9)); }
     this.v += borne(voulu - this.v, -7 * dt, 2.4 * dt); if (this.v < .02) this.v = 0;
     this.s += this.v * this.sens * dt; this.angle += (this.v * dt) / .5; this.place();
     // une fois loin en arrière, il revient dans l'autre direction : comme ça on le voit de face aussi

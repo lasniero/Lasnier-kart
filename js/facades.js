@@ -246,10 +246,56 @@ Vitres.ajoute("physioEnseigne", (g, w, h) => { g.fillStyle = "#8fd15a"; g.fillRe
   ecrit(g, "Physiothérapie", w * .5, h * .3, w * .2, h * .32, "#ffffff", { gras: "italic 700" }); ecrit(g, "Solution Active", w * .5, h * .58, w * .15, h * .22, "#8fd15a", { gras: "italic 700" }); });
 Vitres.ajoute("lettragePhysio", (g, w, h) => { g.fillStyle = "rgba(255,255,255,.75)"; for (const [x, y, l] of [[.12, .28, .22], [.12, .33, .16], [.45, .3, .2], [.45, .35, .14], [.72, .29, .18], [.72, .34, .2]]) g.fillRect(w * x, h * y, w * l, Math.max(2, h * .018)); });
 Vitres.ajoute("vallieresAuvent", (g, w, h) => { ecrit(g, "J.M.Vallières", w * .55, h * .45, w * .5, h * .55, "rgba(245,236,214,.85)", { police: "'Snell Roundhand', 'Brush Script MT', 'Segoe Script', cursive", gras: "400" }); });
-Vitres.ajoute("subwayAffiche", (g, w, h) => { // l'affiche du sandwich dans la vitrine (sans marque)
-  const aw = w * .28, ah = h * .42, x = w * .62, y = h * .3; g.fillStyle = "#fbf6e6"; g.fillRect(x, y, aw, ah);
-  g.fillStyle = "#d9a556"; g.beginPath(); g.ellipse(x + aw / 2, y + ah * .62, aw * .4, ah * .12, 0, 0, TAU); g.fill(); g.fillStyle = "#5fb04a"; g.fillRect(x + aw * .14, y + ah * .5, aw * .72, ah * .05);
-  g.fillStyle = "#e8453c"; g.fillRect(x + aw * .18, y + ah * .45, aw * .64, ah * .05); g.fillStyle = "#d9a556"; g.beginPath(); g.ellipse(x + aw / 2, y + ah * .42, aw * .4, ah * .1, 0, Math.PI, TAU); g.fill(); });
+// Les vitres du Subway, d'après Street View (août 2024), sans aucun logo : l'intérieur foncé du resto (les néons au plafond, les tables,
+// les chaises de métal à pattes en A) pis ce qui est collé dans chaque vitre, à sa place. Les pancartes électorales sont sur le poteau
+// du feu, dehors : pas dans la vitrine. Les rayures rouges pis le char qu'on voit dans certaines vitres, c'est des reflets : pas dessinés.
+const restoDedans = (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#5a5550"); d.addColorStop(.5, "#3b3a3e"); d.addColorStop(1, "#47423d"); g.fillStyle = d; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#f3e7c0"; for (let x = w * .1; x < w; x += w * .45) g.fillRect(x, h * .035, w * .2, Math.max(1, h * .012)); // les néons au plafond
+  g.fillStyle = "rgba(205,210,218,.11)"; g.beginPath(); g.moveTo(w * .15, 0); g.lineTo(w * .5, 0); g.lineTo(w * .1, h); g.lineTo(0, h); g.lineTo(0, h * .35); g.fill(); }; // un reflet sur la vitre
+const chaisesA = (g, w, h, xs) => { for (const x of xs) { g.strokeStyle = "#a9adb2"; g.lineWidth = Math.max(1, w * .025); g.beginPath(); g.moveTo(w * (x - .07), h * .97); g.lineTo(w * x, h * .81); g.lineTo(w * (x + .07), h * .97); g.stroke(); g.fillStyle = "#6b6f75"; g.fillRect(w * (x - .08), h * .8, w * .16, Math.max(1, h * .014)); g.fillRect(w * (x + .06), h * .7, w * .02, h * .1); } };
+const tableResto = (g, w, h, x0, x1) => { g.fillStyle = "#8a7966"; g.fillRect(w * x0, h * .755, w * (x1 - x0), Math.max(2, h * .018)); g.fillStyle = "#55575c"; g.fillRect(w * ((x0 + x1) / 2 - .02), h * .77, w * .04, h * .2); };
+const lignesTxt = (g, x, y, w, n, ep, pas, col) => { g.fillStyle = col; for (let i = 0; i < n; i++) g.fillRect(x + (i % 2 ? w * .08 : 0), y + i * pas, w * (i % 2 ? .84 : 1), ep); }; // du petit texte qu'on peut pas lire de la rue
+const rouleau = (g, x, y, l, e, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "#d9b27a"; g.beginPath(); g.ellipse(0, 0, l / 2, e / 2, 0, 0, TAU); g.fill(); g.fillStyle = "#c08f52"; g.fillRect(-l * .3, -e * .08, l * .6, e * .16); g.fillStyle = "#6fae45"; g.fillRect(l * .36, -e * .3, l * .1, e * .6); g.restore(); }; // un wrap roulé
+// Monk, la vitrine à gauche de la porte (deux carreaux) : à gauche une affiche blanche aux lettres vertes (cachée en partie par les pancartes du poteau)
+Vitres.ajoute("subwayM1", (g, w, h) => { restoDedans(g, w, h); const x = w * .22, y = h * .31, aw = w * .42, ah = h * .45; g.fillStyle = "#efeee6"; g.fillRect(x, y, aw, ah);
+  g.fillStyle = "#2e8b3e"; g.fillRect(x + aw * .1, y + ah * .08, aw * .55, ah * .06); g.fillRect(x + aw * .1, y + ah * .17, aw * .7, ah * .06); rouleau(g, x + aw * .5, y + ah * .62, aw * .7, ah * .16, -.25); rouleau(g, x + aw * .45, y + ah * .82, aw * .6, ah * .14, .15); });
+// ... pis à droite : la bande « RESTAURANT » en haut, pis l'affiche « TOUT NOUVEAU / ROULÉS 12 POUCES / 6$ » avec les wraps en haut pis en bas
+Vitres.ajoute("subwayM2", (g, w, h) => { restoDedans(g, w, h);
+  g.fillStyle = "#34373c"; g.fillRect(w * .16, h * .095, w * .68, h * .065); ecrit(g, "RESTAURANT", w * .5, h * .128, w * .62, h * .045, "#f2f2f0", { gras: "700" });
+  const x = w * .26, y = h * .33, aw = w * .52, ah = h * .45; g.fillStyle = "#f2eedd"; g.fillRect(x, y, aw, ah);
+  rouleau(g, x + aw * .38, y + ah * .14, aw * .62, ah * .1, -.45); rouleau(g, x + aw * .66, y + ah * .2, aw * .55, ah * .09, -.3);
+  ecrit(g, "TOUT NOUVEAU", x + aw / 2, y + ah * .35, aw * .8, ah * .06, "#b8961e", { gras: "800" });
+  ecrit(g, "ROULÉS", x + aw / 2, y + ah * .44, aw * .62, ah * .08, "#2e7d32", { gras: "900" }); ecrit(g, "12 POUCES", x + aw / 2, y + ah * .53, aw * .86, ah * .08, "#2e7d32", { gras: "900" });
+  g.strokeStyle = "#2e7d32"; g.lineWidth = Math.max(1, aw * .025); g.beginPath(); g.arc(x + aw * .5, y + ah * .65, aw * .11, 0, TAU); g.stroke(); ecrit(g, "6$", x + aw * .5, y + ah * .655, aw * .14, ah * .06, "#2e7d32", { gras: "900" });
+  rouleau(g, x + aw * .45, y + ah * .86, aw * .72, ah * .12, .08); });
+// la porte double vitrée du coin (6201) : à gauche le collant vert carré, le petit texte blanc, la bande foncée « SUBWAY » (en lettres simples)
+// pis les deux collants rouges; à droite les heures, la plaque foncée, le petit collant blanc pis l'avis de papier
+Vitres.ajoute("subwayPorteG", (g, w, h) => { restoDedans(g, w, h); g.fillStyle = "#2fa04a"; g.fillRect(w * .29, h * .12, w * .47, h * .12); g.fillStyle = "#e9f5ea"; g.fillRect(w * .42, h * .15, w * .2, h * .06);
+  lignesTxt(g, w * .2, h * .255, w * .62, 3, Math.max(1, h * .008), h * .022, "#f4f4f0");
+  g.fillStyle = "#26282b"; g.fillRect(w * .12, h * .36, w * .82, h * .11); ecrit(g, "SUBWAY", w * .53, h * .415, w * .7, h * .05, "#ffffff", { gras: "900" });
+  for (const y of [.54, .64]) { g.fillStyle = "#d62b2b"; g.fillRect(w * .33, h * y, w * .38, h * .055); g.fillStyle = "#ffffff"; g.fillRect(w * .39, h * (y + .022), w * .26, Math.max(1, h * .01)); } });
+Vitres.ajoute("subwayPorteD", (g, w, h) => { restoDedans(g, w, h); g.fillStyle = "rgba(20,22,26,.55)"; g.fillRect(w * .26, h * .22, w * .48, h * .14); lignesTxt(g, w * .3, h * .235, w * .4, 6, Math.max(1, h * .006), h * .02, "#e9e9e4");
+  g.fillStyle = "#f4f4f0"; g.fillRect(w * .02, h * .39, w * .15, h * .05); g.fillStyle = "#26282b"; g.fillRect(w * .2, h * .37, w * .75, h * .1); lignesTxt(g, w * .26, h * .39, w * .62, 3, Math.max(1, h * .008), h * .025, "#e9e9e4");
+  g.fillStyle = "#f6f5ef"; g.fillRect(w * .31, h * .49, w * .37, h * .07); lignesTxt(g, w * .35, h * .505, w * .29, 3, Math.max(1, h * .005), h * .016, "#8e9196"); });
+Vitres.ajoute("n6201", (g, w, h) => { g.fillStyle = "#4a4640"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff4cf"; g.fillRect(w * .2, h * .08, w * .6, Math.max(2, h * .08)); ecrit(g, "6201", w * .48, h * .53, w * .36, h * .36, "#111214", { gras: "800" }); });
+// Jolicoeur, de Monk vers l'ouest. La 1re vitrine (auvent sans nom) : le petit texte blanc, le collant orange pis le rond vert dans le carreau de gauche
+Vitres.ajoute("subwayJ1a", (g, w, h) => { restoDedans(g, w, h); lignesTxt(g, w * .2, h * .43, w * .55, 3, Math.max(1, h * .008), h * .025, "#f2f2ee");
+  g.fillStyle = "#e2552e"; g.fillRect(w * .26, h * .63, w * .3, h * .17); lignesTxt(g, w * .3, h * .66, w * .22, 3, Math.max(1, h * .008), h * .03, "#ffffff");
+  g.fillStyle = "#3aa655"; g.beginPath(); g.arc(w * .58, h * .79, w * .085, 0, TAU); g.fill(); g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, w * .015); g.beginPath(); g.arc(w * .58, h * .79, w * .05, 0, TAU); g.stroke(); });
+Vitres.ajoute("subwayJ1b", (g, w, h) => { restoDedans(g, w, h); tableResto(g, w, h, .45, .9); chaisesA(g, w, h, [.18, .62]); });
+// la 2e (auvent SUBWAY) : l'affiche du bol rond dans le carreau de gauche, du monde assis à une table dans celui de droite
+Vitres.ajoute("subwayJ2a", (g, w, h) => { restoDedans(g, w, h); const x = w * .25, y = h * .31, aw = w * .55, ah = h * .47; g.fillStyle = "#f7f7f2"; g.fillRect(x, y, aw, ah);
+  const cx = x + aw / 2, cy = y + ah * .38, r = aw * .4; g.fillStyle = "#e9e3cf"; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.fillStyle = "#4f9a3a"; g.beginPath(); g.arc(cx, cy, r * .86, 0, TAU); g.fill();
+  for (const [dx, dy, c] of [[-.35, -.25, "#e8453c"], [.3, -.3, "#f2a33a"], [.05, .1, "#9fd36a"], [-.3, .3, "#e8d36a"], [.38, .22, "#c0392b"], [0, -.45, "#f6f1dc"], [-.05, .45, "#7a4a2a"]]) { g.fillStyle = c; g.beginPath(); g.arc(cx + dx * r, cy + dy * r, r * .2, 0, TAU); g.fill(); }
+  g.fillStyle = "#7fbf3f"; g.fillRect(x + aw * .15, y + ah * .82, aw * .7, Math.max(1, ah * .04)); g.fillStyle = "#ffd21f"; g.fillRect(x + aw * .3, y + ah * .9, aw * .4, Math.max(1, ah * .035)); });
+Vitres.ajoute("subwayJ2b", (g, w, h) => { restoDedans(g, w, h); tableResto(g, w, h, .1, .9);
+  for (const [x, c] of [[.3, "#6d6f78"], [.68, "#8a5b4a"]]) { g.fillStyle = c; g.beginPath(); g.arc(w * x, h * .6, w * .08, 0, TAU); g.fill(); g.fillRect(w * (x - .12), h * .64, w * .24, h * .12); }
+  g.fillStyle = "#f1f0ea"; g.fillRect(w * .47, h * .72, w * .06, h * .035); chaisesA(g, w, h, [.12]); });
+// la 3e (auvent SUBWAY) : juste le resto, tables pis chaises
+Vitres.ajoute("subwayJ3a", (g, w, h) => { restoDedans(g, w, h); tableResto(g, w, h, .4, .85); chaisesA(g, w, h, [.25, .72]); });
+Vitres.ajoute("subwayJ3b", (g, w, h) => { restoDedans(g, w, h); tableResto(g, w, h, .1, .5); chaisesA(g, w, h, [.6]); });
+// la petite vitre à côté de la porte blanche
+Vitres.ajoute("subwayJ4", (g, w, h) => { restoDedans(g, w, h); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, 0, w, h); });
 Vitres.ajoute("subwayAuvent", (g, w, h) => ecrit(g, "SUBWAY", w / 2, h * .45, w * .7, h * .5, "#ffffff", { gras: "900" }));
 Vitres.ajoute("avocatVitre", (g, w, h) => { const x = w * .2, y = h * .12, aw = w * .6, ah = h * .5; g.fillStyle = "#1d1e24"; g.fillRect(x, y, aw, ah);
   ecrit(g, "ALAIN", x + aw / 2, y + ah * .14, aw * .8, ah * .14, "#ffffff"); ecrit(g, "GAGNON", x + aw / 2, y + ah * .3, aw * .8, ah * .14, "#ffffff"); ecrit(g, "AVOCAT", x + aw / 2, y + ah * .5, aw * .7, ah * .12, "#ffffff");
@@ -731,21 +777,21 @@ const FACADES = {
   // (pas de logo). Sur Jolicoeur : le même lettrage au coin, quatre auvents verts (« SUBWAY » sur deux), les vitrines, la porte
   // blanche vitrée, la porte noire au bout, pis les deux cages d'escalier avec leurs fenêtres en quinconce.
   547329997: { n: 3, mur: "#8a4a38", mat: "brique", t: "#cfc8bc", p: "plat", el: [
-    ["bande", 0, 1, 0, 4.65, "#b8b3ad", .1, "pierre"],
+    ["bande", 0, 1, 0, 4.65, "#b8b3ad", .1, "pierre", { troue: true }], // le rez de pierre, troué vis-à-vis des vitrines pis des portes
     ["porte", .06, .17, 2.6, "pleine", { couleur: "#1d1e24", recul: .15, chambranle: "#a8a39c", imposte: .4 }],
-    ["vit", .23, .6, .9, 3.0, "dedans:#e8e4d6+aff:subwayAffiche", "#3a3c40"], ["auvent", .22, .6, 3.1, 3.7, .8, "#1f5f3a"],
-    ["porte", .68, .86, 2.6, "verre", { cadre: "#c9ccd0", recul: .35, double: true, imposte: .5, marches: 1 }],
+    ["vit", .23, .6, .9, 3.0, "noir", "#c9ccd0", { meneaux: [.5], vitres: ["aff:subwayM1", "aff:subwayM2"] }], ["auvent", .22, .6, 3.1, 3.7, .8, "#1f5f3a"],
+    ["porte", .68, .86, 2.6, "verre", { cadre: "#c9ccd0", recul: .35, double: true, imposte: .5, marches: 1, contenu: ["aff:subwayPorteG", "aff:subwayPorteD"], contImposte: "aff:n6201" }],
     ["ens", .44, .93, 3.85, 4.6, "SUBWAY", null, "#ffd21f", { gras: "900", z: .16 }],
     ["bande", .12, .46, 5.2, 6.8, "#c9c2b5", .06], ["bande", .54, .88, 5.2, 6.8, "#c9c2b5", .06], ["bande", .12, .46, 7.95, 9.55, "#c9c2b5", .06], ["bande", .54, .88, 7.95, 9.55, "#c9c2b5", .06],
     ...rangee(5.37, 6.62, [[.14, .28, "noir+voile"], [.3, .44, "noir"], [.56, .7, "noir+voile"], [.72, .86, "noir"]], "guil", "#f4f3ef", { appui: false, z: .06 }),
     ...rangee(8.1, 9.4, [[.14, .28, "noir"], [.3, .44, "noir+voile"], [.56, .7, "noir"], [.72, .86, "noir+voile"]], "guil", "#f4f3ef", { appui: false, z: .06 }),
   ], R: { el: [
-    ["bande", 0, 1, 0, 4.65, "#b8b3ad", .1, "pierre"],
+    ["bande", 0, 1, 0, 4.65, "#b8b3ad", .1, "pierre", { troue: true }], // le rez de pierre, troué vis-à-vis des vitrines pis des portes
     ["ens", .017, .18, 3.85, 4.6, "SUBWAY", null, "#ffd21f", { gras: "900", z: .16 }],
-    ["vit", .25, .355, .9, 3.0, "dedans:#e8e4d6", "#3a3c40"], ["auvent", .247, .357, 3.1, 3.7, .8, "#1f5f3a"],
-    ["vit", .42, .52, .9, 3.0, "dedans:#e8e4d6+aff:subwayAffiche", "#3a3c40"], ["auventT", .416, .525, 3.05, 3.7, .8, "#1f5f3a", "aff:subwayAuvent"],
-    ["vit", .588, .69, .9, 3.0, "dedans:#e8e4d6", "#3a3c40"], ["auventT", .584, .694, 3.05, 3.7, .8, "#1f5f3a", "aff:subwayAuvent"],
-    ["porte", .758, .798, 2.5, "verre", { cadre: "#f4f3ef", marches: 1 }], ["vit", .802, .854, 1.2, 2.8, "noir", "#f4f3ef"], ["auvent", .753, .862, 3.1, 3.7, .8, "#1f5f3a"],
+    ["vit", .25, .355, .9, 3.0, "noir", "#c9ccd0", { meneaux: [.5], vitres: ["aff:subwayJ1a", "aff:subwayJ1b"] }], ["auvent", .247, .357, 3.1, 3.7, .8, "#1f5f3a"],
+    ["vit", .42, .52, .9, 3.0, "noir", "#c9ccd0", { meneaux: [.5], vitres: ["aff:subwayJ2a", "aff:subwayJ2b"] }], ["auventT", .416, .525, 3.05, 3.7, .8, "#1f5f3a", "aff:subwayAuvent"],
+    ["vit", .588, .69, .9, 3.0, "noir", "#c9ccd0", { meneaux: [.5], vitres: ["aff:subwayJ3a", "aff:subwayJ3b"] }], ["auventT", .584, .694, 3.05, 3.7, .8, "#1f5f3a", "aff:subwayAuvent"],
+    ["porte", .758, .798, 2.5, "verre", { cadre: "#f4f3ef", marches: 1 }], ["vit", .802, .854, 1.2, 2.8, "aff:subwayJ4", "#f4f3ef"], ["auvent", .753, .862, 3.1, 3.7, .8, "#1f5f3a"],
     ["porte", .921, .955, 2.5, "pleine", { couleur: "#1d1e24", chambranle: "#a8a39c", imposte: .4 }],
     ["bande", .055, .105, 5.1, 9.7, "#c9c2b5", .05], ["bande", .855, .905, 5.1, 9.7, "#c9c2b5", .05],
     ...[.065, .865].flatMap((x) => [[5.37, 6.4], [6.75, 7.55], [8.1, 9.4]].map(([y0, y1]) => ["fen", x, x + .03, y0, y1, "guil", "#f4f3ef", "noir", { appui: false, z: .05 }])),

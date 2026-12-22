@@ -196,7 +196,7 @@
   // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
   (async () => {
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
-    const JEU = ["carte", "outils", "textures", "facades", "ville", "kart", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "jeu"];
+    const JEU = ["carte", "outils", "textures", "facades", "ville", "kart", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
     const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
     const jauge = (p) => { document.getElementById("j-plein").style.width = 4 + p * 96 + "%"; }, panne = (m) => { document.getElementById("ch-mot").textContent = m; document.getElementById("chargement").classList.add("panne"); };
     const police = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"', "ÉMARD36"), document.fonts.load('40px "Yellowtail"', "Singh Horton")]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : null;

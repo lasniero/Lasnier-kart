@@ -288,8 +288,8 @@ const Ville = (() => {
 
   // ================================================================= MORCEAUX DE FAÇADE (repère local)
   const N = teinte(ENCRE), CREME = teinte("#fffdf5");
-  const bloc = (f, x0, y0, z0, x1, y1, z1, col, e) => { // boîte avec texture à l'échelle
-    const b = fonce(col, .88), g = [b, b, col, col];
+  const bloc = (f, x0, y0, z0, x1, y1, z1, col, e, gr) => { // boîte avec texture à l'échelle; gr : [bas, haut] (un morceau d'une bande plus haute)
+    const b = gr ? gr[0] : fonce(col, .88), g = [b, b, gr ? gr[1] : col, gr ? gr[1] : col];
     f.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], g, [x0 / e, y0 / e, x1 / e, y1 / e]);
     f.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], g, [x0 / e, y0 / e, x1 / e, y1 / e]);
     f.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], g, [z0 / e, y0 / e, z1 / e, y1 / e]);
@@ -461,15 +461,22 @@ const Ville = (() => {
     },
     // une vraie photo (avec permission) collée derrière la vitre : x0, x1, y0, y1, nom dans PHOTOS (facades.js)
     photo(A, L, [, a, z, y0, y1, nom]) { A.photo.panneau(a * L, y0, .08, (z - a) * L, y1 - y0, BLANC, Photos.uv(nom)); },
-    bande(A, L, e, c, t, trous) { // les bandes sont trouées vis-à-vis des portes reculées
-      const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, coupe = (trous || []).filter(([p, q, h]) => q > x0 + .01 && p < x1 - .01 && h > y0 + .01);
-      if (coupe.length) { let x = x0; for (const [p, q, h] of coupe.sort((u, v) => u[0] - v[0])) { if (p > x) ELEMENTS.bande1(A, x, p, y0, y1, e); if (y1 > h) ELEMENTS.bande1(A, Math.max(p, x0), Math.min(q, x1), h, y1, e); x = q; } if (x < x1) ELEMENTS.bande1(A, x, x1, y0, y1, e); return; }
-      ELEMENTS.bande1(A, x0, x1, y0, y1, e);
+    bande(A, L, e, c, t, trous, ouv) { // les bandes sont trouées vis-à-vis des portes reculées; avec { troue: true }, aussi vis-à-vis des vitrines, fenêtres pis portes
+      const [, a, z, y0, y1] = e, x0 = a * L, x1 = z * L, o = e[8] || {};
+      const tr = (trous || []).map(([p, q, h]) => [p, q, -1, h]).concat(o.troue ? ouv || [] : []).filter(([p, q, ya, yb]) => q > x0 + .01 && p < x1 - .01 && yb > y0 + .01 && ya < y1 - .01);
+      if (!tr.length) { ELEMENTS.bande1(A, x0, x1, y0, y1, e); return; }
+      const xs = [...new Set([x0, x1, ...tr.flatMap(([p, q]) => [p, q]).filter((x) => x > x0 && x < x1)])].sort((u, w) => u - w);
+      for (let i = 0; i < xs.length - 1; i++) { // par lisières verticales : la bande au complet, moins les trous qui la traversent
+        const xa = xs[i], xb = xs[i + 1]; if (xb - xa < 1e-3) continue;
+        const vides = tr.filter(([p, q]) => p <= xa + 1e-4 && q >= xb - 1e-4).map(([, , ya, yb]) => [Math.max(ya, y0), Math.min(yb, y1)]).sort((u, w) => u[0] - w[0]);
+        let y = y0; for (const [ya, yb] of vides) { if (ya > y + .005) ELEMENTS.bande1(A, xa, xb, y, ya, e, y0, y1); y = Math.max(y, yb); }
+        if (y1 > y + .005) ELEMENTS.bande1(A, xa, xb, y, y1, e, y0, y1);
+      }
     },
-    bande1(A, x0, x1, y0, y1, [, , , , , col, pr = .035, mat]) {
-      const k = teinte(col);
-      if (mat === "pierre") { bloc(A.pierre, x0, y0, 0, x1, y1, pr, k, 3); return; }
-      if (mat === "brique") { A.uni.boite(x0, y0, 0, x1, y1, pr - .004, fonce(k, .86)); const b = fonce(k, .9), d = (x0 * 7.3) % 1; A.mur.quad([x0, y0, pr], [x1, y0, pr], [x1, y1, pr], [x0, y1, pr], [b, b, k, k], [d + x0 / 2.4, y0 / 2.4, d + x1 / 2.4, y1 / 2.4]); return; }
+    bande1(A, x0, x1, y0, y1, [, , , , , col, pr = .035, mat], Y0 = y0, Y1 = y1) { // Y0, Y1 : la bande au complet (le dégradé suit la bande, pas le morceau)
+      const k = teinte(col), f0 = (y0 - Y0) / (Y1 - Y0 || 1), f1 = (y1 - Y0) / (Y1 - Y0 || 1);
+      if (mat === "pierre") { const kb = fonce(k, .88); bloc(A.pierre, x0, y0, 0, x1, y1, pr, k, 3, [mele(kb, k, f0), mele(kb, k, f1)]); return; }
+      if (mat === "brique") { A.uni.boite(x0, y0, 0, x1, y1, pr - .004, fonce(k, .86)); const b = fonce(k, .9), d = (x0 * 7.3) % 1, gb = mele(b, k, f0), gh = mele(b, k, f1); A.mur.quad([x0, y0, pr], [x1, y0, pr], [x1, y1, pr], [x0, y1, pr], [gb, gb, gh, gh], [d + x0 / 2.4, y0 / 2.4, d + x1 / 2.4, y1 / 2.4]); return; }
       A.uni.boite(x0, y0, 0, x1, y1, pr, k, { haut: mele(k, BLANC, .15) });
     },
     vit(A, L, e, c) {
@@ -514,10 +521,10 @@ const Ville = (() => {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, r = o.recul || 0, k = o.marches || 0, yb = o.y != null ? o.y : HT + k * .17, zz = r ? -r + .03 : .06, cad = teinte(o.cadre || "#2e3136"), col = teinte(o.couleur || "#6b4a34"), im = o.imposte || 0;
       if (r) niche(A, X0, X1, yb + h + im, r, o.murNiche ? teinte(o.murNiche) : c, o.sol, o.y != null ? o.y : HT);
       for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
-      const feuille = (x0, x1) => {
-        const ww = x1 - x0;
-        if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(o.contenu || "noir", ww - .14, h - .17)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
-        else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(o.contenu || "noir", ww - .2, h * .44)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
+      const feuille = (x0, x1, i = 0) => { // i : le battant (une porte double peut avoir un contenu différent dans chaque vitre)
+        const ww = x1 - x0, ct = [].concat(o.contenu || "noir")[i] || "noir";
+        if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(ct, ww - .14, h - .17)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
+        else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(ct, ww - .2, h * .44)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
         else if (sorte === "garage") { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .02, col); for (let y = yb + .3; y < yb + h; y += .3) u.boite(x0, y - .02, zz + .02, x1, y, zz + .035, fonce(col, .8)); }
         else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
         if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
@@ -528,7 +535,7 @@ const Ville = (() => {
         if (o.interphone != null) { const xi = o.interphone * L; u.boite(xi - .11, yb + 1.15, zz + .02, xi + .11, yb + 1.5, zz + .06, teinte("#c9ccd1")); }
         if (o.boiteLettres != null) { const xi = o.boiteLettres * L; u.boite(xi - .17, yb + 1.25, zz + .02, xi + .17, yb + 1.6, zz + .12, teinte("#eceae6")); }
         for (const [D0, D1] of portes) { feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad); }
-      } else if (o.double) { feuille(X0, (X0 + X1) / 2); feuille((X0 + X1) / 2, X1); } else feuille(X0, X1);
+      } else if (o.double) { feuille(X0, (X0 + X1) / 2, 0); feuille((X0 + X1) / 2, X1, 1); } else feuille(X0, X1);
       if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
       if (o.main != null) { // la main courante noire : un poteau sur la marche du devant, la barre qui rentre jusqu'au cadre de la porte
@@ -579,7 +586,9 @@ const Ville = (() => {
       .concat(F.el.filter((e) => e[0] === "vit" && e[7] && e[7].recul).map((e) => [e[1] * L, e[2] * L, e[7].haut || e[4]])); // un rez vitré reculé sous l'étage
     murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
     const t = teinte(F.t || b.t || "#e2ddd4");
-    for (const e of F.el) { const f = ELEMENTS[e[0]]; if (f) f(A, L, e, c, t, trous); else console.warn("élément inconnu", e[0], b.id); }
+    const ouv = F.el.filter((e) => (e[0] === "vit" && !(e[7] && e[7].recul)) || e[0] === "fen" || (e[0] === "porte" && !(e[5] && e[5].recul))).map((e) => e[0] === "porte" // [x0, x1, bas, haut] de chaque ouverture (pour les bandes trouées)
+      ? [e[1] * L, e[2] * L, -1, (e[5] && e[5].y != null ? e[5].y : HT + ((e[5] && e[5].marches) || 0) * .17) + e[3] + ((e[5] && e[5].imposte) || 0)] : [e[1] * L, e[2] * L, e[3], e[4]]);
+    for (const e of F.el) { const f = ELEMENTS[e[0]]; if (f) f(A, L, e, c, t, trous, ouv); else console.warn("élément inconnu", e[0], b.id); }
     if (F.p !== "aucune") couronne(A, { t: F.t || b.t, p: F.p || b.p }, L, H, c);
   }
   // L'escalier extérieur qui monte au deuxième, marque de commerce de Montréal.
