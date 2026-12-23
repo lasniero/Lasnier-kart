@@ -84,14 +84,15 @@ function texBikexi(sorte) {
 // ------------------------------------------------------------------ les trois montures
 // Le kart, le bikexi électrique pis le quadriporteur. On choisit la sienne; les deux autres courent contre nous.
 // Mêmes caractéristiques pour les trois : même vitesse, même largeur hors tout (1,40 m, celle du kart).
+// visage : où est la face du pilote [hauteur, en avant (+) ou en arrière (-) du milieu], pour le gros plan du survol.
 // echaps : d'où sort la boucane du moteur. dir : « haut » (une cheminée), « cote » (le muffler couché du kart) ou « arriere » (les bouts
 // d'échappement en arrière); debit pis taille : moins de bouffées, plus petites (le kart d'Eve, déc. 2026 : juste un filet en haut,
 // pis le gros sort par les deux bouts d'échappement en arrière; en tout, à peu près la moitié d'avant).
 const MONTURES = {
-  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echaps: [{ p: [.84, .385, -.84], dir: "cote" }], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
-  hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
-  vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
-  eve: { nom: "Le kart d'Eve", qui: "Eve dans son kart rose", court: "Eve", couleur: "#ff2f96", e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echaps: [{ p: [-.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [-.1, .15, -1.1], dir: "arriere", debit: .5 }, { p: [.1, .15, -1.1], dir: "arriere", debit: .5 }], cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
+  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", visage: [.87, -.25], e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echaps: [{ p: [.84, .385, -.84], dir: "cote" }], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
+  hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, visage: [1.74, -.1], e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
+  vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", visage: [1.42, -.22], e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
+  eve: { nom: "Le kart d'Eve", qui: "Eve dans son kart rose", court: "Eve", couleur: "#ff2f96", visage: [.87, -.25], e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echaps: [{ p: [-.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [-.1, .15, -1.1], dir: "arriere", debit: .5 }, { p: [.1, .15, -1.1], dir: "arriere", debit: .5 }], cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
 };
 const ORDRE_MONTURES = ["kart", "eve", "hipster", "vieux"];
 const RIVAUX = ["kart", "eve", "hipster", "vieux"]; // tout le monde court (déc. 2026) : les trois montures qu'on prend pas sont nos adversaires

@@ -38,15 +38,15 @@ function fabriqueKartEve(matEns) {
   g.save(); g.translate(448, 64); g.fillStyle = "#ffffff";
   for (let i = 0; i < 5; i++) { g.save(); g.rotate((i / 5) * TAU); g.beginPath(); g.ellipse(0, -26, 15, 24, 0, 0, TAU); g.fill(); g.restore(); }
   g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.restore();
-  // « Eve » : lettres attachées, roses avec un gros contour blanc
-  g.save(); g.translate(256, 380); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-  g.font = "bold italic 150px 'Snell Roundhand', 'Savoye LET', 'Brush Script MT', 'Segoe Script', 'Comic Sans MS', cursive";
-  g.lineWidth = 30; g.strokeStyle = "#ffffff"; g.strokeText("Eve", 0, 0);
-  g.lineWidth = 12; g.strokeStyle = "#ff2f96"; g.strokeText("Eve", 0, 0);
+  // « Eve » : lettres attachées, roses avec un gros contour blanc (plus gros, déc. 2026 : qu'on le voie bien de la caméra)
+  g.save(); g.translate(256, 388); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  g.font = "bold italic 196px 'Snell Roundhand', 'Savoye LET', 'Brush Script MT', 'Segoe Script', 'Comic Sans MS', cursive";
+  g.lineWidth = 34; g.strokeStyle = "#ffffff"; g.strokeText("Eve", 0, 0);
+  g.lineWidth = 14; g.strokeStyle = "#ff2f96"; g.strokeText("Eve", 0, 0);
   g.fillStyle = "#ff58ad"; g.fillText("Eve", 0, 0);
   g.restore();
   const tDessins = textureDe(cd, false, 4), dessins = new T.MeshLambertMaterial({ map: tDessins, transparent: true, alphaTest: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const UV = { hib: [0, 1 - 256 / 512, 256 / 512, 1], cour: [256 / 512, 1 - 128 / 512, 384 / 512, 1], fleur: [384 / 512, 1 - 128 / 512, 1, 1], eve: [0, .0625, 1, .49] };
+  const UV = { hib: [0, 1 - 256 / 512, 256 / 512, 1], cour: [256 / 512, 1 - 128 / 512, 384 / 512, 1], fleur: [384 / 512, 1 - 128 / 512, 1, 1], eve: [0, 0, 1, .49] };
 
   const racine = new T.Group(); racine.rotation.order = "YXZ";
   const caisse = new T.Group(); racine.add(caisse);
@@ -67,7 +67,7 @@ function fabriqueKartEve(matEns) {
   }
   f.bombe(0, .34, -.72, .86, .36, .3, .08, rose, { haut: roseC });                       // le capot du moteur, en arrière
   f.bombe(0, .16, -.93, 1.3, .14, .16, .05, rose, { haut: roseC });                      // le pare-chocs arrière
-  f.bombe(0, .31, -.873, .62, .25, .006, .02, roseP);                                    // la plaque du nom
+  f.bombe(0, .33, -.873, .76, .33, .006, .02, roseP);                                    // la plaque du nom (plus grande, déc. 2026)
   f.bombe(0, .06, -.96, .9, .04, .14, .015, roseF);                                      // le diffuseur
   // l'aileron, sur deux pattes
   for (const x of [-1, 1]) { f.tige([x * .38, .48, -.78], [x * .38, .78, -.86], .022, 6, rose); f.bombe(x * .69, .77, -.88, .03, .15, .27, .01, rose); }
@@ -105,10 +105,10 @@ function fabriqueKartEve(matEns) {
   for (const x of [-1, 1]) {
     pan(x * .613, .2, .1, x * Math.PI / 2, 0, .19, .19, UV.hib); pan(x * .613, .2, -.2, x * Math.PI / 2, 0, .12, .12, UV.hib); // sur les côtés
     pan(x * .66, .52, .288, 0, 0, .07, .07, UV.fleur);                                       // le dos des rétroviseurs
-    pan(x * .33, .3, -.871, Math.PI, 0, .12, .12, UV.hib);                                    // en arrière, de chaque bord du nom
+    pan(x * .41, .31, -.884, Math.PI, 0, .1, .1, UV.hib);                                     // en arrière, de chaque bord du nom
   }
-  pan(0, .31, -.879, Math.PI, 0, .56, .24, UV.eve);                                          // « Eve », sur sa plaque rose pâle
-  pan(0, .462, -.872, Math.PI, 0, .14, .07, UV.cour);                                        // la couronne au-dessus du nom
+  pan(0, .33, -.879, Math.PI, 0, .66, .31, UV.eve);                                          // « Eve », sur sa plaque rose pâle
+  pan(0, .5, -.881, Math.PI, 0, .14, .07, UV.cour);                                          // la couronne au-dessus du nom
   d.empile(0, .3, -.36, 0, 1, 1, 1, -.32); d.panneau(-.07, .16, .072, .14, .07, blanc, UV.cour); d.depile(); // la couronne sur le siège (en avant)
   d.empile(0, .3, -.36, Math.PI, 1, 1, 1, .32); d.panneau(-.08, .1, .072, .16, .08, blanc, UV.cour); d.depile(); // pis en arrière du siège (c'est ça que la caméra voit)
   const dm = new T.Mesh(d.geometrie(true), dessins); caisse.add(dm);

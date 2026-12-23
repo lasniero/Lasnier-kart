@@ -198,13 +198,15 @@ const Jeu = (() => {
   }
 
   // ------------------------------------------------------------------ le survol de la piste avant chaque course (style drone)
-  // L'église en premier, Singh Horton, le Green Stop, Bicycles Eddy, pis on revient se planter face au kart avant de passer derrière.
+  // L'église en premier, Singh Horton, le Green Stop, Bicycles Eddy, on revient plonger vers la ligne de départ jusqu'à la face du
+  // pilote (en gros plan, déc. 2026 : « filme-moi de plus proche pour qu'on voie bien ma face »), pis on recule à la pose du décompte.
   const SURVOL = [
     { de: [130, -18, 31, 107, 19, 15], a: [95, -12, 8, 107, 19, 12.5], d: 4.6, nom: "" },                              // l'église
     { de: [286, -5, 2.4, 300, 11, 2.8], a: [311, -5.5, 3.6, 322, 11, 2.6], d: 3.3, nom: "Singh Horton" },
     { de: [323, -2.2, 2.4, 313, -9.75, 1.3], a: [318.6, -3.0, 1.85, 312.95, -9.75, 1.3], d: 4.0, fov: 30, nom: "Green Stop" }, // on zoome sur le couple qui mange dans l'entrée
     { de: [515, -3.2, 2.2, 523, 11, 2], a: [531, -2.4, 2.9, 539, 11, 1.8], d: 3.4, nom: "Bicycles Eddy" },
-    { de: [75, .5, 34], d: 4.6, nom: "", fin: true },                                                                     // retour au départ
+    { de: [75, .5, 34], d: 4.2, nom: "", fin: true },                                                                     // retour au départ
+    { d: 3.8, nom: "", visage: true },                                                                                     // la face du pilote, de proche
   ];
   const SURVOL_FIN = SURVOL.reduce((t, p) => t + p.d, 0);
   function debutSurvol() {
@@ -220,18 +222,26 @@ const Jeu = (() => {
   function cameraSurvol(dt) {
     let t = survolT, i = 0; while (i < SURVOL.length - 1 && t > SURVOL[i].d) { t -= SURVOL[i].d; i++; }
     const p = SURVOL[i], u = borne(t / p.d, 0, 1), cz = camera.position;
-    if (i !== survolLieu) { survolLieu = i; const el = $("s-lieu"); el.textContent = p.nom; el.classList.toggle("cache", !p.nom); el.classList.remove("entre"); void el.offsetWidth; el.classList.add("entre"); $("s-titre").classList.toggle("cache", i !== 0 && !p.fin); }
-    if (!p.fin) {
+    if (i !== survolLieu) { survolLieu = i; const el = $("s-lieu"); el.textContent = p.nom; el.classList.toggle("cache", !p.nom); el.classList.remove("entre"); void el.offsetWidth; el.classList.add("entre"); $("s-titre").classList.toggle("cache", i !== 0 && !p.fin && !p.visage); }
+    if (!p.fin && !p.visage) {
       const w = adoucis(u), q = (k) => melange(p.de[k], p.a[k], w), A = Trajet.point(q(0), q(1)), B = Trajet.point(q(3), q(4));
       cz.set(A.x, q(2), A.z); camera.lookAt(B.x, q(5), B.z); return p.fov ? melange(55, p.fov, w) : 55;
     }
-    // le dernier plan : on part de haut, on plonge vers la ligne de départ pis on arrive face au kart, à la pose du décompte
+    // la pose du décompte (devant le kart), pis le gros plan sur la face du pilote : un peu de biais, à 1,35 m, à la hauteur des yeux
     const fov = cameraCourse(dt), B = cz.clone(), cam = MONTURES[kart.sorte].cam, vise = new THREE.Vector3(kart.x, kart.y * .7 + cam.vise, kart.z);
-    const A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(14, -3.5), P1 = new THREE.Vector3(M.x, 15, M.z), P2 = new THREE.Vector3(B.x + (B.x - kart.x) * 1.6, B.y + 2.2, B.z + (B.z - kart.z) * 1.6);
-    const w = 1 - Math.pow(1 - u, 2.2), a = 1 - w;
-    cz.set(a * a * a * P0.x + 3 * a * a * w * P1.x + 3 * a * w * w * P2.x + w * w * w * B.x, a * a * a * P0.y + 3 * a * a * w * P1.y + 3 * a * w * w * P2.y + w * w * w * B.y, a * a * a * P0.z + 3 * a * a * w * P1.z + 3 * a * w * w * P2.z + w * w * w * B.z);
-    camera.lookAt(vise.x, vise.y, vise.z);
-    return melange(55, fov, w);
+    const vg = MONTURES[kart.sorte].visage || [.9, -.2], sx = Math.sin(kart.cap), cx = Math.cos(kart.cap), tete = new THREE.Vector3(kart.x + sx * vg[1], kart.y + vg[0], kart.z + cx * vg[1]);
+    const proche = (biais) => new THREE.Vector3(tete.x + sx * 1.35 + cx * biais, tete.y + .07, tete.z + cx * 1.35 - sx * biais);
+    const entre = (a, b, t) => new THREE.Vector3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+    if (p.visage) { // on glisse doucement devant la face (un peu de zoom), pis on recule jusqu'à la pose du décompte
+      const g = adoucis(borne(u / .58, 0, 1)), r = adoucis(borne((u - .58) / .42, 0, 1)), C = entre(proche(.42 - .26 * g), B, r), V = entre(tete, vise, r);
+      cz.set(C.x, C.y, C.z); camera.lookAt(V.x, V.y, V.z); return melange(melange(34, 29, g), fov, r);
+    }
+    // l'avant-dernier plan : on part de haut, on plonge vers la ligne de départ pis on arrive en gros plan sur la face du pilote
+    const C = proche(.42), A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(14, -3.5), P1 = new THREE.Vector3(M.x, 15, M.z), P2 = new THREE.Vector3(C.x + sx * 6, C.y + 2.4, C.z + cx * 6);
+    const w = 1 - Math.pow(1 - u, 2.2), a = 1 - w, V = entre(vise, tete, adoucis(borne((u - .55) / .45, 0, 1)));
+    cz.set(a * a * a * P0.x + 3 * a * a * w * P1.x + 3 * a * w * w * P2.x + w * w * w * C.x, a * a * a * P0.y + 3 * a * a * w * P1.y + 3 * a * w * w * P2.y + w * w * w * C.y, a * a * a * P0.z + 3 * a * a * w * P1.z + 3 * a * w * w * P2.z + w * w * w * C.z);
+    camera.lookAt(V.x, V.y, V.z);
+    return melange(55, 34, w);
   }
 
   // ------------------------------------------------------------------ un pas de temps

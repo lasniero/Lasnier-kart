@@ -99,7 +99,8 @@ class Echappement {
     for (let i = 0; i < this.n; i++) {
       const p = P[i], o = i * 16;
       if (p.v <= 0) { if (!p.vide) { for (let k = 0; k < 16; k++) e[o + k] = 0; p.vide = true; } continue; }
-      p.vide = false; const a = 1 - p.v, k = (p.t0 + (p.t1 - p.t0) * Math.sqrt(a)) * Math.min(1, p.v * 3.2); // grossit, pis s'effiloche à la fin
+      p.vide = false; const a = 1 - p.v; let k = (p.t0 + (p.t1 - p.t0) * Math.sqrt(a)) * Math.min(1, p.v * 3.2); // grossit, pis s'effiloche à la fin
+      if (this.cam) { const dx = p.x - m[12], dy = p.y - m[13], dz = p.z - m[14]; k *= borne((Math.sqrt(dx * dx + dy * dy + dz * dz) - 1.6) / 3, 0, 1); } // proche de la caméra, elle s'efface : la boucane cache jamais la vue
       e[o] = rx * k; e[o + 1] = ry * k; e[o + 2] = rz * k; e[o + 3] = 0; e[o + 4] = ux * k; e[o + 5] = uy * k; e[o + 6] = uz * k; e[o + 7] = 0; e[o + 8] = bx * k; e[o + 9] = by * k; e[o + 10] = bz * k; e[o + 11] = 0;
       e[o + 12] = p.x; e[o + 13] = p.y; e[o + 14] = p.z; e[o + 15] = 1;
     }

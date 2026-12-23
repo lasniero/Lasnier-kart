@@ -266,3 +266,7 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   mémoire), pis la copie du téléphone est lâchée une fois dans la carte graphique (`onUpload`). `window.__arbresCartoon` : les
   anciens arbres en boules, pour comparer dans les essais (t84.py). La maquette de Three.js (outils/) a appris les mipmaps à la
   main, `MeshDepthMaterial` pis l'éclairage du devant des deux bords des feuilles.
+- Le kart d'Eve : le nom « Eve » en arrière, plus gros (plaque de 76 x 33 cm, lettres de 196 px), pour qu'on le voie de la caméra.
+- La boucane des échappements s'efface proche de la caméra (de 1,6 m à 4,6 m) : elle cache jamais la vue.
+- Le survol finit par un gros plan sur la face du pilote (`visage` dans MONTURES : la hauteur pis l'avant/arrière de la tête), de
+  biais, à 1,35 m, qui glisse un peu, pis la caméra recule jusqu'à la pose du décompte.
