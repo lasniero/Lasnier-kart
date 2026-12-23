@@ -1,6 +1,6 @@
 # Prompt Lasnier · La map : rues pis bâtisses
 
-Copie du doc « Prompt Lasnier · La map » (version du 22 décembre 2026). Le doc reste la version principale : quand on le change, cette copie est remise à jour.
+Copie du doc « Prompt Lasnier · La map » (version du 23 décembre 2026). Le doc reste la version principale : quand on le change, cette copie est remise à jour.
 
 ## À quoi sert ce prompt
 
@@ -82,9 +82,10 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 ## Les arbres pis la végétation
 
 - C'est l'été dans le jeu : les arbres pis les buissons ont leur feuillage d'été, même si l'image a été prise dans une autre saison.
-- Chaque arbre est à sa vraie place, comme sur Street View : la vraie grosseur, la vraie hauteur, la vraie forme pis le vrai feuillage.
-- Pas d'arbres génériques, pis pas d'arbres tous pareils. Chaque arbre ressemble au sien sur les images : la sorte d'arbre, le tronc, les branches pis la couleur des feuilles.
-- Pour pas alourdir le jeu, tu bâtis un modèle par sorte d'arbre qu'on voit sur la rue, pis tu changes chaque arbre (grosseur, forme, branches, couleur) pour qu'il ressemble au sien sur les images.
+- Chaque arbre est à sa vraie place. Pour le reste, c'est à peu près : un visuel semblable aux photos, surtout la grosseur pis le genre de feuilles.
+- Pas d'arbres tous pareils : tu regardes les images que t'as déjà, pis tu fais pareil.
+- Pas de recherche juste pour les arbres : pas d'inventaire, pas de données de plus, pas de sorte exacte à trouver. Ça gaspille les données d'Éric pour rien.
+- Pour pas alourdir le jeu, tu bâtis un modèle par genre d'arbre qu'on voit sur les photos, pis tu changes chaque arbre (grosseur, forme, couleur) pour qu'il ressemble au sien.
 - Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon suivent la même règle : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
 - Les carrés d'arbre sont sur le trottoir, jamais dans la rue.
 - Les jeunes arbres ont leurs tuteurs, si c'est de même sur les images.
