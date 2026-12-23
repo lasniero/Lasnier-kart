@@ -268,5 +268,6 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   main, `MeshDepthMaterial` pis l'éclairage du devant des deux bords des feuilles.
 - Le kart d'Eve : le nom « Eve » en arrière, plus gros (plaque de 76 x 33 cm, lettres de 196 px), pour qu'on le voie de la caméra.
 - La boucane des échappements s'efface proche de la caméra (de 1,6 m à 4,6 m) : elle cache jamais la vue.
-- Le survol finit par un gros plan sur la face du pilote (`visage` dans MONTURES : la hauteur pis l'avant/arrière de la tête), de
-  biais, à 1,35 m, qui glisse un peu, pis la caméra recule jusqu'à la pose du décompte.
+- Le survol finit par un gros plan sur la face du pilote (`visage` dans MONTURES : la hauteur pis l'avant/arrière de la tête),
+  presque de face, de 1,15 m jusqu'à 95 cm, champ de 30° à 25° : la face remplit la moitié de l'image (qu'on reconnaisse Éric);
+  pis la caméra recule jusqu'à la pose du décompte.
