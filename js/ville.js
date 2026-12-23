@@ -2063,7 +2063,18 @@ const Ville = (() => {
       u.boule(x, .02 + r * .45, z, r, r * .8, r, fonce(vert[i % 3], .85), vert[(i + 1) % 3], 5, 3);
     }
   }
+  // Les arbres réalistes (js/arbres3d.js, déc. 2026 : Éric a dit oui aux images). Rangés par carré de 28 m : une version de proche
+  // (au complet) pis une de loin (légère) par carré; à chaque image, on montre celle qui va selon la distance de la caméra
+  // (arbresVus). window.__arbresCartoon : les anciens arbres en boules, pour comparer dans les essais.
+  const ARBRES_REALISTES = !(typeof window !== "undefined" && window.__arbresCartoon === true), CELL = 28, cellules = new Map();
+  // (on note l'arbre ici, pis on le bâtit à la fin, carré par carré : la mémoire du téléphone en a juste un carré à la fois en chantier)
+  function arbre3D(x, y, z, nom, h, cd, d, cr, R) {
+    const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); let c = cellules.get(k);
+    if (!c) cellules.set(k, (c = { arbres: [], sx: 0, sz: 0 }));
+    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
+  }
   function jeuneArbre(x, z, R) {
+    if (ARBRES_REALISTES) { arbre3D(x, HT + .06, z, "freeman", 4.6 + R() * .5, 2.4, 7, .55, R); ronds.push({ x, z, r: .12 }); return; }
     const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#7a6450"), bas = teinte("#3f7d34"), haut = teinte("#8fc45a"), h = 4.6 + R() * .5;
     u.empile(x, HT + .06, z, R() * TAU); u.tour(0, 0, 0, [[.07, 0, br], [.05, h * .5, br], [.035, h * .82, br]], 6, br, { lisse: true });
     feuillage(u, R, h * .52, .72, bas, haut, 9, br, h * .5); u.depile();
@@ -2115,6 +2126,7 @@ const Ville = (() => {
     let lo = .5, hi = 3.5; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) < S.cr * H) lo = m; else hi = m; }
     const sy = (lo + hi) / 2, ht = Math.max(.9, H - rC * (.2 + e * sy + .38 * Math.sqrt(sy))), r0 = Math.max(.025, d / 200);
     if (pit) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6); u.depile(); } // la fosse, d'équerre avec la rue
+    if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R); ronds.push({ x, z, r: d / 200 + .1 }); return; }
     u.empile(x, y, z, R() * TAU);
     u.tour(0, 0, 0, [[r0 * 1.25, 0, fonce(ecorce, .8)], [r0, Math.min(1.4, ht * .4), ecorce], [r0 * .75, ht, ecorce], [r0 * .45, ht + rC * .9 * sy, ecorce]], 7, ecorce, { lisse: true });
     feuillu(u, R, ht + rC * .2, rC, sy, bas, haut, S, ecorce, ht);
@@ -2215,6 +2227,24 @@ const Ville = (() => {
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
     mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     ch.livre(scene, mats, ["mur", "pierre", "uni"]);
+    const arbresLod = [];
+    if (ARBRES_REALISTES) { // les carrés d'arbres : de proche pis de loin, chacun ses mailles (cachées au départ : arbresVus choisit)
+      const a = Arbres3D.materiaux(), garde = (wx, wz) => { const q = Trajet.projette(wx, wz); return sousRoues(q.s, q.lat).type !== "rue"; };
+      const libere = function () { this.array = null; }; // une fois rendu dans la carte graphique, la copie du téléphone sert plus
+      const maille = (f, m) => {
+        if (!f.I.length) return null; const g = f.geometrie(), me = new THREE.Mesh(g, m); me.castShadow = me.receiveShadow = true; me.matrixAutoUpdate = false; if (m === a.feuilles) me.customDepthMaterial = a.ombre; me.visible = false; scene.add(me);
+        for (const at of Object.values(g.attributes || {}).concat(g.index ? [g.index] : [])) if (at && at.onUpload) at.onUpload(libere);
+        return me;
+      };
+      for (const c of cellules.values()) {
+        const P = { fb: new Forge(), ff: new Forge() }, L = { fb: new Forge(), ff: new Forge() };
+        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, L, garde); }
+        arbresLod.push({ x: c.sx / c.arbres.length, z: c.sz / c.arbres.length, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
+      }
+      cellules.clear();
+    }
+    // De proche (à moins de 58 m du milieu du carré, 64 m pour revenir), l'arbre au complet; plus loin, la version légère.
+    const arbresVus = (p) => { for (const c of arbresLod) { const d = Math.hypot(p.x - c.x, p.z - c.z), pres = c.pres ? d < 64 : d < 58; if (pres !== c.pres) { c.pres = pres; for (const m of c.proche) m.visible = pres; for (const m of c.loin) m.visible = !pres; } } };
     livreGarees(scene);
     for (const { cv, pts } of PEINTURES) { const f = new Forge(); f.quad(...pts, BLANC, [0, 0, 1, 1]); const m = new THREE.Mesh(f.geometrie(), new THREE.MeshLambertMaterial({ map: textureDe(cv, false, 8), transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m); }
     // la porte de garage qui roule vers le haut quand les pompiers sortent
@@ -2223,7 +2253,7 @@ const Ville = (() => {
       const f = new Forge(); f.panneau(0, -4.5, 0, 4.5, 4.5, BLANC, uvDeco("garage"));
       const m = new THREE.Mesh(f.geometrie(), mats.deco); m.position.set(...PORTE.pos); m.rotation.y = PORTE.ry; m.castShadow = true; scene.add(m); porte.mesh = m;
     }
-    return { ...ciel(scene), mats, porte };
+    return { ...ciel(scene), mats, porte, arbresVus, arbresLod };
   }
 
   // Ce qu'il y a sous les roues : hauteur et type de surface.

@@ -254,3 +254,15 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   le chauffeur qui sacre; le char pile pis reste là 2,4 s (`fige`, pis `choc` quand c'est nous autres qu'y frappe). Essai : t77.py.
 - À la verticale : le choix des 4 rentre dans l'écran, le crédit (OSM, Ville) passe sur deux lignes au lieu d'être coupé, le
   survol sans bandes noires (plein écran), la barre du trajet à côté du rang au lieu de dessus. Essai : t80.py.
+- Les arbres réalistes (`js/arbres3d.js`, déc. 2026, OK d'Éric sur les images) : chaque arbre de l'inventaire garde sa place, sa
+  sorte pis sa grandeur, mais il est bâti pour vrai : un squelette selon l'architecture de la sorte (`E` : charpentières,
+  branches, rameaux, forme de couronne `ENV`, bosses), l'écorce de la sorte (atlas `ECORCES`, 8 bandes qui se répètent), pis des
+  touffes de vraies feuilles dessinées feuille par feuille (atlas `FEUILLES`, 4 tuiles par sorte, mipmaps faites à la main pour
+  garder la couverture de loin). Les cartes sont éclairées comme un volume (`userData.lumiereAvant` + `onBeforeCompile`), font de
+  l'ombre tachetée (`customDepthMaterial`), pis rien en bas de 4,2 m au-dessus de la rue (la Ville taille pour les autobus).
+- Allégé de loin : les arbres sont rangés par carré de 28 m (`arbresLod` dans ville.js), chacun en deux versions (de proche au
+  complet, de loin léger : le tronc pis les grosses branches, une touffe sur trois, plus grandes); `arbresVus` montre l'une ou
+  l'autre à chaque image selon la distance de la caméra (58 m, 64 m pour revenir). Bâtis carré par carré à la fin (moins de
+  mémoire), pis la copie du téléphone est lâchée une fois dans la carte graphique (`onUpload`). `window.__arbresCartoon` : les
+  anciens arbres en boules, pour comparer dans les essais (t84.py). La maquette de Three.js (outils/) a appris les mipmaps à la
+  main, `MeshDepthMaterial` pis l'éclairage du devant des deux bords des feuilles.

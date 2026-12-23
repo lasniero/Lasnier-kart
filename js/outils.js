@@ -311,11 +311,11 @@ class Chantier {
     if (!f) this.forges.set(k, (f = new Forge()));
     return f;
   }
-  livre(scene, mats, ombres) {
+  livre(scene, mats, ombres, profondeurs = {}) { // profondeurs : le matériau d'ombre de ceux qui sont troués (les feuilles des arbres)
     for (const [k, f] of this.forges) {
       if (!f.I.length) continue;
       const nom = k.split("|")[0], m = new THREE.Mesh(f.geometrie(), mats[nom]);
-      m.castShadow = ombres.includes(nom);
+      m.castShadow = ombres.includes(nom); if (profondeurs[nom]) m.customDepthMaterial = profondeurs[nom];
       m.receiveShadow = true;
       m.matrixAutoUpdate = false;
       scene.add(m);

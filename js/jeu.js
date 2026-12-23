@@ -38,7 +38,7 @@ const Jeu = (() => {
     for (const [id, d] of [["t-eglise", 92], ["t-stop", 278], ["t-parc", Route.cum[1]]]) $(id).style.left = ((d / Route.total) * 100).toFixed(1) + "%";
     progres(.95); taille(); remets();
     // on prépare tout de suite les matériaux (l'auto de police est cachée au départ) pour pas que ça accroche quand elle arrive
-    try { if (rendu.compile) rendu.compile(scene, camera); } catch (e) { /* tant pis, ça se fera au premier affichage */ }
+    try { ville.arbresVus(camera.position); if (rendu.compile) rendu.compile(scene, camera); } catch (e) { /* tant pis, ça se fera au premier affichage */ }
   }
   // Ta monture, pis les trois autres comme adversaires (déc. 2026 : les 4 dans la course). La grille : en avant, un à ta gauche pis
   // un à ta droite; le troisième en deuxième rangée, en arrière de celui de gauche (pas en arrière de toi : la caméra est là).
@@ -382,7 +382,7 @@ const Jeu = (() => {
   }
 
   function dessine(dt) {
-    kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); camera.updateMatrixWorld(); echappement.oriente(); rendu.render(scene, camera);
+    kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); camera.updateMatrixWorld(); echappement.oriente(); ville.arbresVus(camera.position); rendu.render(scene, camera);
     Son.sirene(pompier.volume(kart.x, kart.z), temps); Son.sirenePolice(police.volume(kart.x, kart.z), temps);
     if (etat === "course") ecrisChrono();
     const v = Math.round(kart.kmh); if (v !== vitesseVue) { vitesseVue = v; $("vitesse").textContent = v; }
@@ -398,6 +398,6 @@ const Jeu = (() => {
   function erreur(m) { $("ch-mot").textContent = m; $("chargement").classList.add("panne"); montre("chargement", true); }
   function lance(progres) { brancheBoutons(); construit(progres); if (record) $("t-record").textContent = "Ton record : " + joli(record); montre("chargement", false); montre("titre", true); if (!test) requestAnimationFrame(boucle); }
   // Prise pour les essais automatiques
-  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart() { depart(); finSurvol(); }, survol: depart, passe: finSurvol, get survolT() { return survolT; }, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, equipe: (m) => choisit(m), get choix() { return choix; }, get MODS() { return MODS; }, get pietons() { return pietons; }, get mangeux() { return mangeux; }, get autoArret() { return autoArret; }, get echappement() { return echappement; }, get vieux() { return vieux; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
+  const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart() { depart(); finSurvol(); }, survol: depart, passe: finSurvol, get survolT() { return survolT; }, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, equipe: (m) => choisit(m), get choix() { return choix; }, get MODS() { return MODS; }, get pietons() { return pietons; }, get mangeux() { return mangeux; }, get autoArret() { return autoArret; }, get echappement() { return echappement; }, get vieux() { return vieux; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get ville() { return ville; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
   return { lance, erreur, essai };
 })();
