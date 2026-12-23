@@ -87,10 +87,12 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Les jeunes arbres ont leurs tuteurs, si c'est de même sur les images.
 - Pas d'arbre ni de buisson ajouté pour décorer, pis rien d'oublié.
 
-## Le mobilier urbain
+## Le mobilier urbain pis la signalisation
 
 - Tu mets seulement ce qui est là pour vrai, à sa vraie place. Tu le places jamais à espacement régulier pour faire beau : si l'image en montre pas, y en a pas.
-- Ce que tu cherches sur les images : lampadaires, poteaux pis fils, feux de circulation, panneaux (arrêt, vitesse, cédez aux piétons, stationnement, noms de rue), abribus pis arrêts d'autobus, stations de vélos, bornes-fontaines, bancs, poubelles, bacs à fleurs, supports à vélos, clôtures, kiosques.
+- Ce que tu cherches sur les images : lampadaires, poteaux pis fils, feux de circulation, parcomètres pis bornes de paiement du stationnement, abribus pis arrêts d'autobus, stations de vélos, bornes-fontaines, bancs, poubelles, bacs à fleurs, supports à vélos, clôtures, kiosques.
+- Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
+- Une pancarte que tu peux pas lire sur les images, tu le dis à Éric, pis tu l'ajoutes à la liste des photos à prendre.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
 ## L'échelle pis la technique
@@ -112,7 +114,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 
 - Chaque bâtisse, une par une, à côté de ses images : la forme, les étages, les portes, les fenêtres, les entrées, les marches, les vitrines pis les enseignes.
 - Les trottoirs : la largeur pis la position revérifiées sur la carte.
-- Les arbres, le mobilier pis les lignes de peinture sont à leur place.
+- Les arbres, le mobilier, les pancartes, les parcomètres pis les lignes de peinture sont à leur place, avec le bon texte.
 - Aucune lettre à l'envers, de tous les bords.
 - Des captures du jeu à côté des images, pour comparer.
 - Dans ta réponse, la liste de ce que t'as pas pu vérifier.
