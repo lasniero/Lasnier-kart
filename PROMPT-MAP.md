@@ -67,7 +67,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Ce qu'on voit en dedans à travers les vitrines (tables, chaises, comptoirs, monde assis), tu le fais seulement si ça se voit sur les images.
 - Jamais de remplissage : pas de chat, de climatiseur, de boîtes, de mannequins ni de rideaux inventés.
 - Les vitrines se voient pour vrai : rien de la façade, comme une bande de pierre ou un auvent, passe devant les vitres par erreur.
-- Une murale, tu la mets telle quelle, reconnaissable, à partir d'une photo d'Éric prise de face. Tu la redessines jamais toi-même. En attendant la photo, tu laisses le mur nu, pis tu l'ajoutes à la liste des photos à prendre.
+- Une murale, tu la mets telle quelle, reconnaissable, à partir d'une photo d'Éric prise de face. Tu la redessines jamais toi-même. À chaque murale, tu le dis à Éric dans ta réponse, pis tu l'ajoutes à la liste des photos à prendre. En attendant la photo, tu laisses le mur nu.
 - Un graffiti, tu demandes à Éric avant de le mettre. S'il dit oui, c'est la même règle que les murales.
 
 ## Les enseignes pis les lettres
