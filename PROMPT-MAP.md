@@ -64,8 +64,11 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Une entrée qui descend sous le trottoir, tu fais la descente.
 - Tu vérifies chaque entrée une par une, les marches avec.
 - Les vitrines montrent tout ce qu'y a pour vrai, au complet, avec les vrais noms : affiches, dessins, lettrage, collants, heures d'ouverture, numéros, stores, rideaux. Les logos, les affiches pis le lettrage d'une marque suivent la même règle que les enseignes. S'il y a rien, c'est juste la vitre foncée dans son cadre.
+- Ce qu'on voit en dedans à travers les vitrines (tables, chaises, comptoirs, monde assis), tu le fais seulement si ça se voit sur les images.
 - Jamais de remplissage : pas de chat, de climatiseur, de boîtes, de mannequins ni de rideaux inventés.
 - Les vitrines se voient pour vrai : rien de la façade, comme une bande de pierre ou un auvent, passe devant les vitres par erreur.
+- Une murale, tu la mets telle quelle, reconnaissable, à partir d'une photo d'Éric prise de face. Tu la redessines jamais toi-même. En attendant la photo, tu laisses le mur nu, pis tu l'ajoutes à la liste des photos à prendre.
+- Un graffiti, tu demandes à Éric avant de le mettre. S'il dit oui, c'est la même règle que les murales.
 
 ## Les enseignes pis les lettres
 
@@ -91,8 +94,9 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 
 - Tu mets seulement ce qui est là pour vrai, à sa vraie place. Tu le places jamais à espacement régulier pour faire beau : si l'image en montre pas, y en a pas.
 - Ce que tu cherches sur les images : lampadaires, poteaux pis fils, feux de circulation, parcomètres pis bornes de paiement du stationnement, abribus pis arrêts d'autobus, stations de vélos, bornes-fontaines, bancs, poubelles, bacs à fleurs, supports à vélos, clôtures, kiosques.
-- Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
+- Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Tu les fais comme tu les vois, en français (ARRÊT, pas STOP). Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
 - Une pancarte que tu peux pas lire sur les images, tu mets l'image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d'avoir sa réponse.
+- Les affaires temporaires : pas de pancartes électorales ni de ventes de garage. Les bacs de vidanges, oui, à leur place comme sur les images.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
 ## L'échelle pis la technique
@@ -118,7 +122,8 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Aucune lettre à l'envers, de tous les bords.
 - Des captures du jeu à côté des images, pour comparer.
 - Dans ta réponse, la liste de ce que t'as pas pu vérifier.
-- Dans ta réponse, la liste des photos qu'Éric doit aller prendre : chaque logo pis chaque lettrage qui manque, chaque enseigne illisible pis chaque affaire qu'on voit mal sur les images, avec le nom du commerce, l'adresse pis quoi photographier (bien de face, au complet, de jour). La même liste est gardée à jour sur GitHub avec le jeu.
+- Dans ta réponse, la liste des photos qu'Éric doit aller prendre : chaque logo, chaque lettrage pis chaque murale qui manque, chaque enseigne illisible pis chaque affaire qu'on voit mal sur les images, avec le nom du commerce, l'adresse pis quoi photographier (bien de face, au complet, de jour). La même liste est gardée à jour sur GitHub avec le jeu.
+- Pour chaque bâtisse, tu gardes tes notes de relevé sur GitHub avec le jeu : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
 
 ## La façon de travailler avec Éric
 
