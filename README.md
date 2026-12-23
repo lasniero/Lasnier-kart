@@ -168,3 +168,24 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   après : 0 sur les 6 scènes, les 9 courses de 9 à 17 m/s pis le pilote automatique; la police se rend à ses beignes chaque fois.
   Le temps de calcul par image est pareil comme avant.
 - La boucane du muffler : à peu près deux fois moins, gris foncé au lieu de noire.
+
+## Le monde frappé, les petits vieux en file, Éric au volant, le kart d'Eve (23 déc. 2026)
+- Pendant une course, le monde qu'on frappe reste couché à terre jusqu'à ce que tout le monde (le kart pis les deux autres coureurs)
+  l'ait dépassé pour la dernière fois (`Route.dernier()` pis `Route.passe()` dans js/course.js) : celui qu'on frappe sur Monk en
+  descendant reste là jusqu'au retour du parc. Après, il disparaît (rien à dessiner). Couché dans la rue, il roule jusqu'au bord du
+  trottoir le plus proche (`versTrottoir()`), pour que les chars passent pas au travers. Hors course (rouler librement), on se relève
+  au bout de 2,4 s comme avant. Tout le monde est remis debout à sa place au départ de chaque course.
+- Les petits vieux du coin de l'église traversent un derrière l'autre (1,3 m entre les deux) : plus dur à contourner. Le kart qui
+  leur rentre dedans à plus de 1,6 m/s les fait revoler (un coureur, à plus de 5 m/s); ils restent couchés pareil, pis celui qui reste
+  continue de traverser tout seul. Les chars attendent tant qu'un des deux est encore dans la rue.
+- Ceux qui revolent font pas de flip : dans les airs, ils basculent à plat (un quart de tour au plus) pis retombent couchés.
+- Éric Lasnier conduit le kart quand c'est le joueur qui le prend (js/eric.js) : sa face, c'est sa photo (redressée, remise de face,
+  pas à l'envers comme dans le miroir), posée sur le relief d'une vraie tête (nez, arcades, lèvres, menton); 1,80 m, lunettes,
+  cheveux courts, chemise foncée à petits pois blancs avec le collet fleuri, jeans foncés (la photo montre pas ses pantalons).
+  Quand c'est un adversaire qui conduit le kart, c'est encore le gars en manteau rouge.
+- Le kart d'Eve (js/eve.js), d'après les deux images d'Éric : rose, plein de fleurs, hibiscus, couronne, gros nœud, lumières mauves,
+  deux grandes cheminées chromées trouées (la boucane sort des deux), aileron, « Eve » en arrière. Même physique que le kart. Il est
+  dans le choix des véhicules, mais il court pas contre nous. En attendant qu'Eve soit dedans, c'est Éric qui conduit.
+- Essais : `essai/t76.py` (le monde frappé reste à terre jusqu'au dernier passage, disparaît après, est remis au départ; les vieux
+  en file; hors course on se relève). Courses à 9, 13 pis 17 m/s pis pilote automatique : 0 chevauchement, la police se rend à ses
+  beignes. Les chars plantés plus de 20 s sur Jolicoeur sont pareils comme avant ces changements (12 à 13 m/s avant comme après).

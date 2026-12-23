@@ -1,5 +1,7 @@
 "use strict";
 // Le monde qui marche sur les trottoirs, pis qui traverse à Jolicoeur. Si on leur rentre dedans, y revolent en sacrant (pis on ralentit).
+// Pendant une course, celui qu'on frappe reste couché à terre (hors de la rue) jusqu'à ce que tout le monde l'ait dépassé pour la
+// dernière fois (on repasse sur Monk au retour du parc) : après, y disparaît, pour pas faire travailler le jeu pour rien.
 
 class Pietons {
   constructor(scene, nombre) {
@@ -34,6 +36,7 @@ class Pietons {
       ["joli", 11.8, 0], ["joli", 11.3, 1], ["joli", -11.8, 0], ["joli", -11.3, 1]]) {
       const p = ajoute(axe === "monk" ? pos : 324.9, axe === "monk" ? 8.6 : pos, 0, 1, "traverse"); p.axe = axe; p.pos = pos; p.t = k; p.sensT = k ? -1 : 1; p.attente = R() * 2; p.v = 1.15 + R() * .35;
     }
+    for (const p of L) p.ini = { s: p.s, lat: p.lat, sens: p.sens, t: p.t, sensT: p.sensT, attente: p.attente }; // pour tout remettre au départ d'une course
     for (const p of L) p.teintes = { torse: teinte(p.manteau), bras: teinte(p.manteau), tete: teinte(p.peau), jambes: teinte(p.pantalon), coiffe: teinte(p.coiffe === "cheveux" ? p.poil : choix(manteaux)), sac: teinte(choix(["#ffffff", "#e0c090", "#7cc142", "#ff9ec4"])) };
     // Une pièce = un seul dessin pour tout le monde; on remplit juste ceux qui sont proches.
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), c0 = new THREE.Color();
@@ -53,20 +56,29 @@ class Pietons {
     e[o] = c * k; e[o + 1] = 0; e[o + 2] = -s * k; e[o + 3] = 0; e[o + 4] = s * sa; e[o + 5] = ca; e[o + 6] = c * sa; e[o + 7] = 0; e[o + 8] = s * ca; e[o + 9] = -sa; e[o + 10] = c * ca; e[o + 11] = 0;
     e[o + 12] = p.x + (c * lx + s * lz) * k; e[o + 13] = p.yy + ly * k; e[o + 14] = p.z + (c * lz - s * lx) * k; e[o + 15] = 1;
   }
+  // Au départ d'une course : tout le monde debout, à sa place.
+  remets() {
+    for (const p of this.liste) { Object.assign(p, p.ini); p.vol = false; p.couche = 0; p.bascule = 0; p.parti = false; p.cible = null; p.dFin = null; p.dansRue = false; p.vx = p.vz = p.vy = p.y = p.dl = 0; p.parle = 0; p.joie = 0; }
+  }
+  // Ceux qui sont couchés à terre : les deux autres coureurs passent à côté (pas dessus).
+  aTerre() { return this.liste.filter((p) => !p.parti && !p.vol && p.couche > 0 && !p.dansRue).map((p) => ({ x: p.x, z: p.z, s: p.s, lat: p.lat, demi: .5, long: .8, L: 1.6, rayon: .6, vx: 0, vz: 0, pieton: true })); }
   // Ceux qui sont dans la rue Monk en train de traverser : les coureurs les voient pis ralentissent (ou les frappent).
   dansLaRue() {
     const r = [];
     for (const p of this.liste) {
-      if (p.role !== "traverse" || p.axe !== "monk" || p.vol || Math.abs(p.lat) > 7) continue;
+      if (p.role !== "traverse" || p.axe !== "monk" || p.vol || p.parti || p.couche > 0 || Math.abs(p.lat) > 7) continue;
       const q = Trajet.point(p.s, p.lat), q2 = Trajet.point(p.s, p.lat - p.sensT), d = Math.hypot(q2.x - q.x, q2.z - q.z) || 1, w = p.enMarche ? p.v : 0;
       r.push({ x: q.x, z: q.z, s: p.s, lat: p.lat, demi: .35, long: .3, L: .6, rayon: .35, vx: ((q2.x - q.x) / d) * w, vz: ((q2.z - q.z) / d) * w, pieton: true });
     }
     return r;
   }
-  maj(dt, kart, fete, parle, centre, feux, evenement, coureurs = []) {
+  // course : { prog, coureurs } pendant une course (sinon null : celui qu'on frappe se relève au bout de 2,4 s, comme avant)
+  maj(dt, kart, fete, parle, centre, feux, evenement, coureurs = [], course = null) {
     this.t += dt; const v = Math.hypot(kart.vx, kart.vz); for (const k in this.m) this.m[k].count = 0;
+    const couches = this.liste.filter((p) => !p.parti && !p.vol && p.couche > 0);
     const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap);
     this.liste.forEach((p, i) => {
+      if (p.parti) return; // y a disparu : tout le monde l'a dépassé pour la dernière fois
       let marche = p.role === "marche" ? 1 : 0;
       // ---- on leur rentre dedans : y revolent (pis le kart ralentit)
       if (!p.vol && p.couche <= 0 && Math.abs(p.s - kart.s) < 6 && v > 1.6 && kart.y < .8) {
@@ -83,12 +95,25 @@ class Pietons {
         if (c.fini || Math.abs(p.s - c.s) > 4 || c.v < 1.6) continue; const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z;
         if (Math.hypot(p.x - c.x, p.z - c.z) < .95) { const a = c.cap + (Math.random() - .5) * .9; p.vol = true; p.vx = Math.sin(a) * c.v * .6; p.vz = Math.cos(a) * c.v * .6; p.vy = 3.2 + c.v * .3; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + c.v * .45); c.v *= .45; p.parle = 6; parle(p, "sacre"); break; }
       }
-      if (p.vol) { // dans les airs
-        p.vy -= 13 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.bascule += p.wb * dt;
-        if (p.y <= 0 && p.vy < 0) { p.vol = false; p.y = 0; p.vy = 0; p.couche = 2.4; p.bascule = Math.sign(Math.sin(p.bascule) || 1) * Math.PI / 2; }
+      if (p.vol) { // dans les airs (y passe pas au travers des murs ni des poteaux)
+        if (!(isFinite(p.x) && isFinite(p.z))) { const q = Trajet.point(p.s, p.lat + (p.dl || 0)); p.x = q.x; p.z = q.z; }
+        p.vy -= 13 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.bascule += (Math.sign(p.wb) * Math.PI / 2 - p.bascule) * Math.min(1, dt * 5); // y bascule à plat, sans faire de flip
+        Obstacles.degage(p.x, p.z, .3, (nx, nz, pr) => { p.x += nx * pr; p.z += nz * pr; const q = p.vx * nx + p.vz * nz; if (q < 0) { p.vx -= nx * q * 1.6; p.vz -= nz * q * 1.6; } });
         const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat; p.dl = 0;
-      } else if (p.couche > 0) { // à terre, le temps de se relever
-        p.couche -= dt; p.vx *= Math.exp(-dt * 6); p.vz *= Math.exp(-dt * 6); p.x += p.vx * dt; p.z += p.vz * dt; const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat;
+        if (p.y <= 0 && p.vy < 0) { // y tombe : couché le long de la rue; s'il est dans la rue, y roule jusqu'au trottoir
+          p.vol = false; p.y = 0; p.vy = 0; p.couche = course ? 1e9 : 2.4; p.bascule = Math.sign(Math.sin(p.bascule) || 1) * Math.PI / 2;
+          const r = Trajet.point(p.s, p.lat); p.cap = r.cap + (Math.cos(p.cap - r.cap) >= 0 ? 0 : Math.PI);
+          p.cible = versTrottoir(p.s, p.lat, couches.map((o) => o.cible || o)); p.dansRue = !p.cible && Ville.sousRoues(p.s, p.lat).h <= .05;
+          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat) : null;
+        }
+      } else if (p.couche > 0) { // à terre
+        if (p.cible) { // y roule jusqu'au bord du trottoir
+          const ds = p.cible.s - p.s, dl = p.cible.lat - p.lat, d = Math.hypot(ds, dl), k = Math.min(d, 2.6 * dt);
+          if (d < .02) p.cible = null; else { p.s += (ds / d) * k; p.lat += (dl / d) * k; }
+          const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z; p.vx = p.vz = 0;
+        } else { p.vx *= Math.exp(-dt * 6); p.vz *= Math.exp(-dt * 6); p.x += p.vx * dt; p.z += p.vz * dt; const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat; }
+        if (course && p.dFin != null) { if (Route.passe(p.dFin, course.prog, course.coureurs)) { p.parti = true; return; } } // tout le monde l'a dépassé pour la dernière fois
+        else { if (p.couche > 10) p.couche = 2.4; p.couche -= dt; } // hors course : y se relève au bout de 2,4 s
         if (p.couche <= 0) { // y se relève pis retourne sur son bout de trottoir
           p.bascule = 0;
           if (p.role === "marche") { const c = Math.sign(p.lat) || 1; p.lat = c * borne(Math.abs(p.lat), 7.2, 9.7); p.s = borne(p.s, p.a, p.b); }
@@ -102,6 +127,7 @@ class Pietons {
         if (proche && marche && (kart.s - p.s) * p.sens > 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 2.2) { p.sens *= -1; if (p.parle <= 0) { p.parle = 6; parle(p, "tasse"); } } // le kart est dans l'chemin
         else if (proche && v > 9 && Math.abs(kart.lat) < 6.6 && p.parle <= 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 5.5 && Math.random() < dt * .55) { p.parle = 9; parle(p, "passe"); }
         if (p.role === "fan") { p.joie = Math.abs(p.s - kart.s) < 75 || fete ? 1 : 0; }
+        if (marche) for (const o of couches) if (o !== p && Math.abs(o.lat - p.lat) < .8 && (o.s - p.s) * p.sens > 0 && (o.s - p.s) * p.sens < 1.5) { p.sens *= -1; break; } // y en a un couché à terre devant : y revire
         if (marche) { p.s += p.sens * p.v * dt; if (p.s > p.b) { p.s = p.b; p.sens = -1; } else if (p.s < p.a) { p.s = p.a; p.sens = 1; } p.ph += dt * p.v * 5.4; }
         if (p.role === "traverse") { // attend son feu, traverse, attend de l'autre bord, revient
           const ok = feux ? (p.axe === "monk" ? feux.pietonsMonk : feux.pietonsJoli) : false;

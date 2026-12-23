@@ -112,7 +112,9 @@ function fabriqueKart(matEns) {
     const w = new Forge(); w.roue(0, 0, 0, r, l, teinte("#34364f"), jaune, 14); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; for (const s of [-1, 1]) w.boule(s * l * .42, Math.cos(a) * r * .42, Math.sin(a) * r * .42, .012, .018, .018, N, undefined, 5, 3); }
     const g = new THREE.Group(), m = maille(w, .012); g.add(m); g.position.set(x, r, z); caisse.add(g); roues.push({ g, m, r, av });
   }
-  return { racine, caisse, roues, volant, tete, pompon, foulard, corps };
+  // Éric Lasnier au volant quand c'est le joueur qui prend le kart (le gars en manteau rouge, quand c'est un adversaire)
+  const eric = fabriqueEric(); caisse.add(eric.corps, eric.tete); eric.corps.visible = eric.tete.visible = false;
+  return { racine, caisse, roues, volant, tete, pompon, foulard, corps, eric };
 }
 // Anime le kart (le nôtre ou celui d'un adversaire) : suspension, roues, volant, tête, pompon, foulard.
 function animeKart(m, e) {
@@ -121,6 +123,8 @@ function animeKart(m, e) {
   for (const r of m.roues) { r.m.rotation.x = (r.av ? e.dist : e.distArr) / r.r; r.g.rotation.y = r.av ? -e.braquage * .45 : 0; }
   m.volant.rotation.set(-.75, 0, e.braquage * 1.1);
   m.tete.rotation.set(-e.tangage * 1.4, -e.braquage * .32, -e.roulis * .9 + e.braquage * .05);
+  if (m.eric) { const r = m.tete.rotation; m.eric.tete.rotation.set(r.x, r.y, r.z); }
+  if (!m.pompon) return;
   m.pompon.position.x = -e.braquage * .05 + Math.sin(e.t * 13) * .008; m.pompon.position.y = .78 - borne(e.pompe * 1.2, -.05, .05);
   const k = borne(Math.abs(e.v) / REGL.vmax, 0, 1); m.foulard.rotation.set(-.95 * (1 - k) + Math.sin(e.t * 17) * .13 * k + .08, Math.sin(e.t * 11) * .16 * k + e.braquage * .25, 0);
 }

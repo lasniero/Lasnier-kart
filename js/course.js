@@ -37,8 +37,26 @@ const Route = (() => {
     const i = indice(Math.max(0, d)); if (i >= seg.length - 1) return { dist: 1e9, angle: 0 };
     const a = seg[i], b = seg[i + 1]; return { dist: cum[i + 1] - d, angle: Math.acos(borne(a.ds * b.ds + a.dl * b.dl, -1, 1)) };
   }
-  return { point, suit, virage, total, cum, seg, nouveau: () => ({ i: 0, d: 0, fini: false }) };
+  // La dernière fois que la course passe proche d'un point (s, lat) : la plus grande distance d où le trajet passe à moins de R m.
+  function dernier(s, lat, R = 16) { for (let d = total; d >= 0; d -= 1) { const q = point(d); if (Math.hypot(q.s - s, q.lat - lat) < R) return d; } return 0; }
+  // Tout le monde (le kart pis les deux autres coureurs) est passé là pour la dernière fois (8 m de marge)?
+  function passe(dFin, prog, coureurs = []) { if (!prog) return false; let m = prog.fini ? Infinity : prog.d; for (const c of coureurs) if (!c.fini) m = Math.min(m, c.d); return m > dFin + 8; }
+  return { point, suit, virage, dernier, passe, total, cum, seg, nouveau: () => ({ i: 0, d: 0, fini: false }) };
 })();
+
+// Quelqu'un est couché dans la rue (frappé) : le point le plus proche hors de la rue (trottoir, gazon), libre de poteaux pis de murs,
+// où y finit de rouler. On le laisse pas dans la rue : les chars pis l'autobus passeraient au travers. (null : il est déjà hors de la rue,
+// ou y a rien de libre proche : y reste là, pis les véhicules le contournent pas, pour que personne reste bloqué)
+// evite : les autres qui sont déjà couchés là (on les empile pas)
+function versTrottoir(s, lat, evite = []) {
+  if (Ville.sousRoues(s, lat).h > .05) return null;
+  const libre = (S, L) => { if (Ville.sousRoues(S, L).h <= .1) return false; if (evite.some((o) => Math.hypot(o.s - S, o.lat - L) < 1.3)) return false; const q = Trajet.point(S, L); let ok = true; Obstacles.degage(q.x, q.z, .45, () => (ok = false)); return ok; };
+  for (let r = .5; r <= 16; r += .5) for (let k = 0; k < 16; k++) {
+    const a = k * Math.PI / 8, ds = Math.cos(a) * r, dl = Math.sin(a) * r, S = s + ds + Math.cos(a) * .6, L = lat + dl + Math.sin(a) * .6; // un bon pas en dedans : le corps est couché de tout son long
+    if (libre(S, L)) return { s: S, lat: L };
+  }
+  return null;
+}
 
 // ------------------------------------------------------------------ l'écriture « BIKEXI »
 // Le nom est pour rire. En lettres simples, droites, en blanc, comme nos autres enseignes :
@@ -70,8 +88,10 @@ const MONTURES = {
   kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echap: [.84, .385, -.84], echapCote: 1, cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
   hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
+  eve: { nom: "Le kart d'Eve", qui: "le kart rose d'Eve", court: "Eve", couleur: "#ff2f96", e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echap: [-.36, 1.3, -.5], echap2: [.36, 1.3, -.5], echapCote: 0, cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
 };
-const ORDRE_MONTURES = ["kart", "hipster", "vieux"];
+const ORDRE_MONTURES = ["kart", "eve", "hipster", "vieux"];
+const RIVAUX = ["kart", "hipster", "vieux"]; // ceux qui peuvent courir contre nous (le kart d'Eve, juste si on le prend)
 const IA = { vmax: 16.9, accel: 6.8, rayon: .7 }; // les adversaires : pareil pour les trois montures
 
 function fabriqueVieux() {
@@ -148,7 +168,8 @@ function fabriqueHipster() {
 // Fabrique une monture prête à poser : { sorte, racine, anime(e) }.
 // e : { v (vitesse vers l'avant), braquage, tangage, roulis, pompe, dist (roues d'en avant), distArr (roues d'en arrière, qui spinnent), patine, t }
 function fabriqueMonture(sorte, matEns) {
-  if (sorte === "kart") { const m = fabriqueKart(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e) }; }
+  if (sorte === "eve") { const m = fabriqueKartEve(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e) }; }
+  if (sorte === "kart") { const m = fabriqueKart(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e), pilote: (qui) => { const e = qui === "eric"; m.corps.visible = m.tete.visible = !e; m.eric.corps.visible = m.eric.tete.visible = e; } }; }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), racine = new THREE.Group(), caisse = new THREE.Group(); racine.rotation.order = "YXZ"; racine.add(caisse);
   const maille = (f) => { const m = new THREE.Mesh(f.geometrie(false), mat); m.castShadow = true; return m; };
   if (sorte === "hipster") {

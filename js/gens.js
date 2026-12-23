@@ -4,7 +4,8 @@
 //    accoté sur sa bedaine) pis une grosse madame laide pis sale en bigoudis qui mange un burger, son gros verre de liqueur dans
 //    l'autre main. Des mouches leur tournent autour.
 //  - au coin de l'église (le passage pour piétons de Monk vis-à-vis De Biencourt), une petite vieille avec sa marchette pis un vieux
-//    en chaise roulante qui traversent la rue, ben ben lentement. On leur passe pas dedans : le kart rebondit, pis y nous engueulent.
+//    en chaise roulante qui traversent la rue, ben ben lentement, un derrière l'autre. Si on leur rentre dedans, y revolent comme le
+//    monde des trottoirs pis restent couchés jusqu'à ce que tout le monde les ait dépassés pour la dernière fois (doucement, le kart rebondit).
 
 const lisseG = (x) => x * x * (3 - 2 * x), entreG = (a, b, k) => a + (b - a) * k;
 // le point sur le devant d'un ellipsoïde (centre c, rayons r) à (a, b) : a de gauche à droite, b de bas en haut (-1 à 1)
@@ -162,7 +163,7 @@ class Mangeux {
 class PetitsVieux {
   constructor(scene) {
     this.racine = new THREE.Group(); scene.add(this.racine); const M = MAT_UNI(), T = teinte;
-    this.latA = 7.7; this.latB = -5.0; this.v = .35;
+    this.finO = 8.9; this.finE = -5.9; this.ecart = 1.3; this.v = .35; // en file, 1,3 m entre les deux : celui d'en avant arrête à 8,9 (trottoir ouest) ou à -5,9 (côté est)
     // ---------------- la petite vieille à la marchette : courbée, la permanente bleutée, les grosses lunettes qui grossissent les yeux,
     // la veste rose, la jupe longue, les bas de nylon, la sacoche accrochée en avant de la marchette (avec les balles de tennis en arrière)
     {
@@ -197,7 +198,7 @@ class PetitsVieux {
       fm.tige([-.06, .62, .6], [-.04, .52, .62], .006, 4, T("#7a5a3a")); fm.tige([.06, .62, .6], [.04, .52, .62], .006, 4, T("#7a5a3a"));
       fm.bombe(0, .44, .62, .2, .15, .08, .02, T("#b9935c")); fm.boule(0, .5, .665, .012, .012, .01, T("#d8b84a"));    // la sacoche
       const marchette = meshG(fm, M); g.add(marchette);
-      this.racine.add(g); this.vieille = { g, marchette, s: 113.7, k: .8, r: .52, av: .23 };
+      this.racine.add(g); this.vieille = { g, marchette, s: 114.45, k: .8, r: .52, av: .23, leve: .2 };
     }
     // ---------------- le vieux en chaise roulante : la casquette plate en tweed, les grosses lunettes noires, la moustache pis les
     // sourcils blancs, les grandes oreilles, la veste beige, la couverture à carreaux sur les genoux; y pousse ses roues avec ses mains
@@ -246,27 +247,39 @@ class PetitsVieux {
         b1.tige([0, 0, 0], [0, -.25, 0], .042, 8, veste); b1.boule(0, 0, 0, .05, .05, .05, veste); b2.tige([0, 0, 0], [0, -.22, 0], .036, 8, veste); b2.boule(0, -.245, 0, .036, .036, .04, peau);
         ep.position.set(sx * .2, 1.03, -.06); ep.add(meshG(b1, M)); cd.position.y = -.25; cd.add(meshG(b2, M)); ep.add(cd); g.add(ep); bras.push({ ep, cd, sx });
       }
-      this.racine.add(g); this.vieux = { g, roues, bras, s: 114.9, k: .7, r: .5, av: .04, tourne: 0 };
+      this.racine.add(g); this.vieux = { g, roues, bras, s: 114.45, k: .7, r: .5, av: .04, tourne: 0, leve: .32 };
     }
     this.gens = [this.vieille, this.vieux]; this.colere = 0; this.cri = 0; this.attenteV = 0; this.remets();
   }
-  remets() { this.etat = "attend"; this.lat = this.latA; this.sens = -1; this.pause = 0; this.colere = 0; this.cri = 0; this.marche = 0; this.attenteV = 0; this.attend = false; for (const p of this.gens) p.cap = null; this.place(0); }
-  // place les deux à leur latéral, face à où y s'en vont (ou à la rue s'y attendent)
+  remets() {
+    this.etat = "attend"; this.sens = -1; this.pause = 0; this.colere = 0; this.cri = 0; this.marche = 0; this.attenteV = 0; this.attend = false; this.absent = 0;
+    this.vieille.lat = this.finO - this.ecart; this.vieux.lat = this.finO; // sur le trottoir ouest, en file : la vieille en avant (vers l'est), le vieux en arrière
+    for (const p of this.gens) { p.cap = null; p.vol = false; p.aTerre = false; p.parti = false; p.dansRue = false; p.roul = 0; p.cible = null; p.dFin = null; p.y = 0; p.vy = 0; p.couche = 0; p.g.visible = true; p.g.rotation.set(0, 0, 0); }
+    this.place(0);
+  }
+  debout() { return this.gens.filter((p) => !p.vol && !p.aTerre && !p.parti); }
+  // place les deux à leur latéral, face à où y s'en vont (ou à la rue s'y attendent); ceux qui revolent ou qui sont à terre, là où y sont
   place(dt) {
-    const lat = this.lat, sens = this.sens;
+    const sens = this.sens;
     for (const p of this.gens) {
-      const a = Trajet.point(p.s, lat), b = Trajet.point(p.s, lat + sens), voulu = Math.atan2(b.x - a.x, b.z - a.z);
+      if (p.parti) continue;
+      if (p.vol || p.aTerre) { p.yy = Ville.sousRoues(p.s, p.lat).h; p.g.position.set(p.x, p.yy + p.y + (p.aTerre ? p.leve : 0), p.z); p.g.rotation.set(0, p.cap, p.roul); p.vx = p.vol ? p.vx : 0; p.vz = p.vol ? p.vz : 0; continue; }
+      const a = Trajet.point(p.s, p.lat), b = Trajet.point(p.s, p.lat + sens), voulu = Math.atan2(b.x - a.x, b.z - a.z);
       if (p.cap == null) p.cap = voulu; else { let d = voulu - p.cap; d = Math.atan2(Math.sin(d), Math.cos(d)); p.cap += d * Math.min(1, dt * 1.6); }
-      p.yy = Ville.sousRoues(p.s, lat).h; p.g.position.set(a.x, p.yy, a.z); p.g.rotation.y = p.cap;
+      p.yy = Ville.sousRoues(p.s, p.lat).h; p.g.position.set(a.x, p.yy, a.z); p.g.rotation.set(0, p.cap, 0);
       p.x = a.x; p.z = a.z; p.cx = a.x + Math.sin(p.cap) * p.av; p.cz = a.z + Math.cos(p.cap) * p.av;
       const v = this.etat === "traverse" ? this.v : 0; p.vx = Math.sin(p.cap) * v; p.vz = Math.cos(p.cap) * v;
     }
   }
+  // un des deux se fait frapper : y revole (comme le monde des trottoirs)
+  revole(p, vx, vz, v) {
+    p.vol = true; p.vx = vx; p.vz = vz; p.vy = 3.2 + v * .32; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + v * .45); p.roul = 0; p.x = p.cx; p.z = p.cz;
+  }
   // Un véhicule dans leur chemin (là où y sont, un pas plus loin, ou qui va y être d'ici trois secondes)? Y le laissent
   // passer, comme du vrai monde, aussi longtemps qu'il le faut; un véhicule arrêté dans leur chemin, 8 s au plus (après, y repartent).
   bloque(vehicules) {
-    for (const p of this.gens) {
-      const a = Trajet.point(p.s, this.lat + this.sens * .8);
+    for (const p of this.debout()) {
+      const a = Trajet.point(p.s, p.lat + this.sens * .8);
       for (const o of vehicules) {
         if (!o || o.x == null || o.actif === false || (o.m && o.m.visible === false) || (o.racine && o.racine.visible === false)) continue;
         const c = Math.cos(o.cap || 0), s = Math.sin(o.cap || 0), L = (o.L ? o.L / 2 : 1) + .45, W = (o.demi || o.rayon || .9) + .45, vx = o.vx || 0, vz = o.vz || 0;
@@ -276,21 +289,45 @@ class PetitsVieux {
     return null;
   }
   // etat : l'état du jeu (y partent au décompte); vehicules : tout ce qui roule sur Monk
-  maj(dt, temps, etat, vehicules = []) {
+  // course : { prog, coureurs } pendant une course (ceux qui sont à terre disparaissent quand tout le monde les a dépassés pour la dernière fois)
+  maj(dt, temps, etat, vehicules = [], course = null) {
+    const D = this.debout();
     if (this.etat === "attend") { if (etat === "compte" || etat === "course" || etat === "libre") this.etat = "traverse"; }
-    else if (this.etat === "traverse") {
+    else if (this.etat === "traverse" && D.length) {
       const bv = this.bloque(vehicules), arrete = bv && Math.hypot(bv.vx || 0, bv.vz || 0) < .3; this.attenteV = bv && arrete ? this.attenteV + dt : 0;
       this.attend = !!bv && this.attenteV < 25; const stop = this.colere > 2.2 || this.attend ? 0 : 1; // y s'arrêtent net quand on vient de leur passer dedans, pis y laissent passer ce qui est dans leur chemin
-      this.lat += this.sens * this.v * dt * stop; this.marche += dt * stop;
-      if ((this.sens < 0 && this.lat <= this.latB) || (this.sens > 0 && this.lat >= this.latA)) { this.lat = this.sens < 0 ? this.latB : this.latA; this.etat = "pause"; this.pause = 6; }
-    } else if (this.etat === "pause") { this.pause -= dt; if (this.pause < 4.5) this.sens = this.lat < 0 ? 1 : -1; if (this.pause <= 0) this.etat = "traverse"; } // y se retournent, se reposent, pis repartent
+      for (const p of D) p.lat += this.sens * this.v * dt * stop; this.marche += dt * stop;
+      const tete = this.sens < 0 ? Math.min(...D.map((p) => p.lat)) : Math.max(...D.map((p) => p.lat)), fin = this.sens < 0 ? this.finE : this.finO;
+      if ((this.sens < 0 && tete <= fin) || (this.sens > 0 && tete >= fin)) { for (const p of D) p.lat += fin - tete; this.etat = "pause"; this.pause = 6; } // celui d'en avant est rendu : y se reposent
+    } else if (this.etat === "pause") { this.pause -= dt; if (this.pause < 4.5 && D.length) this.sens = D[0].lat < 0 ? 1 : -1; if (this.pause <= 0) this.etat = "traverse"; } // y se retournent, se reposent, pis repartent (l'autre en avant)
+    // ceux qui revolent, pis ceux qui sont à terre
+    for (const p of this.gens) {
+      if (p.parti) continue;
+      if (p.vol) {
+        p.vy -= 13 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.roul += (Math.sign(p.wb) * Math.PI / 2 - p.roul) * Math.min(1, dt * 5); // y tombe sur le côté, sans faire de flip
+        Obstacles.degage(p.x, p.z, .35, (nx, nz, pr) => { p.x += nx * pr; p.z += nz * pr; const q = p.vx * nx + p.vz * nz; if (q < 0) { p.vx -= nx * q * 1.6; p.vz -= nz * q * 1.6; } });
+        const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat;
+        if (p.y <= 0 && p.vy < 0) { // y tombe sur le côté, couché le long de la rue; s'il est dans la rue, y roule jusqu'au trottoir
+          p.vol = false; p.aTerre = true; p.y = 0; p.vy = 0; p.couche = 0; p.roul = Math.sign(Math.sin(p.roul) || 1) * Math.PI / 2;
+          const r = Trajet.point(p.s, p.lat); p.cap = r.cap + (Math.sin(p.cap - r.cap) >= 0 ? 1 : -1) * Math.PI / 2;
+          p.cible = versTrottoir(p.s, p.lat, this.gens.filter((o) => o !== p && o.aTerre).map((o) => o.cible || o)); p.dansRue = !p.cible && Ville.sousRoues(p.s, p.lat).h <= .05;
+          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat) : null;
+        }
+      } else if (p.aTerre) {
+        if (p.cible) { const ds = p.cible.s - p.s, dl = p.cible.lat - p.lat, d = Math.hypot(ds, dl), k = Math.min(d, 2.6 * dt); if (d < .02) p.cible = null; else { p.s += (ds / d) * k; p.lat += (dl / d) * k; } const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z; }
+        p.couche += dt;
+        if (course && p.dFin != null ? Route.passe(p.dFin, course.prog, course.coureurs) : p.couche > 4) { p.parti = true; p.g.visible = false; } // tout le monde l'a dépassé pour la dernière fois (hors course : au bout de 4 s)
+      }
+    }
+    // hors course, on les remet au coin de l'église un bout de temps après (pendant une course, y reviennent juste à la prochaine)
+    this.absent = this.gens.some((p) => p.parti) ? this.absent + dt : 0; if (!course && this.absent > 8) this.remets();
     this.colere = Math.max(0, this.colere - dt); this.cri = Math.max(0, this.cri - dt);
     this.place(dt);
     // la vieille : elle avance la marchette par petits coups pis traîne les pieds
-    const W = this.vieille, ph = this.marche * 2.4, bouge = this.etat === "traverse" && this.colere <= 2.2 && !this.attend;
-    W.marchette.position.set(0, bouge ? Math.max(0, Math.sin(ph)) * .025 : 0, bouge ? Math.sin(ph) * .035 : 0); W.g.rotation.z = bouge ? Math.sin(ph * .5) * .025 : 0;
+    const W = this.vieille, ph = this.marche * 2.4, bouge = this.etat === "traverse" && this.colere <= 2.2 && !this.attend, bW = bouge && !W.vol && !W.aTerre;
+    W.marchette.position.set(0, bW ? Math.max(0, Math.sin(ph)) * .025 : 0, bW ? Math.sin(ph) * .035 : 0); if (!W.vol && !W.aTerre) W.g.rotation.z = bW ? Math.sin(ph * .5) * .025 : 0;
     // le vieux : les roues tournent, les bras poussent les mains courantes (ou le poing en l'air)
-    const V = this.vieux; V.tourne += (bouge ? this.v : 0) * dt / .3; for (const r of V.roues) r.rotation.x = V.tourne;
+    const V = this.vieux; V.tourne += (bouge && !V.vol && !V.aTerre ? this.v : 0) * dt / .3; for (const r of V.roues) r.rotation.x = V.tourne;
     const pousse = bouge ? (Math.sin(this.marche * 4.2) + 1) / 2 : .3;
     for (const b of V.bras) {
       if (b.sx < 0 && this.colere > 0) { const sec = Math.sin(temps * 18) * .18; b.ep.rotation.set(-2.75 + sec, 0, -.35 + sec * .5); b.cd.rotation.x = -.6; continue; } // le poing en l'air qui shake
@@ -298,17 +335,31 @@ class PetitsVieux {
     }
   }
   // pour les chars, l'autobus pis les deux autres coureurs : on les voit pis on arrête (ou on passe à côté)
-  obstacles() { return this.gens.map((p) => ({ x: p.cx, z: p.cz, s: p.s, lat: this.lat, demi: .55, L: 1.1, long: .55, rayon: .55, vx: p.vx, vz: p.vz, vieux: true, traverse: this.etat === "traverse" })); }
-  // le kart leur rentre dedans : y bougent pas d'un poil, c'est le kart qui rebondit (pis y nous engueulent)
+  // (en pause du côté est, celui d'en arrière est encore dans la rue : on attend encore pour lui)
+  obstacles() {
+    const r = [];
+    for (const p of this.gens) {
+      if (p.parti || p.vol || p.dansRue) continue;
+      if (p.aTerre) { r.push({ x: p.x, z: p.z, s: p.s, lat: p.lat, demi: .55, L: 1.4, long: .7, rayon: .65, vx: 0, vz: 0, vieux: true, traverse: false, couche: true }); continue; }
+      r.push({ x: p.cx, z: p.cz, s: p.s, lat: p.lat, demi: .55, L: 1.1, long: .55, rayon: .55, vx: p.vx, vz: p.vz, vieux: true, traverse: this.etat === "traverse" || (this.etat === "pause" && Math.abs(p.lat) < 5.2) });
+    }
+    return r;
+  }
+  // le kart leur rentre dedans : y revolent comme le monde des trottoirs (doucement, y bougent pas pis c'est le kart qui rebondit), pis y nous engueulent
   heurte(kart, evenement, parle) {
     const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap), v = Math.hypot(kart.vx, kart.vz);
-    for (const p of this.gens) {
+    for (const p of this.debout()) {
       const ddk = Math.hypot(kart.x - p.cx, kart.z - p.cz);
       if (ddk < 4.2 && v > 6 && this.cri <= 0 && this.etat !== "attend") { this.cri = 7; parle(Math.random() < .5 ? this.vieille : this.vieux, "vieuxPasse"); } // on passe trop vite trop proche
       if (ddk > 2.5) continue;
       for (const d of [.42, -.42]) {
         const kx = kart.x + fx * d, kz = kart.z + fz * d, dx = kx - p.cx, dz = kz - p.cz, dd = Math.hypot(dx, dz), r = .58 + p.r;
         if (dd >= r || dd < 1e-4) continue;
+        if (v > 1.6 && kart.y < .8) { // pour vrai : y revole
+          const k = Math.min(1, v / 12), a = Math.atan2(kart.vx, kart.vz) + (Math.random() - .5) * .9;
+          this.revole(p, Math.sin(a) * v * (.55 + .2 * k), Math.cos(a) * v * (.55 + .2 * k), v);
+          kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement("pieton", v); this.colere = 3.2; this.cri = 7; parle(this.vieille, "vieux"); parle(this.vieux, "vieux"); break;
+        }
         const nx = dx / dd, nz = dz / dd; kart.x += nx * (r - dd); kart.z += nz * (r - dd);
         const vn = (kart.vx - p.vx) * nx + (kart.vz - p.vz) * nz;
         if (vn < 0) { kart.vx -= nx * vn * 1.5; kart.vz -= nz * vn * 1.5; kart.vx *= .75; kart.vz *= .75;
@@ -318,6 +369,8 @@ class PetitsVieux {
   }
   // les deux autres coureurs passent pas au travers non plus
   pousse(coureurs) {
-    for (const c of coureurs) { if (c.fini) continue; for (const p of this.gens) { const dx = c.x - p.cx, dz = c.z - p.cz, dd = Math.hypot(dx, dz), r = (c.rayon || .6) + p.r; if (dd < r && dd > 1e-4) c.pousse(dx / dd, dz / dd, r - dd, p.vx, p.vz); } }
+    for (const c of coureurs) { if (c.fini) continue; for (const p of this.debout()) { const dx = c.x - p.cx, dz = c.z - p.cz, dd = Math.hypot(dx, dz), r = (c.rayon || .6) + p.r; if (dd < r && dd > 1e-4) {
+      if (c.v > 5) { const a = c.cap + (Math.random() - .5) * .9; this.revole(p, Math.sin(a) * c.v * .6, Math.cos(a) * c.v * .6, c.v); c.v *= .45; this.colere = 3.2; } // y revole
+      else c.pousse(dx / dd, dz / dd, r - dd, p.vx, p.vz); } } }
   }
 }

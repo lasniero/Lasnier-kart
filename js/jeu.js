@@ -42,9 +42,10 @@ const Jeu = (() => {
   }
   // Ta monture, pis les deux autres comme adversaires, sur la ligne de départ : un à gauche, un à droite.
   function equipe(m) {
-    choix = m; kart.prend(MODS[m]);
+    choix = m; kart.prend(MODS[m]); MODS.kart.pilote(m === "kart" ? "eric" : "gars"); // Éric conduit le kart quand c'est lui qui joue avec
     for (const c of coureurs) if (c.pastille) c.pastille.remove();
-    coureurs = ORDRE_MONTURES.filter((x) => x !== m).map((x) => new Coureur(scene, x, MODS[x]));
+    coureurs = RIVAUX.filter((x) => x !== m).slice(0, 2).map((x) => new Coureur(scene, x, MODS[x]));
+    for (const k of ORDRE_MONTURES) MODS[k].racine.visible = k === m || coureurs.some((c) => c.sorte === k); // celui qui court pas reste au garage
     coureurs[0].remets(-1.85); coureurs[1].remets(2.0);
     const piste = $("trajet"); for (const c of coureurs) { const e = document.createElement("i"); e.className = "rival"; e.style.background = c.p.couleur; piste.appendChild(e); c.pastille = e; }
     for (const b of document.querySelectorAll("#choix button")) b.setAttribute("aria-checked", String(b.dataset.m === m));
@@ -79,7 +80,7 @@ const Jeu = (() => {
     return h;
   }
   let camLeve = 0;
-  function remets() { kart.remets(S_DEPART - 1.1, 2.95); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 };
+  function remets() { kart.remets(S_DEPART - 1.1, 2.95); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); pietons.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 };
     if (feux) { feux.remets(); trafic.remets(); travers.remets(); ruelle.remets(); police.remets(); autoArret.remets(); velos.remets(); vieux.remets(); for (const c of coureurs) c.remets(); } confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
 
   // ------------------------------------------------------------------ taille de l'écran et fluidité
@@ -256,7 +257,8 @@ const Jeu = (() => {
       kart.garde(gx, gz);
     }
     bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement, bus.voisins);
-    pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" || etat === "survol" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s, feux, etat === "titre" || etat === "survol" ? null : evenement, coureurs);
+    const enCoursePieton = etat === "course" || etat === "fini" ? { prog: progK, coureurs } : null; // le monde frappé reste à terre jusqu'au dernier passage
+    pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" || etat === "survol" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s, feux, etat === "titre" || etat === "survol" ? null : evenement, coureurs, enCoursePieton);
     circulation(dt); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
     // poussière : gazon, dérapage, grosse accélération
     const v = Math.abs(kart.avance), g = Math.abs(kart.glisse); poussiere -= dt;
@@ -273,6 +275,7 @@ const Jeu = (() => {
         else echappement.emet(id, px, py, pz, vx * .8 - sx * .35, .7 + f * .6, vz * .8 - cx * .35, f, dt);
       };
       if (MONTURES[kart.sorte].echap) crache("k", kart.x, kart.y, kart.z, kart.cap, kart.avance, cmd.gaz && etat === "course", kart.vx, kart.vz, MONTURES[kart.sorte].echap, MONTURES[kart.sorte].echapCote);
+      if (MONTURES[kart.sorte].echap2) crache("k2", kart.x, kart.y, kart.z, kart.cap, kart.avance, cmd.gaz && etat === "course", kart.vx, kart.vz, MONTURES[kart.sorte].echap2, MONTURES[kart.sorte].echapCote); // la deuxième cheminée
       coureurs.forEach((c, i) => { if (c.p.echap && c.racine.visible) crache(i, c.x, 0, c.z, c.cap, c.v, c.v > 2, Math.sin(c.cap) * c.v, Math.cos(c.cap) * c.v, c.p.echap, c.p.echapCote); });
     }
     echappement.maj(dt); mangeux.maj(dt, temps);
@@ -299,12 +302,12 @@ const Jeu = (() => {
     tete = { i: Route.point(lead.d).i, s: lead.s, v: lead.v };
     feux.maj(dt, tete, [{ i: progK.i, s: kart.s, v: (kart.vs || 0) * (progK.i === 0 ? 1 : -1) }].concat(coureurs.filter((c) => !c.fini).map((c) => ({ i: Route.point(c.d).i, s: c.s, v: c.v }))));
     const monk = [kart, ...coureurs, bus, ...pompier.morceaux(), police, autoArret, ruelle].filter((o) => (o === police ? police.racine.visible : (o.actif ?? true))), tous = monk.concat(trafic.tous(), travers.liste());
-    vieux.maj(dt, temps, etat, tous); const vieuxO = vieux.obstacles(); bus.voisins = tous.concat(vieuxO); vehiculesCam = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
+    vieux.maj(dt, temps, etat, tous, etat === "course" || etat === "fini" ? { prog: progK, coureurs } : null); const vieuxO = vieux.obstacles(); bus.voisins = tous.concat(vieuxO); vehiculesCam = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
     trafic.maj(dt, { kart, vehicules: tous.concat(vieuxO), feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
     travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs, police });
     ruelle.maj(dt, tete, tous);
     police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21, tous);
-    const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO), arrive: (c) => { if (etat === "course") arrives.push(c); } };
+    const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO, pietons.aTerre()), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
     // les coureurs rentrent pas dans les chars : le char les tasse (de côté ou par en arrière) pis y perdent de la vitesse
     const boitesC = [ruelle, autoArret, ...trafic.chars, ...travers.chars].filter((o) => o.actif && o.m.visible && !o.cyclo).concat(police.racine.visible ? [police] : []); // (la police aussi : avec la sirène, elle les tasse)
