@@ -1,7 +1,7 @@
 // Le kart d'Eve (la nièce d'Éric), d'après les deux images qu'Éric a fournies (déc. 2026) : rose, plein de fleurs, des hibiscus
 // blancs, la couronne, le gros nœud en avant, les lumières mauves, les deux grandes cheminées chromées trouées, l'aileron, pis
 // « Eve » en arrière. Même grandeur pis même poste de pilotage que le kart (le siège pis le volant à la même place). En attendant
-// la face d'Eve (ça prend l'OK de ses parents), c'est elle, mais avec son casque fermé, la visière baissée : on voit pas de visage.
+// qu'Eve soit dedans, c'est Éric qui conduit.
 function fabriqueKartEve(matEns) {
   const T = THREE;
   const uni = new T.MeshLambertMaterial({ vertexColors: true }), trait = new T.MeshBasicMaterial({ color: 0x1d1f38, side: T.BackSide });
@@ -166,76 +166,7 @@ function fabriqueKartEve(matEns) {
     const gg = new T.Group(), m = maille(w, .012); gg.add(m); gg.position.set(x, r, z); caisse.add(gg); roues.push({ g: gg, m, r, av });
   }
 
-  // la pilote : Eve, casquée (voir fabriquePiloteEve)
-  const pi = fabriquePiloteEve(); caisse.add(pi.corps, pi.tete);
-  return { racine, caisse, roues, volant, tete: pi.tete, corps: pi.corps };
-}
-
-// Eve au volant, en attendant sa vraie face : casque intégral rose avec une bande blanche, la visière foncée baissée (aucun visage),
-// combinaison de course rose avec des bandes blanches, gants pis souliers blancs. Même place pis même pose qu'Éric dans le kart
-// (assise, accotée sur le dossier, les deux mains sur le volant). Repère de la caisse; la tête pivote au haut du cou.
-function fabriquePiloteEve() {
-  const T = THREE;
-  const rose = teinte("#ff3d9a"), roseC = teinte("#ff7fbe"), roseF = teinte("#c71d6f"), blanc = teinte("#ffffff"), gris = teinte("#d8d9e2"), noir = teinte("#23252f"), joint = teinte("#3b3e4b");
-  const uni = new T.MeshLambertMaterial({ vertexColors: true }), trait = new T.MeshBasicMaterial({ color: 0x1d1f38, side: T.BackSide });
-  const maille = (f, ep) => { const g = new T.Group(), m = new T.Mesh(f.geometrie(false), uni); m.castShadow = true; g.add(m); if (ep) g.add(new T.Mesh(f.contour(ep), trait)); return g; };
-
-  // ---------------------------------------------------------------- le corps, assis
-  const P0 = [0, .22, -.15], PENCHE = -.24, u = new Forge();
-  u.empile(P0[0], P0[1], P0[2], 0, 1, 1, 1, PENCHE);
-  u.bombe(0, .14, 0, .32, .27, .21, .09, rose, { haut: roseC });                // le ventre
-  u.bombe(0, .36, 0, .37, .28, .22, .09, rose, { haut: roseC });                // la poitrine pis les épaules
-  u.bombe(0, .31, .004, .375, .05, .225, .02, blanc);                          // la bande blanche autour de la poitrine
-  u.bombe(0, .08, .004, .33, .045, .215, .02, noir);                           // la ceinture
-  u.tour(0, .49, .004, [[.075, 0], [.072, .05], [.066, .07]], 16, noir);       // le collet monté (le cou paraît pas)
-  u.depile();
-  for (const x of [-1, 1]) {
-    const S = [x * .178, .672, -.262], E = [x * .245, .5, -.08], W = [x * .147, .5, .152], M = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    u.boule(S[0], S[1], S[2], .055, .056, .06, rose, roseC, 10, 7);           // l'épaule
-    u.tige(S, E, .047, 10, rose); u.boule(E[0], E[1], E[2], .046, .046, .046, rose, rose, 8, 6); // le bras pis le coude
-    u.tige(E, M(E, W, .78), .041, 9, rose);                                    // l'avant-bras
-    u.tige(M(E, W, .5), M(E, W, .62), .044, 9, blanc);                         // la bande blanche
-    u.tige(M(E, W, .74), W, .038, 9, blanc);                                   // le poignet du gant
-    u.boule(x * .139, .5, .178, .037, .047, .053, blanc, gris, 8, 6);         // le gant sur le volant
-    // les jambes : la combinaison jusqu'aux chevilles, une bande blanche sur le côté, souliers blancs sur les pédales
-    const H = [x * .095, .245, -.12], K = [x * .155, .41, .15], A = [x * .13, .18, .44];
-    u.tige(H, K, .07, 10, rose); u.boule(K[0], K[1], K[2], .066, .064, .068, roseC, roseC, 9, 6); u.tige(K, A, .054, 9, rose);
-    u.tige([H[0] + x * .068, H[1] + .01, H[2]], [K[0] + x * .062, K[1], K[2]], .012, 5, blanc);
-    u.bombe(x * .125, .135, .5, .095, .09, .26, .04, blanc, { haut: blanc });
-    u.bombe(x * .125, .095, .5, .1, .022, .27, .01, gris);                    // la semelle
-  }
-  u.bombe(0, .23, -.18, .34, .16, .29, .07, rose);                             // le bassin sur le siège
-  const corps = new T.Group(); corps.add(maille(u, .01));
-
-  // ---------------------------------------------------------------- le casque (pivot au haut du cou, comme la tête d'Éric)
-  const tete = new T.Group(); tete.position.set(0, .793, -.27);
-  const C = [0, .083, .018], R = [.131, .146, .152];
-  // une nappe d'œuf (de a0 à a1 en hauteur, de b0 à b1 autour; b = π/2, c'est en avant), colorée point par point
-  const nappe = (f, k, a0, a1, b0, b1, n, m, couleur) => {
-    const i0 = f.P.length / 3, W = n + 1;
-    for (let j = 0; j <= m; j++) {
-      const a = a0 + ((a1 - a0) * j) / m, y = Math.sin(a), q = Math.cos(a);
-      for (let i = 0; i <= n; i++) { const b = b0 + ((b1 - b0) * i) / n, x = q * Math.cos(b), z = q * Math.sin(b); f.s(C[0] + x * R[0] * k, C[1] + y * R[1] * k, C[2] + z * R[2] * k, x / R[0], y / R[1], z / R[2], couleur(x, y, z), i / n, j / m); }
-    }
-    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = i0 + j * W + i; f.I.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
-  };
-  const VA0 = -.2, VA1 = .4, VB = 1.02; // la visière : de 11° sous les yeux à 23° au-dessus, 58° de chaque bord du devant
-  const dansVisiere = (x, y, z, marge) => { const a = Math.asin(Math.max(-1, Math.min(1, y))), b = Math.atan2(z, x); return z > 0 && a > VA0 - marge && a < VA1 + marge && Math.abs(b - Math.PI / 2) < VB + marge; };
-  const coque = new Forge();
-  nappe(coque, 1, -1.05, Math.PI / 2, 0, TAU, 40, 26, (x, y, z) => {
-    if (dansVisiere(x, y, z, .07)) return joint;                                // le joint caoutchouc autour de la visière
-    if (Math.abs(x) < .085 && y > -.2 && !(z > 0 && y < .62)) return blanc;     // la bande blanche, du front jusqu'à la nuque
-    if (z > .55 && y < -.3) return mele(roseF, rose, .35);                      // la mentonnière
-    return mele(rose, roseC, Math.max(0, y) * .7);
-  });
-  coque.cyl(C[0], C[1] - R[1] * .87 - .004, C[2], R[0] * .5, R[0] * .5, .006, 14, noir); // le dessous (le trou pour la tête, foncé)
-  for (const x of [-1, 1]) coque.boule(C[0] + x * R[0] * .99, C[1] + .005, C[2] + .025, .012, .022, .022, gris, gris, 8, 6); // les pivots de la visière
-  tete.add(maille(coque, .006));
-  const vi = new Forge();
-  nappe(vi, 1.03, VA0, VA1, Math.PI / 2 - VB, Math.PI / 2 + VB, 26, 9, (x, y, z) => {
-    const reflet = Math.exp(-(((x * .8 + y * 1.6 - .38) / .16) ** 2)) * .55 + Math.max(0, y) * .25; // un reflet en diagonale, plus pâle en haut
-    return mele(teinte("#141824"), teinte("#7d8fb3"), Math.min(.75, reflet));
-  });
-  const visiere = new T.Mesh(vi.geometrie(false), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); tete.add(visiere);
-  return { corps, tete };
+  // le pilote : Éric, en attendant Eve
+  const eric = fabriqueEric(); caisse.add(eric.corps, eric.tete);
+  return { racine, caisse, roues, volant, tete: eric.tete, corps: eric.corps };
 }

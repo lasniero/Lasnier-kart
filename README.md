@@ -242,8 +242,8 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Les 4 dans la course (déc. 2026) : les trois montures qu'on prend pas courent contre nous (RIVAUX = les quatre). La grille : un
   à gauche pis un à droite en avant, le troisième en deuxième rangée en arrière de celui de gauche (`remets(e, d)` : d < 0, en
   arrière de la ligne). L'arrivée compte jusqu'à 4e (« Battu par X, Y pis Z »).
-- Eve au volant de son kart, casquée, la visière baissée (`fabriquePiloteEve`, eve.js) : aucun visage en attendant l'OK des parents.
-  Éric conduit juste le kart rouge.
+- Le kart d'Eve : c'est Éric qui le conduit (sa face) en attendant celle d'Eve (ça prend l'OK de ses parents). Quand on prend le
+  kart rouge, Éric est donc deux fois dans la course (demande d'Éric, déc. 2026 : le casque est enlevé).
 - Au féminin quand on parle à Eve : `parle(p, sorte, qui)` avec la monture de celui ou celle à qui on parle; la table FEM; l'arrivée
   (« T'as gagné, ma chum! », « 1re », « Battue par », « t'a eue »).
 - Le kart d'Eve : juste un filet de boucane en haut des cheminées, le gros sort par les deux bouts d'échappement en arrière

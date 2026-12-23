@@ -36,7 +36,7 @@ Côté est :
 ## Les photos de monde
 - Éric Lasnier : sa face au volant du kart (c'est lui, OK).
 - La sœur d'Éric : sa photo dans la vitrine d'AirMax (son OK, déc. 2026).
-- Eve, la nièce d'Éric : le kart d'Eve est dans le jeu; sa face pas encore. Ça prend l'OK de ses parents avant de la mettre (le jeu est public). En attendant, c'est elle avec un casque fermé, la visière baissée : aucun visage (déc. 2026).
+- Eve, la nièce d'Éric : le kart d'Eve est dans le jeu; sa face pas encore. Ça prend l'OK de ses parents avant de la mettre (le jeu est public). En attendant, c'est Éric (sa face, avec son OK) qui conduit le kart d'Eve (déc. 2026).
 
 ## Les données
 - OpenStreetMap : « © les contributeurs d'OpenStreetMap » reste toujours visible dans le jeu.
