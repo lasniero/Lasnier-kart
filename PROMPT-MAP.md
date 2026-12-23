@@ -93,6 +93,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Les arbres publics viennent de l'inventaire des arbres de la Ville de Montréal : la vraie place, la vraie sorte pis la grosseur du tronc.
 - La vraie grandeur : la grosseur du tronc mesurée par la Ville, plus la pousse depuis la mesure. Ensuite, la hauteur pis la largeur du feuillage sont calculées avec des courbes de croissance d'arbres de ville. Si une photo dit autre chose, c'est la photo qui gagne.
 - Chaque sorte a son allure : la forme, la couleur pis le genre de feuilles. Un modèle par sorte, que tu changes un peu pour chaque arbre, pour pas alourdir le jeu.
+- Les arbres sont réalistes, reconnaissables pour vrai : la vraie forme de la sorte, ses vraies feuilles pis son écorce. Pas le style cartoon du reste du jeu. De proche, l'arbre au complet; de loin, une version allégée qui garde la même silhouette.
 - Les arbres plantés récemment sont là, jeunes sur leurs tuteurs, même si Street View les a pas encore.
 - Un arbre qu'on voit sur les images mais qui est pas dans l'inventaire (un arbre privé, par exemple), tu le mets à peu près comme sur la photo.
 - Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
