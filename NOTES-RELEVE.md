@@ -1,0 +1,88 @@
+# Notes de relevé : mobilier, pancartes pis arbres de Monk (Street View, août 2024) — nuit du 23 déc. 2026
+Positions en s (le long de Monk, 0 = Jacques-Hertel) pis côté (O = ouest, lat > 0 ; E = est, lat < 0). Repères : les bâtisses de facades.json.
+Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin).
+
+## Jacques-Hertel (s ≈ 0)
+- Coin SO (s≈10, O) : poteau des feux avec les 3 globes jaunes dessus; plaque de rue « Jacques-Hertel »; petit panneau jaune ovale (corridor scolaire ?) sur le même poteau; grosse jardinière de fleurs en saillie avec un potelet noir.
+- Coin SE (s≈10, E) : grand poteau avec lampadaire à bras (tête de cobra) pis les feux; jardinière (fleurs + arbuste); potelets noirs le long de la saillie.
+- Nord de JH, côté E (5820 Monk, s≈-15) : borne de paiement (noire, dessus bleu), 2 potelets noirs, pancarte de stationnement sur poteau, plate-bande en saillie au coin, grand arbre au coin.
+- Passage pour piétons à bandes larges en travers de Monk au sud de JH.
+
+## s ≈ 65 (pano 5939 Monk, en face d'Eurofishing)
+- O s≈72 (bout sud d'Eurofishing) : lampadaire 3 globes au bord du trottoir; sur son poteau : « MAXIMUM 30 » (blanc), losange jaune dos d'âne + plaquette jaune « 30 km/h », pis un petit panneau blanc-bleu plus bas (à lire de proche).
+- O s≈70 : pancarte de stationnement sur son poteau (rond rouge, à lire).
+- O s≈90-100 : potelet noir au bord; support à vélos/banc près de l'église (à vérifier).
+- E s≈60-90 : clôture de fer noire le long de l'école; bannière bleue sur la clôture; 2 arbres moyens; petite pancarte sur poteau (≈ s 85); lampadaire à bras (cobra) plus loin (≈ s 115).
+- Chaussée : marques jaunes d'un dos d'âne vers s≈80.
+
+## s ≈ 105 (Notre-Dame-du-Perpétuel-Secours / Théâtre Paradoxe, pis De Biencourt)
+- E (coin De Biencourt, déjà refait d'après les photos d'Éric) : place verte, tables, jeunes arbres; au coin du condo (126-150) grand lampadaire à bras + feux; BIXI pis supports.
+- O parvis de l'église (s≈108-120) : pavé gris pâle/foncé en motif; petit lampadaire noir à 2 globes au pied de l'escalier (s≈116); feux au coin; poteau avec petit panneau vert (« i » ?) pis un autre lampadaire (s≈106); jardinière avec pancarte bleue (« BLOOM » ?) devant l'église; haie basse au coin nord.
+
+## s ≈ 145
+- E : terrasse du resto du coin (tables, parasols fermés), supports à vélos courbés bleus, station BIXI (vélos + totem) au bord (s≈140-150).
+- E devant la caisse (s≈165-175) : lampadaire 3 globes au bord, poteau avec pancarte bleue/blanche, petits arbres, jardinière d'arbustes; lampadaire à bras plus loin (s≈200).
+- O (s≈145-185) : jardin de l'église avec clôture de fer noire pis pergola; gros arbre au bord (s≈150); « 5975 » devanture noire; arbre moyen (s≈165); potelet noir (s≈163). Pas de lampadaire de ce bord-là entre 145 pis 185.
+
+## pano s ≈ 193 (6016 Monk) — position du pano lue dans l'URL
+- E (s≈180-215) : bâtisse aux pilastres orange; arbre moyen (s≈200); petite bande de gazon au bord (s≈206-212); potelet/borne noire mince (s≈185, à vérifier); pas de lampadaire entre 180 pis 215.
+- O : borne de paiement (noire, petit écran) au bord à s≈197; potelet noir à dessus bleu (s≈181, devant Ongle Spa/Poulet Fou); poteau à 2 pancartes de stationnement (arrêt interdit + autre) à s≈207; zone hachurée jaune sur la voie de stationnement (s≈205-225); jardinière de fleurs + banc foncé à s≈220-223; arbres : jeune à s≈190, moyen à s≈222.
+- Le banc inventé du jeu à [196, 8.7] : le vrai est plutôt à s≈222 (près de la jardinière).
+
+## pano s ≈ 236 (6041 Monk, Maison de la culture / Bibliothèque Marie-Uguay)
+- E : zone hachurée jaune devant l'entrée (s≈228-250); borne-fontaine rouge (dessus jaune) au bord à s≈245; potelet jaune à côté; jeune arbre dans une bande de terre (s≈232); les 2 gros pots de fleurs (s≈246-250, déjà dans le jeu); grand lampadaire à bras avec bannière bleue à s≈262; support à vélos (s≈263), borne de paiement noire (s≈266), boîte bleue (s≈270); borne de recharge (déjà là, 262.3); arbres à s≈265, 280.
+- O : grand X jaune sur la chaussée devant Boot Camp (s≈235-240); poteau à pancartes (P + rond rouge) à s≈241; potelets gris (anneaux à vélos ?) à s≈243 pis 252; 2 bacs de vidanges bruns devant Les Trouvailles (s≈246); arbres : jeune à s≈233 (bande de gazon), moyen à s≈255; poteau/lampadaire noir à s≈268 (à vérifier).
+
+## pano s ≈ 272 (6077 Monk) — le stationnement
+- E devant le stationnement (263-292) : PAS DE BANC (Éric avait raison); poubelle grise à dessus foncé au bord à s≈276; vélo barré à un potelet (s≈279); arbre moyen dans son carré (s≈283); bande de gazon le long du stationnement.
+- E coin de la ruelle (s≈295) : lampadaire 3 globes. Sur le mur de la bâtisse 298-322 : un graffiti « STOP » au pochoir (À DEMANDER À ÉRIC, pas mis).
+- E plus loin : lampadaire à bras au coin de Jolicoeur (s≈325), feux.
+- O (s≈270-300) : devant 6077 : poubelle noire + bac gris de recyclage + petit bac (vidanges); potelet noir à dessus bleu (s≈278); jeune arbre mince (s≈282); poteau noir (borne ?) s≈290; autre poteau s≈300; arbre moyen s≈300. Porte verte couverte de tags (graffiti, s≈276-278, À DEMANDER).
+
+## pano s ≈ 338 (6201 Monk, sud de Jolicoeur)
+- E coin SE (s≈341) : lampadaire 3 globes avec les feux dessus + bannière bleue; grosse jardinière (fleurs mauves, feuilles vertes). Banc foncé contre la façade à s≈348. Arbre moyen s≈362. Boîte grise (borne ?) s≈372. Lampadaire à bras avec bannière verte à s≈385.
+- O coin SO (Subway, déjà fait) : poteau des feux (pancarte électorale dessus = on la met pas), gros pot de fleurs, bac brun, saillie plantée avec potelets noirs pis câble (s≈350-375), arbre dans la saillie (s≈360). Panneau « 30 » sur poteau vers s≈360 O.
+
+## pano s ≈ 395 (6239 Monk, Dollarium)
+- E : borne de paiement noire devant le Dollarium (s≈393, déjà dans le jeu à 398); carré d'arbre vide (s≈400); lampadaire 3 globes avec bannière bleue à s≈412; arbres moyens/gros jusqu'au café; terrasse en bois du café (déjà là).
+- O : poteau noir (pancarte ?) au bord à s≈400; pots de fleurs devant la boutique (s≈398-406, au mur); gros arbres à s≈392 pis s≈430; jardinière de fleurs vers s≈425.
+
+## pano s ≈ 440 (Monk Café pis le coin du parc)
+- E devant le Monk Café (s≈430-451) : saillie plantée (grandes herbes, paillis) avec potelets noirs (s≈437, 449, 452); panneau « passage pour piétons » (carré blanc, bonhomme) sur poteau au coin (s≈452); clôture noire de terrasse à côté du café (à revérifier : le jeu a une terrasse en bois ici).
+- Chaussée : passage surélevé avec triangles pis bandes jaunes en travers de Monk (s≈452-458).
+- E coin du parc (s≈468) : lampadaire 3 globes avec plaques de rue; borne-fontaine rouge au coin (s≈466).
+- O (s≈440-470) : lampadaire 3 globes au bord à s≈447 avec 2 pancartes de stationnement (rond rouge + blanche); poteau noir à pancarte s≈457; poteau à pancarte s≈470. MURALE sur le mur nord du denturologiste (6269 Monk, s≈448), qu'on voit de la rue en descendant : À DIRE À ÉRIC, mur laissé nu, sur la liste des photos. Poteau de bois avec fils au fond du terrain vacant (s≈445, en arrière).
+- Arbres : Éric veut pas l'inventaire de la Ville (23 déc. 2:28) : « Regarde les photos et fait pareil », à peu près (grosseur pis feuilles).
+
+## À DEMANDER À ÉRIC À LA FIN (dans la réponse finale)
+- S'il veut regarder le registre des arbres de la Ville (inventaire des arbres publics : sorte pis grosseur de chaque arbre). Demandé par Éric le 23 déc. à 2:33.
+- Les graffitis vus : « STOP » au pochoir sur le mur de la bâtisse 298-322 E (au coin de la ruelle); tags sur la porte verte à côté du 6077 (O, s≈277). Les mettre ou pas?
+- La murale sur le mur nord du denturologiste (6269 Monk, O s≈448) : photo de face à prendre; mur laissé nu en attendant.
+- Les pancartes de stationnement : pas lisibles dans les vues larges → les montrer dans le chat avant de les mettre.
+
+## Arbres (d'après les photos, à peu près) — vue longue de s≈20 vers le sud
+- O : 30 = grand (≈10 m), feuillage fin vert pâle, ajouré (genre févier); 43, 53, 63 = moyens (≈7 m), feuillage fin; 82, 95 = moyens-grands.
+- E : 45, 57, 65 = moyens (6-8 m), feuillage fin vert pâle; 81, 91, 102, 109 = grands (≈12 m), feuillage dense vert foncé.
+- Lampadaire 3 globes oublié : E s≈45 (devant l'école), avec un poteau de pancartes à s≈35 E (rond rouge + petite jaune).
+- Vue longue de s≈118 : O 130 = grand (≈14 m, branches étalées, tronc penché), 144-153 = grands, 163-168 = moyens; E 133 = jeune (≈5 m), 165-172 = moyens-grands. Saillies plantées de grandes herbes avec potelets noirs des deux bords au passage de l'église (s≈119-127). Lampadaire à bras vu loin à l'est vers s≈203 (2e fois) → ajouté.
+- Vue longue de s≈240 : O lampadaire 3 globes oublié à s≈256 (devant la Coiffure) + pancarte P à s≈250; arbres O 248, 265, 279, 288 = moyens, feuillage fin. E : le lampadaire à bras de la bibliothèque est plutôt à s≈257 (corrigé); arbres E 253, 264, 272, 285 = moyens. Lampadaire à bras vu au coin NE de Jolicoeur (2e fois) → ajouté à 326.
+- Vue longue de s≈352 : E poubelle à 3 bacs (2 gris + 1 vert, rectangulaires) à s≈360 au bord → remplace la poubelle verte ronde; terrasse couverte en bois en retrait (s≈360-375, sur le terrain); lampadaire à bras + bannière verte (378); arbres E 383, 411, 422 = grands, foncés. O : le « 30 » est sur le lampadaire à 3 globes de s≈377 (pas sur un poteau à 360, corrigé); potelet noir s≈360; arbres O 364 = moyen (≈9 m) fin, 394 & 406 = grands.
+- Vue du coin du parc (s≈462) : les arbres du parc sont énormes (≈18-22 m, gros feuillage dense vert moyen-foncé); jardinière d'arbustes au milieu; poteau orange dans le parc au coin; côté O : grands arbres devant les maisons (482, 494), potelet noir s≈470 O.
+
+## Les vrais arbres (inventaire de la Ville, lu le 23 déc. 2026 vers 3 h)
+- Source : « Arbres publics sur le territoire de la Ville » (donnees.montreal.ca, ressource 64e28fe6…, CC BY 4.0). Les données
+  brutes pis le calcul sont dans `releve/` (monk.csv, monk_dates.csv, parc.csv, rues.csv, calcule.js).
+- Pas sûr : les arbres du parvis De Biencourt sont à ~10 m de leur place dans l'inventaire; ramenés sur les tuteurs des photos de
+  Lasnier. Un tuteur (113,1 / -10,8) pis deux arbres de la carte (109 / -16 pis 109 / -11) ont pas d'arbre dans l'inventaire :
+  gardés comme jeunes arbres de sorte inconnue.
+- Pas dans l'inventaire mais vus sur les photos d'août 2024 : un arbre à 206 E pis un à 444 O (peut-être coupés depuis). Gardés.
+- Les arbres du parc ont été mesurés en 2006 : la pousse depuis est estimée (20 ans), c'est la partie la moins sûre.
+
+## Les bornes-fontaines (Street View, août 2024)
+- Vues : coin NE de De Biencourt (106 E), devant la caserne (245 E), coin de Jolicoeur (322 O), coin du parc (466 E).
+- Pas vérifié : le reste de Monk de côté (les vues de face en montrent pas d'autres), pis le tour du parc (Briand : pas d'images).
+
+## La peinture à terre (Street View, août 2024)
+- Vu : les triangles jaunes du dos d'âne au sud de De Biencourt (voie vers le nord); pas de T côté ouest de 286 à 362.
+- Les bandes bleues pis la murale de De Biencourt : sur Street View d'octobre 2020 seulement. Photo demandée à Éric.
+- À faire : les T un par un, le symbole blanc dans la voie est vers 265 (vélo ou bouche d'égout ?), les carrés d'arbre un par un.

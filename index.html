@@ -181,7 +181,7 @@
       <button type="button" role="radio" data-m="vieux" aria-checked="false"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 21h40v-4l-6-4H10l-6 4z" fill="#c8323c" stroke="#2b2d47" stroke-width="2" stroke-linejoin="round"/><path d="M14 13V6h7v7" fill="#2f323c" stroke="#2b2d47" stroke-width="2"/><path d="M35 13l3-8" stroke="#2b2d47" stroke-width="2.6" stroke-linecap="round"/><path d="M9 13V0l7 3-7 3" fill="#ff7a1e" stroke="#2b2d47" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="24" r="4.2" fill="#23252e" stroke="#2b2d47" stroke-width="2"/><circle cx="36" cy="24" r="4.2" fill="#23252e" stroke="#2b2d47" stroke-width="2"/></svg><span>Quadriporteur</span></button>
     </div>
     <button id="b-partir" class="gros">Envoye, roule!</button>
-    <div id="credit">Carte : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+    <div id="credit">Carte : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Arbres : <a href="https://donnees.montreal.ca/dataset/arbres" target="_blank" rel="noopener">Ville de Montréal, données ouvertes</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
   </div>
 </main>
 
@@ -197,7 +197,7 @@
   // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
   (async () => {
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
-    const JEU = ["carte", "outils", "textures", "facades", "ville", "eric", "kart", "eve", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
+    const JEU = ["carte", "arbres", "outils", "textures", "facades", "ville", "eric", "kart", "eve", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
     const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
     const jauge = (p) => { document.getElementById("j-plein").style.width = 4 + p * 96 + "%"; }, panne = (m) => { document.getElementById("ch-mot").textContent = m; document.getElementById("chargement").classList.add("panne"); };
     const police = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"', "ÉMARD36"), document.fonts.load('40px "Yellowtail"', "Singh Horton")]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : null;

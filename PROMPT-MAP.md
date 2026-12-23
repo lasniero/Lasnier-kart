@@ -25,6 +25,7 @@ Dans ce prompt, « les images », ça veut dire Google Street View pis les photo
 1. **OpenStreetMap**, pour le tracé des rues, les largeurs, la place pis la forme au sol des bâtisses, pis les arbres pis le mobilier quand y sont dessus. La carte peut se tromper. Si Street View montre deux bâtisses là où la carte en dessine une, ou une entrée reculée là où la carte dessine une marche, c'est l'image qui gagne.
 2. **Google Street View pis Google Maps.** Street View pour les façades pis les étages. La vue satellite pis 3D de Google Maps pour la forme, la hauteur pis les toits qui sont pas plats, pis pour vérifier les largeurs. Tu regardes, tu copies pas leurs images.
 3. **Les photos d'Éric**, seulement quand y a un problème, pis tu lui dis : une affaire qu'on voit pas ou qu'on voit mal, une enseigne illisible, un commerce qui a changé, un logo ou un lettrage à mettre. Quand Éric envoie une photo, elle gagne sur Street View, parce qu'elle est plus récente.
+4. **L'inventaire des arbres publics de la Ville de Montréal**, pour les arbres : la place, la sorte pis la grosseur du tronc.
 
 OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseignes, les portes pis les vitrines viennent de Google Street View (ou des photos d'Éric quand y en a).
 
@@ -39,10 +40,11 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Les affaires dont le jeu a besoin, comme barrer une rue où la course passe pas : tu demandes avant, pis tu les fais comme des vraies (ex. : les chevalets RUE BARRÉE).
 - C'est l'été dans le jeu : pas de neige, même si une image en montre.
 
-## Les lignes de peinture
+## La peinture à terre
 
-- Elles sont exactement comme sur place : la ligne du centre (jaune, simple ou double), les lignes de voies, les lignes d'arrêt, les passages pour piétons, les bandes cyclables, les flèches pis le stationnement.
+- Toute la peinture à terre est là, exactement comme sur place, dans la rue pis sur les trottoirs : la ligne du centre, les lignes de voies, les lignes d'arrêt, les passages pour piétons, les bandes cyclables, les flèches, les lignes blanches du stationnement (les T entre les places), les bandes pis les lignes bleues des trottoirs, la peinture des places pis des saillies, les bordures peinturées, pis les symboles pis les mots écrits à terre.
 - Chaque ligne a la vraie place, la vraie couleur, la vraie largeur pis le vrai patron (pleine ou pointillée).
+- Une murale peinte à terre suit la même règle que les murales sur les murs.
 - Rien de plus, rien de moins que ce que les images montrent.
 
 ## Les bâtisses
@@ -82,19 +84,22 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 ## Les arbres pis la végétation
 
 - C'est l'été dans le jeu : les arbres pis les buissons ont leur feuillage d'été, même si l'image a été prise dans une autre saison.
-- Chaque arbre est à sa vraie place. Pour le reste, c'est à peu près : un visuel semblable aux photos, surtout la grosseur pis le genre de feuilles.
-- Pas d'arbres tous pareils : tu regardes les images que t'as déjà, pis tu fais pareil.
-- Pas de recherche juste pour les arbres : pas d'inventaire, pas de données de plus, pas de sorte exacte à trouver. Ça gaspille les données d'Éric pour rien.
-- Pour pas alourdir le jeu, tu bâtis un modèle par genre d'arbre qu'on voit sur les photos, pis tu changes chaque arbre (grosseur, forme, couleur) pour qu'il ressemble au sien.
-- Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon suivent la même règle : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
-- Les carrés d'arbre sont sur le trottoir, jamais dans la rue.
+- Les arbres publics viennent de l'inventaire des arbres de la Ville de Montréal : la vraie place, la vraie sorte pis la grosseur du tronc.
+- La vraie grandeur : la grosseur du tronc mesurée par la Ville, plus la pousse depuis la mesure. Ensuite, la hauteur pis la largeur du feuillage sont calculées avec des courbes de croissance d'arbres de ville. Si une photo dit autre chose, c'est la photo qui gagne.
+- Chaque sorte a son allure : la forme, la couleur pis le genre de feuilles. Un modèle par sorte, que tu changes un peu pour chaque arbre, pour pas alourdir le jeu.
+- Les arbres plantés récemment sont là, jeunes sur leurs tuteurs, même si Street View les a pas encore.
+- Un arbre qu'on voit sur les images mais qui est pas dans l'inventaire (un arbre privé, par exemple), tu le mets à peu près comme sur la photo.
+- Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
+- Les carrés d'arbre sont les vrais, comme sur les images : la vraie place, la grandeur, la forme, la bordure (granit, béton, petite clôture) pis ce qu'y a dedans (terre, paillis, plantes, gazon, grille). Y sont sur le trottoir, jamais dans la rue.
 - Les jeunes arbres ont leurs tuteurs, si c'est de même sur les images.
 - Pas d'arbre ni de buisson ajouté pour décorer, pis rien d'oublié.
 
 ## Le mobilier urbain pis la signalisation
 
 - Tu mets seulement ce qui est là pour vrai, à sa vraie place. Tu le places jamais à espacement régulier pour faire beau : si l'image en montre pas, y en a pas.
+- Les lampadaires pis tout le mobilier urbain sont à leur vraie place pis pareils aux vrais : la forme, la hauteur, les couleurs pis les détails (les bras, les globes, les bannières, les plaques), comme sur les images.
 - Ce que tu cherches sur les images : lampadaires, poteaux pis fils, feux de circulation, parcomètres pis bornes de paiement du stationnement, abribus pis arrêts d'autobus, stations de vélos, bornes-fontaines, bancs, poubelles, bacs à fleurs, supports à vélos, clôtures, kiosques.
+- Les bornes-fontaines sont à leur vraie place, comme sur les images, avec leur tige de plastique jaune.
 - Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Tu les fais comme tu les vois, en français (ARRÊT, pas STOP). Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
 - Une pancarte que tu peux pas lire sur les images, tu mets l'image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d'avoir sa réponse.
 - Les affaires temporaires : pas de pancartes électorales ni de ventes de garage. Les bacs de vidanges, oui, à leur place comme sur les images.
@@ -113,6 +118,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Un commerce qui refuse, on l'enlève après.
 - Apple demande la permission pour les marques des autres.
 - Le crédit « © les contributeurs d'OpenStreetMap » reste toujours visible dans le jeu.
+- Le crédit « Arbres : Ville de Montréal, données ouvertes (CC BY 4.0) » reste toujours visible dans le jeu, à côté d'OpenStreetMap.
 - Avant de vendre, un avocat en propriété intellectuelle vérifie tout.
 
 ## La vérification avant de dire que c'est fini

@@ -1103,4 +1103,29 @@ const FACADES = {
     ["fen", 0.1, 0.28, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .45, .56, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["escalier", .88, -1, 3.95, "#1e2023"],
     ["balcon", .38, .78, 3.9, 1.1, "#2b2d33", "#1e2023"], ["porte", .45, .56, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.1, 0.28, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"], ["bande", 0, 1, 6.9, 7.62, "#1d1e21", .25],
   ] } },
+  // ---- Rue Briand, en face du coin nord-est du parc (Street View, oct. 2023, 6296 pis 6310 Briand). Vu de Briand, la gauche = le nord.
+  // La maison de brique peinte gris pâle, 2 étages : la porte vitrée blanche, le balcon blanc en haut avec sa porte pis sa fenêtre.
+  1228337790: { n: 2, H: 7.0, mur: "#d5d2cb", mat: "brique", t: "#f4f3ef", p: "plat", Rsegs: [
+    { el: [["fen", .25, .75, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"], ["fen", .25, .75, 4.2, 5.6, "guil", "#f4f3ef", "noir+voile"]] },
+    { el: [["porte", .3, .62, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["balcon", 0, 1, 3.9, 1.1, "#f2f1ee", "#f4f3ef"], ["porte", .38, .62, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", .7, .95, 4.2, 5.6, "guil", "#f4f3ef", "noir+voile"]] },
+    { el: [["fen", .15, .85, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"], ["fen", .15, .85, 4.2, 5.6, "guil", "#f4f3ef", "noir+voile"]] },
+  ] },
+  // Le 6296 : brique beige en haut (la bande décorée sous le toit), pierre grise en bas, le demi-sous-sol à barreaux, deux balcons
+  // à barreaux noirs avec leurs portes coulissantes; à droite, l'entrée en saillie avec sa porte grise, son petit toit pis sa lampe.
+  1228337791: { n: 2, H: 7.8, mur: "#c9a47b", mat: "brique", t: "#f2f1ee", p: "plat", Rsegs: [
+    { el: [["bande", 0, 1, 0, 3.6, "#8f8c87", .03, "pierre"]] },
+    { el: [["bande", 0, 1, 0, 3.6, "#8f8c87", .03, "pierre"], ["porte", .18, .78, 2.2, "pleine", { couleur: "#66788a", marches: 3 }], ["boite", -.02, 1.02, 3.05, 3.17, .55, "#d9d6cf"], ["lampe", .9, 2.5],
+      ["fen", .2, .8, 4.2, 6.3, "fixe", "#2b2d33", "noir+voile"], ["bande", 0, 1, 7.1, 7.5, "#dcc7a3", .05, "brique"]] },
+    { el: [["bande", 0, 1, 0, 3.6, "#8f8c87", .03, "pierre"], ["fen", .22, .45, .3, .85, "fixe", "#2b2d33", "noir"],
+      ["balcon", .03, .8, 1.55, 1.0, "#9a9893", "#1e2023"], ["fen", .06, .62, 1.6, 3.5, "coul", "#2b2d33", "noir+voile"], ["fen", .66, .78, 2.2, 3.3, "guil", "#2b2d33", "noir"],
+      ["balcon", .03, .8, 4.35, 1.0, "#9a9893", "#1e2023"], ["fen", .06, .72, 4.4, 6.4, "coul", "#2b2d33", "noir+voile"], ["fen", .84, .98, 4.3, 6.4, "fixe", "#2b2d33", "noir"],
+      ["bande", 0, 1, 7.1, 7.5, "#dcc7a3", .05, "brique"]] },
+  ] },
+  // Le 6310 : le rez en pierre blanche, l'étage en planches rouges sous le débord gris du toit plat. À gauche, les deux grandes
+  // fenêtres en bande; à droite, le porche sous l'étage qui avance : la porte rouge foncé avec ses 3 marches, une fenêtre.
+  1228337792: { n: 2, H: 6.6, mur: "#e4e1da", mat: "pierre", t: "#f4f3ef", p: "aucune", seg: {
+    6: { el: [["fen", .28, .86, .9, 2.4, "fixe", "#f4f3ef", "noir+rideaux"], ["bande", 0, 1, 3.3, 6.4, "#c4473b", .04, "uni"], ["fen", .28, .86, 4.2, 5.4, "fixe", "#f4f3ef", "noir+voile"], ["corniche", 6.3, 6.6, "#55575c", .5]] },
+    4: { el: [["porte", .12, .26, 2.1, "pleine", { couleur: "#6e2a25", marches: 3 }], ["fen", .5, .8, 1.1, 2.3, "fixe", "#f4f3ef", "noir+voile"], ["boite", 0, 1, 3.25, 6.4, .9, "#c4473b"],
+      ["fen", .5, .8, 4.3, 5.4, "fixe", "#f4f3ef", "noir+voile", { z: .92 }], ["corniche", 6.3, 6.6, "#55575c", 1.4]] },
+  } },
 };

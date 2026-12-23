@@ -189,3 +189,42 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Essais : `essai/t76.py` (le monde frappé reste à terre jusqu'au dernier passage, disparaît après, est remis au départ; les vieux
   en file; hors course on se relève). Courses à 9, 13 pis 17 m/s pis pilote automatique : 0 chevauchement, la police se rend à ses
   beignes. Les chars plantés plus de 20 s sur Jolicoeur sont pareils comme avant ces changements (12 à 13 m/s avant comme après).
+
+## Le prompt appliqué à Monk, 1re partie : le mobilier, les pancartes pis les arbres (nuit du 23 déc. 2026)
+- Relevé dans Street View (août 2024) le long de Monk pis autour du parc : notes dans NOTES-RELEVE.md (dépôt GitHub).
+- Plus de lampadaires aux 34 m inventés : ceux de la carte (OSM) pis ceux vus sur les images. Deux sortes : les trois globes, pis
+  les grands à bras (`cobra()`), plus les petits à deux globes du parvis de l'église (`lampe2()`).
+- Les deux bancs inventés enlevés (devant le stationnement pis à 196); le vrai banc foncé à 221,5 O; celui au sud de Jolicoeur est foncé.
+- Bornes de paiement aux places vues (196,5 O au lieu de 213, -16 E, 266 E, 394 E); poubelle grise devant le stationnement;
+  la poubelle à trois bacs à 360 E; les bacs sortis (devant 6077, devant Les Trouvailles); jardinières aux coins de Jacques-Hertel,
+  à côté du banc pis devant la physio; potelets de la saillie du Monk Café.
+- Pancartes (`pancartes()`, en français, tournées vers le trafic) : MAXIMUM 30 + dos d'âne + 30 km/h sur le lampadaire d'Eurofishing,
+  le 30 sur le lampadaire à 377 O, le passage pour piétons du Monk Café, le Corridor scolaire sur les feux du coin SO de JH.
+  Les pancartes de stationnement : pas lisibles sur les images, pas mises (liste des photos).
+- Arbres d'après les photos, à peu près (prompt du 23 déc.) : genres « fin » (vert pâle, ajouré), « dense », « grand », « jeune »,
+  « parc » (les énormes du parc Garneau, 15-21 m); chaque arbre de Monk a son genre pis sa hauteur vus sur les photos (`ARBRES_VUS`).
+- Listes sur GitHub : PERMISSIONS.md, PHOTOS-A-PRENDRE.md, NOTES-RELEVE.md.
+
+## Les vrais arbres, les bornes-fontaines pis la peinture (nuit du 23 déc. 2026, suite)
+- Les arbres viennent asteure de l'inventaire des arbres publics de la Ville de Montréal (donnees.montreal.ca, CC BY 4.0) :
+  Monk, le parc Garneau, Parc-Garneau, Briand, De Biencourt (pis son parvis), Jolicoeur, Jacques-Hertel. 237 arbres, 39 sortes.
+  `js/arbres.js` est fait par `releve/arbres/calcule.js` (copié dans le dépôt) : la place, la sorte, le DHP mesuré + la pousse
+  depuis la mesure (0,35 à 1,1 cm/an selon la sorte, moitié moins les 2 ans après la plantation), pis la hauteur pis la largeur
+  du feuillage d'après des courbes de croissance d'arbres de ville par sorte. Vérifié sur Street View (l'érable argenté
+  pyramidal devant l'école dépasse 15 m, comme calculé).
+- Chaque sorte a son allure (`SORTES` dans ville.js) : févier fin pis jaune-vert en parasol, érable de Norvège rond pis foncé,
+  érable argenté pâle, colonnaires, orme en vase, chicot clairsemé bleuté, pommetier Prairifire pourpre, etc.
+- Les arbres plantés depuis l'été 2024 ont leurs trois piquets jaunes. Le parvis De Biencourt : les arbres de l'inventaire sont
+  ramenés sur les tuteurs des photos de Lasnier (la Ville les met ~10 m trop loin).
+- Les arbres de la carte (OSM) que l'inventaire a pas : gardés s'ils sont privés (en retrait) ou vus sur les photos.
+- Bornes-fontaines avec leur tige de plastique jaune : coin De Biencourt (106 E), devant la caserne (245 E), coin de Jolicoeur
+  (322 O), coin du parc (466 E).
+- Les deux triangles jaunes du dos d'âne au sud de De Biencourt (voie vers le nord). Pas de T de stationnement côté ouest de
+  286 à 362 (aucun sur les images).
+- Crédit dans le jeu : « Arbres : Ville de Montréal, données ouvertes (CC BY 4.0) ».
+- Rue Briand, en face du coin nord-est du parc : les trois maisons du coin codées d'après Street View (oct. 2023) : la maison de
+  brique peinte gris pâle (790), le 6296 beige pis pierre grise avec ses balcons noirs (791), le 6310 en pierre blanche pis
+  planches rouges avec son porche (792). Nouvelle option `seg` dans FACADES : une façade par numéro de côté, pour les rues que
+  la carte connaît pas (Briand). Le reste de Briand : pas d'images utilisables (photos à prendre).
+- Lampadaires : la bannière bleue sur ceux de Jolicoeur SE pis de Boom J's (341 E, 410 E); le lampadaire à un globe sur col de
+  cygne au coin de Briand pis Parc-Garneau, avec sa plaque BRIAND (triangulé sur deux images Street View).
