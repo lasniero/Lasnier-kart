@@ -92,7 +92,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Tu mets seulement ce qui est là pour vrai, à sa vraie place. Tu le places jamais à espacement régulier pour faire beau : si l'image en montre pas, y en a pas.
 - Ce que tu cherches sur les images : lampadaires, poteaux pis fils, feux de circulation, parcomètres pis bornes de paiement du stationnement, abribus pis arrêts d'autobus, stations de vélos, bornes-fontaines, bancs, poubelles, bacs à fleurs, supports à vélos, clôtures, kiosques.
 - Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
-- Une pancarte que tu peux pas lire sur les images, tu le dis à Éric, pis tu l'ajoutes à la liste des photos à prendre.
+- Une pancarte que tu peux pas lire sur les images, tu mets l'image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d'avoir sa réponse.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
 ## L'échelle pis la technique
