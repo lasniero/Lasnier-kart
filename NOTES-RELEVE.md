@@ -86,3 +86,21 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 - Vu : les triangles jaunes du dos d'âne au sud de De Biencourt (voie vers le nord); pas de T côté ouest de 286 à 362.
 - Les bandes bleues pis la murale de De Biencourt : sur Street View d'octobre 2020 seulement. Photo demandée à Éric.
 - À faire : les T un par un, le symbole blanc dans la voie est vers 265 (vélo ou bouche d'égout ?), les carrés d'arbre un par un.
+
+## Rue Briand, côté est, en face du parc (23 déc. 2026)
+- Sources : Street View d'octobre 2023 (panos au 6323, 6358 pis 6388 Briand) pis de novembre 2022 (sans les feuilles). La dernière date (SIRR, juillet 2025) est floue ou sombre.
+- Le coin de Desmarchais (1228337756) : le cadastre dessine la galerie du milieu comme un bout de bâtisse. On enlève ces coins-là (retire) pis la galerie (poteaux, fronton, balcon) est faite devant la façade droite.
+- Pas vérifié : les hauteurs exactes (estimées d'après les proportions); la baie de la maison de pierre beige (le cadastre la fait avancer de 2,8 m, ça paraît moins sur les images); le côté nord du coin de Desmarchais (flouté par Google).
+- Les cours d'en avant : les arbres de la Ville sont alignés à lat -81,8 (le bord du trottoir) pis les façades sont entre -87 pis -89, comme le cadastre. On a gardé ça.
+
+## Le monument du parc Garneau (23 déc. 2026)
+- Place : là où les sentiers de la carte se rejoignent (s 504,8, lat -38,2). La face gravée regarde le boulevard : sur la photo d'Éric, on voit en arrière le coin de Briand pis Desmarchais (la maison de pierre blanche pis de planches rouges) pis le triplex de brique aux escaliers noirs.
+- Les grandeurs sont estimées d'après la photo (la stèle : 0,84 m de large; 3,4 m de haut en tout). La place en dalles : sa grandeur est estimée d'après les coudes des sentiers. Les deux bancs pis la haie en arrière : vus sur la photo, place approximative.
+
+## Les graffitis (23 déc. 2026, OK d'Éric)
+- Le STOP du mur de la ruelle du Green Stop : 1,45 m, le bas à ~0,9 m du sol, à ~1 m du coin de la vitrine. Le tag blanc au deuxième, un peu à gauche, pis un vieux tag pâli plus loin.
+- La porte verte de la Soupe populaire : les tags (blanc, mauve, vert-jaune) à leur place pis de leur couleur, griffonnés.
+- La pancarte du courtier au deuxième de la Soupe populaire : enlevée (demande d'Éric).
+
+## À faire plus tard (demandé par Éric)
+- Les craques, les craques remplies (goudron noir), les nids-de-poule pis les rapiéçages : à mettre dans le jeu d'après les images. Éric a dit « pas maintenant » (23 déc. 2026). Déjà vus en passant : des rapiéçages sur la moitié ouest de Monk au coin de Jacques-Hertel (satellite); des craques pis une plaque d'asphalte sur le trottoir est de Briand devant le coin de Desmarchais (Street View de la Ville, 2025); des craques dans la rue Briand en face du parc (Street View, nov. 2022).

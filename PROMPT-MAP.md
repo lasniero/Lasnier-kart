@@ -38,7 +38,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Le revêtement est comme sur les images : asphalte, pavés ou béton.
 - Les rues barrées, les détours pis les cônes, tu les mets seulement s'ils sont sur les images.
 - Les affaires dont le jeu a besoin, comme barrer une rue où la course passe pas : tu demandes avant, pis tu les fais comme des vraies (ex. : les chevalets RUE BARRÉE).
-- C'est l'été dans le jeu : pas de neige, même si une image en montre.
+- C'est l'été dans le jeu : gazon vert, arbres pleins de feuilles, pas de neige pis pas de feuilles mortes à terre, même si une image en montre.
 
 ## La peinture à terre
 
@@ -46,6 +46,12 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Chaque ligne a la vraie place, la vraie couleur, la vraie largeur pis le vrai patron (pleine ou pointillée).
 - Une murale peinte à terre suit la même règle que les murales sur les murs.
 - Rien de plus, rien de moins que ce que les images montrent.
+
+## Les craques pis les trous
+
+- Les craques, les craques remplies (le goudron noir), les nids-de-poule pis les rapiéçages d'asphalte sont là, sur les trottoirs pis dans la rue, comme sur les images : la vraie place, la vraie forme pis la vraie grandeur.
+- Rien de plus, rien de moins que ce que les images montrent. Si deux images de différentes années se contredisent, c'est la plus récente qu'on voit bien qui compte.
+- La façon de les relever : au fur pis à mesure qu'on avance, chaque fois que tu regardes une image (Street View, satellite, une photo d'Éric) pis que t'y vois des craques ou des trous, tu les mets directement à leur place, sans demander. Pas de tournée spéciale juste pour ça.
 
 ## Les bâtisses
 
@@ -102,7 +108,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d'étages, les couleurs, les enseign
 - Les bornes-fontaines sont à leur vraie place, comme sur les images, avec leur tige de plastique jaune.
 - Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Tu les fais comme tu les vois, en français (ARRÊT, pas STOP). Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
 - Une pancarte que tu peux pas lire sur les images, tu mets l'image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d'avoir sa réponse.
-- Les affaires temporaires : pas de pancartes électorales ni de ventes de garage. Les bacs de vidanges, oui, à leur place comme sur les images.
+- Les affaires temporaires : pas de pancartes électorales, pas de ventes de garage, pis jamais de pancarte d'agent immobilier ou de courtier (sur un mur, sur un terrain ou dans une vitre). Les bacs de vidanges, oui, à leur place comme sur les images.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
 ## L'échelle pis la technique

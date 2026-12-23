@@ -86,14 +86,14 @@ class Pietons {
           if (Math.hypot(p.x - (kart.x + fx * d), p.z - (kart.z + fz * d)) < .9) {
             const k = Math.min(1, v / 12), a = Math.atan2(kart.vx, kart.vz) + (Math.random() - .5) * .9;
             p.vol = true; p.vx = Math.sin(a) * v * (.55 + .2 * k); p.vz = Math.cos(a) * v * (.55 + .2 * k); p.vy = 3.2 + v * .32; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + v * .45);
-            kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement && evenement("pieton", v); p.parle = 6; parle(p, "sacre"); break;
+            kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement && evenement("pieton", v); p.parle = 6; parle(p, "sacre", kart.sorte); break;
           }
         }
       }
       // ---- un des deux autres coureurs leur rentre dedans : même affaire, pis lui aussi ralentit
       if (!p.vol && p.couche <= 0 && p.role === "traverse") for (const c of coureurs) {
         if (c.fini || Math.abs(p.s - c.s) > 4 || c.v < 1.6) continue; const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z;
-        if (Math.hypot(p.x - c.x, p.z - c.z) < .95) { const a = c.cap + (Math.random() - .5) * .9; p.vol = true; p.vx = Math.sin(a) * c.v * .6; p.vz = Math.cos(a) * c.v * .6; p.vy = 3.2 + c.v * .3; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + c.v * .45); c.v *= .45; p.parle = 6; parle(p, "sacre"); break; }
+        if (Math.hypot(p.x - c.x, p.z - c.z) < .95) { const a = c.cap + (Math.random() - .5) * .9; p.vol = true; p.vx = Math.sin(a) * c.v * .6; p.vz = Math.cos(a) * c.v * .6; p.vy = 3.2 + c.v * .3; p.y = .05; p.wb = (Math.random() < .5 ? -1 : 1) * (5 + c.v * .45); c.v *= .45; p.parle = 6; parle(p, "sacre", c.sorte); break; }
       }
       if (p.vol) { // dans les airs (y passe pas au travers des murs ni des poteaux)
         if (!(isFinite(p.x) && isFinite(p.z))) { const q = Trajet.point(p.s, p.lat + (p.dl || 0)); p.x = q.x; p.z = q.z; }
@@ -124,8 +124,8 @@ class Pietons {
       const auSol = !p.vol && p.couche <= 0;
       if (auSol) {
         const proche = Math.abs(p.s - kart.s) < 16;
-        if (proche && marche && (kart.s - p.s) * p.sens > 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 2.2) { p.sens *= -1; if (p.parle <= 0) { p.parle = 6; parle(p, "tasse"); } } // le kart est dans l'chemin
-        else if (proche && v > 9 && Math.abs(kart.lat) < 6.6 && p.parle <= 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 5.5 && Math.random() < dt * .55) { p.parle = 9; parle(p, "passe"); }
+        if (proche && marche && (kart.s - p.s) * p.sens > 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 2.2) { p.sens *= -1; if (p.parle <= 0) { p.parle = 6; parle(p, "tasse", kart.sorte); } } // le kart est dans l'chemin
+        else if (proche && v > 9 && Math.abs(kart.lat) < 6.6 && p.parle <= 0 && Math.hypot(p.x - kart.x, p.z - kart.z) < 5.5 && Math.random() < dt * .55) { p.parle = 9; parle(p, "passe", kart.sorte); }
         if (p.role === "fan") { p.joie = Math.abs(p.s - kart.s) < 75 || fete ? 1 : 0; }
         if (marche) for (const o of couches) if (o !== p && Math.abs(o.lat - p.lat) < .8 && (o.s - p.s) * p.sens > 0 && (o.s - p.s) * p.sens < 1.5) { p.sens *= -1; break; } // y en a un couché à terre devant : y revire
         if (marche) { p.s += p.sens * p.v * dt; if (p.s > p.b) { p.s = p.b; p.sens = -1; } else if (p.s < p.a) { p.s = p.a; p.sens = 1; } p.ph += dt * p.v * 5.4; }

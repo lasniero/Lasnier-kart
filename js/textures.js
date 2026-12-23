@@ -94,6 +94,17 @@ const Matieres = {
     for (let i = 0; i < 120; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.25)" : "rgba(60,60,80,.12)"; g.beginPath(); g.arc(R() * 256, R() * 256, 1 + R() * 2, 0, TAU); g.fill(); }
     return textureDe(c, true, 8);
   },
+  dalles() {               // carreau de 2 m : dalles carrées de béton (35 cm) posées en diagonale, du gazon dans les joints (la place du monument, parc Garneau)
+    const [c, g] = toile(256, 256), R = hasard(21), d = 64;
+    g.fillStyle = "#8d9466"; g.fillRect(0, 0, 256, 256);
+    for (let j = -1; j <= 4; j++) for (let i = -1; i <= 4; i++) for (const o of [0, d / 2]) {
+      const cx = i * d + o, cy = j * d + o, r = d / 2 - 3, t = 196 + R() * 30 | 0;
+      g.fillStyle = `rgb(${t},${t - 3},${t - 10})`; g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r, cy); g.closePath(); g.fill();
+      g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r * .45, cy - r * .55); g.lineTo(cx - r * .55, cy - r * .45); g.closePath(); g.fill();
+    }
+    for (let i = 0; i < 160; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.22)" : "rgba(70,70,60,.14)"; g.beginPath(); g.arc(R() * 256, R() * 256, 1 + R() * 2, 0, TAU); g.fill(); }
+    return textureDe(c, true, 8);
+  },
   gazon() {                // carreau de 5 m
     const [c, g] = toile(256, 256), R = hasard(11);
     g.fillStyle = "#f2f2e8"; g.fillRect(0, 0, 256, 256);

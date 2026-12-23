@@ -73,14 +73,14 @@ class Echappement {
     this.m.frustumCulled = false; this.m.renderOrder = 2; this.c = new THREE.Color(); for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c.setRGB(.26, .26, .27)); scene.add(this.m); this.maj(0); this.oriente();
   }
   // id : la source (le kart, un coureur); la boucane sort à (x, y, z) avec la vitesse (vx, vy, vz); force : 0 au ralenti, 1 à fond de train
-  emet(id, x, y, z, vx, vy, vz, force, dt) {
-    const a = (this.acc[id] || 0) + dt * (24 + force * 32), n = Math.min(12, Math.floor(a)), d = this.der[id]; this.acc[id] = a - Math.floor(a); this.der[id] = [x, y, z];
+  emet(id, x, y, z, vx, vy, vz, force, dt, debit = 1, taille = 1) { // debit : combien de bouffées (1 = d'habitude); taille : leur grosseur
+    const a = (this.acc[id] || 0) + dt * (24 + force * 32) * debit, n = Math.min(12, Math.floor(a)), d = this.der[id]; this.acc[id] = a - Math.floor(a); this.der[id] = [x, y, z];
     const suit = d && Math.hypot(d[0] - x, d[2] - z) < 2.5; // entre deux images, on étale les bouffées sur le chemin du muffler : pas de trous
     for (let j = 0; j < n; j++) {
       const t = suit ? (j + 1) / n : 1, p = this.p[this.i++ % this.n];
       p.x = suit ? d[0] + (x - d[0]) * t : x; p.y = suit ? d[1] + (y - d[1]) * t : y; p.z = suit ? d[2] + (z - d[2]) * t : z;
       p.vx = vx + (Math.random() - .5) * .4; p.vy = vy + Math.random() * .25; p.vz = vz + (Math.random() - .5) * .4;
-      p.v = 1 - (1 - t) * dt * .7; p.d = 1 / (1.2 + force * .7); p.t0 = .11 + force * .05; p.t1 = .68 + force * .52 + Math.random() * .18; p.g0 = .24 + Math.random() * .05;
+      p.v = 1 - (1 - t) * dt * .7; p.d = 1 / (1.2 + force * .7); p.t0 = (.11 + force * .05) * taille; p.t1 = (.68 + force * .52 + Math.random() * .18) * taille; p.g0 = .24 + Math.random() * .05;
     }
   }
   maj(dt) { // la physique pis la couleur; l'orientation des ronds se fait juste avant de dessiner (oriente)

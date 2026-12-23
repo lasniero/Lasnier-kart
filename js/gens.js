@@ -350,7 +350,7 @@ class PetitsVieux {
     const fx = Math.sin(kart.cap), fz = Math.cos(kart.cap), v = Math.hypot(kart.vx, kart.vz);
     for (const p of this.debout()) {
       const ddk = Math.hypot(kart.x - p.cx, kart.z - p.cz);
-      if (ddk < 4.2 && v > 6 && this.cri <= 0 && this.etat !== "attend") { this.cri = 7; parle(Math.random() < .5 ? this.vieille : this.vieux, "vieuxPasse"); } // on passe trop vite trop proche
+      if (ddk < 4.2 && v > 6 && this.cri <= 0 && this.etat !== "attend") { this.cri = 7; parle(Math.random() < .5 ? this.vieille : this.vieux, "vieuxPasse", kart.sorte); } // on passe trop vite trop proche
       if (ddk > 2.5) continue;
       for (const d of [.42, -.42]) {
         const kx = kart.x + fx * d, kz = kart.z + fz * d, dx = kx - p.cx, dz = kz - p.cz, dd = Math.hypot(dx, dz), r = .58 + p.r;
@@ -358,12 +358,12 @@ class PetitsVieux {
         if (v > 1.6 && kart.y < .8) { // pour vrai : y revole
           const k = Math.min(1, v / 12), a = Math.atan2(kart.vx, kart.vz) + (Math.random() - .5) * .9;
           this.revole(p, Math.sin(a) * v * (.55 + .2 * k), Math.cos(a) * v * (.55 + .2 * k), v);
-          kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement("pieton", v); this.colere = 3.2; this.cri = 7; parle(this.vieille, "vieux"); parle(this.vieux, "vieux"); break;
+          kart.vx *= .55; kart.vz *= .55; kart.vpompe -= 1.2; evenement("pieton", v); this.colere = 3.2; this.cri = 7; parle(this.vieille, "vieux", kart.sorte); parle(this.vieux, "vieux", kart.sorte); break;
         }
         const nx = dx / dd, nz = dz / dd; kart.x += nx * (r - dd); kart.z += nz * (r - dd);
         const vn = (kart.vx - p.vx) * nx + (kart.vz - p.vz) * nz;
         if (vn < 0) { kart.vx -= nx * vn * 1.5; kart.vz -= nz * vn * 1.5; kart.vx *= .75; kart.vz *= .75;
-          if (vn < -1.2 && kart.temps - (kart.coup ?? -9) > .4) { kart.coup = kart.temps; kart.vpompe -= 1.2; evenement("mur", -vn); this.colere = 3.2; this.cri = 7; parle(this.vieille, "vieux"); parle(this.vieux, "vieux"); } }
+          if (vn < -1.2 && kart.temps - (kart.coup ?? -9) > .4) { kart.coup = kart.temps; kart.vpompe -= 1.2; evenement("mur", -vn); this.colere = 3.2; this.cri = 7; parle(this.vieille, "vieux", kart.sorte); parle(this.vieux, "vieux", kart.sorte); } }
       }
     }
   }

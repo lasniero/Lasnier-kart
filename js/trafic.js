@@ -336,13 +336,13 @@ class Trafic {
 class Travers {
   constructor(scene) {
     const R = (this.R = hasard(37));
-    this.chars = []; for (let i = 0; i < 8; i++) { const a = nouveauChar(R); scene.add(a.m); this.chars.push({ m: a.m, L: a.L, demi: a.demi, actif: false }); }
-    for (let i = 0; i < 3; i++) { const c = meshCycliste(R); scene.add(c.racine); this.chars.push({ m: c.racine, L: 1.7, demi: .35, actif: false, cyclo: true }); }
-    this.bus = new Autobus("37", "JOLICOEUR"); scene.add(this.bus.racine); this.bus.L = BUS.L; this.bus.demi = BUS.l / 2;
+    this.chars = []; for (let i = 0; i < 8; i++) { const a = nouveauChar(R); scene.add(a.m); this.chars.push({ m: a.m, L: a.L, demi: a.demi, actif: false, travers: true }); }
+    for (let i = 0; i < 3; i++) { const c = meshCycliste(R); scene.add(c.racine); this.chars.push({ m: c.racine, L: 1.7, demi: .35, actif: false, cyclo: true, travers: true }); }
+    this.bus = new Autobus("37", "JOLICOEUR"); scene.add(this.bus.racine); this.bus.L = BUS.L; this.bus.demi = BUS.l / 2; this.bus.travers = true;
     Object.defineProperty(this.bus, "lat", { value: 0, writable: true }); // la 37 roule sur Jolicoeur : sa position de côté est à elle
     this.remets();
   }
-  remets() { for (const c of this.chars) { c.actif = false; c.m.visible = false; } this.bus.actif = false; this.bus.racine.visible = false; this.bus.v = 0; this.bus.coupe = 0; this.minuterie = [0, 1.2]; this.coupe = [false, false]; }
+  remets() { for (const c of this.chars) { c.actif = false; c.m.visible = false; c.fige = c.choc = 0; } this.bus.actif = false; this.bus.racine.visible = false; this.bus.v = 0; this.bus.coupe = 0; this.bus.fige = this.bus.choc = 0; this.minuterie = [0, 1.2]; this.coupe = [false, false]; }
   // dir = +1 : vers l'ouest (lat qui monte), -1 : vers l'est
   lance(c, dir, v, tourne = false) { c.dir = c.dir0 = dir; c.lat = dir > 0 ? -118 : 118; c.v = v; c.vmax = v; c.actif = true; (c.m || c.racine).visible = true; c.tombe = 0; c.tourne = tourne; c.mode = null; this.place(c); }
   // Le virage à droite de Jolicoeur vers Monk : une courbe (s, lat) de la voie de Jolicoeur à la voie de Monk.
@@ -361,6 +361,7 @@ class Travers {
   majTourne(c, dt, liste) {
     let voulu = c.mode === "tourne" ? 5.5 : c.vmax; const g = Trafic.prototype.gene(c, liste);
     if (g) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, g.g)) + g.va * .85));
+    if (c.fige > 0 || c.choc > 0) { c.fige = (c.fige || 0) - dt; c.choc = (c.choc || 0) - dt; voulu = 0; } // vient de frapper quelqu'un : il pile
     c.v += borne(voulu - c.v, -9 * dt, 3 * dt); if (c.v < .02 && voulu < .1) c.v = 0; c.angle = (c.angle || 0) + (c.v * dt) / .5;
     const F = c.L / 2, D = c.cyclo ? .3 : c.demi, vers = (s, l, s2, l2) => { const p = Trajet.point(s, l), q = Trajet.point(s2, l2); return { x: p.x, z: p.z, cap: Math.hypot(q.x - p.x, q.z - p.z) > .01 ? Math.atan2(q.x - p.x, q.z - p.z) : c.cap }; };
     if (c.mode === "tourne") {
@@ -441,6 +442,7 @@ class Travers {
     for (const c of tous) {
       if (c.mode) { this.majTourne(c, dt, tous.concat(surMonk)); continue; }
       if (c.tombe > 0) { c.tombe -= dt; c.v = 0; c.m.rotation.z = Math.min(1.35, (2.6 - c.tombe) * 3); this.place(c); continue; }
+      if (c.fige > 0 || c.choc > 0) { c.fige = (c.fige || 0) - dt; c.choc = (c.choc || 0) - dt; c.v = Math.max(0, c.v - 14 * dt); const l1 = c.lat + c.dir * c.v * dt; if (rentre(c, c.L / 2, c.cyclo ? .3 : c.demi, c, this.poseJ(c, l1), tous.concat(surMonk))) c.v = 0; else c.lat = l1; this.place(c); continue; } // vient de frapper un coureur (ou nous autres) : il pile pis reste là un bout
       let voulu = c.vmax; const nez = c.lat + c.dir * c.L / 2;
       if (c === B && B.coupe) { // la 37 : vitesse réglée pour être en plein dans notre voie quand on arrive au coin
         const aller = B.coupe === 1, cible = aller ? 2.85 : -2.85, reste = (cible - c.lat) * c.dir;
@@ -458,7 +460,7 @@ class Travers {
       for (const a of tous.concat(o.monk)) {
         if (a === c) continue;
         if (a.dir === c.dir) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 30) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - a.L / 2 - c.L / 2 - 1.8)) + a.v * .8); }
-        else if ((a === kart || a.coureur) && !(c === B && B.coupe && a === kart) && (c.attendK || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 12) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.2 - c.L / 2))); if (c.v < .3) c.attendK = (c.attendK || 0) + dt; } }
+        else if (a === kart && !(c === B && B.coupe) && (c.attendK || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 12) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.2 - c.L / 2))); if (c.v < .3) c.attendK = (c.attendK || 0) + dt; } }
       }
       c.v += borne(voulu - c.v, -9 * dt, (c === B && B.coupe ? 4 : 3) * dt); if (c.v < .02) c.v = 0;
       const l1 = c.lat + c.dir * c.v * dt; if (rentre(c, c.L / 2, c.cyclo ? .3 : c.demi, c, this.poseJ(c, l1), tous.concat(surMonk))) c.v = 0; else c.lat = l1; // le garde-fou

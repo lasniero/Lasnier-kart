@@ -84,14 +84,17 @@ function texBikexi(sorte) {
 // ------------------------------------------------------------------ les trois montures
 // Le kart, le bikexi électrique pis le quadriporteur. On choisit la sienne; les deux autres courent contre nous.
 // Mêmes caractéristiques pour les trois : même vitesse, même largeur hors tout (1,40 m, celle du kart).
+// echaps : d'où sort la boucane du moteur. dir : « haut » (une cheminée), « cote » (le muffler couché du kart) ou « arriere » (les bouts
+// d'échappement en arrière); debit pis taille : moins de bouffées, plus petites (le kart d'Eve, déc. 2026 : juste un filet en haut,
+// pis le gros sort par les deux bouts d'échappement en arrière; en tout, à peu près la moitié d'avant).
 const MONTURES = {
-  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echap: [.84, .385, -.84], echapCote: 1, cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
+  kart: { nom: "Le kart", qui: "un gars en kart", court: "Le kart", couleur: "#ee2f3a", e: -.75, fumee: [[-.6, -.62], [.6, -.62]], echaps: [{ p: [.84, .385, -.84], dir: "cote" }], cam: { h: 1.5, hp: 1.85, d: 0, vise: .58 } },
   hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
-  eve: { nom: "Le kart d'Eve", qui: "le kart rose d'Eve", court: "Eve", couleur: "#ff2f96", e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echap: [-.36, 1.3, -.5], echap2: [.36, 1.3, -.5], echapCote: 0, cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
+  eve: { nom: "Le kart d'Eve", qui: "Eve dans son kart rose", court: "Eve", couleur: "#ff2f96", e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echaps: [{ p: [-.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [-.1, .15, -1.1], dir: "arriere", debit: .5 }, { p: [.1, .15, -1.1], dir: "arriere", debit: .5 }], cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
 };
 const ORDRE_MONTURES = ["kart", "eve", "hipster", "vieux"];
-const RIVAUX = ["kart", "hipster", "vieux"]; // ceux qui peuvent courir contre nous (le kart d'Eve, juste si on le prend)
+const RIVAUX = ["kart", "eve", "hipster", "vieux"]; // tout le monde court (déc. 2026) : les trois montures qu'on prend pas sont nos adversaires
 const IA = { vmax: 16.9, accel: 6.8, rayon: .7 }; // les adversaires : pareil pour les trois montures
 
 function fabriqueVieux() {
@@ -198,10 +201,10 @@ function fabriqueMonture(sorte, matEns) {
 class Coureur {
   constructor(scene, sorte, mod) { this.coureur = true;
     this.sorte = sorte; this.p = MONTURES[sorte]; this.mod = mod; this.racine = mod.racine; if (!this.racine.parent) scene.add(this.racine);
-    this.eGrille = 0; this.remets();
+    this.eGrille = 0; this.dGrille = 0; this.remets();
   }
-  remets(eGrille = this.eGrille) {
-    this.eGrille = eGrille; this.d = 0; this.e = eGrille; this.eVoulu = eGrille; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.attend = 0; this.depasse = 0; this.roule = 0; this.dist = 0; this.braq = 0;
+  remets(eGrille = this.eGrille, dGrille = this.dGrille) { // sa place sur la grille de départ : de côté (e) pis en arrière de la ligne (d < 0)
+    this.eGrille = eGrille; this.dGrille = dGrille; this.d = dGrille; this.e = eGrille; this.eVoulu = eGrille; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.y = 0; this.vy = 0; this.roll = 0; this.rollV = 0; this.cvx = 0; this.cvz = 0; this.spin = 0; this.spinV = 0; this.wob = 1; this.attend = 0; this.depasse = 0; this.roule = 0; this.dist = 0; this.braq = 0;
     this.place(0); this.capAvant = this.cap; this.anime(0);
   }
   get rayon() { return IA.rayon; }
@@ -226,7 +229,8 @@ class Coureur {
     const r0 = Route.point(this.d), r1 = Route.point(this.d + 1.5), q0 = Trajet.point(r0.s, r0.lat), q1 = Trajet.point(r1.s, r1.lat), qn = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1;
     const fx = (q1.x - q0.x) / qn, fz = (q1.z - q0.z) / qn; let gene = null;
     for (const o of ctx.obstacles) {
-      if (o === this || (o.pieton && this.impatient)) continue; // trop attendu les piétons : on passe pareil (y revolent)
+      if (o === this || (o.travers && !o.mode && o.v > 1)) continue; // ce qui traverse Jolicoeur : on freine pas, on passe sur la rouge (pis des fois on mange un char)
+      if (o.pieton && (this.impatient || (ctx.feuRouge && Math.abs(this.s - 331.5) < 28))) continue; // trop attendu les piétons, ou le rouge à Jolicoeur : on passe pareil (y revolent)
       const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, dr = dz * fx - dx * fz, la = Math.abs(dr), cor = (o.demi || 1) + this.rayon + .35, lg = o.long || (o.L ? o.L / 2 : 2.2);
       if (av > 0 && av < 26 && la < cor) { const g = av - lg - 1.2; if (!gene || g < gene.g) gene = { g, o, va: (o.vx || 0) * fx + (o.vz || 0) * fz }; continue; }
       // ce qui traverse (la circulation de Jolicoeur, un char qui sort) : si ça va être dans notre chemin quand on va y être, on freine
@@ -269,22 +273,43 @@ class Coureur {
     const vl = Math.max(.9, Math.min(3.2, this.v * .36)); this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl); // de côté, jamais trop raide
     this.v += borne(vmax - this.v, -9 * dt, IA.accel * dt * (1 - Math.min(.6, this.v / 30)));
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
+    this.secoue(dt);
     this.d += this.v * dt; this.place(dt); this.anime(dt);
     if (this.d >= Route.total) { this.fini = true; ctx.arrive(this); }
   }
   // Un char le tasse : on sort de la boîte (en d pis en e, le long du trajet), pis on perd la vitesse qui rentrait dedans.
-  pousse(nx, nz, prof, bx, bz) {
+  decale(nx, nz, prof) { // bouge de prof mètres dans la direction (nx, nz), en d pis en e le long du trajet
     const a = Route.point(this.d, this.e), b = Route.point(this.d + 1, this.e), c = Route.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
     this.d += (nx * (pb.x - pa.x) + nz * (pb.z - pa.z)) * prof; this.e += (nx * (pc.x - pa.x) + nz * (pc.z - pa.z)) * prof;
+  }
+  pousse(nx, nz, prof, bx, bz) {
+    this.decale(nx, nz, prof);
     const vn = (Math.sin(this.cap) * this.v - bx) * nx + (Math.cos(this.cap) * this.v - bz) * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
     this.place(1e-6);
   }
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
-  frappe(force) { this.vrille = Math.max(this.vrille, borne(force * .12, .5, 2.2)); this.v *= .2; }
+  frappe(force) { this.vrille = Math.max(this.vrille, borne(force * .12, .5, 2.2)); this.v *= .2; this.wob = 1; }
+  // Un accident en passant sur la rouge à Jolicoeur (déc. 2026, « fais ça beau ») : un char ou la 37 lui rentre dedans, ou bedon c'est
+  // lui qui rentre dans le côté d'un char. (bx, bz) : la vitesse du char; (nx, nz) : du char vers lui; choc : la vitesse à laquelle
+  // on se rentre dedans. Le coup l'emporte dans le sens du char pis le renvoie de bord; y décolle un brin en levant sur deux roues,
+  // pis y fait à peu près un tour complet sur lui-même (dans le sens où le coup lui pousse le nez) avant de retomber pis de repartir.
+  heurte(bx, bz, nx, nz, choc) {
+    this.frappe(choc); this.vrille = Math.max(this.vrille, 1.7); this.wob = 0; // (pas le petit branlement de frappe : le vrai tour)
+    this.cvx = bx * .6 + nx * choc * .3; this.cvz = bz * .6 + nz * choc * .3; this.vy = Math.min(4.2, 1.8 + choc * .14); this.y = Math.max(this.y, .02);
+    const cote = this.cvx * Math.cos(this.cap) - this.cvz * Math.sin(this.cap), s = cote >= 0 ? 1 : -1; // de quel bord le coup le pousse
+    this.spinV = s * (12 + choc * .3); this.rollV = -s * (2.2 + choc * .1);
+  }
+  secoue(dt) { // ce qui reste du coup : la poussée qui s'essouffle, le saut, le penché pis le tour sur lui-même
+    if (this.cvx || this.cvz) { const n = Math.hypot(this.cvx, this.cvz) * dt; if (n > 1e-5) this.decale(this.cvx * dt / n, this.cvz * dt / n, n); const f = Math.exp(-dt * 2.2); this.cvx *= f; this.cvz *= f; if (Math.hypot(this.cvx, this.cvz) < .05) this.cvx = this.cvz = 0; }
+    if (this.y > 0 || this.vy > 0) { this.vy -= 13 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; } }
+    if (this.roll || this.rollV) { this.rollV += (-42 * this.roll - 5.5 * this.rollV) * dt; this.roll += this.rollV * dt; if (Math.abs(this.roll) < 1e-3 && Math.abs(this.rollV) < 1e-2) this.roll = this.rollV = 0; } // y lève sur deux roues pis retombe
+    if (this.spinV) { this.spin += this.spinV * dt; this.spinV *= Math.exp(-dt * 2.4); if (Math.abs(this.spinV) < .4) { this.spinV = 0; this.spin = Math.atan2(Math.sin(this.spin), Math.cos(this.spin)); } } // à peu près un tour complet
+    else this.spin *= Math.exp(-dt * 5); // pis il se replace dans le sens de la rue, par le plus court
+  }
   anime(dt) {
     const w = dt > 0 ? Math.atan2(Math.sin(this.cap - this.capAvant), Math.cos(this.cap - this.capAvant)) / dt : 0; this.capAvant = this.cap;
     this.braq += (borne(-w / 1.4, -1, 1) - this.braq) * Math.min(1, dt * 8); this.dist += this.v * dt;
-    this.racine.position.set(this.x, 0, this.z); this.racine.rotation.set(0, this.cap + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 : 0), 0);
+    this.racine.position.set(this.x, this.y || 0, this.z); this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
     const k = borne(this.v / IA.vmax, 0, 1);
     this.mod.anime({ v: this.v, braquage: this.braq, tangage: 0, roulis: this.braq * k * .11, pompe: 0, dist: this.dist, distArr: this.dist, patine: 0, t: this.temps });
   }

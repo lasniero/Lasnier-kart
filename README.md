@@ -228,3 +228,29 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
   la carte connaît pas (Briand). Le reste de Briand : pas d'images utilisables (photos à prendre).
 - Lampadaires : la bannière bleue sur ceux de Jolicoeur SE pis de Boom J's (341 E, 410 E); le lampadaire à un globe sur col de
   cygne au coin de Briand pis Parc-Garneau, avec sa plaque BRIAND (triangulé sur deux images Street View).
+- Rue Briand, côté est, de Desmarchais au sud de Parc-Garneau : les sept maisons (756 à 763) d'après Street View (oct. 2023, pis
+  nov. 2022 pour voir entre les branches). Nouvelles pièces de façade : `colonne`, `fronton`, `perron`, `pente`, `arc`; option
+  `retire` (enlever des coins du cadastre, comme une galerie dessinée en bout de bâtisse); option `res` sur `ens` (pixels par mètre).
+- Le monument aux morts du parc Garneau, au milieu de la place où les sentiers se rejoignent : la face gravée vient de la photo
+  d'Éric, redressée (feuille PHOTOS); la place en dalles carrées posées en diagonale (texture `dalles`), deux bancs pis la haie.
+- Graffitis (OK d'Éric) : le STOP peint du mur de la ruelle du Green Stop, refait à sa vraie grandeur, le tag blanc au deuxième pis
+  un vieux tag pâli; les tags de la porte verte de la Soupe populaire (`griffonne` : griffonnés, pas copiés).
+- La pancarte du courtier de la Soupe populaire : enlevée (jamais de pancarte d'agent immobilier).
+- Les craques (`FISSURES`) : la chaussée craquée de Briand entre le dos d'âne pis le 6358, le trottoir au pied du lampadaire.
+  On en ajoute chaque fois qu'une image en montre.
+- Rue Briand : le dos d'âne aux trois triangles jaunes (s 512,8), deux lampadaires noirs à lanterne côté est (514,6 pis 562,8).
+- Les 4 dans la course (déc. 2026) : les trois montures qu'on prend pas courent contre nous (RIVAUX = les quatre). La grille : un
+  à gauche pis un à droite en avant, le troisième en deuxième rangée en arrière de celui de gauche (`remets(e, d)` : d < 0, en
+  arrière de la ligne). L'arrivée compte jusqu'à 4e (« Battu par X, Y pis Z »).
+- Eve au volant de son kart, casquée, la visière baissée (`fabriquePiloteEve`, eve.js) : aucun visage en attendant l'OK des parents.
+  Éric conduit juste le kart rouge.
+- Au féminin quand on parle à Eve : `parle(p, sorte, qui)` avec la monture de celui ou celle à qui on parle; la table FEM; l'arrivée
+  (« T'as gagné, ma chum! », « 1re », « Battue par », « t'a eue »).
+- Le kart d'Eve : juste un filet de boucane en haut des cheminées, le gros sort par les deux bouts d'échappement en arrière
+  (`echaps` avec `dir: "arriere"`, `debit`, `taille`).
+- La rouge à Jolicoeur : les chars de Jolicoeur cèdent juste au joueur; les coureurs freinent pas pour eux, ni pour les piétons
+  au rouge. Un char (ou la 37) qui rentre dans un coureur, ou un coureur qui rentre dans le côté d'un char : `heurte` (le coup
+  l'emporte, y lève sur deux roues, fait un tour sur lui-même, pis repart), le bang, le klaxon (la corne pour la 37), la poussière,
+  le chauffeur qui sacre; le char pile pis reste là 2,4 s (`fige`, pis `choc` quand c'est nous autres qu'y frappe). Essai : t77.py.
+- À la verticale : le choix des 4 rentre dans l'écran, le crédit (OSM, Ville) passe sur deux lignes au lieu d'être coupé, le
+  survol sans bandes noires (plein écran), la barre du trajet à côté du rang au lieu de dessus. Essai : t80.py.

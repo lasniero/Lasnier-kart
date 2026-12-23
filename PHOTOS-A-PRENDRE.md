@@ -15,13 +15,15 @@ En attendant, le jeu montre le vrai nom dans une police ordinaire. À confirmer 
 - Les bannières bleues des lampadaires de Monk (coin SE de Jolicoeur, devant Boom J's) : le dessin, de près. En attendant, elles sont bleues unies.
 
 ## Les murales
-- Parc Garneau : l'œuvre « Source de soi » de Caroline Gagné (près de Briand), si c'est le monument que tu veux dans le parc : photos de tous les côtés. Pas mise dans le jeu en attendant.
+- Parc Garneau : le monument aux morts est dans le jeu, avec la face d'en avant d'après ta photo. Il manque le dos pis les deux côtés (une photo de chaque, bien de face) : en attendant, ils restent en granit uni.
+- Parc Garneau : y a-tu aussi une œuvre « Source de soi » de Caroline Gagné près de Briand? Si oui, des photos de tous les côtés. Pas dans le jeu en attendant.
 - 6269 Monk (le denturologiste) : la murale sur le mur nord, qu'on voit en descendant Monk. Le mur reste nu en attendant.
 - Green Stop : la murale (Éric l'envoie).
 
 ## Les maisons de la rue Briand (côté est, en face du parc)
-- De Bd Desmarchais jusqu'au sud de Parc-Garneau : chaque façade au complet, de face (portes, fenêtres, balcons, escaliers, couleurs).
-  Street View a pas d'images utilisables là (juste des images floues de la Ville). En attendant, les murs restent unis.
+- Faites le 23 déc. 2026 d'après Street View (octobre 2023, pis novembre 2022 pour voir entre les branches). Des photos de face aideraient
+  juste pour les détails cachés par les arbres (la baie du 6372 en pierre beige, les portes du 6358).
+- Monk au sud du parc (543 O, 551 O) : pas d'images utilisables (la vue est prise de l'intérieur d'une clinique vétérinaire). Les murs restent unis.
 
 ## La peinture à terre
 - Rue De Biencourt, entre Monk pis Briand : les bandes bleues des trottoirs pis la murale peinte à terre (faite par la Ville). De haut si possible, avec où elles commencent pis où elles finissent. On les voit sur Street View d'octobre 2020, mais pas sur celui d'août 2024 (la nouvelle place). Pas mises dans le jeu en attendant.
