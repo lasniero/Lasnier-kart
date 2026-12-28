@@ -151,9 +151,9 @@ const Jeu = (() => {
     etat = "fini"; finDepuis = 0; klaxons = 0; ecrisChrono(); Son.joue("bravo"); Son.musique(false); confettis.lance(kart.x, kart.z); montre("manettes", false); doigts.clear(); litDoigts();
     const neuf = !record || chrono < record; if (neuf) { record = chrono; try { localStorage.setItem("monk-record", String(chrono)); } catch (e) { /* pas grave */ } }
     rang = 1 + arrives.length; const fille = choix === "eve"; // au féminin quand c'est Eve
-    $("f-titre").textContent = rang === 1 ? (fille ? "T'as gagné, ma chum!" : "T'as gagné, mon chum!") : rang === 2 ? "Deuxième. Pas pire!" : rang === 3 ? "Troisième... ayoye." : fille ? "Quatrième... la dernière, esti." : "Quatrième... le dernier, esti.";
+    $("f-titre").textContent = rang === 1 ? (fille ? "T'as gagné, ma chum!" : "T'as gagné, mon chum!") : rang === 2 ? "Deuxième. Pas pire!" : rang === 3 ? "Troisième... ayoye." : rang === 4 ? "Quatrième... pas fort." : fille ? "Cinquième... la dernière, esti." : "Cinquième... le dernier, esti.";
     $("f-temps").textContent = premier(rang) + " · " + joli(chrono); $("f-record").textContent = neuf ? "Nouveau record!" : "Ton record : " + joli(record);
-    const eu = { vieux: "Le vieux t'a eu, tabarnak!", hipster: "Le hipster t'a eu avec son bikexi!", kart: "Le gars en kart t'a eu, tabarnak!", eve: "Eve t'a eu avec son kart rose, tabarnak!" };
+    const eu = { vieux: "Le vieux t'a eu, tabarnak!", hipster: "Le hipster t'a eu avec son bikexi!", kart: "Le gars en kart t'a eu, tabarnak!", eve: "Eve t'a eu avec son kart rose, tabarnak!", raton: "Le raton laveur t'a eu, tabarnak!" };
     const devant = arrives.slice(0, rang - 1).map((c) => c.p.qui), liste = devant.length > 1 ? devant.slice(0, -1).join(", ") + " pis " + devant[devant.length - 1] : devant[0];
     $("f-mot").textContent = rang >= 3 ? (fille ? "Battue par " : "Battu par ") + liste + ". Esti." : rang === 2 ? (fille ? eu[arrives[0].sorte].replace("t'a eu", "t'a eue") : eu[arrives[0].sorte]) : chrono < 78 ? "T'as-tu pogné un ticket, toé?" : chrono < 88 ? "Pas pire pantoute!" : "Tranquille, la famille.";
   }
