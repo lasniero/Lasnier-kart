@@ -120,3 +120,13 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 - Refaites au complet d'après Street View d'août 2024; le détail (les panos, le calage sur les arbres de l'inventaire, les mesures) est
   dans `releve/bibliotheque-2026.md`.
 
+## 28 déc. 2026 (après-midi) : les bolides, les escaliers, les cours
+- Bolides croches : un commentaire « // » au milieu d'une ligne de js/course.js cachait la ligne qui tourne les adversaires; y restaient
+  tournés vers le sud en roulant vers le nord-ouest. Corrigé (/* */), pis tout le code a été passé pour en trouver d'autres (aucun).
+- Escaliers droits (js/ville.js, l'élément « droit ») : la pente des vrais (~48°, avant 63°), marches ouvertes sur deux limons, barreaux
+  un par un, main courante. Quand l'image montre un escalier court sur la façade, y descend vers le trottoir, sans dépasser la cour.
+- Cours de Denonville pis de Cardinal : clôtures (fer noir, alu blanc, maille de chaîne), haies, arbustes pis bacs d'après les notes.
+- À refaire : les hauteurs maison par maison (des rangées sont ~0,8 m trop hautes, la rangée au parapet décoré ~1 m trop basse).
+  Les outils releve/compare.py (côte à côte, le tangage était à l'envers avant) pis releve/contours.py (les contours du jeu dessinés
+  sur l'image Street View) servent à les mesurer.
+

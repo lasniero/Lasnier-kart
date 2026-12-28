@@ -366,7 +366,7 @@ class Coureur {
   anime(dt) {
     const w = dt > 0 ? Math.atan2(Math.sin(this.cap - this.capAvant), Math.cos(this.cap - this.capAvant)) / dt : 0; this.capAvant = this.cap;
     this.braq += (borne(-w / 1.4, -1, 1) - this.braq) * Math.min(1, dt * 8); this.dist += this.v * dt;
-    this.racine.position.set(this.x, (this.y || 0) + (Ville.dansNouv(this.x, this.z) ? Ville.solXZ(this.x, this.z).h : Ville.bosse(this.s, this.lat)), this.z); // (dans le parc pis le passage : sur le gazon pis l'allée) this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
+    this.racine.position.set(this.x, (this.y || 0) + (Ville.dansNouv(this.x, this.z) ? Ville.solXZ(this.x, this.z).h : Ville.bosse(this.s, this.lat)), this.z); /* (dans le parc pis le passage : sur le gazon pis l'allée) */ this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
     const k = borne(this.v / IA.vmax, 0, 1);
     this.mod.anime({ v: this.v, braquage: this.braq, tangage: 0, roulis: this.braq * k * .11, pompe: 0, dist: this.dist, distArr: this.dist, patine: 0, t: this.temps });
   }

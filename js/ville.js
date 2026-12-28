@@ -729,15 +729,24 @@ const Ville = (() => {
     // un escalier droit de Montréal, le long de la façade : du bas (à b, sur le trottoir) jusqu'au palier (à a, à la hauteur h), de z à
     // z + w du mur; les marches ouvertes, les limons, les mains courantes pis les garde-corps de la couleur de l'escalier (déc. 2026,
     // règle « les escaliers pis les balcons à la montréalaise »)
+    // L'escalier extérieur droit (déc. 2026, Éric : « les escaliers sont mal faits ») : la pente des vrais (~48°, pas 63°), des marches
+    // ouvertes sur deux limons, des barreaux un par un pis la main courante. a : le haut (au palier), b : le bas, sur la façade. Quand
+    // l'image montre un escalier court sur la façade, c'est qu'y descend vers le trottoir : il vient vers la rue (jamais plus loin que la
+    // cour, A.recul), pour garder la vraie pente.
     droit(A, L, [, a, b, h, z = 1.4, w = .95, col, fer]) {
-      const u = A.uni, g = A.grille, xa = a * L, y0 = HT, xb = xa + (Math.sign(b - a) || 1) * Math.min(Math.abs(b - a) * L, (h - y0) * .5), n = Math.max(3, Math.round((h - y0) / .19)), k = teinte(col || "#1e2023"), f = teinte(fer || col || "#1e2023"); // (pas plus long que la moitié de la hauteur : raides comme les vrais)
-      for (let i = 0; i < n; i++) { const p = xb + ((xa - xb) * i) / n, q = xb + ((xa - xb) * (i + 1)) / n, y = y0 + ((h - y0) * (i + 1)) / n; u.boite(Math.min(p, q), y - .05, z + .04, Math.max(p, q), y, z + w - .04, k, { haut: mele(k, BLANC, .22) }); }
-      const lg = Math.hypot(xa - xb, h - y0);
-      for (const zz of [z + .02, z + w - .02]) {
-        g.quad([xb, y0, zz], [xa, h, zz], [xa, h + .95, zz], [xb, y0 + .95, zz], f, [0, 0, lg, .95]);
-        u.tige([xb, y0 + .95, zz], [xa, h + .95, zz], .025, 5, f); u.tige([xb, y0 - .02, zz], [xa, h - .02, zz], .04, 4, k); // la main courante pis le limon
-        u.boite(xb - .03, 0, zz - .03, xb + .03, y0 + 1, zz + .03, f); u.boite(xa - .03, h - .3, zz - .03, xa + .03, h + 1, zz + .03, f); // les poteaux des deux bouts
+      const u = A.uni, y0 = HT, haut = Math.max(.4, h - y0), k = teinte(col || "#1e2023"), f = teinte(fer || col || "#1e2023"), xa = a * L;
+      const Rv = haut * .9; let le = (b - a) * L; le = (Math.sign(le) || 1) * Math.min(Math.abs(le), haut * 1.3);
+      const pe = Math.abs(le) < Rv * .75 ? Math.min(Math.sqrt(Rv * Rv - le * le), Math.max(0, (A.recul ?? 3) - z - w - .3)) : 0;
+      const run = Math.hypot(le, pe), n = Math.max(3, Math.round(haut / .19)), ry = -Math.atan2(pe, le);
+      u.empile(xa, 0, z + w / 2, ry); // le repère de l'escalier : x du haut (0) vers le bas (run), z en travers
+      for (let j = 1; j <= n; j++) { const y = y0 + (haut * j) / n, x0 = run * (1 - j / n), x1 = run * (1 - (j - 1) / n); u.boite(x0 - .02, y - .045, -w / 2 + .03, x1 + .01, y, w / 2 - .03, k, { haut: mele(k, BLANC, .22) }); }
+      for (const zz of [-w / 2 + .015, w / 2 - .015]) {
+        u.tige([0, h - .03, zz], [run, y0 - .03, zz], .045, 4, k); // le limon
+        u.tige([0, h + .95, zz], [run, y0 + .95, zz], .025, 5, f); // la main courante
+        const nb = Math.max(4, Math.round(run / .13)); for (let i = 0; i <= nb; i++) { const x = (run * i) / nb, y = h - (haut * i) / nb; u.boite(x - .011, y, zz - .011, x + .011, y + .95, zz + .011, f); } // les barreaux
+        u.boite(run - .03, 0, zz - .03, run + .03, y0 + 1, zz + .03, f); u.boite(-.03, h - .3, zz - .03, .03, h + 1, zz + .03, f); // les poteaux des deux bouts
       }
+      u.depile();
     },
     // un escalier en colimaçon : autour d'un poteau à a, à z du mur, de rayon r, du trottoir jusqu'au palier à h; la dernière marche
     // arrive vers le mur (sens : 1 ou -1, de quel bord ça tourne)
@@ -831,7 +840,7 @@ const Ville = (() => {
           const gauche = Math.abs(Trajet.projette(q[0], q[1]).lat) < Math.abs(Trajet.projette(p[0], p[1]).lat); // la rue Monk est à gauche de cette façade
           if (code === "M" && F0) { const f = F0.el ? (k === kM ? F0 : null) : F0.segs ? F0.segs[iM++] : null; if (!f && F0.el) { mur(A, L, H, c); couronne(A, b, L, H, c); return; } /* une façade donnée en un morceau : sur le plus long côté de Monk */ if (f && f.el) { facadeReelle(A, b, L, H, f, c); if (b.x === "tourelle" && L > 6) tourelle(A, L, H); return; } }
           if (F0 && F0.seg && F0.seg[k]) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, F0.seg[k]), c); return; } // une façade donnée par son numéro de côté (rue que la carte connaît pas, comme Briand)
-          if (code === "R" && F0 && (F0.R || F0.Rsegs)) { const f = F0.R || F0.Rsegs[iR++]; if (f) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, f), c); return; } }
+          if (code === "R" && F0 && (F0.R || F0.Rsegs)) { const f = F0.R || F0.Rsegs[iR++]; if (f) { A.recul = b.nv ? reculCour(b.id) : undefined; facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, f), c); A.recul = undefined; return; } }
           if (F0 && F0.tour && L > 2.4) { facadeReelle(A, b, L, H, { mat: "brique", t: F0.t || "#e2ddd4", p: "plat", el: elTour(L, F0.tour, versMonk(p, q) > .4) }, c); return; } // les tours d'appartements
           const special = Speciaux[b.x] && Speciaux[b.x](A, b, L, H, code, R, q[0] - p[0], q[1] - p[1]);
           if (special) return;
@@ -2767,6 +2776,12 @@ const Ville = (() => {
   // le passage Albert-Millaire jusqu'à Monk, pis Cardinal en arrière du parc. Tout ça en (x, z) du monde (les données : nouvelles.js).
   // Coupe de Denonville (Street View oct. 2020) : trottoirs collés sur la bordure, petites cours de gazon, les arbres dans les cours.
   const NV = typeof NOUV !== "undefined" ? NOUV : null, TR = .9;
+  // la profondeur de la cour d'une maison de Denonville ou de Cardinal : de sa façade à la ligne du trottoir (pour les escaliers)
+  const RECULS = new Map(); function reculCour(id) {
+    if (RECULS.has(id)) return RECULS.get(id); let r = 3; const B = NV && NV.BAT.find((x) => x.id === id);
+    if (B) { const mx = (B.pts[0][0] + B.pts[1][0]) / 2, mz = (B.pts[0][1] + B.pts[1][1]) / 2;
+      r = B.rue === "Cardinal" ? mz - (zDe(NV.trotCS, mx) + TR) : B.cote > 0 ? zDe(NV.trotN, mx) - TR - mz : mz - (zDe(NV.trotS, mx) + TR); }
+    r = borne(r, .8, 12); RECULS.set(id, r); return r; }
   const zDe = (pl, x) => { if (x <= pl[0][0]) return pl[0][1]; for (let i = 0; i < pl.length - 1; i++) if (x <= pl[i + 1][0]) { const a = pl[i], b = pl[i + 1]; return a[1] + ((x - a[0]) * (b[1] - a[1])) / (b[0] - a[0]); } return pl[pl.length - 1][1]; };
   const dPl = (pl, x, z) => { let m = 1e9; for (let i = 0; i < pl.length - 1; i++) { const a = pl[i], b = pl[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = borne(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };
   const dansPoly = (pg, x, z) => { let c = false; for (let i = 0, j = pg.length - 1; i < pg.length; j = i++) { const a = pg[i], b = pg[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -2919,6 +2934,34 @@ const Ville = (() => {
       for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const e0 = -D + (i * 2 * D) / n, e1 = -D + ((i + 1) * 2 * D) / n, d0 = -L / 2 + (j * L) / k, d1 = -L / 2 + ((j + 1) * L) / k, y = HT + .035, p = (e, d) => [pa.x + nx * e + ux * d, y, pa.z + nz * e + uz * d];
         aPlat(f, p(e0, d0), p(e1, d0), p(e1, d1), p(e0, d1), (i + j) % 2 ? teinte("#ffffff") : teinte(ENCRE), [0, 0, 1, 1]); }
       arche(pa.x, pa.z, cap, 4.3, "DÉPART", "#1f7fe0", "#ffffff", HT); }
+    // ---- les cours de Denonville pis de Cardinal : les clôtures, les haies, les arbustes pis les bacs que les images montrent (Street View
+    // oct. 2020 pis sept. 2023, relevé releve/denonville-2026.md; déc. 2026, Éric : « les maisons sont pas bien faites »). Sur la ligne du
+    // trottoir, avec une barrière ouverte devant la porte (ou le bas de l'escalier).
+    { const COURS = { 1332108217: "haie", 1332108218: "haie", 1332108219: "blanche", 1332108220: "blanche", 1332108221: "arbustes", 1332108222: "fer",
+        1332108224: "blanche", 1332108225: "blanche", 1332108226: "blanche", 1332108228: "haie", 1332108229: "haie", 1332108230: "fer+arbuste", 1332108231: "blanche+arbustes",
+        1248459717: "blanche", 1248459718: "haie", 1248459727: "blanche", 1248459730: "blanche", 1248459701: "fer", 1248459702: "fer",
+        1248459840: "frost", 1248459841: "fer", 1248459868: "blanche", 1248459862: "haie", 1248459861: "blanche", 1248459859: "bacs", 1248600602: "frost",
+        1331764307: "fer", 1331764306: "fer", 1331764305: "fer", 1331764304: "fer", 1248459902: "bacs" };
+      const ligne = (B, x) => B.rue === "Cardinal" ? zDe(NV.trotCS, x) + TR : B.cote > 0 ? zDe(NV.trotN, x) - TR : zDe(NV.trotS, x) + TR;
+      const segment = (u, x0, z0, x1, z1, f) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz); if (l < .2) return; u.empile(x0, HT, z0, -Math.atan2(dz, dx)); f(l); u.depile(); };
+      const fer = (u, l, col, h = .95, pas = .12) => { const c = teinte(col); for (let x = 0; x <= l + .01; x += Math.max(.6, l / Math.ceil(l / 1.8))) u.boite(x - .025, 0, -.025, x + .025, h + .04, .025, c);
+        u.boite(0, h - .04, -.015, l, h, .015, c); u.boite(0, .1, -.015, l, .14, .015, c); for (let x = pas; x < l - .02; x += pas) u.boite(x - .008, .1, -.008, x + .008, h, .008, c); };
+      for (const [id, sorte] of Object.entries(COURS)) {
+        const B = NV.BAT.find((x) => x.id === +id); if (!B) continue; const F = FACADES[+id], P = B.pts[0], Q = B.pts[1], ouest = P[0] < Q[0] ? P : Q, est = P[0] < Q[0] ? Q : P;
+        const xf = (f) => B.cote > 0 ? ouest[0] + (est[0] - ouest[0]) * f : est[0] + (ouest[0] - est[0]) * f; // les fractions des façades : de l'ouest au nord, de l'est au sud
+        let fp = .5; const els = F && F.R ? F.R.el : []; const dr = els.find((e) => e[0] === "droit"), po = els.find((e) => e[0] === "porte" && (e[5]?.y ?? 1) < 1.6), pe = els.find((e) => e[0] === "perron");
+        if (dr) fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (po) fp = (po[1] + po[2]) / 2;
+        const xa = ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => ligne(B, x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
+        const morceaux = [[xa, xg - .6], [xg + .6, xb]];
+        for (const s of sorte.split("+")) {
+          if (s === "fer" || s === "blanche") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => fer(u, l, s === "fer" ? "#1e2023" : "#efefeb", s === "fer" ? .9 : .85, s === "fer" ? .12 : .1));
+          else if (s === "frost") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => { const g = teinte("#9da2a6"); for (let x = 0; x <= l + .01; x += Math.max(.6, l / Math.ceil(l / 2.4))) u.cyl(x, 0, 0, .03, .03, 1.2, 6, g); u.tige([0, 1.18, 0], [l, 1.18, 0], .022, 5, g); ch.f("grille", sDe(a, z(a))).quad([a, HT, z(a)], [b, HT, z(b)], [b, HT + 1.15, z(b)], [a, HT + 1.15, z(a)], teinte("#b9bdc1"), [0, 0, l * 2, 2.3]); });
+          else if (s === "haie") for (const [a, b] of morceaux) for (let x = a + .3; x < b - .2; x += .55) plante3D(x, HT + .03, z(x) - dz * 3, PLANTES.arbuste(.4 + R() * .08, .8 + R() * .25), R); // (les haies des images font ~1 m)
+          else if (s === "arbustes" || s === "arbuste") for (const f of s === "arbuste" ? [.25] : [.2, .8]) { const x = xf(f), zc = B.cote > 0 ? ligne(B, x) - 1.6 : ligne(B, x) + 1.6; plante3D(x, HT + .03, zc, PLANTES.arbuste(.42, .55), R); }
+          else if (s === "bacs") for (const f of [.22, .78]) { const x = xf(f), zc = B.cote > 0 ? ligne(B, x) - .9 : ligne(B, x) + .9, v = ch.f("uni", sDe(x, zc)); v.boite(x - .45, HT, zc - .22, x + .45, HT + .42, zc + .22, teinte("#8c6c4c")); plante3D(x, HT + .44, zc, PLANTES.arbuste(.4, .4), R); }
+        }
+      }
+    }
     // ---- Denonville nord : l'entrée entre 1332108233 pis 1248459748 (Street View oct. 2020, k07N) : 7,9 m de large, avec les murs de
     // côté des deux voisins qu'on voit de la piste. Au fond, la clôture de planches brunes; le garage de cour, on le bâtit pas (règle
     // « cabanons pis garages de cour ») (déc. 2026)
