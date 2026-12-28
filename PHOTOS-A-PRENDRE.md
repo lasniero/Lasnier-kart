@@ -24,6 +24,8 @@ En attendant, le jeu montre le vrai nom dans une police ordinaire. À confirmer 
 - Faites le 23 déc. 2026 d'après Street View (octobre 2023, pis novembre 2022 pour voir entre les branches). Des photos de face aideraient
   juste pour les détails cachés par les arbres (la baie du 6372 en pierre beige, les portes du 6358).
 - Monk au sud du parc (543 O, 551 O) : pas d'images utilisables (la vue est prise de l'intérieur d'une clinique vétérinaire). Les murs restent unis.
+- Le 6379 boul. Monk (coin sud-est de Parc-Garneau sud) : sa façade sur Parc-Garneau sud (de face, au complet, de jour). Son mur sur Monk est fait (Street View, août 2024).
+- Les trois autres coins de Parc-Garneau sud pis Monk (le coin du parc, pis les deux coins ouest) : les avancées de trottoir, les bornes, les plaques de fonte, les pancartes. Le coin sud-est est fait.
 
 ## La peinture à terre
 - Rue De Biencourt, entre Monk pis Briand : les bandes bleues des trottoirs pis la murale peinte à terre (faite par la Ville). De haut si possible, avec où elles commencent pis où elles finissent. On les voit sur Street View d'octobre 2020, mais pas sur celui d'août 2024 (la nouvelle place). Pas mises dans le jeu en attendant.

@@ -104,3 +104,10 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 
 ## À faire plus tard (demandé par Éric)
 - Les craques, les craques remplies (goudron noir), les nids-de-poule pis les rapiéçages : à mettre dans le jeu d'après les images. Éric a dit « pas maintenant » (23 déc. 2026). Déjà vus en passant : des rapiéçages sur la moitié ouest de Monk au coin de Jacques-Hertel (satellite); des craques pis une plaque d'asphalte sur le trottoir est de Briand devant le coin de Desmarchais (Street View de la Ville, 2025); des craques dans la rue Briand en face du parc (Street View, nov. 2022).
+
+## Images Street View du 27 déc. 2026 (pour pas les rouvrir)
+- De Biencourt, vers le nord : pano kwZS9Wt0tcPZ40cD1H9VyQ (août 2024). Son GPS la met à s 131,1, lat 1,3 : la vraie place est s ≈ 134,6 (3,5 m plus au sud, calée avec une capture du jeu prise de la même place). Vu : le passage pis la ligne d'arrêt (bons dans le jeu), les deux triangles jaunes sur le dos d'âne de la voie vers le nord (base 131,6, pointe 130), la pancarte du dos d'âne avec sa flèche sur le poteau des feux est, les deux avancées plantées (bord à 3,9 m) avec leurs bornes noires à bande blanche (128,5 pis 130,85), les plaques de fonte, un couvercle d'égout sur le trottoir ouest (127,2, lat 7,35).
+- De Biencourt, vers le sud : pano DtjC7xRJ8692R2tX60SgCA (août 2024). GPS : s 120,8 : même décalage de 3,5 m (vraie place ≈ 124,3). Mêmes affaires vues de l'autre bord; le même couvercle à 40 cm près.
+- 6379 boul. Monk, coin sud-est de Parc-Garneau sud : pano LOGlGPX2WaZ6GW1HS5TpBg (août 2024). Son GPS est bon le long de la rue, mais 2,7 m trop à l'est (la caméra est dans la voie vers le sud, lat ≈ 1,7). Vers l'est : le mur du 6379 sur Monk. Vers le nord : l'avancée plantée (bord à 5,2 m, de 548,8 à 562), trois bornes (551, 557,2, 560,2), le lampadaire à globe avec la pancarte de la chaussée qui rétrécit, le passage jaune de Parc-Garneau sud.
+- Monk à s ≈ 552 : juste la photo sphère de la clinique vétérinaire (oct. 2017, d'un particulier), pas de voiture de Google.
+
