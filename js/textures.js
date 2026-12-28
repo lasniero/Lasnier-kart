@@ -69,18 +69,17 @@ const Matieres = {
     }
     return textureDe(c, true);
   },
-  asphalte() {             // carreau de 8 m
+  asphalte() {             // carreau de 8 m : le grain fin de l'asphalte, sans taches (elles se répétaient en carreaux; réaliste, déc. 2026)
     const [c, g] = toile(512, 512), R = hasard(3);
-    g.fillStyle = "#efeff4"; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.55)" : "rgba(40,40,80,.13)"; const r = 1 + R() * 2.2; g.beginPath(); g.arc(R() * 512, R() * 512, r, 0, TAU); g.fill(); }
-    for (let i = 0; i < 5; i++) { g.fillStyle = "rgba(40,40,90,.06)"; const x = 60 + R() * 330, y = 60 + R() * 330; rond(g, x, y, 60 + R() * 60, 40 + R() * 50, 14); g.fill(); }
+    g.fillStyle = "#e9e9ea"; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 9000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(255,255,255,${(.08 + R() * .14).toFixed(2)})` : `rgba(30,30,32,${(.05 + R() * .12).toFixed(2)})`; g.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
     return textureDe(c, true, 8);
   },
-  trottoir() {             // carreau de 3 m, deux dalles
+  trottoir() {             // carreau de 3 m, deux dalles de béton : le grain, les joints plus foncés (réaliste, déc. 2026)
     const [c, g] = toile(256, 256), R = hasard(5);
-    g.fillStyle = "#f8f5f0"; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 260; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.7)" : "rgba(120,90,60,.10)"; g.beginPath(); g.arc(R() * 256, R() * 256, 1 + R() * 2, 0, TAU); g.fill(); }
-    g.strokeStyle = "rgba(120,95,80,.5)"; g.lineWidth = 5; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
+    g.fillStyle = "#f2f1ee"; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = R() < .5 ? `rgba(255,255,255,${(.1 + R() * .2).toFixed(2)})` : `rgba(60,58,55,${(.04 + R() * .08).toFixed(2)})`; g.fillRect(R() * 256, R() * 256, 1 + R(), 1 + R()); }
+    g.strokeStyle = "rgba(70,68,64,.35)"; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
     return textureDe(c, true, 8);
   },
   pave() {                 // carreau de 2 m, pavés de béton gris posés en panneresse
@@ -140,10 +139,10 @@ const Matieres = {
     for (const y of [84, 168]) { g.fillStyle = "#77736f"; g.fillRect(282, y, 206, 10); }
     return textureDe(c, false, 8);
   },
-  gazon() {                // carreau de 5 m
+  gazon() {                // carreau de 5 m : des brins de vert plus pâle pis plus foncé, sans taches blanches (réaliste, déc. 2026)
     const [c, g] = toile(256, 256), R = hasard(11);
-    g.fillStyle = "#f2f2e8"; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 420; i++) { const x = R() * 256, y = R() * 256; g.strokeStyle = R() < .5 ? "rgba(255,255,220,.75)" : "rgba(20,80,20,.18)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 6, y - 6 - R() * 6); g.stroke(); }
+    g.fillStyle = "#ededdf"; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1400; i++) { const x = R() * 256, y = R() * 256, v = R(); g.strokeStyle = v < .45 ? `rgba(255,255,230,${(.15 + R() * .25).toFixed(2)})` : v < .9 ? `rgba(20,60,15,${(.08 + R() * .16).toFixed(2)})` : "rgba(120,110,60,.18)"; g.lineWidth = 1.2 + R(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 5, y - 3 - R() * 6); g.stroke(); }
     return textureDe(c, true);
   },
   grille() {               // garde-corps en fer forgé, 1 m x 1 m

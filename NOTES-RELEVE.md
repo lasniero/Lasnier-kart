@@ -135,3 +135,24 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
   mesurées (le haut sort de l'image) : les triplex 701, 702, 868, 866, pis 1248473283. La chapelle : le toit en croupe à 1,2 m.
 - Règle 7 : outils/commentaires.py vérifie qu'aucun « // » cache du code; outils/livre.sh l'appelle avant chaque livraison.
 
+
+## Les vraies couleurs pis les chars stationnés de Denonville (28 déc. 2026)
+- Tout le jeu aux vraies couleurs (Éric : « fait tout ») : l'asphalte gris (#6f7074, ruelles #7f7d79), le trottoir de béton gris
+  (#b2b1ad, bordures #c9c7c1 / #a8a6a0), le gazon vert d'été naturel (#4b7a2e, aussi le gazon de fond pis le parc Garneau). Avant :
+  la rue mauve, les trottoirs crème, le gazon fluo. Les textures (js/textures.js) : le grain de l'asphalte sans taches (les taches
+  se répétaient en carreaux de 8 m), les dalles de béton avec leurs joints gris, les brins de gazon sans blanc.
+- Denonville, les chars stationnés des deux bords (60) : Street View oct. 2020 montre la rue pleine des deux bords. Ceux qu'on voit
+  (k00 à k13 nord pis sud, pis les vues en biais k03SE, k04SO, k04NO) sont à leur place, de leur sorte pis de leur couleur; les bouts
+  pas couverts par les images sont comblés au même pas (environ 6 m). Places vides d'après les images : le coin de Briand au nord
+  (jusqu'à la pancarte de stationnement interdit devant le 2303), l'entrée du 233-748, 5 m autour des bornes-fontaines, le trou de
+  k09N, la cour du 702-283 (le stationnement en arrière), pis au sud tout le devant du parc (pas d'image de ce bord-là, pis les
+  bolides sortent du parc par là). Tous vers l'ouest (sens unique), sauf le pick-up rouge de k02S (vers l'est). Les chars sont
+  solides (murs) pis posés sur le dos d'âne. Pas de modèle de pick-up : un VUS de la même couleur. Les gris argent : #a7adb6.
+- Essai des bolides sur Denonville avec les chars (releve/den_garees.py) : les 4 passent sans toucher (0,39 m au plus proche),
+  aucun ralenti.
+- Ajouté d'après les images déjà ouvertes : au coin nord-ouest de Briand (k00NO), l'ARRÊT avec le sens unique au-dessus (la flèche
+  vers le sud), la borne-fontaine avec sa tige jaune, la pancarte de stationnement interdit devant le 2303 (le texte en dessous est
+  illisible : pas écrit); la borne-fontaine devant k8 (k08N) sur sa plaque carrée. Le trottoir rond du coin (dans l'image) est pas
+  refait : la course passe là.
+- Corrigé : les pancartes des nouvelles rues avaient leur poteau qui passait par-dessus le dessin (la face est asteure en avant).
+- Toujours pas mesurés (le haut sort des images) : les triplex 701, 702, 866, 868 pis 1248473283; faudrait de nouvelles images.

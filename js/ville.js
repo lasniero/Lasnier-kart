@@ -124,7 +124,7 @@ const Ville = (() => {
 
   // Le gazon de fond : posé après les bâtisses, avec un trou là où l'entrée de la caisse descend sous le niveau de la rue.
   function terrain(scene, mats) {
-    const g = new Forge(), col = teinte("#74ab46"), e = 5;
+    const g = new Forge(), col = teinte("#4b7a2e"), e = 5; // (le même gazon d'été naturel que les terrains, déc. 2026)
     const d = (s0, s1, l0, l1) => g.quad(P(s0, l0, -.05), P(s0, l1, -.05), P(s1, l1, -.05), P(s1, l0, -.05), col, [l0 / e, s0 / e, l1 / e, s1 / e]);
     const S0 = -720, S1 = 1180, L0 = -900, L1 = 900, t = TROUS.map((pts) => { const q = pts.map((p) => Trajet.projette(p[0], p[2])); return [Math.min(...q.map((v) => v.s)) + .03, Math.max(...q.map((v) => v.s)) - .03, Math.min(...q.map((v) => v.lat)) + .03, Math.max(...q.map((v) => v.lat)) - .03]; })[0];
     if (!t) d(S0, S1, L0, L1); else { d(S0, t[0], L0, L1); d(t[1], S1, L0, L1); d(t[0], t[1], L0, t[2]); d(t[0], t[1], t[3], L1); }
@@ -132,11 +132,12 @@ const Ville = (() => {
   }
   function sol(scene, mats) {
 
-    const cRue = teinte("#8d93b4"), cRuelle = teinte("#aaa6bd"), cPave = teinte("#ffffff");
+    // les vraies couleurs de la rue (déc. 2026, Éric : « fais tout ») : asphalte gris, béton gris, gazon vert naturel (avant : mauve, crème, fluo)
+    const cRue = teinte("#6f7074"), cRuelle = teinte("#7f7d79"), cPave = teinte("#ffffff");
     for (let s = Math.max(Trajet.debut + 1, -180); s < Trajet.fin - 8; s += 7) dalle(ch.f("route", s), s, s + 7, -DEMI_RUE - .05, DEMI_RUE + .05, 0, cRue, 8);
     for (const [nom, type, l] of CARTE.rues) {
       if (nom === "Rue De Biencourt") ruban("route", paires(l), 2.3, -.012, cRue); // rue étroite en asphalte (photo de Lasnier, déc. 2026)
-      else ruban("route", paires(l), nom === "Rue du Parc-Garneau" ? PG.route : type === "v" ? 4 : 5, -.012, type === "v" ? teinte("#b9a9b8") : cRue);
+      else ruban("route", paires(l), nom === "Rue du Parc-Garneau" ? PG.route : type === "v" ? 4 : 5, -.012, type === "v" ? teinte("#8d8b88") : cRue);
     }
     for (const l of CARTE.ruelles) ruban("route", paires(l), 2.5, -.02, cRuelle);
     for (const o of CARTE.ouvertures) if (RUE(o)) { const [s, c, d] = o; zone("route", s - d - 2, s + d + 2, c > 0 ? 6.3 : -9.5, c > 0 ? 9.5 : -6.3, -.016, cRue, 8); }
@@ -144,7 +145,7 @@ const Ville = (() => {
 
     // Trottoirs : coupés avec un coin arrondi aux rues seulement. Devant une ruelle ou une entrée,
     // le trottoir continue, abaissé (le « bateau »), comme pour vrai à Montréal.
-    const cTrot = teinte("#f2e3c9"), cBord = teinte("#fff8e8"), cFace = teinte("#cdbda8");
+    const cTrot = teinte("#b2b1ad"), cBord = teinte("#c9c7c1"), cFace = teinte("#a8a6a0");
     const bande = (c, s0, s1) => {
       const ra = rayonCoin(s0, c), rb = rayonCoin(s1, c), pas = [s0];
       const ks = (r) => (r > 3 ? [.03, .08, .15, .24, .34, .45, .57, .7, .84, 1] : [.12, .35, .65, 1]); // un grand coin rond : plus de morceaux
@@ -192,7 +193,7 @@ const Ville = (() => {
         for (const e of [1, -1]) {
           const y = nom === "Rue De Biencourt" ? .05 : HT, k = ec - dm, A0 = [dep[0] + nx * e * k, dep[2] + nz * e * k], A1 = [fin[0] + nx * e * k, fin[1] + nz * e * k], u = ch.f("uni", so[0]);
           ruban("trottoir", [[dep[0] + nx * e * ec, dep[2] + nz * e * ec], [fin[0] + nx * e * ec, fin[1] + nz * e * ec]], dm, y, cTrot, 3);
-          u.quad([A0[0], -.05, A0[1]], [A1[0], -.05, A1[1]], [A1[0], y, A1[1]], [A0[0], y, A0[1]], teinte("#cdbda8")); u.quad([A1[0], -.05, A1[1]], [A0[0], -.05, A0[1]], [A0[0], y, A0[1]], [A1[0], y, A1[1]], teinte("#cdbda8"));
+          u.quad([A0[0], -.05, A0[1]], [A1[0], -.05, A1[1]], [A1[0], y, A1[1]], [A0[0], y, A0[1]], teinte("#a8a6a0")); u.quad([A1[0], -.05, A1[1]], [A0[0], -.05, A0[1]], [A0[0], y, A0[1]], [A1[0], y, A1[1]], teinte("#a8a6a0"));
         }
       }
     }
@@ -201,7 +202,7 @@ const Ville = (() => {
     // de 1,8 m collé sur la bordure; côté maisons, une bande de gazon pis un trottoir de 1,8 m. Les trottoirs arrêtent aux coins :
     // jamais de trottoir par-dessus une rue. Le boulevard Desmarchais part vers l'est au nord du coin, barré avec des cônes.
     {
-      const r = PG.route, nS = PG.nord, sS = PG.sud, bL = PG.briand, d = PG.desm, tr = 1.8, cFaceT = teinte("#cdbda8");
+      const r = PG.route, nS = PG.nord, sS = PG.sud, bL = PG.briand, d = PG.desm, tr = 1.8, cFaceT = teinte("#a8a6a0");
       // un trottoir en dalle, à la hauteur du trottoir, avec sa face de bordure du bord de la rue (cote : "s0", "s1", "l0" ou "l1")
       const dalleT = (s0, s1, l0, l1, faces, y = HT) => {
         zone("trottoir", s0, s1, Math.min(l0, l1), Math.max(l0, l1), y, cTrot, 3);
@@ -210,7 +211,7 @@ const Ville = (() => {
           u.quad(P(a[0], a[1], -.05), P(b[0], b[1], -.05), P(b[0], b[1], y), P(a[0], a[1], y), cFaceT); u.quad(P(b[0], b[1], -.05), P(a[0], a[1], -.05), P(a[0], a[1], y), P(b[0], b[1], y), cFaceT);
         }
       };
-      const gazonT = (s0, s1, l0, l1) => zone("gazon", s0, s1, Math.min(l0, l1), Math.max(l0, l1), HT + .012, teinte("#6fae42"), 5);
+      const gazonT = (s0, s1, l0, l1) => zone("gazon", s0, s1, Math.min(l0, l1), Math.max(l0, l1), HT + .012, teinte("#4b7a2e"), 5);
       // la rue Briand, prolongée au nord jusqu'au boulevard Desmarchais
       ruban("route", [P(PG.briandN, bL), P(556, bL)].map((p) => [p[0], p[2]]), r, -.012, cRue);
       for (const [a, b, l0, l1] of BOSSES) { const f = ch.f("route", a), n = 16, e = 3, L = [l0 + 1e-4, l0 + .5, l1 - .5, l1 - 1e-4]; // la bosse elle-même, en asphalte un brin plus foncé
@@ -265,7 +266,7 @@ const Ville = (() => {
       solide(d - dW, lA - 4.2, d + dW, lA - 4.2);
     }
     // terrains le long du boulevard
-    const gaz = teinte("#6fae42"); // un gazon d'été, pas fluo
+    const gaz = teinte("#4b7a2e"); // un gazon d'été, pas fluo
     zone("gazon", 44, 104, -20, -10.5, HT + .012, gaz, 5);                  // pelouse de l'Habitation Lévis
     // la place au coin De Biencourt : bandes de gazon, promenade en pavés
     zone("gazon", 104.3, 112.1, -46, -10.5, HT + .012, gaz, 5);
@@ -280,7 +281,7 @@ const Ville = (() => {
 
     // le parc Garneau
     const parc = paires(CARTE.parc).map(([x, z]) => { const q = Trajet.projette(x, z); if (q.lat <= -12.3) return [x, z]; const p = P(q.s, -12.3); return [p[0], p[2]]; }); // trottoir plus large devant le parc
-    { const f = ch.f("gazon", 505); const i0 = f.P.length / 3; for (const p of parc) f.s(p[0], HT + .02, p[1], 0, 1, 0, teinte("#6aa83f"), p[0] / 5, p[1] / 5); for (const [a, b, c] of triangule(parc)) f.I.push(i0 + a, i0 + c, i0 + b); }
+    { const f = ch.f("gazon", 505); const i0 = f.P.length / 3; for (const p of parc) f.s(p[0], HT + .02, p[1], 0, 1, 0, teinte("#4b7a2e"), p[0] / 5, p[1] / 5); for (const [a, b, c] of triangule(parc)) f.I.push(i0 + a, i0 + c, i0 + b); }
     for (const l of CARTE.sentiers) ruban("trottoir", paires(l), 1.35, HT + .04, teinte("#ffe2ae"), 3);
     // la place du monument, où les sentiers se rejoignent : les dalles carrées posées en diagonale, du gazon dans les joints (photo d'Éric, déc. 2026)
     zone("dalles", 497.5, 512.1, -41.9, -34.4, HT + .055, teinte("#ffffff"), 2);
@@ -1806,6 +1807,13 @@ const Ville = (() => {
       g.fillStyle = "#d4202b"; g.beginPath(); g.moveTo(8, 10); g.lineTo(w - 8, 10); g.lineTo(w / 2, 52); g.closePath(); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(17, 15); g.lineTo(w - 17, 15); g.lineTo(w / 2, 41); g.closePath(); g.fill();
       g.fillStyle = ink; g.beginPath(); g.arc(w / 2, 64, 6, 0, TAU); g.fill(); g.lineWidth = 6; g.lineCap = "round"; g.strokeStyle = ink; g.beginPath(); g.moveTo(w / 2, 74); g.lineTo(w / 2 - 2, 92); g.lineTo(w / 2 - 9, 106); g.moveTo(w / 2 - 2, 92); g.lineTo(w / 2 + 8, 105); g.moveTo(w / 2 - 10, 82); g.lineTo(w / 2, 77); g.lineTo(w / 2 + 10, 86); g.stroke();
       texteAjuste(g, "PRIORITÉ", w / 2, 128, w - 8, 15, { col: ink }); texteAjuste(g, "PIÉTONS", w / 2, 148, w - 8, 15, { col: ink }); });
+    // le sens unique au-dessus de l'ARRÊT du coin nord-ouest de Denonville pis Briand (Street View oct. 2020, k00NO) : la flèche noire sur le
+    // blanc, vers le sud (Briand descend); pis le stationnement interdit devant le 2303 : le P noir dans le cercle rouge barré (le texte en
+    // dessous, illisible sur l'image : pas écrit)
+    PANC.sensUnique = Enseignes.unique("sensUnique", 144, 48, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, h - 4);
+      g.fillStyle = ink; g.fillRect(40, h / 2 - 6, w - 58, 12); g.beginPath(); g.moveTo(13, h / 2); g.lineTo(45, h / 2 - 16); g.lineTo(45, h / 2 + 16); g.closePath(); g.fill(); });
+    PANC.pInterdit = Enseignes.unique("pInterdit", 64, 128, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); texteAjuste(g, "P", w / 2, 34, 30, 34, { col: ink, gras: "700" });
+      g.strokeStyle = "#d4202b"; g.lineWidth = 5; g.beginPath(); g.arc(w / 2, 33, 24, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(w / 2 - 17, 16); g.lineTo(w / 2 + 17, 50); g.stroke(); });
     PANC.pietons = Enseignes.unique("passagePietons", 120, 120, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
       g.fillStyle = ink; for (let i = 0; i < 5; i++) g.fillRect(17 + i * 18, 94, 10, 12);
       g.beginPath(); g.arc(63, 25, 9, 0, TAU); g.fill(); g.lineWidth = 9; g.lineCap = "round"; g.strokeStyle = ink; g.beginPath(); g.moveTo(61, 40); g.lineTo(57, 64); g.lineTo(45, 86); g.moveTo(57, 64); g.lineTo(71, 86); g.moveTo(46, 50); g.lineTo(73, 56); g.stroke(); });
@@ -2317,7 +2325,7 @@ const Ville = (() => {
       const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni); let ov = 0, oi = 0;
       for (const a of GAREES) {
         const g = geomAuto(a.nom, a.col)[cle], pp = g.attributes.position.array, nn = g.attributes.normal.array, cc = g.attributes.color.array, ii = g.index.array, c = Math.cos(a.cap), sn = Math.sin(a.cap);
-        for (let k = 0; k < pp.length; k += 3) { const x = pp[k], z = pp[k + 2]; P[ov * 3 + k] = a.x + x * c + z * sn; P[ov * 3 + k + 1] = pp[k + 1]; P[ov * 3 + k + 2] = a.z - x * sn + z * c; N[ov * 3 + k] = nn[k] * c + nn[k + 2] * sn; N[ov * 3 + k + 1] = nn[k + 1]; N[ov * 3 + k + 2] = -nn[k] * sn + nn[k + 2] * c; C[ov * 3 + k] = cc[k]; C[ov * 3 + k + 1] = cc[k + 1]; C[ov * 3 + k + 2] = cc[k + 2]; }
+        for (let k = 0; k < pp.length; k += 3) { const x = pp[k], z = pp[k + 2]; P[ov * 3 + k] = a.x + x * c + z * sn; P[ov * 3 + k + 1] = pp[k + 1] + (a.y || 0); P[ov * 3 + k + 2] = a.z - x * sn + z * c; N[ov * 3 + k] = nn[k] * c + nn[k + 2] * sn; N[ov * 3 + k + 1] = nn[k + 1]; N[ov * 3 + k + 2] = -nn[k] * sn + nn[k + 2] * c; C[ov * 3 + k] = cc[k]; C[ov * 3 + k + 1] = cc[k + 1]; C[ov * 3 + k + 2] = cc[k + 2]; }
         for (let k = 0; k < ii.length; k++) I[oi + k] = ii[k] + ov; ov += pp.length / 3; oi += ii.length;
       }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
@@ -2332,7 +2340,7 @@ const Ville = (() => {
       const c = bb(G.corps, -1e9), v = bb(G.vitres, c[1] + (c[4] - c[1]) * .7), r = { c, v }; boites.set(cle, r); return r; };
     const leger = (liste) => { const fc = new Forge(), fv = new Forge();
       for (const a of liste) { const { c, v } = gabaritAuto(a), P0 = teinte(a.col), dessous = fonce(P0, .45), vitre = teinte("#1b2430");
-        fc.empile(a.x, 0, a.z, a.cap); fv.empile(a.x, 0, a.z, a.cap);
+        fc.empile(a.x, a.y || 0, a.z, a.cap); fv.empile(a.x, a.y || 0, a.z, a.cap);
         const w = MODELES_AUTO[a.nom].W / 2; fc.boite(-w, .1, c[2], w, .36, c[5], dessous); fc.boite(-w, .36, c[2], w, v[1], c[5], P0); // (la carrosserie sans les miroirs)
         fv.boite(v[0], v[1], v[2], v[3], v[4], v[5], vitre); if (c[4] > v[4] + .02) fc.boite(v[0] + .04, v[4], v[2] + .12, v[3] - .04, c[4], v[5] - .12, P0);
         fc.depile(); fv.depile(); }
@@ -2818,9 +2826,9 @@ const Ville = (() => {
   // un quadrilatère à plat en (x, z), dans le seau de son s
   const q4 = (mat, a, b, c, d, y, col, ech = 3) => aPlat(ch.f(mat, sDe(a[0], a[1])), [a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], col, [a[0] / ech, a[1] / ech, c[0] / ech, c[1] / ech]);
   // la face d'une bordure (des deux bords), de a à b
-  const faceB = (a, b, y0 = -.05, y1 = HT, col = teinte("#cdbda8")) => { const u = ch.f("uni", sDe(a[0], a[1])); u.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col); u.quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], col); };
+  const faceB = (a, b, y0 = -.05, y1 = HT, col = teinte("#a8a6a0")) => { const u = ch.f("uni", sDe(a[0], a[1])); u.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col); u.quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], col); };
   // un trottoir qui suit une ligne (demi-largeur TR), avec sa bordure du bord de la rue (cote : +1 à droite de la ligne, -1 à gauche)
-  const trottoirL = (pl, cote, y = HT + .002) => { ruban("trottoir", pl, TR, y, teinte("#f2e3c9"), 3); const b = decale(pl, cote * TR); for (let i = 0; i < b.length - 1; i++) faceB(b[i], b[i + 1], -.05, y); };
+  const trottoirL = (pl, cote, y = HT + .002) => { ruban("trottoir", pl, TR, y, teinte("#b2b1ad"), 3); const b = decale(pl, cote * TR); for (let i = 0; i < b.length - 1; i++) faceB(b[i], b[i + 1], -.05, y); };
   // les « RUE BARRÉE » au bout d'une rue qu'on bâtit pas plus loin : en travers de la ligne a→b, au point a, avec le mur invisible
   function barreeXZ(a, b, demi) {
     const cap = capDe(a, b), nx = Math.cos(cap), nz = -Math.sin(cap), n = Math.max(2, Math.round((demi * 2) / 3.1));
@@ -2829,7 +2837,7 @@ const Ville = (() => {
   }
   function nouvellesRues() {
     if (!NV) return;
-    const cRue = teinte("#8d93b4"), cTrot = teinte("#f2e3c9"), cGaz = teinte("#6fae42"), R = hasard(4242);
+    const cRue = teinte("#6f7074"), cTrot = teinte("#b2b1ad"), cGaz = teinte("#4b7a2e"), R = hasard(4242);
     // ---- Denonville : la chaussée (de la bordure de Briand au bout), les trottoirs, les bordures, les cours
     const zN = (x) => zDe(NV.trotN, x), zS = (x) => zDe(NV.trotS, x), X1 = 222.4;
     const bordB = decale(NV.briandN, -5.2), xBordB = (z) => { for (let i = 0; i < bordB.length - 1; i++) { const a = bordB[i], b = bordB[i + 1]; if ((z - a[1]) * (z - b[1]) <= 0) return a[0] + ((z - a[1]) * (b[0] - a[0])) / (b[1] - a[1]); } return bordB[0][0]; };
@@ -2911,11 +2919,43 @@ const Ville = (() => {
         for (let j = 0; j < n; j++) { const t0 = j / n, t1 = (j + 1) / n, sag = (t) => .45 * 4 * t * (1 - t); u.tige([a[0] + (b[0] - a[0]) * t0 + k, y - sag(t0), a[1] + (b[1] - a[1]) * t0], [a[0] + (b[0] - a[0]) * t1 + k, y - sag(t1), a[1] + (b[1] - a[1]) * t1], .012, 3, fil); } } }
     // ---- les pancartes : l'ARRÊT au coin de Briand (côté sud), les losanges du dos d'âne avec la flèche, le 30
     if (!PANC.max30) textesPancartes();
+    // (la pancarte en avant du poteau : le poteau a 4,5 cm de rayon, la face est à 5,6 cm; avant, le poteau passait par-dessus le dessin)
     const pan = (x, z, ry, liste) => { const dos = teinte("#9aa0a6"); dansXZ(x, HT, z, ry, (A) => { A.uni.cyl(0, 0, 0, .045, .04, 3.3, 6, dos);
-      for (const [uv, w, h, y, rz = 0, plaque = true] of liste) { A.ens.empile(0, y, 0, 0, 1, 1, 1, 0, rz); A.ens.panneau(-w / 2, -h / 2, .035, w, h, BLANC, uv); A.ens.depile(); if (plaque) { A.uni.empile(0, y, 0, 0, 1, 1, 1, 0, rz); A.uni.boite(-w / 2, -h / 2, .008, w / 2, h / 2, .032, dos); A.uni.depile(); } } }); ronds.push({ x, z, r: .06 }); };
+      for (const [uv, w, h, y, rz = 0, plaque = true] of liste) { A.ens.empile(0, y, 0, 0, 1, 1, 1, 0, rz); A.ens.panneau(-w / 2, -h / 2, .056, w, h, BLANC, uv); A.ens.depile(); if (plaque) { A.uni.empile(0, y, 0, 0, 1, 1, 1, 0, rz); A.uni.boite(-w / 2, -h / 2, .046, w / 2, h / 2, .054, dos); A.uni.depile(); } } }); ronds.push({ x, z, r: .06 }); };
     pan(NV.stop[0], NV.stop[1], Math.PI / 2, [[PANC.arret, .75, .75, 2.4, 0, false]]);
     { const xb = E[0] + 14; pan(xb, zS(xb) + TR + .3, Math.PI / 2, [[PANC.dosDane, .55, .55, 2.85, Math.PI / 4], [PANC.fleche, .55, .3, 2.32]]); pan(xb, zN(xb) - TR - .3, Math.PI / 2, [[PANC.dosDane, .55, .55, 2.85, Math.PI / 4], [PANC.fleche, .55, .3, 2.32]]); }
     { const x = NV.poteaux[3][0] + 1.2; pan(x, zS(x) + TR + .3, Math.PI / 2, [[PANC.max30, .52, .69, 2.75], [PANC.tab30, .5, .2, 2.2]]); }
+    // ---- le coin nord-ouest de Briand (Street View oct. 2020, k00NO) : l'ARRÊT avec le sens unique au-dessus au bout du trottoir, la
+    // borne-fontaine (avec sa tige jaune) juste à l'est, la pancarte de stationnement interdit devant le 2303 (pas de chars entre elle pis le
+    // coin); pis la borne-fontaine devant le k8 (k08N), sur sa plaque de fonte carrée. (Le trottoir du coin, rond dans l'image, est pas refait.)
+    { const borneXZ = (x, z) => { dansXZ(x, HT, z, 0, (A) => { const u = A.uni, r = teinte("#ff4a3d"); u.boite(-.3, 0, -.3, .3, .009, .3, teinte("#45474b"));
+        u.cyl(0, 0, 0, .2, .17, .62, 10, r); u.boule(0, .64, 0, .18, .16, .18, r); u.boite(-.3, .36, -.07, .3, .5, .07, r);
+        u.tige([0, .76, -.04], [.05, 2.1, -.07], .024, 6, teinte("#ffd21f")); u.boite(.022, 1.9, -.098, .078, 2.02, -.042, teinte("#fff7d6")); }); ronds.push({ x, z, r: .22 }); };
+      borneXZ(-44, zN(-44) + TR - .45); borneXZ(109, zN(109) + TR - .6);
+      pan(-46.1, zN(-46.1) + TR - .3, Math.PI / 2, [[PANC.arret, .75, .75, 2.25, 0, false], [PANC.sensUnique, .6, .2, 2.85]]);
+      pan(-39, zN(-39) + TR - .3, Math.PI / 2, [[PANC.pInterdit, .3, .6, 2.2]]); }
+    // ---- les chars stationnés des deux bords (Street View oct. 2020 : la rue est pleine des deux bords). Ceux qu'on voit dans les images
+    // (k00 à k13, nord pis sud, pis les vues en biais) sont à leur place, de leur sorte pis de leur couleur; les bouts que les images montrent
+    // pas sont comblés au même pas (sortes pis couleurs de la rue). Jamais au coin de Briand (jusqu'à la pancarte), devant l'entrée du
+    // 233-748, à 5 m des bornes-fontaines, devant la cour du 702-283, ni là où les images montrent la place vide; au sud, rien devant le
+    // parc (pas d'image de ce bord-là, pis les bolides sortent du parc par là). Tous vers l'ouest (sens unique), sauf le pick-up rouge (k02S).
+    { const Rg = hasard(9090), COLS = ["#f4f5f7", "#f4f5f7", "#a7adb6", "#a7adb6", "#27292e", "#27292e", "#70767f", "#d8262b", "#1d2f5e", "#2b62c8"], SORTES = ["berline", "berline", "hatch", "vus", "vus"];
+      const NORD = [[-36.42, "vus", "#f4f5f7"], [-30.62, "hatch", "#a7adb6"], [-23.53, "berline", "#f4f5f7"], [-17.63], [-11.76], [-5.87, "berline", "#27292e"], [.13, "vus", "#27292e"],
+        [9.94, "vus", "#27292e"], [15.78, "vus", "#2b62c8"], [21.45], [27.12], [32.79], [38.8, "fourgonnette", "#a7adb6"], [52.4, "vus", "#27292e"], [58.48, "berline", "#1d2f5e"],
+        [64, "hatch"], [69.43, "hatch", "#f4f5f7"], [79.5], [99.6], [117.7], [124, "hatch", "#a7adb6"], [136.76], [142.45], [147.92, "hatch", "#2b62c8"], [153.78], [159.65],
+        [165.94, "berline", "#27292e"], [173.5], [181.1, "berline", "#27292e"], [189.19, "vus", "#f4f5f7"], [205.4, "berline", "#f4f5f7"], [210.9, "berline", "#27292e"]];
+      const SUD = [[-39.22, "berline", "#2b62c8"], [-32.08, "vus", "#f4f5f7"], [-25.8, "berline", "#a7adb6"], [-19.39], [-12.99], [-6.3, "vus", "#d8262b", true], [-.24, "vus", "#d8262b"],
+        [7.6], [15.49, "vus", "#d8262b"], [21.23, "vus", "#1d2f5e"], [27.17, "berline", "#27292e"], [32.9], [38.22, "berline", "#a7adb6"], [43.5, "berline", "#27292e"],
+        [49, "berline", "#27292e"], [56.18, "vus", "#f4f5f7"], [62.19, "hatch"], [68.2, "hatch", "#2b62c8"], [78.62], [84.02], [89.44, "vus", "#a7adb6"], [96, "berline", "#f4f5f7"],
+        [179.6], [189.44, "berline", "#a7adb6"], [194.95, "hatch"], [200.47, "berline", "#a7adb6"], [205.82, "berline", "#d8262b"], [211]];
+      for (const [liste, c] of [[NORD, 1], [SUD, -1]]) for (const [x, sorte, couleur, versEst] of liste) {
+        const nom = sorte || SORTES[(Rg() * SORTES.length) | 0], col = couleur || COLS[(Rg() * COLS.length) | 0], M = MODELES_AUTO[nom];
+        const zb = (X) => (c > 0 ? zN(X) + TR : zS(X) - TR), dx = 2, dz = zb(x + 1) - zb(x - 1), n = Math.hypot(dx, dz), ex = dx / n, ez = dz / n; // (ex, ez) : vers l'est le long de la bordure
+        const nx = -ez * c, nz = ex * c, off = .25 + M.W / 2, cx = x + nx * off, cz = zb(x) + nz * off; // (nx, nz) : de la bordure vers le milieu de la rue
+        const cap = Math.atan2(-ex, -ez) + (versEst ? Math.PI : 0), y = (bosseDen(cx - ex * 1.35, cz) + bosseDen(cx + ex * 1.35, cz)) / 2;
+        GAREES.push({ nom, col, x: cx, z: cz, y, cap, s: 1e4 + x, lat: 0, L: M.L, demi: M.W / 2, nv: true });
+        const P = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [cx + ex * a * M.L / 2 + nx * b * M.W / 2, cz + ez * a * M.L / 2 + nz * b * M.W / 2]);
+        for (let k = 0; k < 4; k++) murs.push([P[k][0], P[k][1], P[(k + 1) % 4][0], P[(k + 1) % 4][1]]); } }
     // ---- les arbres (OSM) : ceux de la rue dans les cours au bord du trottoir (jamais sur le trottoir), ceux du passage pis du parc à
     // côté des allées. L'été dans le jeu : des arbres feuillus pleins.
     const sortes = ["norvege", "argente", "frene", "tilleul", "sucre"];
@@ -2986,7 +3026,7 @@ const Ville = (() => {
   // Millaire, les triangles « cédez » jaunes avant, la balise PRIORITÉ PIÉTONS sur la ligne du centre, l'abribus devant le 5757,
   // Denonville-ouest, pis Monk barrée plus au nord (on bâtit pas encore jusqu'au pont)
   function monkNord() {
-    const jaune = teinte("#ffd21a"), sP = -132.2, cRue = teinte("#8d93b4"), cTrot = teinte("#f2e3c9");
+    const jaune = teinte("#ffd21a"), sP = -132.2, cRue = teinte("#6f7074"), cTrot = teinte("#b2b1ad");
     for (let l = -DEMI_RUE + .25; l < DEMI_RUE - .3; l += 1.15) zone("marque", sP - 1.6, sP + 1.6, l, l + .6, .008, jaune); // les bandes du passage piéton
     for (const [s0, sens, l0, l1] of [[sP + 2.4, 1, -DEMI_RUE + .3, -.3], [sP - 2.4, -1, .3, DEMI_RUE - .3]]) { const f = ch.f("marque", s0); // les triangles, la pointe vers ceux qui arrivent
       for (let l = l0; l + .7 <= l1 + .01; l += .95) { const a = P(s0, l, .009), b = P(s0, l + .7, .009), c = P(s0 + sens * .95, l + .35, .009), i0 = f.P.length / 3; f.s(...a, 0, 1, 0, jaune); f.s(...b, 0, 1, 0, jaune); f.s(...c, 0, 1, 0, jaune); f.I.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 1); } }
@@ -2998,7 +3038,7 @@ const Ville = (() => {
     // Denonville-ouest : la chaussée pis ses trottoirs sur 40 m, barrée au bout
     if (DEN_O) { const { s, d } = DEN_O;
       zone("route", s - d, s + d, DEMI_RUE - .3, 46, -.012, cRue, 8);
-      for (const [a, b, k] of [[s - d - 1.9, s - d, s - d], [s + d, s + d + 1.9, s + d]]) { zone("trottoir", a, b, EXT, 46, HT + .002, cTrot, 3); const u = ch.f("uni", k); for (let l = EXT; l < 46; l += 6) { const l2 = Math.min(46, l + 6), A0 = P(k, l, -.05), B0 = P(k, l2, -.05), A1 = P(k, l, HT), B1 = P(k, l2, HT), cF = teinte("#cdbda8"); u.quad(A0, B0, B1, A1, cF); u.quad(B0, A0, A1, B1, cF); } }
+      for (const [a, b, k] of [[s - d - 1.9, s - d, s - d], [s + d, s + d + 1.9, s + d]]) { zone("trottoir", a, b, EXT, 46, HT + .002, cTrot, 3); const u = ch.f("uni", k); for (let l = EXT; l < 46; l += 6) { const l2 = Math.min(46, l + 6), A0 = P(k, l, -.05), B0 = P(k, l2, -.05), A1 = P(k, l, HT), B1 = P(k, l2, HT), cF = teinte("#a8a6a0"); u.quad(A0, B0, B1, A1, cF); u.quad(B0, A0, A1, B1, cF); } }
       for (const l of [-3.3, 0, 3.3]) { const p = Trajet.point(s + l, 42), A = atelier(s); dans(A, p.x, 0, p.z, p.cap + Math.PI / 2, () => treteau(A, l === 0)); } solide(s - d - 2, 42.5, s + d + 2, 42.5); }
     // Monk, barrée au nord du coin
     for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(-170, l), A = atelier(-170); dans(A, p.x, 0, p.z, p.cap, () => treteau(A, Math.abs(l) < 2)); barre(-170, l, 1.0, 1.32); }
@@ -3007,8 +3047,8 @@ const Ville = (() => {
   // ---- Briand au sud du parc Garneau jusqu'à Springland (août 2024, sept. 2025) : côté ouest une bande de gazon entre la bordure pis le
   // trottoir, côté est le trottoir collé sur la bordure, des petites cours des deux bords. Springland jusqu'à Monk, avec ses trottoirs.
   function briandSud() {
-    const cTrot = teinte("#f2e3c9"), cGaz = teinte("#6fae42"), cF = teinte("#cdbda8"), bL = PG.briand, r = PG.route, s0 = 556, s1 = 654.2;
-    ruban("route", [P(s0 - .5, bL), P(668, bL)].map((p) => [p[0], p[2]]), r, -.012, teinte("#8d93b4"));
+    const cTrot = teinte("#b2b1ad"), cGaz = teinte("#4b7a2e"), cF = teinte("#a8a6a0"), bL = PG.briand, r = PG.route, s0 = 556, s1 = 654.2;
+    ruban("route", [P(s0 - .5, bL), P(668, bL)].map((p) => [p[0], p[2]]), r, -.012, teinte("#6f7074"));
     const face = (sa, la, sb, lb) => { const u = ch.f("uni", sa), A0 = P(sa, la, -.05), B0 = P(sb, lb, -.05), A1 = P(sa, la, HT), B1 = P(sb, lb, HT); u.quad(A0, B0, B1, A1, cF); u.quad(B0, A0, A1, B1, cF); };
     // ouest : gazon (1,4 m), trottoir (1,8 m), cour jusqu'aux façades
     zone("gazon", s0, s1, bL + r, bL + r + 1.4, HT + .012, cGaz, 5); zone("trottoir", s0, s1, bL + r + 1.4, bL + r + 3.2, HT + .002, cTrot, 3); zone("gazon", s0, s1, bL + r + 3.2, -62.6, HT + .012, cGaz, 5);

@@ -199,7 +199,11 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
   du bout est du balcon pis descend vers l'est; celui de 218 part du même pied pis monte vers l'est (les deux pieds ensemble).
 - 1332108218 : brique rouge plus foncé, balcon de fer noir sur dalle blanche au 2e sous un auvent de tôle ondulée, porte « 2305 »
   au 2e, porte « 2303 » au rez, pancarte de stationnement interdit devant.
-- À mesure (k00NO) : le coin nord-ouest Denonville/Briand a une pancarte ARRÊT pis une borne-fontaine (à vérifier dans le jeu).
+- À mesure (k00NO) : le coin nord-ouest Denonville/Briand a une pancarte ARRÊT (avec le sens unique au-dessus, la flèche vers le
+  sud) pis une borne-fontaine avec sa tige jaune; la pancarte de stationnement interdit devant le 2303. Mis dans le jeu le 28 déc. 2026.
+- k08N : une borne-fontaine rouge avec sa tige jaune, sur une plaque carrée foncée, au tiers du trottoir côté rue. Mise dans le jeu.
+- Les chars stationnés (oct. 2020) : la rue pleine des deux bords; places vides : l'entrée du 233-748 (k07N), la borne (k08N), le
+  trou de k09N, le coin de Briand jusqu'à la pancarte. Mis dans le jeu (60 chars) le 28 déc. 2026.
 
 ### À faire (28 déc. 2026)
 - Cardinal, à l'ouest du 1331764306 (fait le 28 déc. 2026) : 1331764305 à 302 bâties (OSM : ways lues une par une avec l'API,
