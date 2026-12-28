@@ -1922,7 +1922,7 @@ const Ville = (() => {
       const Rc = hasard(17); for (let i = 0; i < 70; i++) { const x = -h + .15 + Rc() * (2 * h - .3), z = .34 + Rc() * .4, k = .02 + Rc() * .025; u.boite(x - k, .06, z - k, x + k, .07 + k, z + k, teinte(Rc() < .5 ? "#f2efe8" : "#d6d1c7")); }
     });
     // les arbustes, en arrière du muret (photo d'août 2024)
-    for (let i = 0; i < 5; i++) { const s = n0 + .9 + i * 1.45, p = P(s, l - .85), u = ch.f("uni", s); u.boule(p[0], HT + .55, p[2], .62 + R() * .14, .58, .5, teinte("#3f8f3a"), teinte("#8fd65a"), 8, 6); }
+    for (let i = 0; i < 5; i++) { const s = n0 + .9 + i * 1.45, p = P(s, l - .85); plante3D(p[0], HT + .03, p[2], PLANTES.arbuste(.62 + R() * .14, .58), R); } // de vrais arbustes (pas des boules)
     solide(n0, l, n1, l);
     const sc = signesCaisse(), uv = sc.banniere;
     auBord(n1 - .35, -12.45, HT, (A) => { // le poteau noir, la boîte d'enseigne (des deux bords) pis le « 6000 » en dessous
@@ -1978,8 +1978,9 @@ const Ville = (() => {
     const L = s1 - s0, bord = teinte("#e6dac4");
     auBord((s0 + s1) / 2, 5.4, 0, (A) => {
       const u = A.uni, h = L / 2; u.boite(-h, 0, -1.1, h, HT + .02, 1.1, bord, { haut: mele(bord, BLANC, .3) }); u.boite(-h + .14, HT, -.96, h - .14, HT + .06, .96, teinte("#6e5037"));
-      for (let x = -h + .5; x < h - .3; x += .85) for (const z of [-.5, .35]) { const t = .55 + R() * .45, xx = x + (R() - .5) * .3; u.boule(xx, HT + t * .5, z, .42, t * .55, .4, teinte("#3f8a32"), teinte("#7fcf4a"), 7, 5); if (R() < .6) for (let k = 0; k < 5; k++) u.boule(xx + (R() - .5) * .5, HT + t * .85 + R() * .15, z + (R() - .5) * .4, .11, .1, .11, teinte(R() < .5 ? "#f2a6c8" : "#f4f1ec"), undefined, 5, 4); }
+      // (les arbustes fleuris : de vraies plantes, plantées en dessous, en dehors du repère)
     });
+    { const h = L / 2, sc = (s0 + s1) / 2; for (let x = -h + .5; x < h - .3; x += .85) for (const z of [-.5, .35]) { const t = .55 + R() * .45, xx = x + (R() - .5) * .3, [ps, pl] = versMonde(sc, 5.4, xx, z), q = P(ps, pl, HT + .06); plante3D(q[0], q[1], q[2], R() < .6 ? PLANTES.fleurs(.5 + t * .1) : PLANTES.arbuste(.5, .35 + t * .35), R); } } // déc. 2026, Éric : « ce genre de buisson doit être de qualité, comme les feuilles d'arbres »
     carre(s0, s1, 4.3, 6.5);
     let prev = null; for (let s = s0 + .2; s <= s1 - .1; s += (s1 - s0 - .3) / 5) { auBord(s, 6.62, HT, (A) => { A.uni.cyl(0, 0, 0, .07, .06, .85, 8, N); A.uni.boule(0, .86, 0, .07, .05, .07, N); }); const p = P(s, 6.62, HT + .72); if (prev) fil(prev, p, .12, .02); prev = p; }
   }
@@ -2072,7 +2073,7 @@ const Ville = (() => {
       for (const y of [.25, 1.55]) u.boite(-gw / 2, y, .03, gw / 2, y + .12, .08, fonce(b, .7));
       u.tige([-gw / 2 + .12, .37, .07], [gw / 2 - .12, 1.55, .07], .05, 4, fonce(b, .7)); u.boite(-.04, .9, .03, .04, 1.2, .1, N);
       for (const x of [-L / 2, L / 2]) u.boite(x - .08, 0, -.12, x + .08, h + .25, .06, fonce(b, .62));
-      const x0 = gw / 2 + .2; if (x0 + 1.2 < L / 2) { u.boite(x0, 0, .05, x0 + 1.2, .45, .45, teinte("#a8724c")); for (let k = 0; k < 6; k++) u.boule(x0 + .15 + k * .18, .55, .25, .12, .12, .12, teinte(["#ff5fa0", "#ffd34d", "#b45cf0", "#ff8a3c"][k % 4]), undefined, 6, 4); u.boule(x0 + .6, .5, .25, .55, .14, .18, teinte("#5fb83a"), undefined, 7, 4); }
+      const x0 = gw / 2 + .2; if (x0 + 1.2 < L / 2) { u.boite(x0, 0, .05, x0 + 1.2, .45, .45, teinte("#a8724c")); for (let k = 0; k < 3; k++) { const [ps, pl] = versMonde((s0 + s1) / 2, lat, x0 + .25 + k * .35, .25), q = P(ps, pl, .47); plante3D(q[0], q[1], q[2], k === 1 ? PLANTES.arbuste(.22, .2) : PLANTES.fleurs(.2), R); } } // les fleurs du bac : de vraies plantes (déc. 2026, Éric : « de qualité, comme les feuilles d'arbres »)
     });
   }
   function entreeRuelle(o, R) {
@@ -2597,11 +2598,12 @@ const Ville = (() => {
       cellules.clear();
     }
     // De proche (à moins de 58 m du milieu du carré, 64 m pour revenir), l'arbre au complet; plus loin, la version légère.
-    // Au milieu du parc : la version complète juste à moins de 36 m (40 m pour revenir).
+    // Tous les arbres, au milieu du parc Garneau aussi : la version complète à moins de 58 m (64 m pour revenir). Déc. 2026, Éric :
+    // « pas couper sur la qualité du visuel qu'on voit » (la version légère plus proche au milieu du parc, ça paraissait).
     // vue : { x, y, z, fx, fy, fz } (la caméra pis où elle regarde) : ce qui est au complet passé le brouillard (500 m de profondeur) se
     // dessine pas, ni de proche ni de loin (on le voit pas : c'est juste la couleur de la brume).
     const arbresVus = (p, vue) => { for (const c of arbresLod) {
-      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.parc ? (c.pres ? 40 : 36) : c.pres ? 64 : 58, pres = d < cut;
+      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.pres ? 64 : 58, pres = d < cut;
       const brume = vue ? (c.x - vue.x) * vue.fx + (c.z - vue.z) * vue.fz - 45 > BRUME : false, etat = brume ? null : pres;
       if (etat !== c.pres || c.brume !== brume) { c.pres = etat; c.brume = brume; for (const m of c.proche) m.visible = etat === true; for (const m of c.loin) m.visible = etat === false; } } };
     ARBRES_VUS = arbresVus; livreGarees(scene);

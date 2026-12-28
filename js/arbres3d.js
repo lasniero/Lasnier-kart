@@ -461,14 +461,14 @@ const Arbres3D = (() => {
     touffes(ff, A, S, P, D, taillees, nuance, false);
     if (loin) touffes(loin.ff, A, S, P, D, taillees, nuance, true);
   }
-  // le bois : des tubes qui s'amincissent, l'écorce enroulée (u autour, v le long). De loin : juste le tronc pis les grosses branches.
+  // le bois : des tubes qui s'amincissent, l'écorce enroulée (u autour, v le long). De loin, le même bois que de proche : le tronc pis
+  // toutes les branches au complet (déc. 2026, Éric : « aucun tronc d'arbre doit être de même », pas complet). Seules les touffes allègent.
   function bois(fb, A, S, P, D, loin) {
     const u0 = S.ec / ECORCES.length, du = 1 / ECORCES.length;
     for (const b of A.bois) {
       if (b.rad[0] < (b.niv >= 3 ? .02 : .012)) continue; // les rameaux fins : cachés dans les touffes (qui ont leurs rameaux dessinés)
-      if (loin && b.niv >= 2 && b.rad[0] < .045) continue;
-      const nr = loin ? (b.niv === 0 ? 5 : 3) : b.niv === 0 ? 8 : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
-      const garde = (i, n) => i % 2 === 0 || i === n - 1, pts = loin || b.niv >= 2 ? b.pts.filter((p, i) => garde(i, b.pts.length)) : b.pts, rad = loin || b.niv >= 2 ? b.rad.filter((p, i) => garde(i, b.rad.length)) : b.rad;
+      const nr = b.niv === 0 ? 8 : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
+      const garde = (i, n) => i % 2 === 0 || i === n - 1, pts = b.niv >= 2 ? b.pts.filter((p, i) => garde(i, b.pts.length)) : b.pts, rad = b.niv >= 2 ? b.rad.filter((p, i) => garde(i, b.rad.length)) : b.rad;
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dir = nrm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
         const ref = Math.abs(dir[1]) < .9 ? [0, 1, 0] : [1, 0, 0], ux = nrm(crx(dir, ref)), uy = crx(dir, ux), r = Math.max(.004, rad[i]);
