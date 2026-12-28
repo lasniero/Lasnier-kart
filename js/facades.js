@@ -1550,3 +1550,7 @@ function maisonFace(o) {
     1331764306: maisonFace({ mur: TAN, pierre: [0, 3.9, "#b3ab9b"], e: [[["p", .42, .54, { c: BLA }], ["f", .66, .9]], [["f", .4, .48, { h0: .5, h1: 2.4 }], ["f", .66, .9]]], g: [[1, .64, .92, "n", { prof: .3 }], [0, .64, .92, "n", { prof: .3 }]] }), // pierre au rez, balcons français
   });
 }
+
+// Caserne 33 pis la bibliothèque Marie-Uguay (Monk, s 218 à 257) : la brique rouge-brun pis le haut du couronnement (9,36 m), d'après
+// Street View d'août 2024 (déc. 2026). La façade elle-même est dessinée par Speciaux.caserne (ville.js).
+FACADES[367768966] = { mur: "#a46d58", H: 9.36 };

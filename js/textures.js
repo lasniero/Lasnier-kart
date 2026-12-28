@@ -202,9 +202,11 @@ function atlasDeco() {
   tuile("p0", 0, 256, 144, 256, porte("#e4453c", "#a82a2a")); tuile("p1", 144, 256, 144, 256, porte("#2f9f78", "#1d6e54")); tuile("p2", 288, 256, 144, 256, porte("#3d78d8", "#2a529c")); tuile("p3", 432, 256, 144, 256, porte("#8a5a3c", "#5d3a26"));
   tuile("patio", 576, 256, 256, 256, (x, y, w, h) => { const [a, b, l, k] = cadre(x, y, w, h, "#fffdf5", 12); vitre(a, b, l, k + 20); barre(a + l / 2 - 7, b, 14, k + 20); });
   tuile("verreNoir", 832, 256, 256, 256, (x, y, w, h) => { g.fillStyle = "#454a68"; g.fillRect(x, y, w, h); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) vitre(x + 10 + i * 122, y + 10 + j * 122, 114, 114, "#4a6f9e", "#93c3e6"); });
-  tuile("garage", 1088, 256, 256, 256, (x, y, w, h) => {
-    g.fillStyle = ENCRE; g.fillRect(x, y, w, h); g.fillStyle = "#e8352e"; g.fillRect(x + 8, y + 8, w - 16, h); g.strokeStyle = "#a81f24"; g.lineWidth = 5;
-    for (let j = 1; j < 5; j++) { g.beginPath(); g.moveTo(x + 8, y + 8 + j * 50); g.lineTo(x + w - 8, y + 8 + j * 50); g.stroke(); } for (let i = 0; i < 4; i++) vitre(x + 20 + i * 56, y + 66, 46, 34), vitre(x + 20 + i * 56, y + 116, 46, 34); });
+  tuile("garage", 1088, 256, 256, 256, (x, y, w, h) => { // la porte de garage de la caserne 33 (Street View août 2024) : un cadre d'alu bronze, 4 x 5 carreaux de verre
+    g.fillStyle = "#8a847c"; g.fillRect(x, y, w, h); const m = 10, cw = (w - m * 5) / 4, rh = (h - m * 6) / 5;
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) { const px = x + m + i * (cw + m), py = y + m + j * (rh + m), d = g.createLinearGradient(0, py, 0, py + rh); d.addColorStop(0, "#5a5d62"); d.addColorStop(1, "#26272b"); g.fillStyle = d; g.fillRect(px, py, cw, rh); }
+    g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.moveTo(x + w * .15, y + h); g.lineTo(x + w * .3, y + h); g.lineTo(x + w * .75, y); g.lineTo(x + w * .6, y); g.fill();
+    g.fillStyle = "#66605a"; for (let j = 1; j < 5; j++) g.fillRect(x, y + m + j * (rh + m) - m / 2 - 1.5, w, 3); });
   tuile("vitrail", 1344, 256, 192, 256, (x, y, w, h) => {
     g.fillStyle = "#39406b"; g.fillRect(x, y, w, h); const cols = ["#4fb4f0", "#ffd34d", "#f0605a", "#8fe0c0", "#b48cf0", "#ff9ec4", "#6fd0ff"];
     for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; rond(g, x + 10 + i * 44, y + 8 + j * 31, 38, 25, 6); g.fill(); } g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.moveTo(x + 20, y + h); g.lineTo(x + 60, y + h); g.lineTo(x + 170, y); g.lineTo(x + 130, y); g.fill(); });

@@ -116,3 +116,7 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 - Denonville : Street View d'oct. 2020, le plus récent (pas de SIRR là); 1332108229 d'après juin 2019 (floutée en 2020). Cardinal :
   sept. 2023. Le GPS des panos est décalé de quelques mètres : chaque comparaison place la caméra d'après le bord de la bâtisse.
 
+## Caserne 33 pis bibliothèque Marie-Uguay (relevé du 28 déc. 2026)
+- Refaites au complet d'après Street View d'août 2024; le détail (les panos, le calage sur les arbres de l'inventaire, les mesures) est
+  dans `releve/bibliotheque-2026.md`.
+
