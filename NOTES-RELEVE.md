@@ -129,4 +129,9 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 - À refaire : les hauteurs maison par maison (des rangées sont ~0,8 m trop hautes, la rangée au parapet décoré ~1 m trop basse).
   Les outils releve/compare.py (côte à côte, le tangage était à l'envers avant) pis releve/contours.py (les contours du jeu dessinés
   sur l'image Street View) servent à les mesurer.
+- Hauteurs (fait le 28 déc. 2026) : 30 maisons de Denonville mesurées avec releve/contours.py (les contours du jeu pis des marques aux
+  0,5 m dessinés sur l'image Street View). Le côté nord ouest (2295 à 2310) : ~6,5 m, pas 7,5; la rangée au parapet décoré (2255-2259) :
+  8,5 m; la petite maison d'un étage : 5,1 m; au sud, plusieurs à 8,6-9 m (sous-sols hauts). Mis dans js/facades.js (Hr). Pas
+  mesurées (le haut sort de l'image) : les triplex 701, 702, 868, 866, pis 1248473283. La chapelle : le toit en croupe à 1,2 m.
+- Règle 7 : outils/commentaires.py vérifie qu'aucun « // » cache du code; outils/livre.sh l'appelle avant chaque livraison.
 
