@@ -1,8 +1,8 @@
 # La bibliothèque architecturale de Lasnier Kart
 
-Toutes les pièces que le jeu sait déjà bâtir, à la même place : on réutilise avant de coder du neuf, pis on voit tout de suite ce qui manque. La référence centrale reste [VISION_ET_PROMPT_ORIGINAL.md](VISION_ET_PROMPT_ORIGINAL.md) : si quelque chose ici la contredit, c'est elle qui gagne.
+Toutes les pièces que le jeu sait déjà bâtir, à la même place : on réutilise avant de coder du neuf, pis on voit tout de suite ce qui manque. Les priorités sont dans [VISION_ET_PROMPT_ORIGINAL.md](VISION_ET_PROMPT_ORIGINAL.md); comment une façade se bâtit, dans [GENERATEUR_FACADES.md](GENERATEUR_FACADES.md).
 
-Les tableaux viennent du code : `python3 outils/docs/index_bibliotheque.py` les refait. On les écrit jamais à la main; après un ajout dans le code, on relance le script.
+Les tableaux viennent du code pis du registre des rues : `python3 outils/registre/genere.py`, puis `python3 outils/docs/index_bibliotheque.py`. On les écrit jamais à la main.
 
 ## Où sont les affaires
 
@@ -12,15 +12,21 @@ Les tableaux viennent du code : `python3 outils/docs/index_bibliotheque.py` les 
 | `js/ville.js` → `Speciaux` | Les bâtisses trop spéciales pour une liste de pièces (Singh Horton, Green Stop, la caserne, la caisse…). |
 | `js/ville.js` → `FEN` | Les vieilles fiches de fenêtres (rez pis étages), d'avant `FACADES`. |
 | `js/facades.js` → `Vitres` | Ce qu'on voit dans les vitres, en couches séparées par « + » (ex. `"noir+store40"`). |
-| `js/facades.js` → `FACADES` | Une fiche de façade par bâtisse, sous son numéro OSM ([GENERATEUR_FACADES.md](GENERATEUR_FACADES.md)). |
+| `js/facades.js` → `FACADES` | Une fiche de façade par bâtisse, sous son numéro OSM. |
 | `js/facades.js` → `maisonFace`, `plex` | Les deux générateurs qui écrivent une fiche à partir de quelques mesures. |
 | `js/textures.js` → `Matieres` | Les textures peintes (brique, pierre, asphalte, trottoir, gazon…). |
 | `js/ville.js`, les fonctions | Le mobilier urbain, la signalisation, la végétation pis tout le reste de la rue. |
 
-## Pour s'en servir
-- Une pièce qui existe passe avant une pièce neuve. Si aucune fait ce que l'image montre, on en ajoute une dans `ELEMENTS` avec un nom français, pis on relance le script.
-- Les mesures : x = la fraction de la largeur de la façade vue de la rue, de gauche (0) à droite (1); y = les mètres à partir du trottoir (l'en-tête de `js/facades.js`).
-- Une pièce va juste là où les images la montrent (REGLES.md, règles 1 pis 2).
+## Avant de créer une pièce
+1. **Elle existe-tu?** Le tableau des pièces, plus bas.
+2. **Elle s'adapte-tu?** Ses paramètres (la place, la grandeur, la couleur, le matériau, le sens) font presque toujours l'affaire.
+3. **Y en a-tu une presque pareille?** On lui ajoute un paramètre au lieu d'en faire une deuxième.
+4. **Elle est-tu validée?** On regarde d'abord les bâtisses confirmées qui s'en servent (« Où voir chaque pièce », plus bas).
+5. **Seulement si rien de ça marche,** une pièce neuve : un nom français, des mesures en mètres, dans `ELEMENTS`, pis on relance les deux scripts.
+
+Réutiliser une pièce, c'est pas copier une maison : chaque bâtisse garde ses vraies mesures, ses couleurs pis ses détails, d'après ses images (REGLES.md, 2; le prompt, les standards, 12). Les mesures : x = la fraction de la largeur de la façade vue de la rue, de gauche (0) à droite (1); y = les mètres à partir du trottoir.
+
+La bibliothèque grandit à chaque rue : une pièce neuve entre dans les tableaux au prochain passage des scripts, pis les bâtisses de la rue s'ajoutent dans « Où voir chaque pièce ».
 
 ## Les pièces de façade (ELEMENTS)
 <!-- AUTO:DEBUT elements -->
@@ -64,6 +70,49 @@ _Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écr
 | `clin` | `(A, L, [, a, z, y0, y1, col, pas, vert])` | js/ville.js:767 | 2 |  |
 | `boiteZ` | `(A, L, [, a, z, y0, y1, z0, z1, col])` | js/ville.js:773 | 5 |  |
 <!-- AUTO:FIN elements -->
+
+## Où voir chaque pièce sur une vraie bâtisse
+<!-- AUTO:DEBUT exemples -->
+_Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écrit pas à la main._
+
+Combien de bâtisses du registre se servent de chaque pièce, combien sont confirmées sur une image datée, pis jusqu'à trois bâtisses à regarder avant d'en faire une neuve (les confirmées d'abord).
+
+| Pièce | Bâtisses | Confirmées | Où la voir |
+|---|---|---|---|
+| `rampe` | 1 | 1 | [547330005](RELEVES_RUES/monk/maisons/547330005.json) |
+| `garde` | 11 | 2 | [5981-5985 1046862591](RELEVES_RUES/monk/maisons/1046862591.json), [1226656391](RELEVES_RUES/monk/maisons/1226656391.json) |
+| `photo` | 1 | 1 | [6083-6089 1046862576](RELEVES_RUES/monk/maisons/1046862576.json) |
+| `bande` | 84 | 58 | [1248459910](RELEVES_RUES/cardinal/maisons/1248459910.json), [1331764306](RELEVES_RUES/cardinal/maisons/1331764306.json), [1331764307](RELEVES_RUES/cardinal/maisons/1331764307.json) |
+| `bande1` | 0 | 0 | pas encore sur une bâtisse du registre |
+| `vit` | 76 | 47 | [6083-6089 1046862576](RELEVES_RUES/monk/maisons/1046862576.json), [6077-6081 1046862577](RELEVES_RUES/monk/maisons/1046862577.json), [6071-6075 1046862578](RELEVES_RUES/monk/maisons/1046862578.json) |
+| `vit1` | 0 | 0 | pas encore sur une bâtisse du registre |
+| `fen` | 173 | 91 | [6310 1228337790](RELEVES_RUES/briand/maisons/1228337790.json), [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json) |
+| `fen1` | 0 | 0 | pas encore sur une bâtisse du registre |
+| `porte` | 175 | 94 | [6310 1228337790](RELEVES_RUES/briand/maisons/1228337790.json), [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json) |
+| `ens` | 37 | 27 | [6083-6089 1046862576](RELEVES_RUES/monk/maisons/1046862576.json), [6071-6075 1046862578](RELEVES_RUES/monk/maisons/1046862578.json), [6061-6063 1046862580](RELEVES_RUES/monk/maisons/1046862580.json) |
+| `balcon` | 117 | 59 | [6310 1228337790](RELEVES_RUES/briand/maisons/1228337790.json), [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json) |
+| `auvent` | 18 | 11 | [1248459718](RELEVES_RUES/denonville/maisons/1248459718.json), [1248459727](RELEVES_RUES/denonville/maisons/1248459727.json), [1332108228](RELEVES_RUES/denonville/maisons/1332108228.json) |
+| `auventT` | 4 | 3 | [6211 547329997](RELEVES_RUES/monk/maisons/547329997.json), [547330007](RELEVES_RUES/monk/maisons/547330007.json), [6285-6287 547330026](RELEVES_RUES/monk/maisons/547330026.json) |
+| `chaine` | 5 | 2 | [1331764305](RELEVES_RUES/cardinal/maisons/1331764305.json), [5836 1046866437](RELEVES_RUES/monk/maisons/1046866437.json) |
+| `baie` | 1 | 1 | [6029 1046862585](RELEVES_RUES/monk/maisons/1046862585.json) |
+| `pignon` | 2 | 1 | [6255-6259 547330017](RELEVES_RUES/monk/maisons/547330017.json) |
+| `dents` | 13 | 9 | [1332108224](RELEVES_RUES/denonville/maisons/1332108224.json), [1332108233](RELEVES_RUES/denonville/maisons/1332108233.json), [6083-6089 1046862576](RELEVES_RUES/monk/maisons/1046862576.json) |
+| `corniche` | 12 | 5 | [1331764305](RELEVES_RUES/cardinal/maisons/1331764305.json), [1332108233](RELEVES_RUES/denonville/maisons/1332108233.json), [1046866435](RELEVES_RUES/monk/maisons/1046866435.json) |
+| `boite` | 83 | 38 | [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json), [1248459909](RELEVES_RUES/cardinal/maisons/1248459909.json) |
+| `lame` | 1 | 1 | [5975 1046862592](RELEVES_RUES/monk/maisons/1046862592.json) |
+| `escalier` | 29 | 8 | [1248459698](RELEVES_RUES/denonville/maisons/1248459698.json), [1248459736](RELEVES_RUES/denonville/maisons/1248459736.json), [1248459748](RELEVES_RUES/denonville/maisons/1248459748.json) |
+| `arc` | 2 | 0 | [1248459840](RELEVES_RUES/denonville/maisons/1248459840.json), [1248459857](RELEVES_RUES/denonville/maisons/1248459857.json) |
+| `colonne` | 19 | 8 | [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459717](RELEVES_RUES/denonville/maisons/1248459717.json), [1248459723](RELEVES_RUES/denonville/maisons/1248459723.json) |
+| `fronton` | 5 | 0 | [1228337766](RELEVES_RUES/briand-sud-springland/maisons/1228337766.json), [1248459840](RELEVES_RUES/denonville/maisons/1248459840.json), [1226656377](RELEVES_RUES/monk/maisons/1226656377.json) |
+| `volee` | 1 | 0 | [1226656390](RELEVES_RUES/monk/maisons/1226656390.json) |
+| `perron` | 36 | 12 | [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json), [1248459909](RELEVES_RUES/cardinal/maisons/1248459909.json), [1248459702](RELEVES_RUES/denonville/maisons/1248459702.json) |
+| `pente` | 12 | 2 | [1248459697](RELEVES_RUES/denonville/maisons/1248459697.json), [1248459736](RELEVES_RUES/denonville/maisons/1248459736.json) |
+| `lampe` | 4 | 3 | [6067 1046862579](RELEVES_RUES/monk/maisons/1046862579.json), [6030 1046866425](RELEVES_RUES/monk/maisons/1046866425.json), [547330007](RELEVES_RUES/monk/maisons/547330007.json) |
+| `droit` | 30 | 16 | [1248459902](RELEVES_RUES/cardinal/maisons/1248459902.json), [1248459907](RELEVES_RUES/cardinal/maisons/1248459907.json), [1248459910](RELEVES_RUES/cardinal/maisons/1248459910.json) |
+| `colimacon` | 3 | 3 | [1248459909](RELEVES_RUES/cardinal/maisons/1248459909.json), [1248459701](RELEVES_RUES/denonville/maisons/1248459701.json), [1248600602](RELEVES_RUES/denonville/maisons/1248600602.json) |
+| `clin` | 3 | 2 | [1248459910](RELEVES_RUES/cardinal/maisons/1248459910.json), [1332108231](RELEVES_RUES/denonville/maisons/1332108231.json) |
+| `boiteZ` | 7 | 2 | [1248459702](RELEVES_RUES/denonville/maisons/1248459702.json), [1332108229](RELEVES_RUES/denonville/maisons/1332108229.json) |
+<!-- AUTO:FIN exemples -->
 
 ## Les bâtisses spéciales (Speciaux)
 <!-- AUTO:DEBUT speciaux -->

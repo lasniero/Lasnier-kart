@@ -45,7 +45,12 @@
    "hauteur": "estimé",
    "couleurs": "estimé"
   },
-  "notes": []
+  "notes": [],
+  "manques": [
+   "façade : inconnu",
+   "aucune source datée",
+   "pas d'adresse"
+  ]
  },
  "manuel": {
   "statut": null,

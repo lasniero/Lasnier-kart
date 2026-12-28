@@ -1,12 +1,31 @@
 # Vision pis prompt original · Lasnier Kart
 
-> **Le système de travail (déc. 2026)** : [la bibliothèque](BIBLIOTHEQUE_ARCHITECTURALE.md), [le générateur de façades](GENERATEUR_FACADES.md), [la méthode pour une nouvelle rue](METHODE_NOUVELLE_RUE.md), [le registre des erreurs](ERREURS.md), [le registre des rues](RELEVES_RUES/PROGRESSION.md) pis [les outils](outils/LISEZMOI.md). Ce fichier-ci reste la référence centrale : si un de ces documents le contredit, c'est lui qui gagne.
+> **Ce fichier-ci est la référence centrale** pour les priorités pis les décisions d'Éric : si un autre document les contredit, c'est lui qui gagne. Pour les règles, c'est le prompt de la map qui est en vigueur ([PROMPT-MAP.md](PROMPT-MAP.md)); la copie de la section 2.1 est la révision 66, gardée telle quelle. La carte des documents est juste en dessous.
 
-Ce fichier garde à la même place d'où vient Lasnier Kart pis ce qu'Éric veut : son prompt de départ mot pour mot, toutes ses exigences visuelles, les contraintes de qualité pis de performances, pis les décisions déjà prises. À jour au 28 décembre 2026 (prompt de la map à la révision 66).
+Ce fichier garde à la même place d'où vient Lasnier Kart pis ce qu'Éric veut : son prompt de départ mot pour mot, toutes ses exigences visuelles, les contraintes de qualité pis de performances, pis les décisions déjà prises. À jour au 28 décembre 2026 (le prompt de la map en est à la révision 67).
 
 - Le jeu : https://claude.ai/artifact/D1K2xNyoGykE58UfGsurne
 - Le dépôt : https://github.com/lasniero/Lasnier-kart (branche `main`)
 - Le prompt de la map (le document vivant, copié dans `PROMPT-MAP.md`) : https://claude.ai/artifact/BG4kMkUR1zWovyRBtGqhMu
+
+## Les priorités pis la carte des documents
+
+Les priorités d'Éric (28 déc. 2026; sa demande au complet est en 3.4) :
+- La qualité visuelle est non négociable. On économise sur ce qui est invisible, répétitif ou inutile, jamais sur la beauté des éléments visibles.
+- Des façades fidèles aux vrais bâtiments, une architecture détaillée pis reconnaissable, pis un jeu qui roule bien sans sacrifier les détails visibles.
+- Le moins de travail répétitif pis le moins de jetons possible : réussir du premier coup.
+
+| Document | Sert à |
+|---|---|
+| Ce fichier-ci | les priorités, les demandes d'Éric mot pour mot pis les décisions déjà prises |
+| [PROMPT-MAP.md](PROMPT-MAP.md), le prompt de la map | les règles obligatoires de qualité, lues au complet avant de commencer |
+| [REGLES.md](REGLES.md) | les 8 règles de chaque maison, bâtisse pis commerce (aussi dans le prompt) |
+| [METHODE_NOUVELLE_RUE.md](METHODE_NOUVELLE_RUE.md) | la procédure de production d'une rue, étape par étape |
+| [BIBLIOTHEQUE_ARCHITECTURALE.md](BIBLIOTHEQUE_ARCHITECTURALE.md) | les pièces qui existent pis comment les réutiliser |
+| [GENERATEUR_FACADES.md](GENERATEUR_FACADES.md) | comment une façade se bâtit pis se mesure, pis la profondeur des bâtisses |
+| [ERREURS.md](ERREURS.md) | les erreurs déjà faites, leur cause, pis comment les éviter |
+| [RELEVES_RUES/](RELEVES_RUES/PROGRESSION.md) | une fiche par bâtisse pis l'avancement de chaque rue |
+| [outils/LISEZMOI.md](outils/LISEZMOI.md) | les outils pis comment les rouler |
 
 ## 1. Le prompt original
 
@@ -46,6 +65,8 @@ Depuis le prompt de départ, Éric a donné ses exigences en chemin. Elles ont �
 - Asteure : les bâtisses gardent leurs vraies formes pis leurs vraies couleurs, d'après les images. Les arbres sont réalistes, pis le sol a ses vraies couleurs (asphalte gris, béton gris, gazon vert d'été naturel).
 
 ### 2.1 Le prompt de la map, au complet (révision 66)
+
+> Copie de la révision 66, gardée telle quelle. Les règles en vigueur sont dans [PROMPT-MAP.md](PROMPT-MAP.md) : la révision 67 a ajouté la règle 9 de « Du premier coup » (avant chaque nouvelle rue, lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md).
 
 #### Prompt Lasnier · La map : rues pis bâtisses
 
@@ -384,6 +405,7 @@ Avant de modifier, explique-moi les gains de performance attendus et les risques
 - **La saison :** c'est l'été dans le jeu. Gazon vert, arbres pleins de feuilles, pas de neige ni de feuilles mortes, même si une image en montre.
 - **Les couleurs :** le sol pis tout le reste dans leurs vraies couleurs, jamais cartoon.
 - **La résolution :** on baisse jamais la résolution ni la qualité au complet pour aller plus vite. On enlève jamais un détail qu'on voit.
+- **Le niveau de détail (LOD) :** permis seulement s'il change rien à ce qu'on voit (images avant/après identiques aux mêmes places), pis jamais pour les bolides, les arbres pis les buissons, les façades ni les chars stationnés. Ça précise le point 5 de 3.1 avec la demande 3.4.
 - **Les anciennes versions :** à chaque changement de qualité, la version d'avant reste dans GitHub, dans sa propre branche `ancienne-version/…` (les étiquettes passent pas d'ici). La première : `ancienne-version/avant-vraies-couleurs-2026-12-28`, la version d'avant les vraies couleurs pis les chars stationnés de Denonville.
 
 ### 3.3 Où en est la technique (mesuré le 28 décembre 2026)
@@ -403,7 +425,267 @@ Avant de modifier, explique-moi les gains de performance attendus et les risques
 - **D'où viennent ces chiffres :** du banc d'essai. Les triangles pis les appels de dessin sont exacts; la vitesse réelle dépend de l'iPhone.
 - **En attente de la décision d'Éric :** la proposition d'optimisation, faite le 28 déc. 2026.
   - Sans changement visible : 1. couper la ville en morceaux de 40 m; 2. enlever les faces jamais vues; 3. regrouper les morceaux de la police pis des piétons; 4. un compteur caché de performance.
-  - À son choix, avec des images avant/après : 5. l'ombre des feuilles faite avec l'arbre allégé; 6. les arbres à plus de 180 m en version légère; 7. les petits détails de façade passé 220 m.
+  - À son choix, avec des images avant/après : 5. l'ombre des feuilles faite avec l'arbre allégé; 6. les arbres à plus de 180 m en version légère; 7. les petits détails de façade passé 220 m. **Retirés le 28 déc. 2026 au soir :** ils contredisent les décisions de qualité (3.2) pis la demande 3.4 (pas de version simplifiée qui va contre les décisions d'Éric).
+
+### 3.4 Ce qu'Éric a demandé le 28 décembre 2026 au soir, mot pour mot (le système des rues)
+
+```text
+MISE À JOUR DU SYSTÈME DE CRÉATION DES RUES – LASNIER KART
+
+Je veux améliorer et compléter le système de prompts et de règles de Lasnier Kart.
+
+Dépôt officiel : https://github.com/lasniero/Lasnier-kart
+
+1. CONSIGNE PRINCIPALE
+
+Avant toute modification, examine les documents existants et comprends leur fonctionnement.
+
+Documents concernés :
+
+* VISION_ET_PROMPT_ORIGINAL.md
+* PROMPT-MAP.md
+* METHODE_NOUVELLE_RUE.md
+* BIBLIOTHEQUE_ARCHITECTURALE.md
+* GENERATEUR_FACADES.md
+* ERREURS.md
+
+Ne repars pas de zéro. Conserve toutes les règles déjà approuvées par Éric.
+
+Ne supprime aucune règle existante sans raison valable. Repère les contradictions et propose une harmonisation.
+
+2. OBJECTIF
+
+Créer un système de production des rues qui permet d’obtenir :
+
+* La meilleure qualité visuelle possible.
+* Des façades fidèles aux vrais bâtiments.
+* Une architecture détaillée et reconnaissable.
+* Le minimum de travail répétitif.
+* Une consommation minimale de tokens et de ressources.
+* Un jeu performant sans sacrifier les détails visibles.
+
+La qualité visuelle est non négociable.
+
+On économise sur ce qui est invisible, répétitif ou inutile, jamais sur la beauté des éléments visibles.
+
+3. PROFONDEUR INTELLIGENTE DES BÂTIMENTS
+
+La règle actuelle de profondeur uniforme de 12 mètres doit être réévaluée.
+
+Créer une méthode permettant de déterminer la profondeur nécessaire pour chaque bâtiment selon :
+
+* Les angles de caméra possibles.
+* La visibilité des côtés.
+* Les déplacements du kart.
+* Les intersections et les virages.
+* Les vues en hauteur et les angles obliques.
+
+Exigences :
+
+* Façade avant en qualité maximale.
+* Côtés visibles détaillés.
+* Profondeur suffisante pour éviter les effets de façade plate.
+* Arrière simplifié lorsqu’il est réellement invisible.
+* Géométrie invisible optimisée au maximum.
+
+Ne jamais imposer arbitrairement une profondeur de deux pieds ou une profondeur uniforme sans vérification.
+
+4. BIBLIOTHÈQUE ARCHITECTURALE INTELLIGENTE
+
+Améliorer l’utilisation de la bibliothèque existante.
+
+Avant de créer un élément :
+
+* Vérifier s’il existe déjà.
+* Vérifier s’il peut être adapté.
+* Vérifier s’il existe un élément presque identique.
+* Réutiliser les éléments validés.
+* Ajouter une nouvelle pièce uniquement si nécessaire.
+
+Éviter les doublons sans rendre les bâtiments génériques.
+
+Chaque bâtiment doit conserver ses particularités réelles.
+
+La bibliothèque doit devenir progressivement plus complète et plus utile à chaque nouvelle rue.
+
+5. FICHE DE CONSTRUCTION PAR BÂTIMENT
+
+Prévoir un système de documentation qui conserve pour chaque bâtiment :
+
+* Adresse ou emplacement.
+* Largeur et hauteur.
+* Nombre d’étages.
+* Matériaux et couleurs.
+* Portes et fenêtres.
+* Escaliers et balcons.
+* Corniches et détails architecturaux.
+* Références photographiques et dates.
+* Éléments réutilisés de la bibliothèque.
+* Informations confirmées, estimées ou manquantes.
+* Corrections déjà effectuées.
+
+Éviter de refaire les relevés et les recherches déjà réalisés.
+
+6. PRÉPARATION COMPLÈTE AVANT CONSTRUCTION
+
+Avant de construire une nouvelle rue, préparer un relevé regroupant :
+
+* Tous les bâtiments visibles.
+* Les dimensions et les façades.
+* Les commerces et leurs enseignes.
+* Les arbres et leur emplacement.
+* Les trottoirs et les intersections.
+* Le mobilier urbain.
+* Les éléments routiers.
+* Les détails particuliers.
+
+Identifier les informations manquantes avant la construction.
+
+Regrouper les observations provenant d’une même image afin d’éviter les recherches répétitives.
+
+Respecter les règles existantes concernant les images et demander l’autorisation d’Éric lorsqu’elles sont nécessaires.
+
+7. CONTRÔLE QUALITÉ
+
+Créer une procédure de contrôle systématique.
+
+Vérifier notamment :
+
+* La fidélité des façades.
+* Les proportions et les dimensions.
+* Les couleurs et les matériaux.
+* Les fenêtres et les portes.
+* Les escaliers et les balcons.
+* Les intersections.
+* Les collisions.
+* Les trous dans la géométrie.
+* Les éléments flottants.
+* Les objets mal positionnés.
+* Les éléments manquants.
+
+Une rue ne doit jamais être déclarée terminée si des éléments importants n’ont pas été vérifiés.
+
+Distinguer clairement les éléments confirmés, les éléments estimés et les éléments impossibles à vérifier.
+
+8. OPTIMISATION DU JEU SANS PERTE VISUELLE
+
+Préparer des règles d’optimisation qui respectent les décisions de qualité déjà approuvées.
+
+Optimiser notamment :
+
+* Les éléments invisibles.
+* Les géométries inutiles.
+* Les répétitions.
+* Les matériaux identiques.
+* Les calculs redondants.
+* Les objets qui peuvent partager des ressources.
+
+Ne jamais réduire arbitrairement :
+
+* La résolution.
+* La qualité des textures visibles.
+* Les détails des façades.
+* La qualité des arbres et de la végétation.
+* La qualité des véhicules.
+* Les éléments visibles de la rue.
+
+Ne pas introduire de niveaux de détail simplifiés qui contredisent les décisions de qualité déjà prises par Éric.
+
+Toute optimisation doit préserver le résultat visuel.
+
+9. APPRENTISSAGE À PARTIR DES ERREURS
+
+Renforcer ERREURS.md.
+
+Chaque erreur importante doit être documentée avec :
+
+1. Le problème observé.
+2. Sa cause.
+3. La correction appliquée.
+4. La règle qui empêchera sa répétition.
+
+Les nouvelles rues doivent bénéficier des erreurs et des corrections des rues précédentes.
+
+10. PRODUCTION EN UNE SEULE PASSE
+
+Créer une méthode de travail qui réduit les allers-retours avec l’IA.
+
+Claude doit :
+
+* Lire uniquement les documents nécessaires.
+* Réutiliser les informations déjà disponibles.
+* Ne pas refaire les recherches déjà effectuées.
+* Préparer les relevés avant de construire.
+* Réutiliser la bibliothèque.
+* Regrouper les opérations similaires.
+* Vérifier les résultats au fur et à mesure.
+* Éviter les corrections qui auraient pu être anticipées.
+
+L’objectif est de réussir du premier coup, avec le moins de tokens et de corrections possible.
+
+11. ORGANISATION DES DOCUMENTS
+
+Intégrer ces améliorations dans les documents existants plutôt que de créer huit nouveaux documents redondants.
+
+Respecter cette organisation :
+
+* VISION_ET_PROMPT_ORIGINAL.md : principes fondamentaux et priorités.
+* PROMPT-MAP.md : règles obligatoires de qualité.
+* METHODE_NOUVELLE_RUE.md : procédure de production.
+* BIBLIOTHEQUE_ARCHITECTURALE.md : réutilisation des éléments.
+* GENERATEUR_FACADES.md : construction et précision des façades.
+* ERREURS.md : historique des erreurs et prévention.
+
+Ajouter des liens entre les documents lorsque nécessaire.
+
+Éviter les répétitions et les contradictions.
+
+12. LIMITES DE CETTE MISSION
+
+IMPORTANT :
+
+* Ne modifie aucun fichier JavaScript.
+* Ne modifie aucun fichier HTML.
+* Ne modifie aucun élément du jeu.
+* Ne change pas les modèles existants.
+* Ne lance pas de refonte technique.
+* Ne touche pas au dépôt lasnier-live.
+
+Cette mission concerne exclusivement les prompts, les règles et la documentation de production.
+
+13. COMPTE RENDU OBLIGATOIRE
+
+Avant de terminer :
+
+1. Liste les documents examinés.
+2. Explique les règles existantes conservées.
+3. Liste les nouvelles règles ajoutées.
+4. Signale les contradictions corrigées.
+5. Confirme que le code du jeu n’a pas été modifié.
+6. Explique comment Claude devra utiliser ce système pour la prochaine rue.
+7. Confirme les fichiers modifiés et le commit GitHub.
+
+Ne prétends jamais avoir vérifié quelque chose qui ne l’a pas été.
+
+Résultat recherché : un système professionnel de création de rues, extrêmement détaillé, fidèle à Montréal, efficace en consommation de tokens et performant dans le jeu, sans compromis sur la qualité visuelle.
+```
+
+Pis, quelques minutes après :
+
+```text
+Avant de terminer, je veux que tu répondes aussi à ces questions :
+
+1. Profondeur des bâtiments : Peux-tu calculer automatiquement la profondeur minimale nécessaire pour chaque bâtiment selon les angles de caméra et les portions visibles pendant la course?
+2. Bibliothèque architecturale : Peux-tu reconnaître automatiquement les éléments déjà disponibles et les réutiliser sans créer inutilement de nouveaux modèles?
+3. Qualité visuelle : Comment peux-tu garantir que les façades visibles restent aussi détaillées et fidèles aux photos de référence, même avec les optimisations?
+4. Génération des rues : Peut-on préparer toutes les mesures, les façades, les matériaux, les objets et les placements avant de générer une rue, afin d’éviter les corrections répétitives?
+5. Performances : Quelles optimisations concrètes peut-on appliquer pour améliorer les FPS et réduire le poids du jeu sans diminuer la qualité visuelle?
+6. Automatisation : Peut-on créer un système qui vérifie automatiquement chaque nouvelle rue et détecte les erreurs avant de me présenter le résultat?
+
+Pour chaque réponse, distingue ce qui est déjà fonctionnel, ce que tu peux implémenter maintenant et ce qui nécessite encore du travail.
+
+Je veux des solutions concrètes, pas seulement des suggestions.
+```
 
 ## 4. Les décisions déjà prises
 
@@ -452,6 +734,7 @@ Avant de modifier, explique-moi les gains de performance attendus et les risques
 - **Chaque changement va dans le jeu publié pis sur GitHub,** à chaque fois. On pousse une fois à la fin de chaque demande, pis on le confirme.
 - **Une question d'Éric ou une demande d'opinion :** on répond, pis on change rien tant qu'il le demande pas.
 - **Les nouvelles règles :** écrites dans le chat d'abord. Elles vont dans le prompt de la map seulement après l'OK d'Éric.
+- **Avant chaque nouvelle rue :** lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md (la règle 9 de « Du premier coup », approuvée le 28 déc. 2026).
 - **Sauver les données d'Éric :**
   - on teste juste ce qui vient de changer; pas de course complète à moins qu'il la demande, juste un essai rapide que le jeu part sans erreur;
   - jamais d'image en direct (le navigateur de nuage, on s'en sert pas pantoute);

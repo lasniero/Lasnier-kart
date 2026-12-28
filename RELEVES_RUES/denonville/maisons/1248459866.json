@@ -62,7 +62,11 @@
    "hauteur": "estimé",
    "couleurs": "estimé"
   },
-  "notes": []
+  "notes": [],
+  "manques": [
+   "aucune source datée",
+   "pas d'adresse"
+  ]
  },
  "manuel": {
   "statut": "à mesurer (un des 5 triplex pas encore mesurés)",

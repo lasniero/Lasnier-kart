@@ -8,7 +8,7 @@ Pis le tableau de chaque rue (RELEVES_RUES/<rue>/rue.md) pis celui de RELEVES_RU
 La géométrie reste dans js/ (FACADES, CARTE, NOUV) : la fiche la décrit, elle la recopie pas.
 Rouler : python3 outils/registre/genere.py   (ça ouvre le jeu dans le banc, sans internet)
 """
-import os, sys, re, json, glob, unicodedata
+import os, sys, re, json, glob, unicodedata, datetime
 from collections import Counter
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +54,16 @@ def dates_de(txt):
     v = {f"{mois(m.group(1))} {m.group(2)}" for m in DATE.finditer(txt or "")}
     v.discard("déc. 2026")  # le mois des notes elles-mêmes, pas celui d'une image
     return sorted(v, key=lambda d: (d.split()[1], ORDRE_MOIS.index(d.split()[0])))
+
+
+def age_ans(d):
+    """L'âge d'une image en années, à partir de sa date (« oct. 2020 »)."""
+    m, a = d.split()
+    t = datetime.date.today()
+    return (t.year + (t.month - 1) / 12) - (int(a) + ORDRE_MOIS.index(m) / 12)
+
+
+ETIQ = {"empreinte": "empreinte", "profondeur": "profondeur", "facade": "façade", "etages": "étages", "hauteur": "hauteur", "couleurs": "couleurs"}
 
 
 def cellule(v):
@@ -362,6 +372,17 @@ def main():
             manuel = None
         if not manuel:
             manuel = {"statut": DEPART.get(i) or DEPART_RUE.get(dos), "adresse": None, "nom": None, "photos_eric": [], "fiabilite": {}, "notes": ""}
+        dates_img = [s["date"] for s in sources if s.get("date")] + ds
+        manques = [f"{ETIQ[k]} : inconnu" for k, v in fi.items() if v.startswith("inconnu")]
+        if not datee:
+            manques.append("aucune source datée")
+        if not (manuel.get("adresse") or adr):
+            manques.append("pas d'adresse")
+        if dates_img:
+            plus = min(dates_img, key=age_ans)
+            if age_ans(plus) > 3:
+                manques.append(f"image la plus récente : {plus} (plus de 3 ans)")
+        auto["manques"] = manques
         doc = {"id": i, "rue": TITRES.get(dos, dos), "adresse": adr, "nom": nom, "cote": cote, "auto": auto, "manuel": manuel}
         ecrites += ecrit(chemin, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
         faits.add(chemin)
@@ -371,9 +392,10 @@ def main():
         c["datee"] += datee
         c["eric"] += bool(eric)
         c["adresse"] += bool(manuel.get("adresse") or adr)
+        c["manque"] += bool(manques)
         resume_src = ", ".join((["photo d'Éric"] if eric else []) + (["Street View août 2024"] if cam else []) + (["Street View oct. 2020"] if den_src else []) + ds)
         rangs.setdefault(dos, []).append([i, manuel.get("adresse") or adr, manuel.get("nom") or nom, cote, etat, manuel.get("statut"),
-                                          n, (manuel.get("fiabilite") or {}).get("facade") or fi["facade"], resume_src])
+                                          n, (manuel.get("fiabilite") or {}).get("facade") or fi["facade"], resume_src, "; ".join(manques)])
 
     vieux = sorted(p for p in glob.glob(os.path.join(REG, "*", "maisons", "*.json")) if p not in faits)
     ordre = sorted(rangs, key=lambda d: ORDRE_RUES.index(d) if d in ORDRE_RUES else 99)
@@ -385,17 +407,17 @@ def main():
         tete = (f"# {TITRES.get(dos, dos)}\n\nUne fiche par bâtisse dans `maisons/` (le modèle : [MODELE_FICHE.md](../MODELE_FICHE.md)). "
                 "Ce qui est écrit à la main en dehors du tableau généré reste quand le script repasse.\n")
         resume = (f"**{len(rs)} bâtisses** : {c['relevée']} relevées, {c['spéciale']} spéciales, {c['FEN']} en FEN, {c['simple']} simples, "
-                  f"{c['sans fiche']} sans fiche. {c['datee']} ont une source datée, {c['eric']} une photo d'Éric, {c['adresse']} une adresse connue.\n\n"
+                  f"{c['sans fiche']} sans fiche. {c['datee']} ont une source datée, {c['eric']} une photo d'Éric, {c['adresse']} une adresse connue, {c['manque']} avec quelque chose qui manque (la dernière colonne).\n\n"
                   f"Arbres de la Ville : {arb_txt}\n\n")
-        table = ("| Numéro OSM | Adresse | Nom | Côté | État | Statut décidé | Étages | Façade | Sources datées |\n|---|---|---|---|---|---|---|---|---|\n"
+        table = ("| Numéro OSM | Adresse | Nom | Côté | État | Statut décidé | Étages | Façade | Sources datées | Ce qui manque |\n|---|---|---|---|---|---|---|---|---|---|\n"
                  + "\n".join("| " + " | ".join(cellule(v) for v in rg) + " |" for rg in rs))
         remplace_auto(os.path.join(REG, dos, "rue.md"), "rue", resume + table, tete)
-    lignes = ["| Rue | Bâtisses | Relevées | Spéciales | FEN | Simples | Sans fiche | Statut décidé | Source datée | Photo d'Éric | Arbres de la Ville |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    lignes = ["| Rue | Bâtisses | Relevées | Spéciales | FEN | Simples | Sans fiche | Statut décidé | Source datée | Photo d'Éric | Avec un manque | Arbres de la Ville |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for dos in ordre:
         c = compte[dos]
         lignes.append(f"| [{TITRES.get(dos, dos)}]({dos}/rue.md) | {len(rangs[dos])} | {c['relevée']} | {c['spéciale']} | {c['FEN']} | {c['simple']} | "
-                      f"{c['sans fiche']} | {c['statut']} | {c['datee']} | {c['eric']} | {sum(a[2] for a in arbres_de(dos, arbres)) or '—'} |")
+                      f"{c['sans fiche']} | {c['statut']} | {c['datee']} | {c['eric']} | {c['manque']} | {sum(a[2] for a in arbres_de(dos, arbres)) or '—'} |")
     lignes += ["", "**Les arbres de la Ville déjà lus**", "", "| Fichier | Rue ou parc | Arbres | Lu le |", "|---|---|---|---|"]
     lignes += [f"| {src} | {rue} | {n} | {d or ''} |" for (src, rue), (n, d) in sorted(arbres.items())]
     if vieux:

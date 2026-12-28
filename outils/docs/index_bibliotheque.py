@@ -3,7 +3,7 @@
 en lisant le code du jeu pis des outils (pas besoin du banc). À rouler après chaque pièce, fonction ou outil ajouté :
     python3 outils/docs/index_bibliotheque.py
 """
-import os, re, glob
+import os, re, glob, json
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(ICI, "..", ".."))
@@ -215,10 +215,33 @@ def outils():
     return table(["Outil", "Ce qu'il fait (sa première ligne)"], rangs)
 
 
+def exemples():
+    """Pour chaque pièce : les bâtisses du registre qui s'en servent (refaire le registre avec outils/registre/genere.py avant)."""
+    par_piece, base = {}, os.path.join(RACINE, "RELEVES_RUES")
+    for p in sorted(glob.glob(os.path.join(base, "*", "maisons", "*.json"))):
+        d = json.load(open(p, encoding="utf-8"))
+        a, m = d.get("auto") or {}, d.get("manuel") or {}
+        conf = ((m.get("fiabilite") or {}).get("facade") or (a.get("fiabilite") or {}).get("facade") or "").startswith("confirmé")
+        nom = m.get("adresse") or d.get("adresse")
+        lien = f"[{(nom + ' ' if nom else '') + d['id']}](RELEVES_RUES/{os.path.relpath(p, base)})"
+        for pc in (a.get("jeu") or {}).get("pieces") or {}:
+            par_piece.setdefault(pc, []).append((conf, lien))
+    b, _ = bloc(V, r"\bELEMENTS\s*=\s*\{")
+    rangs = []
+    for nom, _, _ in entrees(b):
+        l = par_piece.get(nom, [])
+        ok = [x for x in l if x[0]]
+        rangs.append([f"`{nom}`", str(len(l)), str(len(ok)), ", ".join(x[1] for x in (ok or l)[:3]) or "pas encore sur une bâtisse du registre"])
+    return ("Combien de bâtisses du registre se servent de chaque pièce, combien sont confirmées sur une image datée, pis jusqu'à "
+            "trois bâtisses à regarder avant d'en faire une neuve (les confirmées d'abord).\n\n"
+            + table(["Pièce", "Bâtisses", "Confirmées", "Où la voir"], rangs))
+
+
 if __name__ == "__main__":
     B, G = os.path.join(RACINE, "BIBLIOTHEQUE_ARCHITECTURALE.md"), os.path.join(RACINE, "GENERATEUR_FACADES.md")
     O = os.path.join(RACINE, "outils", "LISEZMOI.md")
     sections = [(B, "elements", objet(V, "js/ville.js", r"\bELEMENTS\s*=\s*\{", usages=True)),
+                (B, "exemples", exemples()),
                 (B, "speciaux", objet(V, "js/ville.js", r"\bSpeciaux\s*=\s*\{")),
                 (B, "vitres", objet(FA, "js/facades.js", r"\bconst C\s*=\s*\{", depuis=max(0, FA.find("const Vitres")))),
                 (B, "matieres", objet(TX, "js/textures.js", r"\bMatieres\s*=\s*\{")),

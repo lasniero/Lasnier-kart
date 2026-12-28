@@ -61,7 +61,11 @@
    "hauteur": "estimé",
    "couleurs": "estimé"
   },
-  "notes": []
+  "notes": [],
+  "manques": [
+   "aucune source datée",
+   "pas d'adresse"
+  ]
  },
  "manuel": {
   "statut": "à refaire (tâche 136 : les façades de Springland pis Briand sud)",

@@ -73,7 +73,11 @@
    "hauteur": "estimé",
    "couleurs": "estimé"
   },
-  "notes": []
+  "notes": [],
+  "manques": [
+   "pas d'adresse",
+   "image la plus récente : juin 2019 (plus de 3 ans)"
+  ]
  },
  "manuel": {
   "statut": null,

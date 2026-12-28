@@ -1,11 +1,11 @@
 # Le générateur de façades
 
-Comment une bâtisse passe de l'image au jeu, sans rien inventer pis toujours de la même façon. La référence centrale reste [VISION_ET_PROMPT_ORIGINAL.md](VISION_ET_PROMPT_ORIGINAL.md).
+Comment une bâtisse passe de l'image au jeu, sans rien inventer pis toujours de la même façon : la façade, la profondeur, les côtés pis la précision. Les règles obligatoires sont dans [PROMPT-MAP.md](PROMPT-MAP.md); les priorités, dans [VISION_ET_PROMPT_ORIGINAL.md](VISION_ET_PROMPT_ORIGINAL.md).
 
 ## Le chemin
-1. **Le relevé** : la fiche de la bâtisse, `RELEVES_RUES/<rue>/maisons/<numéro OSM>.json`, dit d'où vient chaque affaire pis à quel point on est sûr ([MODELE_FICHE.md](RELEVES_RUES/MODELE_FICHE.md)).
-2. **La fiche de façade** : `FACADES[<numéro OSM>]` dans `js/facades.js`, écrite pièce par pièce (`el`) ou par `maisonFace({...})` / `plex({...})` à partir de quelques mesures.
-3. **Le dessin** : `facadeReelle` (`js/ville.js`) bâtit la façade avec les pièces de `ELEMENTS` ([BIBLIOTHEQUE_ARCHITECTURALE.md](BIBLIOTHEQUE_ARCHITECTURALE.md)).
+1. **Le relevé :** la fiche de la bâtisse, `RELEVES_RUES/<rue>/maisons/<numéro OSM>.json`, dit d'où vient chaque affaire pis à quel point on est sûr ([MODELE_FICHE.md](RELEVES_RUES/MODELE_FICHE.md)).
+2. **La fiche de façade :** `FACADES[<numéro OSM>]` dans `js/facades.js`, écrite pièce par pièce (`el`) ou par `maisonFace({...})` / `plex({...})` à partir de quelques mesures.
+3. **Le dessin :** `facadeReelle` (`js/ville.js`) bâtit la façade avec les pièces de `ELEMENTS` ([BIBLIOTHEQUE_ARCHITECTURALE.md](BIBLIOTHEQUE_ARCHITECTURALE.md)).
 
 ## Une fiche FACADES
 | Champ | Ce que c'est |
@@ -26,13 +26,33 @@ Les autres champs, pis la ligne de code exacte qui lit chacun : le tableau gén�
 ## maisonFace pis plex
 Les deux écrivent une fiche complète à partir de mesures : le nombre d'étages (`n`), la hauteur du rez au-dessus du trottoir (`y0`), la hauteur d'un étage (`hE`), la hauteur relevée (`Hr`, qui met la façade à l'échelle), les couleurs (`mur`, `fc` pour les cadres, `t`), les rangées d'ouvertures par étage (`e`), les balcons (`g`), les escaliers (`s`), les perrons (`pe`), les soupiraux (`ss`), les auvents (`aw`), la corniche (`cor`), le toit (`m`, `toit`). La liste au complet est dans les tableaux plus bas.
 
+## La profondeur, bâtisse par bâtisse
+> **En attente de l'OK d'Éric pour le prompt.** La règle en vigueur dit encore 12 m pour toutes les bâtisses des nouvelles rues (le prompt, « Nouvelles rues : la façade d'abord »). D'ici son OK, la méthode ici sert à vérifier pis à proposer, pas à changer le jeu.
+
+Le but : jamais une façade en carton, d'aucune caméra, pis rien de bâti que personne voit.
+
+1. **Les caméras du jeu :** celle de la course (la piste ±4 m, à 1,6 pis 3 m de haut), celle du survol d'avant la course (de haut pis en biais), pis l'arrivée. C'est dans les virages pis aux intersections qu'on voit le plus les côtés.
+2. **Les côtés de chaque bâtisse :** la carte donne une lettre à chaque côté de l'empreinte (`outils/carte/genere_carte.py`) : M = la façade sur Monk, R = une façade sur une autre rue, P = collé à une autre bâtisse, A = un côté libre.
+3. **Ce qu'on fait de chaque côté :**
+   - M pis R : la façade, en qualité maximale.
+   - P : jamais vu, pas de mur (règle « Murs collés »).
+   - A, ou un côté qu'on voit d'un virage, d'un coin, par un trou entre deux bâtisses, par une ruelle ou du survol : fait comme les images le montrent, sur sa vraie longueur, sans fenêtre inventée.
+   - L'arrière : une boîte fermée unie, sans détails, quand il est vraiment jamais vu; d'après les images s'il se voit.
+4. **La profondeur :** celle de l'empreinte OSM, la vraie, dès qu'un côté, l'arrière ou le toit se voit. On raccourcit juste ce qu'aucune caméra voit, pis jamais au point de voir le bout d'une bâtisse. Pas de profondeur pareille pour toutes (ni 12 m, ni deux pieds) sans cette vérification.
+5. **La vérification :** `outils/mesures/mesure3.py` compte déjà, pour la ville au complet, ce que ni la piste ni le survol voient (18 % de la géométrie de la ville le 28 déc. 2026). Le calcul bâtisse par bâtisse est à bâtir ([METHODE_NOUVELLE_RUE.md](METHODE_NOUVELLE_RUE.md), « Les outils à bâtir »).
+
+## La précision
+- Les mesures se prennent sur l'image avec des repères connus : une porte fait environ 2,1 m, une marche 18 cm, un étage de plex 3 m (les standards, 4 pis 5).
+- Les contours du jeu se dessinent par-dessus l'image (`releve/contours.py`), pis on corrige jusqu'à ce que les bords, le toit pis les étages tombent dessus (« Du premier coup », 3).
+- Les couleurs se prennent au soleil sur l'image, pis se comparent côte à côte avec l'éclairage du jeu (les standards, 7).
+
 ## Les règles
-- **Rien d'inventé, rien de générique** (REGLES.md, 1 pis 2). Les valeurs par défaut de `maisonFace` pis `plex` (2 étages, rez à 1 m, étages de 3 m, cadres blancs) sont là pour que le code plante pas, pas pour remplacer un relevé : chaque valeur s'écrit d'après l'image, pis ce qu'on sait pas reste « inconnu » dans la fiche du registre.
-- **12 m de profondeur sur les nouvelles rues** : PROMPT-MAP.md, « Nouvelles rues : la façade d'abord ».
-- **La même description seulement si c'est pareil** : deux maisons partagent une fiche juste si elles sont pareilles sur les images (PROMPT-MAP.md, « Maisons du même modèle »).
-- **Toujours le même résultat** : la même fiche donne la même façade, chaque fois. Le hasard du jeu (`hasard(graine)`, `js/outils.js`) est pris à la suite dans les grosses fonctions : ajouter ou enlever une affaire peut changer les voisines. Pour du neuf, une graine par bâtisse (son numéro OSM), jamais la suite partagée.
-- **Changer une maison sans toucher aux autres** : on modifie juste sa fiche, pis on vérifie avec une image avant-après de cette bâtisse-là (PROMPT-MAP.md, « Avant-après »).
-- **Calage** : si l'image pis le jeu concordent pas, on corrige la caméra, jamais le jeu (PROMPT-MAP.md, « Calage »).
+- **Rien d'inventé, rien de générique** (REGLES.md, 1 pis 2). Les valeurs par défaut de `maisonFace` pis `plex` (2 étages, rez à 1 m, étages de 3 m, cadres blancs) sont là pour que le code plante pas, pas pour remplacer un relevé : chaque valeur s'écrit d'après l'image, pis ce qu'on sait pas reste « inconnu » dans la fiche.
+- **La profondeur :** voir plus haut. Elle remplace la règle des 12 m juste quand Éric l'approuve dans le prompt.
+- **La même description seulement si c'est pareil :** deux maisons partagent une fiche juste si elles sont pareilles sur les images, pis on vérifie quand même la couleur pis les détails de chacune (les standards, 12).
+- **Toujours le même résultat :** la même fiche donne la même façade, chaque fois. Le hasard du jeu (`hasard(graine)`, `js/outils.js`) est pris à la suite dans les grosses fonctions : ajouter ou enlever une affaire peut changer les voisines. Pour du neuf, une graine par bâtisse (son numéro OSM), jamais la suite partagée.
+- **Changer une maison sans toucher aux autres :** on modifie juste sa fiche, pis on vérifie avec une image avant-après de cette bâtisse-là (règle « Avant-après »).
+- **Calage :** si l'image pis le jeu concordent pas, on corrige la caméra, jamais le jeu (règle « Calage »).
 
 ## Les options de maisonFace
 <!-- AUTO:DEBUT maisonface -->
