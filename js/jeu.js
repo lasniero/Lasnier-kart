@@ -93,7 +93,7 @@ const Jeu = (() => {
     rendu.setPixelRatio(Math.min(ratios[cran], window.devicePixelRatio || 1)); rendu.setSize(L, H, false); camera.aspect = L / H; camera.updateProjectionMatrix(); placeBoutons();
   }
   // Les karts des autres, loin de la caméra : la version légère (40 m, 36 m pour revenir).
-  function detailMontures() { const c = camera.position; for (const k in MODS) { const M = MODS[k]; if (!M.detail) continue; const d = Math.hypot(M.racine.position.x - c.x, M.racine.position.z - c.z); M.detail(M.proche ? d < 40 : d < 36); } }
+  function detailMontures() { for (const k in MODS) { const M = MODS[k]; if (M.detail) M.detail(true); } } // les bolides toujours au complet, de proche comme de loin (déc. 2026, Éric : plus de version légère)
   const verifieTaille = () => { const e = $("scene"); if (e.clientWidth !== L || e.clientHeight !== H) taille(); };
   // Plein écran, là où le navigateur le permet (iPad, Android, ordi). Sur iPhone, voir « Ajouter à l'écran d'accueil ».
   const pleinPossible = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);

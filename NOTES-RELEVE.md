@@ -111,3 +111,8 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
 - 6379 boul. Monk, coin sud-est de Parc-Garneau sud : pano LOGlGPX2WaZ6GW1HS5TpBg (août 2024). Son GPS est bon le long de la rue, mais 2,7 m trop à l'est (la caméra est dans la voie vers le sud, lat ≈ 1,7). Vers l'est : le mur du 6379 sur Monk. Vers le nord : l'avancée plantée (bord à 5,2 m, de 548,8 à 562), trois bornes (551, 557,2, 560,2), le lampadaire à globe avec la pancarte de la chaussée qui rétrécit, le passage jaune de Parc-Garneau sud.
 - Monk à s ≈ 552 : juste la photo sphère de la clinique vétérinaire (oct. 2017, d'un particulier), pas de voiture de Google.
 
+## Denonville pis Cardinal (relevé du 27-28 déc. 2026)
+- Tout le détail (les panos, leur date, leur place, chaque maison) est dans `releve/denonville-2026.md`.
+- Denonville : Street View d'oct. 2020, le plus récent (pas de SIRR là); 1332108229 d'après juin 2019 (floutée en 2020). Cardinal :
+  sept. 2023. Le GPS des panos est décalé de quelques mètres : chaque comparaison place la caméra d'après le bord de la bâtisse.
+

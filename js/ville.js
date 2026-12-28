@@ -682,7 +682,8 @@ const Ville = (() => {
     },
     // un arc surbaissé par-dessus une fenêtre ou une porte : le dedans (souvent crème) pis l'anneau de briques sur champ, de a à z, la base à y, la flèche fl
     arc(A, L, [, a, z, y, fl, dedans, brique, ep = .2]) {
-      const u = A.uni, x0 = a * L, x1 = z * L, w = x1 - x0, cx = (x0 + x1) / 2, n = 10, R = (w * w / 4 + fl * fl) / (2 * fl), yc = y + fl - R, demi = Math.asin(Math.min(1, w / 2 / R));
+      const u = A.uni, x0 = a * L, x1 = z * L, w = x1 - x0, cx = (x0 + x1) / 2, n = 10; if (fl < 0) fl = -fl * w; // (fl < 0 : une part de la largeur, -.5 = un demi-cercle)
+      const R = (w * w / 4 + fl * fl) / (2 * fl), yc = y + fl - R, demi = Math.asin(Math.min(1, w / 2 / R));
       const pt = (t, r, zz) => { const g = demi * (2 * t - 1); return [cx + r * Math.sin(g), yc + r * Math.cos(g), zz]; }, kd = teinte(dedans), kb = teinte(brique);
       for (let i = 0; i < n; i++) {
         const t0 = i / n, t1 = (i + 1) / n;
@@ -724,9 +725,44 @@ const Ville = (() => {
       A.uni.quad([-.12, y0 - .12, deb], [L + .12, y0 - .12, deb], [L + .12, y0, deb], [-.12, y0, deb], fonce(k, .6)); // la bordure du bord
     },
     lampe(A, L, [, a, y, col]) { const u = A.uni, x = a * L, k = teinte(col || "#2b2d33"); u.boite(x - .06, y, 0, x + .06, y + .2, .25, k); u.boule(x, y - .06, .22, .1, .12, .1, teinte("#f3f0e2"), undefined, 6, 4); },
+    // un escalier droit de Montréal, le long de la façade : du bas (à b, sur le trottoir) jusqu'au palier (à a, à la hauteur h), de z à
+    // z + w du mur; les marches ouvertes, les limons, les mains courantes pis les garde-corps de la couleur de l'escalier (déc. 2026,
+    // règle « les escaliers pis les balcons à la montréalaise »)
+    droit(A, L, [, a, b, h, z = 1.4, w = .95, col, fer]) {
+      const u = A.uni, g = A.grille, xa = a * L, y0 = HT, xb = xa + (Math.sign(b - a) || 1) * Math.min(Math.abs(b - a) * L, (h - y0) * .5), n = Math.max(3, Math.round((h - y0) / .19)), k = teinte(col || "#1e2023"), f = teinte(fer || col || "#1e2023"); // (pas plus long que la moitié de la hauteur : raides comme les vrais)
+      for (let i = 0; i < n; i++) { const p = xb + ((xa - xb) * i) / n, q = xb + ((xa - xb) * (i + 1)) / n, y = y0 + ((h - y0) * (i + 1)) / n; u.boite(Math.min(p, q), y - .05, z + .04, Math.max(p, q), y, z + w - .04, k, { haut: mele(k, BLANC, .22) }); }
+      const lg = Math.hypot(xa - xb, h - y0);
+      for (const zz of [z + .02, z + w - .02]) {
+        g.quad([xb, y0, zz], [xa, h, zz], [xa, h + .95, zz], [xb, y0 + .95, zz], f, [0, 0, lg, .95]);
+        u.tige([xb, y0 + .95, zz], [xa, h + .95, zz], .025, 5, f); u.tige([xb, y0 - .02, zz], [xa, h - .02, zz], .04, 4, k); // la main courante pis le limon
+        u.boite(xb - .03, 0, zz - .03, xb + .03, y0 + 1, zz + .03, f); u.boite(xa - .03, h - .3, zz - .03, xa + .03, h + 1, zz + .03, f); // les poteaux des deux bouts
+      }
+    },
+    // un escalier en colimaçon : autour d'un poteau à a, à z du mur, de rayon r, du trottoir jusqu'au palier à h; la dernière marche
+    // arrive vers le mur (sens : 1 ou -1, de quel bord ça tourne)
+    colimacon(A, L, [, a, z, r, h, col, sens = 1]) {
+      const u = A.uni, cx = a * L, k = teinte(col || "#1e2023"), y0 = HT, n = Math.max(10, Math.round((h - y0) / .2)), da = (TAU * .95) / n, pt = (ang, rr, y) => [cx + Math.cos(ang) * rr, y, z - Math.sin(ang) * rr];
+      u.tige([cx, 0, z], [cx, h + 1, z], .055, 6, k);
+      let avant = null;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.PI / 2 - sens * (n - 1 - i) * da, y = y0 + ((h - y0) * (i + 1)) / n;
+        u.empile(cx, 0, z, ang); u.boite(.05, y - .05, -.16, r, y, .16, k, { haut: mele(k, BLANC, .22) }); u.depile();
+        const p = pt(ang, r - .03, y); u.tige([p[0], y, p[2]], [p[0], y + .95, p[2]], .012, 3, k); // un barreau par marche
+        if (avant) u.tige([avant[0], avant[1] + .95, avant[2]], [p[0], y + .95, p[2]], .022, 4, k); // la main courante en spirale
+        avant = p;
+      }
+    },
+    // du clin (vinyle ou bois) sur un mur uni : les rainures horizontales (pas de 20 cm) ou verticales (vert : pas de 15 cm)
+    clin(A, L, [, a, z, y0, y1, col, pas, vert]) {
+      const u = A.uni, k = fonce(teinte(col), .78), x0 = a * L, x1 = z * L;
+      if (vert) for (let x = x0 + (pas || .15); x < x1 - .03; x += pas || .15) u.boite(x - .012, y0, 0, x + .012, y1, .014, k);
+      else for (let y = y0 + (pas || .2); y < y1 - .03; y += pas || .2) u.boite(x0, y - .012, 0, x1, y + .012, .016, k);
+    },
+    // une boîte posée en avant ou en arrière de la façade (de z0 à z1 du mur; négatif : en arrière), ex. le clocheton sur le toit
+    boiteZ(A, L, [, a, z, y0, y1, z0, z1, col]) { A.uni.boite(a * L, y0, z0, z * L, y1, z1, teinte(col)); },
   };
-  // Les petits morceaux de façade qu'on voit pas de loin (règle « détails de façade de loin ») : dans les seaux « ~ », cachés passé 150 m.
-  const DETAILS = new Set(["garde", "escalier", "perron", "volee", "rampe", "lampe", "dents", "chaine", "colonne"]);
+  // Les petits morceaux de façade (les seaux « ~ ») : avant, cachés passé 150 m; déc. 2026, Éric a enlevé la règle : on les voit de partout.
+  const DETAILS = new Set(["garde", "escalier", "perron", "volee", "rampe", "lampe", "dents", "chaine", "colonne", "droit", "colimacon", "clin"]);
   const finDe = (A) => A.fin || (A.fin = Object.assign({}, A, { uni: A["uni~"], deco: A["deco~"], grille: A["grille~"] }));
   function facadeReelle(A, b, L, H, F, c) {
     const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
@@ -2243,14 +2279,14 @@ const Ville = (() => {
   const GAREES_LOD = [];
   // Ce que la caméra voit pas, on le dessine pas (déc. 2026, Éric : « tout ce qu'on voit pas »). Passé le brouillard (500 m de
   // profondeur), c'est juste la couleur de la brume : les carrés d'arbres, les bouts de la ville pis les chars stationnés qui sont au
-  // complet plus loin que ça se dessinent pas. Les chars stationnés : la version légère passé 150 m (160 m pour revenir).
+  // complet plus loin que ça se dessinent pas. Les chars stationnés : au complet de partout (déc. 2026, Éric : plus de version légère de loin).
   const BRUME = 500;
   function vus(cam) {
     const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], fx = -e[8], fy = -e[9], fz = -e[10];
     ARBRES_VUS && ARBRES_VUS({ x, z }, { x, z, fx, fz });
-    for (const g of GAREES_LOD) { const dx = g.x - x, dz = g.z - z, brume = dx * fx + dz * fz - g.r > BRUME, pres = brume ? null : Math.max(0, Math.hypot(dx, dz) - g.r) < (g.pres ? 160 : 150);
+    for (const g of GAREES_LOD) { const dx = g.x - x, dz = g.z - z, brume = dx * fx + dz * fz - g.r > BRUME, pres = brume ? null : true; // (plus de version légère de loin : déc. 2026, Éric)
       if (pres !== g.pres) { g.pres = pres; for (const me of g.proche) me.visible = pres === true; for (const me of g.loin) me.visible = pres === false; } }
-    for (const c of ch.mailles || []) { const dx = c.c.x - x, dy = c.c.y - y, dz = c.c.z - z; c.m.visible = dx * fx + dy * fy + dz * fz - c.r <= BRUME && (!c.fin || Math.hypot(dx, dy, dz) - c.r <= 150); }
+    for (const c of ch.mailles || []) { const dx = c.c.x - x, dy = c.c.y - y, dz = c.c.z - z; c.m.visible = dx * fx + dy * fy + dz * fz - c.r <= BRUME; } // (déc. 2026, Éric : plus de détails de façade cachés de loin)
   }
   let ARBRES_VUS = null;
   function mobilier() {
@@ -2820,6 +2856,14 @@ const Ville = (() => {
       for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const e0 = -D + (i * 2 * D) / n, e1 = -D + ((i + 1) * 2 * D) / n, d0 = -L / 2 + (j * L) / k, d1 = -L / 2 + ((j + 1) * L) / k, y = HT + .035, p = (e, d) => [pa.x + nx * e + ux * d, y, pa.z + nz * e + uz * d];
         aPlat(f, p(e0, d0), p(e1, d0), p(e1, d1), p(e0, d1), (i + j) % 2 ? teinte("#ffffff") : teinte(ENCRE), [0, 0, 1, 1]); }
       arche(pa.x, pa.z, cap, 4.3, "DÉPART", "#1f7fe0", "#ffffff", HT); }
+    // ---- Denonville nord : l'entrée entre 1332108233 pis 1248459748 (Street View oct. 2020, k07N) : 7,9 m de large, avec les murs de
+    // côté des deux voisins qu'on voit de la piste. Au fond, la clôture de planches brunes; le garage de cour, on le bâtit pas (règle
+    // « cabanons pis garages de cour ») (déc. 2026)
+    { const B1 = NV.BAT.find((b) => b.id === 1332108233), B2 = NV.BAT.find((b) => b.id === 1248459748);
+      if (B1 && B2) { const xa = B1.pts[0][0], xb = B2.pts[1][0], z0 = (x) => zN(x) - TR - .02, P = 14.5;
+        q4("route", [xa, z0(xa)], [xb, z0(xb)], [xb, z0(xb) - P], [xa, z0(xa) - P], HT + .016, teinte("#6f6d6a"), 4);
+        const fz = z0((xa + xb) / 2) - P, u = ch.f("uni", sDe(xa, fz)), joint = teinte("#5c4130");
+        u.boite(xa, HT, fz - .05, xb, 1.8, fz, teinte("#6b4c35")); for (let x = xa + .15; x < xb - .05; x += .15) u.boite(x - .012, HT, fz, x + .012, 1.8, fz + .02, joint); } }
   }
   // Une arche gonflable de départ/arrivée, en travers d'une rue qui va au cap donné (demi : de chaque bord du centre)
   function arche(x, z, cap, demi, txt, c1, c2, y0 = 0) {

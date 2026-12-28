@@ -6,7 +6,7 @@
 
 Ce prompt sert à bâtir la map de chaque jeu Lasnier : les rues, les trottoirs, les bâtisses, les arbres, le mobilier pis les lignes de peinture. Il vaut pour Lasnier Kart (le boulevard Monk pis les prochaines courses) pis pour les jeux de bataille comme Ville-Émard Street Fight, qui se passent dans les mêmes décors.
 
-Le but : quelqu’un du quartier reconnaît sa rue du premier coup d’œil. Tout est à la vraie place, à la vraie grandeur, d’après les vraies images de la rue. Tu lis tout le prompt avant de commencer, pis tu le suis à chaque bâtisse, chaque bout de rue pis chaque changement.
+Le but : quelqu’un du quartier reconnaît sa rue du premier coup d’œil. Tout est à la vraie place, à la vraie grandeur, d’après les vraies images de la rue. Tu lis tout le prompt avant de commencer, pis tu le suis à chaque bâtisse, chaque bout de rue pis chaque changement. Tout se fait comme du monde du premier coup, avec toutes les règles de ce prompt : pas de version vite faite à refaire après.
 
 ## La règle d’or : rien d’inventé
 
@@ -17,6 +17,7 @@ Tout ce qui est dans la map existe pour vrai, à cette place-là. Si tu sais pas
 - Une affaire qu’on voit en faisant la course mais que les images montrent pas, tu demandes une photo au lieu de l’imaginer.
 - Si deux sources se contredisent, tu demandes laquelle est la bonne.
 - À la fin, tu donnes la liste de tout ce que t’as pas pu vérifier.
+- **La qualité d’abord :** on coupe jamais dans la qualité de ce qu’on voit dans le jeu. Pour alléger, on enlève juste ce qu’on voit pas. Une règle qui couperait dans le visuel, tu demandes à Éric avant de l’appliquer.
 
 ## Les sources
 
@@ -124,8 +125,9 @@ Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis 
 - Les arbres publics viennent de l’inventaire des arbres de la Ville de Montréal : la vraie place, la vraie sorte pis la grosseur du tronc.
 - La vraie grandeur : la grosseur du tronc mesurée par la Ville, plus la pousse depuis la mesure. Ensuite, la hauteur pis la largeur du feuillage sont calculées avec des courbes de croissance d’arbres de ville. Si une photo dit autre chose, c’est la photo qui gagne.
 - Chaque sorte a son allure : la forme, la couleur pis le genre de feuilles. Un modèle par sorte, que tu changes un peu pour chaque arbre, pour pas alourdir le jeu.
-- Les arbres sont réalistes, reconnaissables pour vrai : la vraie forme de la sorte, ses vraies feuilles pis son écorce. Pas le style cartoon du reste du jeu. De proche, l’arbre au complet; de loin, une version allégée qui garde la même silhouette.
-- **Qualité des arbres :** tous les arbres en très belle qualité (la version complète jusqu’à 85 m); seulement le milieu du parc Garneau peut être plus léger. On vérifie avec des captures du jeu avant pis après, à la même place.
+- Les arbres sont réalistes, reconnaissables pour vrai : la vraie forme de la sorte, ses vraies feuilles pis son écorce. Pas le style cartoon du reste du jeu. L’arbre est toujours au complet, de proche comme de loin (voir Qualité des arbres).
+- **Qualité des arbres :** tous les arbres pis les buissons au complet, de proche comme de loin; seulement le milieu du parc Garneau peut être plus léger. On vérifie avec des captures du jeu avant pis après, à la même place.
+- **Troncs :** chaque tronc est au complet, du sol jusqu’aux branches, pis aucun tronc est pareil à un autre.
 - **Arbres de rue :** dans la bande de gazon entre la bordure pis le trottoir, ou dans leur carré d’arbre, jamais au milieu du trottoir. Si la carte en met un sur le trottoir, on le tasse dans la bande de gazon la plus proche.
 - **Buissons pis plantes :** toujours réalistes pis touffus comme les feuilles d’arbres, jamais des boules vertes de cartoon (jardinières, bacs pis haies itou).
 - Les arbres plantés récemment sont là, jeunes sur leurs tuteurs, même si Street View les a pas encore.
@@ -156,19 +158,21 @@ Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis 
 - **Jamais pogné :** un coureur peut rentrer dans un véhicule, le contourner ou ralentir, mais il reste jamais pris (camion de pompier, autobus, police, chars). Deux véhicules s’attendent jamais l’un l’autre.
 - **Monde frappé :** il reste couché jusqu’au dernier passage. Personne disparaît.
 - **Barrières :** les chevalets, les pancartes de détour pis les barrières sont solides pour tout ce qui roule.
+- **Bolides :** tous à la même grandeur pis à la même largeur, environ 1,55 m (le bikexi est un bicycle, mais il prend la même place dans les collisions).
+- **Véhicules :** jamais transparents, pis rien passe au travers de rien : un véhicule passe jamais au travers d’un autre, d’une bâtisse ou d’une barrière. Un véhicule arrêté (la police, une livraison) se stationne jamais au milieu de la rue.
 
 ## L’échelle pis la technique
 
 - Tout est à la vraie grandeur : 1 unité = 1 mètre. Les bâtisses, les portes, les marches, les véhicules pis les personnages sont à leur grandeur réelle.
 - Le jeu doit rouler sur iPhone sans ralentir, ça fait que la map reste légère : rien de détaillé là où personne regarde.
 - Le look (cartoon ou réaliste) se décide pour chaque jeu. Les places pis les mesures, elles, changent jamais.
-- **Ce qu’on voit pas :** on le dessine pas. Rien passé le brouillard, rien en arrière de la caméra, pis ce qui est loin en version légère.
-- **Détails de façade de loin :** passé 150 m, on cache les petits morceaux des façades (cadres, garde-corps, marches). Dans la brume, on voit juste le mur pis les fenêtres, comme les chars stationnés.
+- **Ce qu’on voit pas :** on le dessine pas. Rien passé le brouillard, rien en arrière de la caméra.
 - **Murs collés pis murs d’en arrière :** pas d’ombre, pis pas de mur du tout entre deux maisons collées.
 - **On efface rien :** on allège en dessinant moins, jamais en enlevant ce qui est fait.
 - **Morceaux :** jamais un seul bloc pour toute la rue (comme tous les chars stationnés ensemble). On coupe en bouts d’environ 50 m.
 - **Mesure :** après chaque lot, on compte ce que la caméra dessine le long de la course, ombres comprises, pis on compare avec avant. Si ça monte, on le dit à Éric.
 - **Mémoire :** une fois rendu dans la carte graphique, on garde pas de copie dans le téléphone.
+- **Écran :** le jeu rentre au complet dans l’écran de l’iPhone, en portrait comme en paysage; rien de coupé.
 
 ## Le légal (pour vendre)
 
@@ -197,16 +201,17 @@ Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis 
 - Une question ou une opinion : tu réponds, pis tu touches à rien. Tu changes, bâtis ou publies juste quand il le demande clairement.
 - Si tu sais pas, tu demandes avant de bâtir.
 - Un nouveau texte (prompt, règles, doc) : tu l’écris dans la conversation, Éric l’approuve, pis après seulement tu le mets dans le doc pis sur GitHub.
-- Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
+- **Les règles d’Éric :** chaque règle qu’Éric donne en jasant finit dans ce prompt (le texte approuvé dans la conversation d’abord), pour que la prochaine fois ce soit fait comme du monde du premier coup.
+- Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu, lasniero/Lasnier-kart (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
 - **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est juste quand Éric le demande. Pas d’images ni de lectures de gros fichiers pour rien.
+- **Pas de photos dans la conversation :** aucune photo ni image en direct dans le chat (les captures du navigateur pis son image en direct, les images de Street View pis les captures du jeu qu’on ouvre), pour économiser les données d’Éric. Si une job a besoin d’images (les façades, les comparaisons), on le dit à Éric pis on attend son OK avant.
 - **Nouvelles rues : la façade d’abord.** Sur une nouvelle rue, toutes les bâtisses ont la même profondeur (12 m). D’OpenStreetMap, on prend juste la ligne de la façade pis la largeur de chaque bâtisse, pas la forme au complet. Les images pis le travail vont sur la façade : la couleur, les étages, les fenêtres, les portes, les balcons pis les escaliers. Une bâtisse de coin a aussi son côté sur la rue traité comme une façade. L’arrière pis les côtés qu’on voit pas, on les relève pas.
+- **Nouvelle rue : le registre des arbres.** À chaque nouvelle rue, on prend les arbres de l’inventaire des arbres publics de la Ville de Montréal (la place, la sorte pis la grosseur du tronc), comme sur Monk.
 - **Cabanons pis garages de cour :** on les prend pas pantoute, ni dans les données ni dans le jeu. Ils sont cachés derrière les maisons.
-- **Rues de côté :** sur une rue où la course passe pas, on bâtit juste le premier bout qu’on voit du coin (une maison ou deux de chaque bord). Le reste part dans la brume.
-- **Petits détails au sol :** les couvercles, les craques, les rapiéçages pis les carrés d’arbre, c’est juste sur les rues de la course pis les coins qu’on voit de la course, pas sur les rues de côté.
 - **Maisons du même modèle :** quand des maisons collées sont pareilles, on décrit la façade une fois pis on la réutilise. Juste la couleur change si elle change. Si c’est pas le même modèle, chaque maison a sa propre façade.
-- **À mesure :** chaque fois que tu ouvres une image pour quelque chose, tu relèves tout ce qu’elle montre pendant que t’es là : les craques, les couvercles, les plaques de fonte, la peinture à terre, les T de stationnement, les pancartes, le mobilier, les carrés d’arbre, les vitrines pis la bâtisse au complet (portes, marches, fenêtres). Pas de tournée spéciale pour un seul genre d’affaire : tout se fait au fur pis à mesure, pour sauver les données d’Éric.
+- **À mesure :** chaque fois que tu ouvres une image pour quelque chose, tu relèves tout ce qu’elle montre pendant que t’es là : les craques, les couvercles, les plaques de fonte, la peinture à terre, les T de stationnement, les pancartes, le mobilier, les carrés d’arbre, les vitrines pis la bâtisse au complet (portes, marches, fenêtres). Pas de tournée spéciale pour un seul genre d’affaire : tout se fait au fur pis à mesure, pour sauver les données d’Éric. Les images d’en face pour les façades des maisons (voir Les maisons : les standards), c’est pas une tournée spéciale : c’est le travail de base.
 - **Notes :** chaque image qui sert va dans les notes de relevé sur GitHub (laquelle, sa date, de combien son GPS est décalé), pour pas la rouvrir pour rien.
-- **Images légères :** tu coupes l’image au bout qui sert pis tu la réduis avant de la regarder. Un avant-après, c’est une seule image côte à côte.
+- **Avant-après :** une seule image côte à côte, avec les images au complet (pas coupées ni rapetissées).
 - **Calage :** rien dans le jeu est décalé, même pas de 3 m. Le GPS de Street View, lui, peut se tromper de quelques mètres sur la place de la caméra (3,5 m à De Biencourt). Avant de mesurer avec une image, tu la compares avec une capture du jeu prise de la même place, pis tu corriges la place de la caméra, jamais le jeu au hasard.
 - Tu réponds en joual, direct, pis court quand c’est simple.
 
