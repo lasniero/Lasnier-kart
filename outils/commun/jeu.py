@@ -23,13 +23,22 @@ INIT_CAPTURE = """(() => { const c = Array.prototype.concat; Array.prototype.con
   if (r.length > (window.__TOUTES ? window.__TOUTES.length : 50) && r[0] && r[0].pt && typeof r[0].f === "string") window.__TOUTES = r; return r; }; })();"""
 
 
-def ouvre(w=320, h=240, fixe=True, capture=True, mobile=False, racine=None):
+# Qui a créé chaque obstacle rond ({x, z, r} : troncs, poteaux, bornes...) : la pile d'appels gardée au moment du push, pour savoir
+# quoi est quoi sans deviner d'après la position (js/ville.js les met dans Ville.ronds sans dire ce que c'est).
+INIT_ORIGINE = """(() => { const p = Array.prototype.push, W = new WeakMap(); window.__origine = W;
+  Array.prototype.push = function (o) {
+    if (arguments.length === 1 && o !== null && typeof o === 'object' && typeof o.r === 'number' && typeof o.x === 'number' && typeof o.z === 'number' && !W.has(o))
+      W.set(o, (new Error().stack || '').split('\\n').slice(2, 7).join('\\n'));
+    return arguments.length === 1 ? p.call(this, o) : p.apply(this, arguments); }; })();"""
+
+
+def ouvre(w=320, h=240, fixe=True, capture=True, mobile=False, racine=None, origine=False):
     """Le banc, prêt : le jeu chargé, figé, avec le hasard fixe pis la liste des bâtisses gardée."""
     if racine:
         os.environ["RACINE"] = racine
     import importlib, banc as _banc
     importlib.reload(_banc)
-    init = (INIT_FIXE if fixe else "") + (INIT_CAPTURE if capture else "")
+    init = (INIT_FIXE if fixe else "") + (INIT_CAPTURE if capture else "") + (INIT_ORIGINE if origine else "")
     b = _banc.Banc(w=w, h=h, mobile=mobile, init=init or None)
     b.js("()=>Jeu.essai.fige()")
     return b
@@ -78,3 +87,12 @@ def remplace_auto(chemin, nom, contenu, script, tete=None):
 
 def cellule(v):
     return "" if v is None else str(v).replace("|", "\\|").replace("\n", " ")
+
+
+def origine(pile):
+    """La pile d'appels gardée par INIT_ORIGINE : [(fonction, fichier, ligne)], la plus proche d'abord."""
+    import re
+    out = []
+    for m in re.finditer(r"at (?:(?:new )?([\w$.<>]+) \()?[^\s()]*?([\w.-]+\.js):(\d+):\d+", pile or ""):
+        out.append(((m.group(1) or "?").split(".")[-1], m.group(2), int(m.group(3))))
+    return out

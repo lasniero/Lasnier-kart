@@ -11,7 +11,7 @@ class Banc:
         s.p=sync_playwright().start()
         s.b=s.p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--allow-file-access-from-files","--autoplay-policy=no-user-gesture-required","--disable-background-networking","--disable-component-update","--no-first-run","--disable-sync","--disable-features=OptimizationHints,MediaRouter,Translate"])
         s.c=s.b.new_context(viewport={"width":w,"height":h},device_scale_factor=dpr,has_touch=mobile,is_mobile=mobile)
-        s.pg=s.c.new_page(); s.err=[]
+        s.pg=s.c.new_page(); s.err=[]; s.tous=[]  # tous : toutes les erreurs depuis l'ouverture (dit() vide juste err)
         s.pg.on("console",lambda m: s.err.append(m.type+": "+m.text[:300]) if m.type in("error","warning") and "GL Driver" not in m.text and "ERR_" not in m.text else None)
         s.pg.on("pageerror",lambda e: s.err.append("PAGE "+str(e)+"\n"+(e.stack or "")[:900]))
         s.pg.route("**/three.min.js",lambda r: r.fulfill(path=os.path.join(ICI,"three-maquette.js"),content_type="text/javascript"))
@@ -23,7 +23,7 @@ class Banc:
         except Exception as e: print("PAS PRET",str(e)[:150])
         s.dit()
     def dit(s):
-        if s.err: print("\n".join(s.err[:8])); s.err.clear()
+        if s.err: print("\n".join(s.err[:8])); s.tous += s.err; s.err.clear()
     def js(s,e): return s.pg.evaluate(e)
     def photo(s,nom,dessine=True):
         if dessine: s.js("()=>Jeu.essai.dessine()")

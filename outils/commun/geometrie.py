@@ -236,3 +236,116 @@ def verdict(r, boite):
     if pv < D - 2 and not r["arriere_vu_survol"]:
         return f"le fond, passé {pv:.0f} m, se voit jamais : il peut rester simple"
     return "sa profondeur se voit en partie : correcte"
+
+
+# ---- pour le contrôle des rues
+
+def dans_poly(x, z, poly):
+    """Le point (x, z) est-tu dans l'empreinte?"""
+    dedans, n = False, len(poly)
+    for i in range(n):
+        (x1, z1), (x2, z2) = poly[i], poly[(i + 1) % n]
+        if (z1 > z) != (z2 > z) and x < x1 + (z - z1) * (x2 - x1) / (z2 - z1):
+            dedans = not dedans
+    return dedans
+
+
+def boite_auto(x, z, cap, L, demi):
+    """Les quatre coins d'un char stationné (la même convention que le jeu : il pointe vers -sin(cap), -cos(cap))."""
+    ex, ez = -math.sin(cap), -math.cos(cap)
+    px, pz = -ez, ex
+    return [(x + ex * L / 2 * a + px * demi * b, z + ez * L / 2 * a + pz * demi * b) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+
+
+def se_touchent(A, B):
+    """Deux formes convexes (listes de coins) se touchent-tu? (les axes séparateurs)"""
+    for P in (A, B):
+        for i in range(len(P)):
+            (x1, z1), (x2, z2) = P[i], P[(i + 1) % len(P)]
+            nx, nz = z2 - z1, -(x2 - x1)
+            a = [nx * x + nz * z for x, z in A]
+            b = [nx * x + nz * z for x, z in B]
+            if max(a) < min(b) or max(b) < min(a):
+                return False
+    return True
+
+
+def dist_point_forme(x, z, P):
+    """La distance d'un point à une forme convexe (0 dedans)."""
+    if dans_poly(x, z, P):
+        return 0.0
+    m = 1e18
+    for i in range(len(P)):
+        (x1, z1), (x2, z2) = P[i], P[(i + 1) % len(P)]
+        dx, dz = x2 - x1, z2 - z1
+        t = max(0.0, min(1.0, ((x - x1) * dx + (z - z1) * dz) / ((dx * dx + dz * dz) or 1e-12)))
+        m = min(m, math.hypot(x - x1 - t * dx, z - z1 - t * dz))
+    return m
+
+
+def dist_segment(x, z, a, b):
+    return dist_point_forme(x, z, [a, b]) if a != b else math.hypot(x - a[0], z - a[1])
+
+
+def apparie(ref, autres, rayon):
+    """Les points de ref qui ont aucun point d'autres à moins de rayon m, pis l'inverse : (manquants, en_trop), des indices."""
+    R, A = np.asarray(ref, dtype=np.float64).reshape(-1, 2), np.asarray(autres, dtype=np.float64).reshape(-1, 2)
+    if not len(R) or not len(A):
+        return list(range(len(R))), list(range(len(A)))
+    d = np.hypot(R[:, None, 0] - A[None, :, 0], R[:, None, 1] - A[None, :, 1])
+    return [int(i) for i in np.nonzero(d.min(axis=1) > rayon)[0]], [int(j) for j in np.nonzero(d.min(axis=0) > rayon)[0]]
+
+
+def dedans_np(X, Z, P):
+    """Les points (tableaux X, Z) qui sont dans l'empreinte P (pair-impair)."""
+    m = np.zeros(np.shape(X), dtype=bool)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for k in range(len(P)):
+            (x1, z1), (x2, z2) = P[k], P[(k + 1) % len(P)]
+            if z1 != z2:
+                m ^= ((z1 > Z) != (z2 > Z)) & (X < x1 + (Z - z1) * (x2 - x1) / (z2 - z1))
+    return m
+
+
+def chevauchements(polys, c=0.25):
+    """Pour chaque empreinte, la surface (m²) qu'elle partage avec d'autres empreintes. On regarde le centre de chaque case de
+    c m : deux bâtisses collées (un mur en commun) partagent rien, juste celles qui rentrent une dans l'autre."""
+    if not polys:
+        return []
+    xs = [x for p in polys for x, _ in p]; zs = [z for p in polys for _, z in p]
+    x0, z0 = min(xs) - c, min(zs) - c
+    nx, nz = int((max(xs) - x0) / c) + 2, int((max(zs) - z0) / c) + 2
+    compte, cases = np.zeros((nz, nx), dtype=np.uint16), []
+    for p in polys:
+        P = np.asarray(p, dtype=np.float64)
+        i0, i1 = max(0, int((P[:, 0].min() - x0) / c) - 1), min(nx, int((P[:, 0].max() - x0) / c) + 2)
+        j0, j1 = max(0, int((P[:, 1].min() - z0) / c) - 1), min(nz, int((P[:, 1].max() - z0) / c) + 2)
+        X, Z = np.meshgrid(x0 + (np.arange(i0, i1) + .5) * c, z0 + (np.arange(j0, j1) + .5) * c)
+        m = dedans_np(X, Z, P)
+        compte[j0:j1, i0:i1] += m
+        cases.append((j0, j1, i0, i1, m))
+    return [float((m & (compte[j0:j1, i0:i1] >= 2)).sum()) * c * c for j0, j1, i0, i1, m in cases]
+
+
+def dist_aux_bords(pts, polys):
+    """Pour chaque point, la distance au mur le plus proche d'une des empreintes."""
+    A = np.asarray([p[k] for p in polys for k in range(len(p))], dtype=np.float64)
+    B = np.asarray([p[(k + 1) % len(p)] for p in polys for k in range(len(p))], dtype=np.float64)
+    P = np.asarray(pts, dtype=np.float64).reshape(-1, 2)
+    if not len(A) or not len(P):
+        return np.full(len(P), np.inf)
+    D = B - A; L2 = (D ** 2).sum(1); L2[L2 == 0] = 1e-12
+    out = np.empty(len(P))
+    for i in range(0, len(P), 128):
+        Q = P[i:i + 128, None, :]
+        t = np.clip(((Q - A) * D).sum(2) / L2, 0, 1)
+        out[i:i + 128] = np.sqrt(((Q - (A + t[..., None] * D)) ** 2).sum(2)).min(1)
+    return out
+
+
+def plus_proche(pts, autres):
+    """Pour chaque point, la distance au point d'autres le plus proche (inf s'il y en a pas)."""
+    P, A = np.asarray(pts, dtype=np.float64).reshape(-1, 2), np.asarray(autres, dtype=np.float64).reshape(-1, 2)
+    if not len(P) or not len(A):
+        return np.full(len(P), np.inf)
+    return np.concatenate([np.hypot(P[i:i + 256, None, 0] - A[None, :, 0], P[i:i + 256, None, 1] - A[None, :, 1]).min(1) for i in range(0, len(P), 256)])
