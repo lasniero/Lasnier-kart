@@ -188,7 +188,8 @@ class Kart {
     const lim = q.lat < 0 && q.s > 450 && q.s < 558 ? 90 : 27; if (Math.abs(q.lat) > lim) { const p = Trajet.point(q.s, Math.sign(q.lat) * lim); this.x = p.x; this.z = p.z; this.vx *= .5; this.vz *= .5; }
     const sol = Ville.sousRoues(q.s, q.lat); if (sol.type !== this.surface) { if (Math.abs(av) > 3 && sol.h !== this._h) { this.vpompe += .9; evenement("bordure", Math.abs(av)); } this.surface = sol.type; } this._h = sol.h;
     // hauteur et petits sauts
-    this.vy -= 22 * dt; this.y += this.vy * dt; if (this.y < sol.h) { if (this.vy < -2.5) this.vpompe += this.vy * .3; this.y = sol.h; this.vy = 0; } else if (this.vy <= 0 && this.y - sol.h < .05) { this.y = sol.h; this.vy = 0; }
+    const monte = sol.type === "rue" && this.y <= (this._hAvant ?? sol.h) + .01 ? Math.max(0, sol.h - (this._hAvant ?? sol.h)) : 0; this._hAvant = sol.h; // un dos d'âne : le sol monte doucement sous les roues
+    this.vy -= 22 * dt; this.y += this.vy * dt; if (this.y < sol.h) { if (this.vy < -2.5) this.vpompe += this.vy * .3; this.y = sol.h; this.vy = monte > 0 && monte < .02 ? monte / dt : 0; if (monte > 0 && monte < .02) this.vpompe += (monte / dt) * 1.6; } else if (this.vy <= 0 && this.y - sol.h < .05) { this.y = sol.h; this.vy = 0; }
     if (this.y <= sol.h + .01 && !this._nid) for (const [s, l] of Ville.NIDS) if (Math.abs(s - q.s) < .9 && Math.abs(l - q.lat) < 1 && Math.abs(av) > 6) { this.vy = 2.1; this._nid = .6; evenement("nid", av); }
     if (this._nid) this._nid = Math.max(0, this._nid - dt);
     this.avance = this.vx * f2x + this.vz * f2z; this.glisse = this.vx * -f2z + this.vz * f2x;

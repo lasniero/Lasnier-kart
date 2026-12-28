@@ -127,7 +127,33 @@ const Arbres3D = (() => {
     lilas: sorte({ dessus: ["#355a28", "#3c622c", "#2f5224", "#446a33"], dessous: "#6a845a", L: [48, 58], forme: () => simple(.34, .7, .8, 0, 0, .03), nerv: "pennee", n: 22 }),
     tilleul: sorte({ dessus: ["#4a7531", "#527d36", "#446d2c", "#5b863d"], dessous: "#86a070", L: [44, 54], forme: () => coeur(.42, .05, 34), nerv: "palmee", lobes: [[0, .9], [-1.1, .5], [1.1, .5]], n: 24, alterne: true }),
     ostryer: sorte({ dessus: ["#4f7a37", "#58843d", "#4a7333", "#618c45"], dessous: "#8aa274", L: [38, 46], forme: () => simple(.27, .75, .85, .1, 20, .03), nerv: "pennee", n: 34, alterne: true }),
+    // le jardin (déc. 2026, Éric : « je veux toutes ces plantes-là réalistes ») : les tuiles 0 pis 1, des fleurs annuelles en bouquet
+    // (pétunias, impatientes) dans leur feuillage; les tuiles 2 pis 3, des touffes de graminées (les brins verts aux bouts paille)
+    jardin: sorte({ dessus: ["#4a7a32"], dessous: "#7e9a68", L: [30, 40], n: 0, peintre: (g, R, x0, y0, v) => (v < 2 ? peintFleurs(g, R, x0, y0, v) : peintHerbes(g, R, x0, y0, v)) }),
   };
+  // des fleurs en bouquet : des feuilles ovales foncées en dessous, pis des fleurs à cinq pétales de plusieurs couleurs par-dessus
+  function peintFleurs(g, R, x0, y0, v) {
+    const cx = x0 + TUILE / 2, cy = y0 + TUILE * .56, rr = TUILE * .42, brun = css(rgb("#4f5a32"));
+    tige(g, [[cx, y0 + TUILE * .98], [cx + (R() - .5) * 20, cy]], 3, 1.4, brun);
+    for (let i = 0; i < 26; i++) { const a = R() * TAU, d = Math.sqrt(R()) * rr * .85, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .8, L = 26 + R() * 16, c = fois(rgb(["#3f6e2c", "#4b7a33", "#5a8a3b"][i % 3]), .75 + R() * .4);
+      peint(g, simple(.42, .8, .9, 0, 0, .05), x, y, R() * TAU, L, c, "pennee", false, .16, null, R); }
+    const pal = v ? [["#d6287a", "#f05a9a"], ["#7b3fb8", "#a46ad8"], ["#f4f1f6", "#ffffff"]] : [["#e8336a", "#ff7096"], ["#f2f0f4", "#ffffff"], ["#c23bb0", "#e276d2"], ["#ff8a3c", "#ffb070"]];
+    for (let i = 0; i < 17; i++) { const a = R() * TAU, d = Math.sqrt(R()) * rr * .78, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .78, r = 9 + R() * 7, [c1, c2] = pal[(R() * pal.length) | 0];
+      g.save(); g.translate(x, y); g.rotate(R() * TAU);
+      for (let k = 0; k < 5; k++) { g.rotate(TAU / 5); const d2 = g.createRadialGradient(0, -r * .55, 1, 0, -r * .55, r * .7); d2.addColorStop(0, c2); d2.addColorStop(1, c1); g.fillStyle = d2; g.beginPath(); g.ellipse(0, -r * .5, r * .42, r * .55, 0, 0, TAU); g.fill(); }
+      g.fillStyle = "#f6e27a"; g.beginPath(); g.arc(0, 0, r * .18, 0, TAU); g.fill(); g.restore(); }
+  }
+  // une touffe de graminée : des brins fins qui partent du pied pis retombent en fontaine, verts en bas, couleur paille au bout
+  function peintHerbes(g, R, x0, y0, v) {
+    const bx = x0 + TUILE / 2, by = y0 + TUILE * .99;
+    for (let i = 0; i < 46; i++) {
+      const a = (R() - .5) * (v === 2 ? 1.5 : 1.1), L = TUILE * (.55 + R() * .4), courbe = (R() - .5) * .9 + Math.sign(a) * .35, w = 2.2 + R() * 1.6;
+      const bas = rgb(["#55783a", "#4a6d33", "#62853f"][i % 3]), haut = v === 2 ? rgb(["#c9b77a", "#d8c98a", "#b9a862"][i % 3]) : rgb(["#8aa85a", "#9fb86a", "#7d9a4e"][i % 3]);
+      let px = bx + (R() - .5) * 16, py = by; g.lineCap = "round";
+      for (let k = 0; k < 8; k++) { const t = k / 8, t2 = (k + 1) / 8, an = a + courbe * t2 * t2, nx = px + Math.sin(an) * L / 8, ny = py - Math.cos(an) * L / 8;
+        g.strokeStyle = css(vers(bas, haut, t2 * t2)); g.lineWidth = w * (1 - t * .75); g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke(); px = nx; py = ny; }
+    }
+  }
 
   // Les feuilles composées : le rachis, pis les folioles.
   function composee(g, R, S, X, Y, ang, L, c) {
@@ -215,7 +241,7 @@ const Arbres3D = (() => {
   function atlasFeuilles() {
     if (_atlas) return _atlas;
     const W = TUILE * COLS, [c, g] = toile(W, W), R = hasard(5150);
-    for (let i = 0; i < F.length; i++) for (let v = 0; v < 4; v++) { const k = i * 4 + v, x = (k % COLS) * TUILE, y = ((k / COLS) | 0) * TUILE; g.save(); g.beginPath(); g.rect(x, y, TUILE, TUILE); g.clip(); touffe(g, R, F[i], x, y, v); g.restore(); }
+    for (let i = 0; i < F.length; i++) for (let v = 0; v < 4; v++) { const k = i * 4 + v, x = (k % COLS) * TUILE, y = ((k / COLS) | 0) * TUILE; g.save(); g.beginPath(); g.rect(x, y, TUILE, TUILE); g.clip(); if (F[i].peintre) F[i].peintre(g, R, x, y, v); else touffe(g, R, F[i], x, y, v); g.restore(); }
     const t = new T.CanvasTexture(c); t.anisotropy = 4;
     try { t.mipmaps = mipmaps(c); t.generateMipmaps = false; } catch (e) { /* pas d'accès aux pixels : on laisse faire la carte graphique */ }
     return (_atlas = t);
@@ -476,6 +502,32 @@ const Arbres3D = (() => {
     });
   }
 
+  // ------------------------------------------------------------------ les buissons, les plantes en pot, les graminées
+  // ff : la forge des feuilles; le pied en (x, y, z). o : { f : la sorte de feuille (FEUILLES), tuiles : [de, à] parmi les 4,
+  //   forme : "dome" (arbuste, plante en pot), "fontaine" (graminée), "retombe" (ce qui pend par-dessus le bord d'un pot),
+  //   rx, ry, rz : la grosseur (m), n : le nombre de cartes, taille : la grandeur d'une carte (m), teinte : [r, g, b] (multiplie) }.
+  // loin : la forge de la version de loin (une carte sur deux, plus grandes).
+  function buisson(ff, x, y, z, R, o, loin) {
+    const f = FEUILLES[o.f] ?? o.f, [t0, t1] = o.tuiles || [0, 3], rx = o.rx || .5, ry = o.ry || .4, rz = o.rz || rx, n = o.n || 14, sz = o.taille || .42, tt = o.teinte || [1, 1, 1], e = 1 / COLS;
+    for (let i = 0; i < n; i++) {
+      const r = [R(), R(), R(), R(), R(), R(), R(), R()], k = f * 4 + t0 + ((r[0] * (t1 - t0 + 1)) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS;
+      let base, haut, out, s = sz * (.8 + r[1] * .45);
+      if (o.forme === "fontaine") { // les brins partent du pied, vers le haut pis en éventail
+        const a = r[2] * TAU; out = [Math.cos(a), 0, Math.sin(a)]; base = [x + out[0] * rx * .15 * r[3], y, z + out[2] * rz * .15 * r[3]]; haut = nrm([out[0] * (.25 + r[4] * .35), 1, out[2] * (.25 + r[4] * .35)]); s = ry * (.75 + r[1] * .4);
+      } else if (o.forme === "retombe") { // par-dessus le bord : le pied sur le rebord, la carte qui pend vers le bas pis en dehors
+        const a = r[2] * TAU; out = [Math.cos(a), 0, Math.sin(a)]; base = [x + out[0] * rx, y + .04, z + out[2] * rz]; haut = nrm([out[0] * .55, -1, out[2] * .55]);
+      } else { // un dôme : sur l'enveloppe d'un demi-ellipsoïde, la face vers le dehors pis vers le haut
+        const a = r[2] * TAU, h = Math.sqrt(r[3]); out = nrm([Math.cos(a) * Math.sqrt(1 - h * h) / rx, h / ry, Math.sin(a) * Math.sqrt(1 - h * h) / rz]);
+        base = [x + Math.cos(a) * Math.sqrt(1 - h * h) * rx * .75, y + h * ry * .75, z + Math.sin(a) * Math.sqrt(1 - h * h) * rz * .75]; haut = nrm(ad(out, [r[4] - .5, .6, r[5] - .5], .6));
+      }
+      const larg = nrm(crx(haut, nrm([r[6] - .5, .2, r[7] - .5]))), b0 = ad(base, haut, -s * .1), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
+      const ao = o.forme === "fontaine" ? .82 + r[5] * .25 : borne(.62 + (base[1] - y) / Math.max(.2, ry) * .38, .6, 1.08) * (.9 + r[5] * .18), col = [ao * tt[0], ao * tt[1], ao * tt[2]];
+      const nn = nrm(ad(out, nrm(crx(larg, haut)), .25)), uv = [[tu, tv], [tu + e, tv], [tu + e, tv + e], [tu, tv + e]];
+      for (const F2 of loin && i % 2 === 0 ? [ff, loin] : [ff]) { const big = F2 === loin ? 1.35 : 1, c2 = big > 1 ? coins.map((q) => ad(b0, ad(q, b0, -1), big)) : coins, b2 = F2.P.length / 3;
+        c2.forEach((q, j) => F2.s(q[0], q[1], q[2], nn[0], nn[1], nn[2], col, uv[j][0], uv[j][1])); F2.I.push(b2, b2 + 1, b2 + 2, b2, b2 + 2, b2 + 3); }
+    }
+  }
+
   // ------------------------------------------------------------------ les matériaux
   let _mats = null;
   function materiaux() {
@@ -491,5 +543,5 @@ const Arbres3D = (() => {
     return (_mats = { feuilles, ecorce, ombre });
   }
 
-  return { arbre, materiaux, atlasFeuilles, atlasEcorce, SORTES: Object.keys(E) };
+  return { arbre, buisson, materiaux, atlasFeuilles, atlasEcorce, SORTES: Object.keys(E), FEUILLES };
 })();

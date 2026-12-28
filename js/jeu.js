@@ -322,18 +322,31 @@ const Jeu = (() => {
     vieux.maj(dt, temps, etat, tous, etat === "course" || etat === "fini" ? { prog: progK, coureurs } : null); const vieuxO = vieux.obstacles(); bus.voisins = tous.concat(vieuxO); vehiculesCam = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
     trafic.maj(dt, { kart, vehicules: tous.concat(vieuxO), feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
     travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs, police });
-    ruelle.maj(dt, tete, tous);
+    ruelle.maj(dt, tete, tous.concat(vieuxO, pompier.futur()), kart); // (les petits vieux aussi : y les contourne, ou y arrête; pis où le camion de pompier va passer)
     police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21, tous);
-    const ctx = { course: enCourse && etat !== "compte", feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO, pietons.aTerre()), arrive: (c) => { if (etat === "course") arrives.push(c); } };
+    const ctx = { course: enCourse && etat !== "compte", camion: pompier.etat === "roule" ? pompier : null, feuRouge: feux.monkRouge, obstacles: tous.concat(pietons.dansLaRue(), vieuxO, pietons.aTerre(), pompier.futur()), arrive: (c) => { if (etat === "course") arrives.push(c); } };
     for (const c of coureurs) { ctx.dKart = c.d - progK.d; c.maj(dt, ctx); }
     // les coureurs rentrent pas dans les chars : le char les tasse (de côté ou par en arrière) pis y perdent de la vitesse
     const boitesC = [ruelle, autoArret, ...trafic.chars].filter((o) => o.actif && o.m.visible && !o.cyclo).concat(police.racine.visible ? [police] : []); // (la police aussi : avec la sirène, elle les tasse)
-    for (const c of coureurs) if (!c.fini) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz));
+    // deux coureurs sont jamais un dans l'autre : y se tassent chacun de la moitié (sinon y s'attendent l'un l'autre pour toujours)
+    for (let i = 0; i < coureurs.length; i++) for (let j = i + 1; j < coureurs.length; j++) { const a = coureurs[i], b = coureurs[j]; if (a.fini || b.fini || a.fantome > 0 || b.fantome > 0) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = a.rayon + b.rayon; if (d >= m) continue; const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, k = (m - d) / 2;
+      b.pousse(nx, nz, k, a.vx || 0, a.vz || 0); a.pousse(-nx, -nz, k, b.vx || 0, b.vz || 0); }
+    for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz));
+    // Le camion de pompier pis l'autobus (déc. 2026 : « y peuvent rentrer dedans, faire le tour, ralentir, mais laisse-les pas pogner
+    // là ») : un coureur passe jamais au travers. Y se fait tasser; s'il rentre dedans fort (ou si le camion lui rentre dedans), y fait
+    // un tour sur lui-même, pis y repart.
+    for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const vh of [pompier, bus]) if (vh.racine.visible && vh.actif !== false) vh.degage(c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => {
+      const choc = (bx - Math.sin(c.cap) * c.v) * nx + (bz - Math.cos(c.cap) * c.v) * nz;
+      if (choc > 4.5 && c.vrille <= 0 && (etat === "course" || etat === "fini") && !(temps - ((c.chocs || (c.chocs = new Map())).get(vh) ?? -9) < 3.5)) { c.chocs.set(vh, temps); c.frappe(choc); if (Math.hypot(c.x - kart.x, c.z - kart.z) < 45) evenement(vh === pompier ? "corne" : "klaxon"); }
+      c.pousse(nx, nz, prof, bx, bz);
+    });
     // Jolicoeur : les coureurs passent sur la rouge, pis ce qui traverse (un char, la 37) leur rentre dedans pour vrai
     const croisent = travers.chars.filter((o) => o.actif && o.m.visible && !o.cyclo).concat(travers.bus.actif ? [travers.bus] : []);
-    for (const c of coureurs) if (!c.fini) for (const o of croisent) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => {
+    for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const o of croisent) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => {
       const choc = (bx - Math.sin(c.cap) * c.v) * nx + (bz - Math.cos(c.cap) * c.v) * nz; // le char lui rentre dedans, ou lui dans le côté du char
-      if (choc > 3 && c.vrille <= 0 && (etat === "course" || etat === "fini")) { c.heurte(bx, bz, nx, nz, choc); o.fige = 2.4; accident(c, o); }
+      // (un coup par char aux 3,5 s : collé dessus, y se fait tasser, y refait pas un accident à chaque fois qu'y le touche)
+      if (choc > 3 && c.vrille <= 0 && (etat === "course" || etat === "fini") && !(temps - ((c.chocs || (c.chocs = new Map())).get(o) ?? -9) < 3.5)) { c.chocs.set(o, temps); c.heurte(bx, bz, nx, nz, choc); o.fige = 2.4; accident(c, o); }
       c.pousse(nx, nz, prof, bx, bz);
     });
     vieux.pousse(coureurs);

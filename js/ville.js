@@ -17,6 +17,7 @@ const Ville = (() => {
   const atelier = (s) => { const a = {}; for (const m of MATS) a[m] = ch.f(m, s); return a; };
   const dans = (A, x, y, z, ry, fn) => { for (const m of MATS) A[m].empile(x, y, z, ry); fn(); for (const m of MATS) A[m].depile(); };
   // Pose un objet sur le boulevard, face à la rue (z local = vers le centre).
+  const versMonde = (sc, lc, x, z) => { const sg = lc > 0 ? -1 : 1; return [sc + sg * x, lc + sg * z]; }; // (le repère d'auBord, sans tourne)
   const auBord = (s, lat, y, fn, tourne = 0) => { const p = Trajet.point(s, lat); dans(atelier(s), p.x, y, p.z, p.cap + (lat > 0 ? Math.PI / 2 : -Math.PI / 2) + tourne, () => fn(atelier(s))); };
   const solide = (s0, l0, s1, l1) => { const a = P(s0, l0), b = P(s1, l1); murs.push([a[0], a[2], b[0], b[2]]); };
   const carre = (s0, s1, l0, l1) => { solide(s0, l0, s1, l0); solide(s1, l0, s1, l1); solide(s1, l1, s0, l1); solide(s0, l1, s0, l0); };
@@ -28,7 +29,10 @@ const Ville = (() => {
   const HB = .035, EXT = 12.3; // trottoir abaissé (« bateau ») devant les ruelles pis les entrées; largeur du trottoir
   // Hauteur du trottoir : normale, sauf devant une ruelle ou une entrée, avec une pente d'un mètre de chaque bord.
   // Rayon du coin de trottoir : les coins de Jolicoeur sont ben plus ronds (mesuré sur la vue satellite).
-  const rayonCoin = (s) => (Math.abs(s - 331.7) < 9 ? 3.6 : 1.9);
+  // Le rayon du coin de trottoir, selon le coin (côté c, bout s). Mesurés sur Street View : Jolicoeur 3,6; le Monk Café 8 (le grand rond
+  // de son avancée); Jacques-Hertel : nord-est 3,2, sud-est 3,6, sud-ouest 5, nord-ouest 2,4. Les autres : 1,9.
+  const rayonCoin = (s, c) => Math.abs(s - 331.7) < 9 ? 3.6 : Math.abs(s - 459.6) < .3 ? 8
+    : Math.abs(s + 5) < .3 ? (c < 0 ? 3.2 : 2.4) : c < 0 && Math.abs(s - 5) < .3 ? 3.6 : c > 0 && Math.abs(s - 3) < .3 ? 5 : 1.9;
   const sJ = (l) => 330.1 + l * .0263; // le centre de Jolicoeur
   function hTrot(c, s) {
     let h = HT;
@@ -43,15 +47,44 @@ const Ville = (() => {
     [56.0, 64.0, -6.7, -3.8],     // station BIXI de Jacques-Hertel
     [214.5, 236.5, -12.4, -2.6],  // devant les portes de la caserne
     [155.3, 163, -13.2, -9.4],    // la petite place de la caisse
+    [428.6, 442.7, -6.5, -3.7],   // la terrasse du Monk Café, dans la voie de stationnement
   ];
   // Les avancées de trottoir (la bordure avance dans la voie de stationnement), mesurées sur la vue satellite pis Street View :
   // [côté, début, fin, |lat| de la bordure]. Devant le Green Stop (du banc jusqu'au coin de Jolicoeur) pis devant le Subway
   // (du coin jusqu'au bout de la plate-bande du 6211). Toujours vérifier la vraie largeur des trottoirs.
-  const SAILLIES = [[-1, 305.2, 330, 4.3], [1, 333, 357.8, 4.3]], BISEAU = 1.1;
+  // Au Monk Café (Street View, août 2024, trois images) : l'avancée part du bout sud de la terrasse (443,6) pis va jusqu'au coin de
+  // Parc-Garneau, qu'elle tourne avec un grand coin rond (8 m : la bordure mesurée suit ce rond à 1 m près).
+  // Au coin de Jolicoeur en face du Subway (le Moods, sud-est) : la même avancée que de l'autre bord (4,3 m), jusqu'à 349,5, qui revient
+  // doucement à la bordure normale sur 5 m (Street View, août 2024, trois images; Éric : « les trottoirs sont plus larges au coin »).
+  // À Jacques-Hertel (le départ, Street View août 2024, six images) : trois coins sur quatre ont une avancée plantée avec des potelets :
+  // nord-est (3,8 m, jusqu'à -22,5), sud-est (4,3 m, jusqu'à 18,5), sud-ouest (4,3 m jusqu'à 17,5, qui revient jusqu'à 20,5; elle
+  // avance aussi de 2 m dans Jacques-Hertel). Le coin nord-ouest est normal. (Les potelets mesurés disent où est la bordure.)
+  // [côté, début, fin, |lat| de la bordure, retour au début (m), retour à la fin (m)]
+  const SAILLIES = [[-1, 305.2, 330, 4.3], [1, 333, 357.8, 4.3], [-1, 443.6, 459.6, 3.82], [-1, 336.7, 349.5, 4.3, 1.1, 5],
+    [-1, -22.5, -5, 3.8, 1.6, 1.1], [-1, 5, 18.5, 4.3, 1.1, 2], [1, 3, 17.5, 4.3, 1.1, 3]], BISEAU = 1.1;
   function bordure(c, s) {
     let l = DEMI_RUE;
-    for (const [cc, a, b, w] of SAILLIES) { if (cc !== c) continue; const d = s < a ? a - s : s > b ? s - b : 0; if (d >= BISEAU) continue; l = Math.min(l, melange(DEMI_RUE, w, d <= 0 ? 1 : .5 + .5 * Math.cos((d / BISEAU) * Math.PI))); }
+    for (const [cc, a, b, w, ba = BISEAU, bb = BISEAU] of SAILLIES) { if (cc !== c) continue; const d = s < a ? a - s : s > b ? s - b : 0, bis = s < a ? ba : bb; if (d >= bis) continue; l = Math.min(l, melange(DEMI_RUE, w, d <= 0 ? 1 : .5 + .5 * Math.cos((d / bis) * Math.PI))); }
     return l;
+  }
+  // Les dos d'âne : [s0, s1, lat0, lat1, hauteur], le profil en sinus carré sur toute la largeur de la rue. Rue Briand : Street View
+  // (oct. 2023) montre la pancarte du dos d'âne pis les trois triangles jaunes peints sur la montée (pointe vers le sud, le sens de la
+  // rue). Éric : « tu as mis les lignes de peinture sans mettre le dos d'âne ». La peinture d'un dos d'âne va TOUJOURS avec la bosse.
+  const BOSSES = [[511.9, 515.6, -79.9, -71.3, .08]];
+  function bosse(s, lat) { for (const [a, b, l0, l1, H] of BOSSES) if (s > a && s < b && lat > l0 && lat < l1) return H * Math.sin((Math.PI * (s - a)) / (b - a)) ** 2; return 0; }
+  // Les bouts de trottoir de Monk, d'un coin de rue à l'autre : [côté, début, fin]. Au coin sud-ouest de Jacques-Hertel, l'avancée
+  // rentre aussi de 2 m dans Jacques-Hertel (Street View août 2024 : la bordure de Jacques-Hertel est à 3, pas à 5, proche de Monk).
+  const BANDES = [];
+  for (const c of [1, -1]) {
+    let a = -110;
+    for (const o of CARTE.ouvertures) { const [s, cc, d] = o; if (cc !== c || !RUE(o)) continue; if (s - d > a + 4) BANDES.push([c, a, s - d]); a = Math.max(a, s + d - (c > 0 && o[3] === "Rue Jacques-Hertel" ? 2 : 0)); }
+    BANDES.push([c, a, 760]);
+  }
+  // La bordure (|lat|) avec les coins ronds, comme le trottoir est bâti; null dans l'entrée d'une rue.
+  function courbe(c, s) {
+    const B = BANDES.find(([cc, a, b]) => cc === c && s >= a - 1e-6 && s <= b + 1e-6); if (!B) return null;
+    const [, s0, s1] = B, ra = rayonCoin(s0, c), rb = rayonCoin(s1, c), base = bordure(c, s), da = s - s0, db = s1 - s;
+    if (da < ra) return base + ra - Math.sqrt(Math.max(0, ra * ra - (ra - da) ** 2)); if (db < rb) return base + rb - Math.sqrt(Math.max(0, rb * rb - (rb - db) ** 2)); return base;
   }
   const libreIci = (s, lat, m = 0) => RESERVES.every(([a, b, l0, l1]) => s < a - m || s > b + m || lat < l0 - m || lat > l1 + m);
   const PORTE = { s: 227.35, pos: null, ry: 0 }, PEINTURES = [], FEUX = [], VELOS = [];
@@ -105,14 +138,15 @@ const Ville = (() => {
     // le trottoir continue, abaissé (le « bateau »), comme pour vrai à Montréal.
     const cTrot = teinte("#f2e3c9"), cBord = teinte("#fff8e8"), cFace = teinte("#cdbda8");
     const bande = (c, s0, s1) => {
-      const ra = rayonCoin(s0), rb = rayonCoin(s1), pas = [s0];
-      for (const k of [.12, .35, .65, 1]) pas.push(s0 + ra * k);
+      const ra = rayonCoin(s0, c), rb = rayonCoin(s1, c), pas = [s0];
+      const ks = (r) => (r > 3 ? [.03, .08, .15, .24, .34, .45, .57, .7, .84, 1] : [.12, .35, .65, 1]); // un grand coin rond : plus de morceaux
+      for (const k of ks(ra)) pas.push(s0 + ra * k);
       const n = Math.ceil((s1 - s0 - ra - rb) / 7);
       for (let i = 1; i < n; i++) pas.push(s0 + ra + ((s1 - s0 - ra - rb) * i) / n);
-      for (const k of [1, .65, .35, .12, 0]) pas.push(s1 - rb * k);
+      for (const k of ks(rb).slice().reverse().concat([0])) pas.push(s1 - rb * k);
       for (const o of CARTE.ouvertures) if (o[1] === c && BATEAU(o)) for (const e of [-o[2] - 1, -o[2], o[2], o[2] + 1]) { const t = o[0] + e; if (t > s0 + ra && t < s1 - rb) pas.push(t); }
       if (c < 0) for (const t of [162.8, 170.6]) if (t > s0 + ra && t < s1 - rb) pas.push(t); // le trottoir s'arrête au bord de la descente de la caisse
-      for (const [cc, a0, b0] of SAILLIES) if (cc === c) for (const t of [a0 - BISEAU, a0 - BISEAU * .7, a0 - BISEAU * .4, a0 - BISEAU * .15, a0, b0, b0 + BISEAU * .15, b0 + BISEAU * .4, b0 + BISEAU * .7, b0 + BISEAU]) if (t > s0 && t < s1) pas.push(t);
+      for (const [cc, a0, b0, , ba = BISEAU, bb = BISEAU] of SAILLIES) if (cc === c) for (const t of [a0 - ba, a0 - ba * .7, a0 - ba * .4, a0 - ba * .15, a0, b0, b0 + bb * .15, b0 + bb * .4, b0 + bb * .7, b0 + bb].concat(bb > 2 ? [b0 + bb * .55, b0 + bb * .85] : [])) if (t > s0 && t < s1) pas.push(t);
       pas.sort((x, y) => x - y);
       const int = (s) => { const base = bordure(c, s), da = s - s0, db = s1 - s; if (da < ra) return base + ra - Math.sqrt(Math.max(0, ra * ra - (ra - da) ** 2)); if (db < rb) return base + rb - Math.sqrt(Math.max(0, rb * rb - (rb - db) ** 2)); return base; };
       for (let i = 0; i < pas.length - 1; i++) {
@@ -133,11 +167,7 @@ const Ville = (() => {
       u.quad(P(s0, g0, -.05), P(s0, d0, -.05), P(s0, d0, HT), P(s0, g0, HT), cFace);
       w.quad(P(s1, d1, -.05), P(s1, g1, -.05), P(s1, g1, HT), P(s1, d1, HT), cFace);
     };
-    for (const c of [1, -1]) {
-      let a = -110;
-      for (const o of CARTE.ouvertures) { const [s, cc, d] = o; if (cc !== c || !RUE(o)) continue; if (s - d > a + 4) bande(c, a, s - d); a = Math.max(a, s + d); }
-      bande(c, a, 760);
-    }
+    for (const [c, a, b] of BANDES) bande(c, a, b);
     // trottoirs des rues transversales
     for (const [nom, type, l] of CARTE.rues) {
       if (nom === "Rue du Parc-Garneau") continue; // fait à part, plus bas, d'après les relevés
@@ -175,6 +205,9 @@ const Ville = (() => {
       const gazonT = (s0, s1, l0, l1) => zone("gazon", s0, s1, Math.min(l0, l1), Math.max(l0, l1), HT + .012, teinte("#6fae42"), 5);
       // la rue Briand, prolongée au nord jusqu'au boulevard Desmarchais
       ruban("route", [P(PG.briandN, bL), P(556, bL)].map((p) => [p[0], p[2]]), r, -.012, cRue);
+      for (const [a, b, l0, l1] of BOSSES) { const f = ch.f("route", a), n = 16, e = 3; // la bosse elle-même, en asphalte un brin plus foncé
+        for (let i = 0; i < n; i++) { const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n, h0 = bosse(s0 + 1e-4, (l0 + l1) / 2) + .003, h1 = bosse(s1 - 1e-4, (l0 + l1) / 2) + .003;
+          aPlat(f, P(s0, l0, h0), P(s0, l1, h0), P(s1, l1, h1), P(s1, l0, h1), fonce(cRue, .93), [l0 / e, s0 / e, l1 / e, s1 / e]); } }
       // Desmarchais (relevé satellite) : part de Briand vers l'est, chaussée de 9,5 m, centrée à s 490,6 au coin; après les cônes
       // elle penche de 0,2 m vers le sud par mètre vers l'est, comme pour vrai.
       const lA = bL - r, lB = -146, dW = PG.desmL, axe = [[d, lA], [d, lA - 4], [d + PG.desmP * (lA - 4 - lB), lB]];
@@ -280,13 +313,21 @@ const Ville = (() => {
     const m = (s0, s1, l0, l1, c) => dalle(ch.f("marque", s0), s0, s1, Math.min(l0, l1), Math.max(l0, l1), .014, c);
     for (const [a, b] of [[-95, -10], [12, 110], [131, 321], [343, 456], [476, 534], [556, 650], [672, 745]]) for (let s = a; s < b; s += 8) m(s, Math.min(b, s + 8), -.11, .11, ja);
     const zebre = (s, c, l0 = -5.7) => { for (let l = -5.7; l < 5.8; l += 1.02) if (l >= l0) m(s - 1.5, s + 1.5, l, l + .52, c); };
-    for (const s of [-9.5, 9.6, 324, 339.6]) zebre(s, bl);
+    for (const s of [-9.5, 6.9, 324, 339.6]) zebre(s, bl); // (Jacques-Hertel sud : à 6,9, pas à 9,6 — trois images d'août 2024 s'entendent)
+    // les passages de Jacques-Hertel, de chaque bord de Monk (les barres dans le sens de la rue, aux 1,02 m), pis celui de Parc-Garneau
+    // nord au Monk Café (Street View, août 2024)
+    for (let s = -5.3; s < 2.6; s += 1.02) m(s, s + .52, 6.9, 8.9, bl);
+    for (let s = -4.6; s < 4.1; s += 1.02) m(s, s + .52, -9.4, -6.8, bl);
+    for (let s = 458.6; s < 467.9; s += 1.02) m(s, s + .52, -9.0, -6.9, bl);
     for (const s of [114.5, 126]) zebre(s, bl, -4.3); // le passage arrive sur les avancées de trottoir
     for (const s of [456.5, 471, 537.8, 552]) zebre(s, ja);
-    for (const [s, c] of [[-12.3, 1], [12.4, -1], [111.8, 1], [128.8, -1], [321.2, 1], [342.6, -1]]) m(s - .2, s + .2, c * .2, c * 6.1, bl);
+    for (const [s, c] of [[-12.3, 1], [10.4, -1], [111.8, 1], [128.8, -1], [321.2, 1], [342.6, -1]]) m(s - .2, s + .2, c * .2, c * 6.1, bl);
     { const fj = ch.f("marque", 119.5); for (const l of [-1.55, -4.1]) { const a = P(120.6, l - .62, .015), b = P(120.6, l + .62, .015), c = P(119.2, l, .015); fj.quad(a, b, c, c, ja); fj.quad(b, a, c, c, ja); } } // les triangles jaunes du dos d'âne, voie vers le nord, juste après le passage de De Biencourt
-    // rue Briand : le dos d'âne avec ses trois triangles jaunes, pointe vers le nord (Street View, nov. 2022 pis oct. 2023)
-    { const fj = ch.f("marque", 512.8); for (const l of [-73.2, -75.1, -76.9]) { const a = P(513.5, l - .62, .015), b = P(513.5, l + .62, .015), c = P(512.1, l, .015); fj.quad(a, b, c, c, ja); fj.quad(b, a, c, c, ja); } }
+    // rue Briand : le dos d'âne avec ses trois triangles jaunes peints SUR la montée de la bosse, la base au nord pis la pointe vers le sud
+    // (Street View, oct. 2023, mesuré : la base à 512,3, la pointe à 513,9)
+    { const fj = ch.f("marque", 512.8); for (const l of [-73.15, -75.0, -77.0]) for (let k = 0; k < 4; k++) {
+      const sa = 512.3 + .4 * k, sb = sa + .4, wa = .62 * (1 - k / 4), wb = .62 * (1 - (k + 1) / 4), ha = bosse(sa, l) + .008, hb = bosse(sb, l) + .008;
+      aPlat(fj, P(sa, l - wa, ha), P(sa, l + wa, ha), P(sb, l + Math.max(wb, .005), hb), P(sb, l - Math.max(wb, .005), hb), ja, [0, 0, 1, 1]); } }
     fissures();
     // cases de stationnement
     const libre = (s, c) => CARTE.ouvertures.every((o) => o[1] !== c || Math.abs(o[0] - s) > o[2] + 3.5);
@@ -302,13 +343,9 @@ const Ville = (() => {
       const la = c * 14.2, sa = sJ(la); m(c > 0 ? sa + .2 : sa - 4.8, c > 0 ? sa + 4.8 : sa - .2, la - .2, la + .2, bl);
       for (let l = 15; l < 78; l += 6) { const a = c * l, b = c * Math.min(78, l + 6); const fj = ch.f("marque", 331); fj.quad(P(sJ(a) - .06, a, .014), P(sJ(a) + .06, a, .014), P(sJ(b) + .06, b, .014), P(sJ(b) - .06, b, .014), ja); }
     }
-    // bouches d'égout, rapiéçages et nids-de-poule (on est à Montréal)
+    // (les bouches d'égout pis les rapiéçages au hasard sont partis : inventés. Les vrais couvercles d'égout, les grilles de puisard pis les
+    // plaques de fonte des coins sont dans mobilier(), aux places relevées sur Street View)
     const R = hasard(77);
-    for (let s = 26; s < 600; s += 31 + R() * 26) {
-      const l = (R() - .5) * 7, p = P(s, l), q = ch.f("marque", s);
-      if (R() < .5) { q.disque(p[0], .014, p[2], .46, 14, teinte("#5d6283")); q.disque(p[0], .018, p[2], .35, 14, teinte("#767c9f")); }
-      else dalle(q, s, s + 1.6 + R() * 2.2, l, l + 1.2 + R() * 1.4, .013, teinte("#777da0"));
-    }
     for (const [s, l] of NIDS) {
       const p = P(s, l), q = ch.f("marque", s), a = R() * 6;
       const tache = (r, y, c) => { const i0 = q.s(p[0], y, p[2], 0, 1, 0, c); for (let i = 0; i <= 12; i++) { const b = (i / 12) * TAU, k = r * (.78 + .28 * Math.sin(b * 3 + a)); q.s(p[0] + Math.cos(b) * k, y, p[2] + Math.sin(b) * k * .85, 0, 1, 0, c); } for (let i = 1; i <= 12; i++) q.I.push(i0, i0 + i + 1, i0 + i); };
@@ -613,6 +650,17 @@ const Ville = (() => {
     dents(A, L, [, y0, y1, col]) { const k = teinte(col); for (let x = .12; x < L - .2; x += .32) A.uni.boite(x, y0, 0, x + .16, y1, .09, k); },
     corniche(A, L, [, y0, y1, col, pr = .25]) { A.uni.boite(-.06, y0, 0, L + .06, y1, pr, teinte(col), { haut: mele(teinte(col), BLANC, .25) }); },
     boite(A, L, [, a, z, y0, y1, pr, col]) { A.uni.boite(a * L, y0, 0, z * L, y1, pr, teinte(col)); },
+    // une enseigne en lame qui sort du mur (de côté, on la voit en roulant) : le nom écrit à la verticale, de bas en haut, des deux bords
+    lame(A, L, [, a, y0, y1, pr, texte, fond, lettres, cadre]) {
+      const x = a * L, u = A.uni, h = y1 - y0, z0 = .08, W = 64, Hh = Math.round((64 * h) / (pr - z0));
+      const uv = Enseignes.unique(["lame", texte, fond, lettres, Hh].join("|"), W, Hh, (g) => {
+        g.fillStyle = fond; g.fillRect(0, 0, W, Hh); g.save(); g.translate(W / 2, Hh / 2); g.rotate(-Math.PI / 2);
+        texteAjuste(g, texte, 0, 0, Hh * .8, W * .5, { col: lettres, police: "Helvetica, Arial, sans-serif", gras: "400" }); g.restore();
+      });
+      u.boite(x - .04, y0 - .03, z0, x + .04, y1 + .03, pr + .03, teinte(cadre || "#1b1b1d")); u.boite(x - .025, y1 - .12, 0, x + .025, y1 - .04, z0, teinte(cadre || "#1b1b1d"));
+      A.ens.quad([x + .045, y0, pr], [x + .045, y0, z0], [x + .045, y1, z0], [x + .045, y1, pr], BLANC, uv);
+      A.ens.quad([x - .045, y0, z0], [x - .045, y0, pr], [x - .045, y1, pr], [x - .045, y1, z0], BLANC, uv);
+    },
     escalier(A, L, [, a, sens, h, col, dz]) { // dz : l'escalier au complet plus proche (négatif) ou plus loin du mur
       if (dz) for (const m of ["uni", "grille"]) A[m].empile(0, 0, dz, 0);
       escalier(A, a * L, sens, h, teinte(col));
@@ -641,6 +689,13 @@ const Ville = (() => {
       u.tri([x0, y, prof], [x1, y, prof], [xm, y + h, prof], k); u.tri([x1, y, prof], [x0, y, prof], [xm, y + h, prof], k);
       u.quad([x0 - .08, y - .02, prof + .1], [xm, y + h + .06, prof + .1], [xm, y + h + .06, 0], [x0 - .08, y - .02, 0], r);
       u.quad([xm, y + h + .06, prof + .1], [x1 + .08, y - .02, prof + .1], [x1 + .08, y - .02, 0], [xm, y + h + .06, 0], r);
+    },
+    // une volée droite (escalier de Montréal tout droit) qui monte de la cour, à z1 du mur, jusqu'au palier à la hauteur y, à z0 du mur, de a à z,
+    // les marches ouvertes, les garde-corps des deux bords
+    volee(A, L, [, a, z, y, z0, z1, col, fer]) {
+      const u = A.uni, x0 = a * L, x1 = z * L, n = Math.max(2, Math.round((y - HT) / .2)), dh = (y - HT) / n, dz = (z1 - z0) / n, k = teinte(col), f = teinte(fer || col);
+      for (let i = 0; i < n; i++) u.boite(x0, y - i * dh - .06, z0 + i * dz, x1, y - i * dh, z0 + (i + 1) * dz, k, { haut: mele(k, BLANC, .2) });
+      for (const x of [x0 + .03, x1 - .03]) { A.grille.quad([x, y, z0], [x, HT, z1], [x, HT + .95, z1], [x, y + .95, z0], f, [0, 0, z1 - z0, .95]); u.boite(x - .03, HT, z1 - .06, x + .03, HT + .97, z1, f); }
     },
     // un perron : les marches qui descendent du palier (à y) vers le trottoir, de a à z, à partir de « prof » du mur; fer : les rampes
     perron(A, L, [, a, z, y, prof, col, fer]) {
@@ -767,15 +822,55 @@ const Ville = (() => {
     // À côté, l'épicerie avec ses trois auvents vert pâle pis leurs vraies écritures.
     singh(A, b, L, H, code) {
       if (code !== "M" && code !== "R") return false;
-      if (code === "M") murTrous(A, L, H, teinte(b.c), "mur", 2.4, [[1.8, 3.25, 2.62]]); else mur(A, L, H, teinte(b.c)); // le trou de l'entrée reculée
+      if (code === "M") murTrous(A, L, H, teinte(b.c), "mur", 2.4, [[1.8, 3.25, 2.62]]); // le trou de l'entrée reculée
+      else murTrous(A, L, H, teinte(b.c), "mur", 2.4, [[L - 17.85, L - 16.74, 3.22]]); // côté Jolicoeur : le trou de la porte vitrée, un peu reculée
       const u = A.uni, rouge = teinte("#e2474e"), charbon = teinte("#4b4547"), blanc = teinte("#f2f2ee"), gris = teinte("#9a9ca3"), alu = teinte("#c3c7ce"), noir = teinte("#2a2b30"), appui = teinte("#d6d3cc");
       u.boite(-.05, H - .3, 0, L + .05, H + .1, .2, teinte("#6b3320"));
-      if (code === "R") { // côté Jolicoeur, près du coin : la vitrine avec son petit auvent rayé, la boîte grise, pis la porte avec ses marches
-        etages(A, { id: 4, t: "#f2f2ee" }, L, 3.9, 2, hasard(8), true);
-        socle(A, L - 7.6, L, .6, .1, gris, [[L - 2.53, L - 1.37]]);
-        vitrine(A, L - 7.1, .75, 3.6, 1.85, 2, blanc);
-        auvent(A, L - 6.8, 2.7, 2.7, 3.3, .95, rouge, charbon); u.boite(L - 4.1, 2.75, 0, L - 2.8, 3.3, .55, teinte("#3a3c42"));
-        porte(A, L - 2.45, 1, 2.45, alu); for (let m = 0; m < 2; m++) u.boite(L - 2.75, 0, .1, L - 1.15, .17 * (2 - m), .45 + m * .32, teinte("#b9b7b1"));
+      if (code === "R") { // côté Jolicoeur, mesuré de face sur les photos (Street View sept. 2023, pis nov. 2020 sans les feuilles) : d = la distance du coin de Monk.
+        // Au coin, PAS de porte : juste les deux vitrines sous l'auvent. Les seules portes de ce côté-là : celle des logements pis la porte vitrée à l'ouest.
+        const X = (d) => L - d, fer = teinte("#b9bdc3"), beton = teinte("#c4c0b8"), boite = teinte("#3a3c42"), brun = teinte("#8c5236");
+        // les deux étages : cinq fenêtres aux cadres blancs, aux places des photos, pis le climatiseur dans celle du coin (c'est l'été)
+        for (const yF of [4.95, 8.25]) for (const [d0, d1, nom] of [[22.78, 21.15, "large2"], [19.46, 18.65, "f2"], [17.43, 15.83, "large2"], [14.52, 11.89, "large"], [7.84, 6.21, "large2"]]) fenetre(A, nom, X(d0), yF, d0 - d1, 1.4, appui);
+        u.boite(X(7.84) + .08, 5, -.04, X(7.84) + .64, 5.4, .4, teinte("#dcdedb"));
+        // le coin : la base grise basse, une vitrine simple, un pilier de brique, une vitrine double, l'auvent rayé, la boîte noire avec la grille
+        // d'aération en dessous, pis les lettres attachées juste par-dessus l'auvent
+        socle(A, X(8.73), L, .5, .1, gris);
+        vitrine(A, X(6.6), .5, 2.12, 2.19, 1, blanc); vitrine(A, X(3.88), .5, 3.46, 2.19, 2, blanc);
+        auvent(A, X(7.15), 7.2, 2.66, 3.74, .95, rouge, charbon); u.boite(X(8.84), 3.22, 0, X(7.15), 3.74, .55, boite);
+        u.boite(X(8.26), 2.66, 0, X(6.95), 3.14, .04, teinte("#7a382d")); for (let k = 0; k < 6; k++) { const y = 2.7 + k * .068; u.boite(X(8.26) + .04, y, .03, X(6.95) - .04, y + .036, .08, teinte("#a14f3e")); } // la grille
+        const uv = uvSinghScript(); A.ens.panneau(X(6.04) + .05, 3.98, .07, 5.4, 1.03, [.56, .32, .32], uv); A.ens.panneau(X(6.04), 4.02, .13, 5.4, 1.03, BLANC, uv);
+        // au milieu : la porte noire des logements avec son imposte givrée pis ses numéros de chaque bord, la petite fenêtre, la sonnette,
+        // les tuyaux du gaz, pis le panneau brun au pied du mur
+        socle(A, 0, X(8.73), .75, .1, gris, [[X(14.97), X(13.91)], [X(17.85), X(16.74)]]);
+        const p0 = X(14.97), p1 = X(13.91);
+        u.boite(p0, HT, 0, p1, 3.3, .05, noir); u.boite(p0 + .07, HT, .04, p1 - .07, 2.58, .09, teinte("#1d1e21"));
+        u.boite(p0 + .07, 2.58, .04, p1 - .07, 2.66, .08, noir); u.boite(p0 + .07, 2.66, .02, p1 - .07, 3.23, .06, teinte("#c3cac4"));
+        u.boite(p1 - .22, 1.12, .09, p1 - .16, 1.2, .14, teinte("#c9cdd2")); // la poignée
+        for (const [x, nums] of [[X(15.35), ["2411", "2409", "2407"]], [X(13.83), ["2405", "2403", "2401"]]]) nums.forEach((t, i) => A.ens.panneau(x, 2.32 - i * .22, .05, .33, .18, BLANC, uvNumero(t)));
+        fenetre(A, "f1", X(13.25), 2.24, .67, 1, appui);
+        u.boite(X(13.44), 1.47, 0, X(13.3), 1.95, .05, gris);
+        for (const d of [13.22, 12.9]) u.boite(X(d), HT, .1, X(d) + .06, .85, .16, gris); u.boite(X(13.22), .55, .1, X(12.9) + .06, .61, .16, gris);
+        u.boite(X(16.33), HT, .1, X(15.44), .92, .16, brun);
+        // l'ouest : la porte vitrée au fond de son trou (cadre d'alu), la vitrine à quatre carreaux sous son auvent rayé, sa boîte noire du côté
+        // de la porte, le palier avec ses deux marches, la rampe le long du mur pis les garde-corps de métal gris
+        const g0 = X(17.85), g1 = X(16.74), r = .3, yP = HT + .2;
+        niche(A, g0, g1, 3.22, r, teinte("#45474b"), "#c4c0b8", yP);
+        u.empile(0, 0, -r); A.ens.empile(0, 0, -r);
+        u.boite(g0, yP, 0, g1, 3.22, .03, teinte("#3b3d41"));
+        vitrine(A, g0 + .1, yP + .1, g1 - g0 - .2, 2.42, 1, alu, .06); u.boite(g0 + .1, yP, .02, g1 - .1, yP + .1, .1, alu);
+        u.boite(g0 + .17, 1.25, .1, g0 + .21, 1.8, .16, teinte("#dfe2e6"));
+        u.depile(); A.ens.depile();
+        vitrine(A, X(21.8), .78, 3.23, 2.72, 4, blanc);
+        auvent(A, X(22.03), 3.18, 3.09, 4.19, .95, rouge, charbon); u.boite(X(18.85), 3.69, 0, X(17.77), 4.21, .55, boite);
+        const xR = X(22.7), xP = X(19.4), xE = X(16.6), pr = 1.3, yR = (x) => HT + .2 * borne((x - xR) / (xP - xR), 0, 1);
+        u.boite(xP, HT - .05, 0, xE, yP, pr, beton, { haut: mele(beton, BLANC, .2) });                       // le palier
+        u.boite(xP, HT - .05, pr, xE, HT + .1, pr + .32, beton, { haut: mele(beton, BLANC, .2) });           // la marche du bas
+        for (let i = 0; i < 8; i++) { const p = xR + ((xP - xR) * i) / 8, q = xR + ((xP - xR) * (i + 1)) / 8; u.boite(p, HT - .05, .02, q, yR(q), pr, beton); } // la rampe
+        for (let i = 0; i <= 3; i++) { const x = xR + ((xP - xR) * i) / 3; u.boite(x - .025, yR(x), pr - .08, x + .025, yR(x) + .95, pr - .03, fer); }
+        u.quad([xR, yR(xR) + .92, pr - .05], [xP, yR(xP) + .92, pr - .05], [xP, yR(xP) + .97, pr - .05], [xR, yR(xR) + .97, pr - .05], fer);
+        u.quad([xP, yR(xP) + .92, pr - .05], [xR, yR(xR) + .92, pr - .05], [xR, yR(xR) + .97, pr - .05], [xP, yR(xP) + .97, pr - .05], fer);
+        for (const z of [.15, pr + .25]) u.boite(xE - .06, z < pr ? yP : HT + .1, z - .025, xE - .01, (z < pr ? yP : HT + .1) + .95, z + .025, fer); // le garde-corps des marches, côté est
+        u.boite(xE - .06, yP + .92, .15, xE - .01, yP + .97, pr + .25, fer);
         return true;
       }
       // les deux étages : fenêtres aux cadres blancs, à leurs places sur les photos (doubles, simples pis étroites)
@@ -931,21 +1026,44 @@ const Ville = (() => {
       return false; // pas de murale : elle est pas sur les photos
     },
     ecole(A, b, L, H, code, R) {
-      const c = teinte(b.c), u = A.uni, cr = teinte(b.t), xe = Math.min(L - 3, 19.2), avecEntree = code === "M" && L > 9 && !ecoleFait;
-      if (avecEntree) murTrous(A, L, H, c, "mur", 2.4, [[xe, xe + 2.4, 3.3]]); else mur(A, L, H, c); // le trou du vestibule reculé
+      // La grosse bâtisse de brique brune entre Jacques-Hertel pis De Biencourt. Sa SEULE entrée sur Monk (Street View d'août 2024, triangulée
+      // de deux photos) : au milieu du grand bout de façade, à s ≈ 71,8 (xd = 12,45 m du bout nord de ce bout-là). Le bout sud, au coin du
+      // petit parc de De Biencourt, a PAS de porte : juste des fenêtres (l'ancien vestibule à cette place-là était inventé).
+      const c = teinte(b.c), u = A.uni, cr = teinte(b.t), avecEntree = code === "M" && L > 20, xd = 12.45, yL = HT + .85;
+      if (avecEntree) murTrous(A, L, H, c, "mur", 2.4, [[xd - .77, xd + .77, yL + 2.7]]); else mur(A, L, H, c); // le trou de la porte, un peu reculée
       if (L < 1.5) return true;
-      u.boite(0, 0, 0, L, 1.1, .12, teinte("#e6dccd")); u.boite(0, 8.6, 0, L, 9, .1, cr); u.boite(-.04, H - .35, 0, L + .04, H + .08, .16, cr);
-      if (L > 2) { const n = Math.max(1, Math.round((L - .4) / 1.75)), p = L / n; for (let e = 0; e < 3; e++) for (let i = 0; i < n; i++) if ((n < 3 || i % 5 !== 4) && !(avecEntree && e === 0 && p * (i + .5) + .7 > xe - .2 && p * (i + .5) - .7 < xe + 2.6)) fenetre(A, "f" + (R() < .6 ? 0 : 1), p * (i + .5) - .6, 1.75 + e * 3.1, 1.2, 2, i % 2 ? null : cr); }
-      if (code === "M" && L > 9 && !ecoleFait) { // l'entrée comme sur Street View (relevé des entrées, déc. 2026) : un vestibule reculé
-        // à 19 m du coin nord, la porte au niveau du plancher (1 m), 6 marches pour monter, pis la longue rampe avec garde-corps qui longe
-        // la façade vers le sud jusqu'au palier
-        ecoleFait = true; const w = 2.4, gris = teinte("#9a9ca0");
-        niche(A, xe, xe + w, 3.3, 1.3, teinte("#e6dccd"), "#a9a49c");
-        A.uni.empile(0, 0, -1.3, 0); u.boite(xe + .3, 1.0, 0, xe + w - .3, 3.2, .06, teinte("#3a4048")); A.deco.panneau(xe + .4, 1.1, .08, w - .8, 2.0, BLANC, uvDeco("p2")); A.uni.depile();
-        u.boite(xe - .1, 3.3, 0, xe + w + .1, 3.5, 1.5, gris); // la marquise
-        for (let i = 0; i < 6; i++) u.boite(xe + .2, 0, 0, xe + w - .2, (i + 1) * .17, (6 - i) * .3, teinte("#cfc8bc"));
-        ELEMENTS.rampe(A, L, ["rampe", (xe + w) / L, Math.min(L - .5, xe + w + 12.5) / L, .86, 1.5, -1, 1.6 / L]);
+      socle(A, 0, L, 1.1, .12, teinte("#e6dccd"), avecEntree ? [[xd - .77, xd + .77]] : []); u.boite(0, 8.6, 0, L, 9, .1, cr); u.boite(-.04, H - .35, 0, L + .04, H + .08, .16, cr);
+      if (L > 2) { const n = Math.max(1, Math.round((L - .4) / 1.75)), p = L / n; for (let e = 0; e < 3; e++) for (let i = 0; i < n; i++) if ((n < 3 || i % 5 !== 4) && !(avecEntree && e === 0 && p * (i + .5) + .6 > xd - 1.45 && p * (i + .5) - .6 < xd + 1.45)) fenetre(A, "f" + (R() < .6 ? 0 : 1), p * (i + .5) - .6, 1.75 + e * 3.1, 1.2, 2, i % 2 ? null : cr); }
+      if (!avecEntree) return true;
+      // l'entrée : le cadre de pierre beige, la porte vitrée au cadre d'alu avec la vitre étroite à côté pis l'imposte, la petite plaque foncée
+      // par-dessus (son écriture se lit pas sur la photo, fait qu'il y en a pas), la petite lanterne noire à gauche
+      const pierre = teinte("#d8cfbe"), beton = teinte("#c9c3b8"), alu = teinte("#c3c7ce"), noir = teinte("#1e2023"), gris = teinte("#b9bdc3");
+      niche(A, xd - .77, xd + .77, yL + 2.7, .3, pierre, "#c4c0b8", yL);
+      u.empile(0, 0, -.3); A.ens.empile(0, 0, -.3);
+      vitrine(A, xd - .71, yL + .05, .3, 1.98, 1, alu, .05); vitrine(A, xd - .33, yL + .05, 1.04, 1.98, 1, alu, .06); vitrine(A, xd - .71, yL + 2.11, 1.42, .54, 1, alu, .05);
+      u.boite(xd - .27, yL + .9, .09, xd - .23, yL + 1.35, .15, teinte("#dfe2e6")); // la poignée
+      u.depile(); A.ens.depile();
+      u.boite(xd - 1.32, HT, 0, xd - .77, yL + 3, .12, pierre); u.boite(xd + .77, HT, 0, xd + 1.32, yL + 3, .12, pierre); u.boite(xd - .77, yL + 2.7, 0, xd + .77, yL + 3, .12, pierre);
+      u.boite(xd - .66, yL + 3.08, .01, xd + .66, yL + 3.38, .05, teinte("#b8963f")); u.boite(xd - .62, yL + 3.11, .02, xd + .62, yL + 3.35, .06, teinte("#2c2826"));
+      u.boite(xd - 2.05, yL + 2.75, 0, xd - 1.9, yL + 3.1, .18, noir);
+      // le palier devant la porte, les marches du côté nord (4 marches plus le palier : on monte d'à peu près 85 cm), les mains courantes noires,
+      // le garde-corps noir du devant du palier, pis l'allée de béton jusqu'au trou de la clôture
+      u.boite(xd - 2.3, HT - .05, 0, xd + 1.45, yL, 1.6, beton, { haut: mele(beton, BLANC, .2) });
+      for (let i = 0; i < 4; i++) u.boite(xd - 2.3, HT - .05, 1.6, xd - .2, HT + (i + 1) * .17, 1.6 + (4 - i) * .3, beton, { haut: mele(beton, BLANC, .2) });
+      for (const x of [xd - 2.27, xd - .23]) {
+        for (const [z, y] of [[1.65, yL], [2.75, HT + .17]]) u.boite(x - .025, y, z - .025, x + .025, y + .95, z + .025, noir);
+        u.quad([x, yL + .92, 1.65], [x, HT + 1.09, 2.75], [x, HT + 1.14, 2.75], [x, yL + .97, 1.65], noir); u.quad([x, HT + 1.09, 2.75], [x, yL + .92, 1.65], [x, yL + .97, 1.65], [x, HT + 1.14, 2.75], noir);
       }
+      ELEMENTS.garde(A, L, ["garde", (xd - .2) / L, (xd + 1.45) / L, yL, 1.55, "", "#1e2023"]);
+      u.boite(xd - 1.85, HT - .05, 2.8, xd + .45, HT + .015, 4.8, beton);
+      // la longue rampe vers le sud, le long du mur (elle monte vers la porte), avec son garde-corps de métal gris du côté de la rue
+      const r0 = xd + 1.45, r1 = xd + 10.75, yR = (x) => HT + (yL - HT) * borne((r1 - x) / (r1 - r0), 0, 1), lr = 1.5;
+      for (let i = 0; i < 10; i++) { const p = r0 + ((r1 - r0) * i) / 10, q = r0 + ((r1 - r0) * (i + 1)) / 10; u.boite(p, HT - .05, .02, q, yR(p), lr, beton); }
+      for (let i = 0; i <= 8; i++) { const x = r0 + ((r1 - r0) * i) / 8; u.boite(x - .025, yR(x), lr - .08, x + .025, yR(x) + .95, lr - .03, gris); }
+      for (const y of [.92, .45]) { u.quad([r0, yR(r0) + y, lr - .05], [r1, yR(r1) + y, lr - .05], [r1, yR(r1) + y + .05, lr - .05], [r0, yR(r0) + y + .05, lr - .05], gris); u.quad([r1, yR(r1) + y, lr - .05], [r0, yR(r0) + y, lr - .05], [r0, yR(r0) + y + .05, lr - .05], [r1, yR(r1) + y + .05, lr - .05], gris); }
+      // les deux balcons de métal noir au-dessus de l'entrée (2e pis 3e), sur leurs quatre poteaux noirs qui descendent jusqu'en bas
+      for (const y of [4.75, 7.85]) balcon(A, xd - 3.3, y, 5.8, 1.5, teinte("#2a2b2e"), noir);
+      for (const x of [xd - 3, xd - 2.65, xd + 1.55, xd + 1.9]) u.boite(x - .06, HT, 1.38, x + .06, 8.85, 1.5, noir);
       return true;
     },
     // La caisse du boulevard : couronne de panneaux gris pâle à facettes qui dépasse (photo d'août 2024), bandeau de verre foncé,
@@ -1070,7 +1188,7 @@ const Ville = (() => {
       return true;
     },
   };
-  let ecoleFait = false, uvCaisse = null;
+  let uvCaisse = null;
   const TROUS = [];
   // L'enseigne du Green Stop telle qu'elle est : bandeau blanc, RESTAURANT en noir, le stop vert au bout.
   // « RESTAURANT » en grosses lettres noires sur la bande blanche, avec le petit octogone vert STOP à gauche (comme sur la photo).
@@ -1254,11 +1372,23 @@ const Ville = (() => {
     texteAjuste(g, "Moods", 300, 58, 330, 74, { col: orP, gras: "italic 700", police: "Georgia, 'Times New Roman', serif" });
     texteAjuste(g, "SHAWARMA", 300, 118, 300, 36, { col: or, gras: "700" });
   });
+  // La vitrine du Silvana (août 2024) : vitre foncée, le menu jaune à deux colonnes en bas à gauche, le grand menu jaune avec ses photos de
+  // bouffe au milieu à droite, le néon vert en rectangle dans le carreau de droite, le néon rouge debout entre les deux premiers carreaux.
+  // Les menus se lisent pas sur la photo : des blocs de couleur pour les photos, pas de mots inventés.
+  const uvSilvanaVitre = () => Enseignes.unique("silvanaVitre", 384, 256, (g, w, h) => {
+    const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#2a3442"); d.addColorStop(1, "#46566a"); g.fillStyle = d; g.fillRect(0, 0, w, h);
+    const menu = (x, y, mw, mh, n) => { g.fillStyle = "#f2c94a"; g.fillRect(x, y, mw, mh); for (let i = 0; i < n; i++) { const yy = y + 6 + (i * (mh - 12)) / n; g.fillStyle = ["#c8582d", "#9a6b3a", "#e8a23a", "#7a3b22"][i % 4]; g.fillRect(x + mw * .1, yy, mw * .8, (mh - 12) / n - 6); } };
+    menu(w * .02, h * .58, w * .26, h * .4, 4); menu(w * .55, h * .33, w * .18, h * .63, 5);
+    g.strokeStyle = "#3ff06a"; g.lineWidth = 3; g.strokeRect(w * .7, h * .02, w * .27, h * .4); g.strokeStyle = "#ff3b3b"; g.beginPath(); g.moveTo(w * .335, h * .04); g.lineTo(w * .335, h * .42); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.moveTo(w * .1, h); g.lineTo(w * .2, h); g.lineTo(w * .55, 0); g.lineTo(w * .45, 0); g.fill();
+  });
   const uvSilvana = () => Enseignes.unique("silvana", 1024, 112, (g, w, h) => {
     g.fillStyle = "#d8262b"; g.fillRect(0, 0, w, h); g.fillStyle = "#b51d22"; g.fillRect(0, h - 10, w, 10);
-    texteAjuste(g, "RESTAURANT", 230, 34, 330, 46, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "SILVANA", 610, 34, 420, 52, { col: "#ffffff", gras: "700" });
-    texteAjuste(g, "PIZZA 2+1", 170, 82, 250, 40, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "• 7-68-68-68 •", 500, 80, 380, 46, { col: "#ffffff", gras: "700" });
-    texteAjuste(g, "LIVRAISON GRATUITE", 820, 84, 300, 26, { col: "#ffffff", gras: "700" }); texteAjuste(g, "PIZZA 2+1", 950, 36, 120, 30, { col: "#ffd23c", gras: "700" });
+    // tel que sur la photo d'août 2024 : « RESTAURANT » jaune pis « SILVANA » blanc en haut; « PIZZA 2 POUR 1 » pis « 7·68·68·68 » en jaune
+    // en bas, « LIVRAISON GRATUITE » en petit blanc sous le numéro. Rien d'autre (pas de « 2+1 », c'était inventé).
+    texteAjuste(g, "RESTAURANT", 250, 32, 440, 46, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "SILVANA", 770, 32, 440, 52, { col: "#ffffff", gras: "700" });
+    texteAjuste(g, "PIZZA 2", 150, 78, 270, 46, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "POUR", 318, 80, 62, 22, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "1", 368, 78, 34, 46, { col: "#ffd23c", gras: "700" });
+    texteAjuste(g, "• 7 • 68 • 68 • 68", 715, 72, 560, 42, { col: "#ffd23c", gras: "700" }); texteAjuste(g, "LIVRAISON GRATUITE", 760, 100, 360, 16, { col: "#ffffff", gras: "700" });
   });
   Object.assign(Speciaux, {
     // Le coin Monk / Jolicoeur, côté est : rez en brique peinte noire, grandes vitrines, l'écriteau doré.
@@ -1298,17 +1428,29 @@ const Ville = (() => {
     // la grande vitrine aux menus avec sa jardinière, pis la porte des logements à droite.
     silvana(A, b, L, H, code, R) {
       if (code !== "M") return false;
-      const u = A.uni, st = teinte(b.c), pil = teinte("#e3ddd0"), pr = 1.15, v0 = .42, v1 = 2.2;
-      mur(A, L, H, st, "uni");
-      u.boite(0, 0, 0, L, .42, .12, pil);
+      // L'entrée du bout sud est reculée d'à peu près 1,15 m (Street View, août 2024) : un VRAI trou dans le mur pis dans la base (avant, le mur
+      // plat pis la base cachaient le renfoncement). Les côtés foncés, le plafond, le plancher avec son tapis, pis au fond la porte vitrée au
+      // cadre foncé. L'autre porte (le 6213, au bout nord) : vitrée elle aussi, cadre gris foncé, l'imposte avec le numéro.
+      const u = A.uni, st = teinte(b.c), pil = teinte("#e3ddd0"), pr = 1.15, v0 = .42, v1 = 2.2, cadre = teinte("#38393d"), cote = teinte("#5a4943");
+      murTrous(A, L, H, st, "uni", 2.4, [[v0, v1, 2.6]]);
+      u.boite(0, 0, 0, v0, .42, .12, pil); u.boite(v1, 0, 0, L, .42, .12, pil);
       u.boite(0, 0, 0, v0, 2.95, .32, pil); u.boite(v1, 0, 0, v1 + .36, 2.95, .32, pil); u.boite(L - .42, 0, 0, L, 2.95, .32, pil);
-      A.deco.panneau(v0, .03, -pr, v1 - v0, 2.5, BLANC, uvDeco("p1"));
-      u.quad([v0, 0, 0], [v0, 0, -pr], [v0, 2.95, -pr], [v0, 2.95, 0], fonce(pil, .78)); u.quad([v1, 0, -pr], [v1, 0, 0], [v1, 2.95, 0], [v1, 2.95, -pr], fonce(pil, .78));
-      u.quad([v0, 2.6, 0], [v1, 2.6, 0], [v1, 2.6, -pr], [v0, 2.6, -pr], fonce(pil, .62)); u.quad([v0, .02, 0], [v1, .02, 0], [v1, .02, -pr], [v0, .02, -pr], teinte("#4a3c38"));
-      A.deco.panneau(v1 + .5, .62, .12, L - v1 - 2.55, 2.2, BLANC, uvDeco("vResto"));
+      u.quad([v0, 0, 0], [v0, 0, -pr], [v0, 2.6, -pr], [v0, 2.6, 0], cote); u.quad([v1, 0, -pr], [v1, 0, 0], [v1, 2.6, 0], [v1, 2.6, -pr], fonce(cote, .85));
+      u.quad([v0, 2.6, 0], [v1, 2.6, 0], [v1, 2.6, -pr], [v0, 2.6, -pr], fonce(cote, .62)); u.quad([v0, HT + .01, 0], [v1, HT + .01, 0], [v1, HT + .01, -pr], [v0, HT + .01, -pr], teinte("#4a3c38"));
+      u.boite(v0 + .15, HT, -pr + .1, v1 - .25, HT + .025, -.15, teinte("#26272b")); // le tapis
+      u.empile(0, 0, -pr); A.ens.empile(0, 0, -pr);
+      u.boite(v0, 0, 0, v1, 2.6, .02, cote); vitrine(A, v0 + .32, HT + .04, 1.0, 2.15, 1, cadre, .07); u.boite(v0 + .32 + .82, 1.05, .08, v0 + .32 + .87, 1.45, .14, teinte("#c9cdd2"));
+      vitrine(A, v0 + .32, HT + 2.27, 1.0, .3, 1, cadre, .05);
+      u.depile(); A.ens.depile();
+      // la vitrine (pas de porte dedans : la seule porte de ce bout-là, c'est le 6213) : trois carreaux au cadre foncé, les deux menus jaunes
+      // collés dans la vitre, le néon vert pis le néon rouge, pis la petite enseigne rouge « POULET FRIT MARINE » sous l'auvent
+      const w0 = v1 + .46, w1 = L - 1.68; A.ens.panneau(w0, .62, .11, w1 - w0, 2.2, BLANC, uvSilvanaVitre());
+      cadreBoites(u, w0, .62, w1, 2.82, .07, 0, .12, cadre); for (const f of [1 / 3, 2 / 3]) u.boite(w0 + (w1 - w0) * f - .03, .62, .02, w0 + (w1 - w0) * f + .03, 2.82, .12, cadre);
+      A.ens.panneau(w0 + (w1 - w0) * .28, 2.6, .14, (w1 - w0) * .42, .27, BLANC, Enseignes.unique("silvanaPoulet", 300, 48, (g, w, h) => { g.fillStyle = "#c8232a"; g.fillRect(0, 0, w, h); texteAjuste(g, "POULET FRIT MARINE", w / 2, h / 2 + 1, w * .9, h * .62, { col: "#ffffff", gras: "700" }); }));
       u.boite(v1 + .45, .02, .1, L - 2.0, .6, .55, teinte("#7a4a30"), { haut: teinte("#4a3020") });
       for (let x = v1 + .7; x < L - 2.2; x += .42) u.boule(x, .72, .33, .2, .16, .16, teinte(((x * 10) | 0) % 3 ? "#4fa83a" : "#e8423a"), undefined, 6, 4);
-      A.deco.panneau(L - 1.55, .05, .12, 1.0, 2.5, BLANC, uvDeco("p2"));
+      vitrine(A, L - 1.55, HT + .04, 1.0, 2.15, 1, cadre, .07); u.boite(L - 1.55 + .08, 1.05, .1, L - 1.55 + .13, 1.45, .17, teinte("#c9cdd2"));
+      u.boite(L - 1.62, HT + 2.19, 0, L - .48, 2.86, .1, cadre); A.ens.panneau(L - 1.3, 2.42, .11, .5, .17, BLANC, uvNumero("6213"));
       u.quad([0, 2.92, .75], [L, 2.92, .75], [L, 3.86, .75], [0, 3.86, .75], teinte("#d8262b")); u.quad([0, 3.86, .75], [L, 3.86, .75], [L, 4.02, 0], [0, 4.02, 0], teinte("#b51d22"));
       u.quad([0, 2.92, 0], [0, 2.92, .75], [0, 4.02, 0], [0, 4.02, 0], teinte("#b51d22")); u.quad([L, 2.92, .75], [L, 2.92, 0], [L, 4.02, 0], [L, 4.02, 0], teinte("#b51d22"));
       u.quad([L, 2.92, 0], [0, 2.92, 0], [0, 2.92, .75], [L, 2.92, .75], teinte("#7a1418"));
@@ -1565,9 +1707,11 @@ const Ville = (() => {
   }
   function banc(s, lat, t = 0) { auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#d98a4a"); for (const x of [-.75, .67]) u.boite(x, 0, -.22, x + .08, .46, .25, N); u.boite(-.9, .44, -.25, .9, .54, .28, b); u.boite(-.9, .6, -.3, .9, 1, -.2, b); }, t); carre(s - .9, s + .9, lat - .3, lat + .3); }
   function poubelle(s, lat) { auBord(s, lat, HT, (A) => { A.uni.cyl(0, 0, 0, .3, .34, .95, 10, teinte("#2f9f78")); A.uni.cyl(0, .95, 0, .37, .3, .12, 10, N); }); poteau(s, lat, .35); }
+  const BORNES_IMAGES = [[321.9, 7.8], [106.0, -7.6], [245, -6.95], [443.9, -6.4]];
   function borneFontaine(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni, r = teinte("#ff4a3d"); u.cyl(0, 0, 0, .2, .17, .62, 10, r); u.boule(0, .64, 0, .18, .16, .18, r); u.boite(-.3, .36, -.07, .3, .5, .07, teinte("#ffd34d")); u.tige([0, .76, 0], [.05, 2.1, .03], .024, 6, teinte("#ffd21f")); u.boite(.022, 1.9, .002, .078, 2.02, .058, teinte("#fff7d6")); }); poteau(s, lat, .22); } // la tige de plastique jaune, pour la trouver dans la neige
-  function jardiniere(s, lat, R) {
-    auBord(s, lat, HT, (A) => { const u = A.uni; u.cyl(0, 0, 0, .42, .6, .72, 8, N); u.boule(0, .85, 0, .62, .42, .62, teinte("#5fb83a"), teinte("#b4f04a"), 8, 6); for (let i = 0; i < 9; i++) { const a = R() * TAU, r = .2 + R() * .42; u.boule(Math.cos(a) * r, 1.02 + R() * .3, Math.sin(a) * r, .13, .13, .13, teinte(["#b45cf0", "#ff5fa0", "#ffd34d", "#ff8a3c"][i % 4]), undefined, 6, 4); } });
+  function jardiniere(s, lat, R) { // le gros pot noir des coins (Street View) : pétunias, feuillage pourpre, la patate douce vert lime qui retombe
+    auBord(s, lat, HT, (A) => { const u = A.uni; u.cyl(0, 0, 0, .42, .6, .72, 10, N); u.cyl(0, .72, 0, .6, .6, .04, 10, teinte("#2a2a2e")); u.cyl(0, .68, 0, .55, .55, .05, 10, teinte("#4a3828")); });
+    const q = P(s, lat, HT + .74); plante3D(q[0], q[1], q[2], PLANTES.fleurs(.46), R); plante3D(q[0], q[1] + .05, q[2], PLANTES.pourpre(.24), R); plante3D(q[0], q[1] - .06, q[2], PLANTES.patate(.56), R);
     poteau(s, lat, .55);
   }
   function arret(s, lat, nom) { // arrêt de la 36
@@ -1627,12 +1771,54 @@ const Ville = (() => {
     const L = s1 - s0, bord = teinte("#e6dac4"), terre = teinte("#6e5037");
     auBord((s0 + s1) / 2, c * 5.42, 0, (A) => {
       const u = A.uni, h = L / 2; u.boite(-h, 0, -1.08, h, HT + .02, 1.08, bord, { haut: mele(bord, BLANC, .3) }); u.boite(-h + .14, HT, -.94, h - .14, HT + .05, .94, terre);
-      for (let x = -h + .4; x < h - .3; x += .5) for (const z of [-.55, .05, .62]) { const t = 1.15 + R() * .5, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2; u.tour(xx, HT + .04, zz, [[.05, 0, teinte("#58773a")], [.27, .22, teinte("#7b8d3c")], [.22, t * .55, teinte("#c2a659")], [.1, t * .9, teinte("#ead07e")], [0, t, teinte("#f6e09a")]], 6, teinte("#c2a659"), { lisse: true }); }
+      for (let x = -h + .4; x < h - .3; x += .5) for (const z of [-.55, .05, .62]) { const t = 1.15 + R() * .5, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2, [ps, pl] = versMonde((s0 + s1) / 2, c * 5.42, xx, zz), q = P(ps, pl, HT + .05); plante3D(q[0], q[1], q[2], PLANTES.graminee(t), R); }
     });
     carre(s0, s1, c * 4.3, c * 6.5);
   }
   function tablePique(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#c98a4e"), d = teinte("#a9703c"); u.boite(-.4, .72, -.95, .4, .78, .95, b); for (const x of [-.66, .66]) u.boite(x - .14, .42, -.95, x + .14, .47, .95, b); for (const z of [-.7, .7]) for (const k of [-1, 1]) u.tige([k * .1, .74, z], [k * .7, 0, z], .04, 5, d); }); carre(s - .8, s + .8, lat - 1, lat + 1); }
   function chaiseLongue(s, lat, col) { auBord(s, lat, HT, (A) => { const u = A.uni, c = teinte(col); u.boite(-.34, 0, -.9, -.26, .32, .9, fonce(c, .8)); u.boite(.26, 0, -.9, .34, .32, .9, fonce(c, .8)); u.boite(-.34, .3, -.15, .34, .36, .9, c); u.empile(0, .33, -.15, 0, 1, 1, 1, -.85); u.boite(-.34, 0, -.95, .34, .06, 0, c); u.depile(); }); carre(s - .4, s + .4, lat - .95, lat + .95); }
+  // Un quadrilatère à plat, toujours la face vers le haut (sinon il disparaît vu d'en haut).
+  function aPlat(f, a, b, c, d, col, uv) { const ux = b[0] - a[0], uz = b[2] - a[2], vx = d[0] - a[0], vz = d[2] - a[2]; if (uz * vx - ux * vz > 0) f.quad(a, b, c, d, col, uv); else f.quad(b, a, d, c, col, [uv[2], uv[1], uv[0], uv[3]]); }
+  // La plaque podotactile de fonte (brun-rouille, à dômes) collée en arrière de la bordure de Monk, de s0 à s1 sur le côté c : elle suit
+  // la bordure, coins ronds compris (Éric : « les affaires de métal à terre au coin des rues »). 60 cm de profond.
+  function plaqueFonte(c, s0, s1) {
+    const pts = []; for (let k = 0; k <= 40; k++) { const t = s0 + ((s1 - s0) * k) / 40, l = courbe(c, t); if (l != null) pts.push([t, l]); }
+    const f = ch.f("fonte", (s0 + s1) / 2), y = HT + .006, col = teinte("#ffffff"), E = .36; let u = 0;
+    const nrm = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], ds = b[0] - a[0], dl = b[1] - a[1], n = Math.hypot(ds, dl) || 1; return [-dl / n, ds / n]; }; // vers le trottoir (|lat| plus grand)
+    for (let i = 0; i < pts.length - 1; i++) {
+      const A = pts[i], B = pts[i + 1], nA = nrm(i), nB = nrm(i + 1), L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      const q = (p, n, d) => P(p[0] + n[0] * d, c * (p[1] + n[1] * d), y);
+      aPlat(f, q(A, nA, .3), q(B, nB, .3), q(B, nB, .9), q(A, nA, .9), col, [u / E, 0, (u + L) / E, .6 / E]); u += L;
+    }
+  }
+  // La même, le long de la bordure d'une rue de côté (s constant) : de |lat| l0 à l1, vers le trottoir (sens -1 : vers le nord).
+  function plaqueRue(c, sb, l0, l1, sens) {
+    const f = ch.f("fonte", sb), y = HT + .006, E = .36, a = sb + sens * .3, b = sb + sens * .9;
+    aPlat(f, P(a, c * l0, y), P(a, c * l1, y), P(b, c * l1, y), P(b, c * l0, y), teinte("#ffffff"), [0, 0, (l1 - l0) / E, .6 / E]);
+  }
+  // Le couvercle d'égout rond (75 cm), en fonte : foncé dans la rue, brun-rouille sur le trottoir; dalle : le carré de béton autour.
+  function regard(s, lat, dalleB) {
+    const h = sousRoues(s, lat).h, trot = h > .05, y = (trot ? h : 0) + .02, f = ch.f("regards", s), q = P(s, lat, y), col = teinte(trot ? "#b8735a" : "#77736f"), r = .38;
+    if (dalleB && !trot) dalle(ch.f("marque", s), s - .7, s + .7, lat - .7, lat + .7, .0135, teinte("#8f8e97"));
+    const i0 = f.s(q[0], y, q[2], 0, 1, 0, col, .25, .5);
+    for (let k = 0; k <= 20; k++) { const a = (k / 20) * TAU; f.s(q[0] + Math.cos(a) * r, y, q[2] - Math.sin(a) * r, 0, 1, 0, col, .25 + Math.cos(a) * .244, .5 + Math.sin(a) * .488); }
+    for (let k = 0; k < 20; k++) f.I.push(i0, i0 + 1 + k, i0 + 2 + k);
+  }
+  // La grille de puisard dans le caniveau, contre la bordure : 90 cm de long (dans le sens de la rue) sur 45.
+  function puisard(s, lat) {
+    const f = ch.f("regards", s), y = .02, col = teinte("#6e6a66"), a = P(s - .45, lat - .225, y), b = P(s + .45, lat - .225, y), c2 = P(s + .45, lat + .225, y), d = P(s - .45, lat + .225, y);
+    aPlat(f, a, b, c2, d, col, [.52, .03, .985, .97]);
+  }
+  // Une plate-bande d'avancée dont le devant suit la bordure (elle peut revenir en biseau) : paillis, graminées hautes ou arbustes.
+  function litBordure(s0, s1, c, l1, R, sorte) {
+    const n = Math.max(2, Math.ceil((s1 - s0) / .5)), f = ch.f("uni", (s0 + s1) / 2), paillis = teinte("#6b4c34"), y = HT + .025;
+    for (let i = 0; i < n; i++) { const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, la = courbe(c, a) + .3, lb = courbe(c, b) + .3;
+      aPlat(f, P(a, c * la, y), P(b, c * lb, y), P(b, c * l1, y), P(a, c * l1, y), paillis, [0, 0, 1, 1]); }
+    for (let t = s0 + .35; t < s1 - .25; t += .55) { const l0 = courbe(c, t) + .55; for (let l = l0; l < l1 - .25; l += .6) {
+      if (R() < .18) continue; const tt = t + (R() - .5) * .3, ll = l + (R() - .5) * .25, p = P(tt, c * ll, HT);
+      plante3D(p[0], HT + .03, p[2], sorte === "arbustes" || R() < .25 ? PLANTES.arbuste(.36 + R() * .12, .4 + R() * .15) : PLANTES.graminee(.7 + R() * .55), R); } }
+    carre(s0, s1, c > 0 ? courbe(c, (s0 + s1) / 2) + .3 : -l1, c > 0 ? l1 : -(courbe(c, (s0 + s1) / 2) + .3));
+  }
   function potelet(s, lat) { auBord(s, lat, HT, (A) => { A.uni.cyl(0, 0, 0, .09, .08, .9, 8, N); A.uni.boule(0, .9, 0, .085, .06, .085, N); A.uni.boite(-.095, .62, -.095, .095, .68, .095, teinte("#ffd34d")); }); poteau(s, lat, .12); }
   function coinBiencourt(R) {
     saillie(99.2, 115.6, -1, R); saillie(124.6, 129.7, -1, R);
@@ -1644,7 +1830,8 @@ const Ville = (() => {
     lampadaire(114.4, -50.4); lampadaire(117.6, -27.5); lampadaire(123.1, -40.5);
     coinBriand(117.4, -66.4);
     // plaques podotactiles au bout des passages
-    for (const [a, b] of [[113.1, 114.3], [126.3, 127.5]]) for (const c of [1, -1]) dalle(ch.f("uni", a), a, b, c > 0 ? 6.72 : -7.32, c > 0 ? 7.32 : -6.72, HT + .006, teinte("#b5483a"));
+    for (const [a, b] of [[113.1, 114.3], [126.3, 127.5]]) for (const c of [1, -1]) { const f = ch.f("fonte", a), y = HT + .006, l0 = c > 0 ? 6.72 : -7.32, l1 = c > 0 ? 7.32 : -6.72;
+      aPlat(f, P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y), teinte("#ffffff"), [0, 0, (b - a) / .36, .6 / .36]); } // (en fonte, comme pour vrai)
   }
   // Le kiosque de la place : six poteaux, le toit à deux pentes (le faîte dans le sens de la rue), pis les lumières qui pendent en dessous
   function kiosque(s, lat, R) { // le toit à deux pentes raides (le faîte dans le sens de la rue), les planches épaisses du pignon, les lumières en dessous
@@ -1666,6 +1853,15 @@ const Ville = (() => {
   }
   function bancFonce(s, lat) { // le banc noir au bord du trottoir, qui regarde la rue
     auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#2c2e33"), m = teinte("#1d1f23"); for (const x of [-.8, .72]) u.boite(x, 0, -.24, x + .08, .44, .26, m); u.boite(-.95, .42, -.26, .95, .5, .28, b); u.boite(-.95, .55, -.34, .95, .95, -.26, b); u.boite(-.95, .5, -.32, .95, .55, -.26, m); }, Math.PI / 2);
+  }
+  // Le banc de la Ville devant le 6029-6031 (Street View, août 2024) : SANS dossier, parallèle à la bordure, des lattes gris foncé sur
+  // deux pattes de fonte noire recourbées. (Avant : un banc à dossier, tourné de travers vers la rue — Éric : « dans le mauvais sens ».)
+  function bancSansDossier(s, lat) {
+    auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#3a3d42"), f = teinte("#16171a");
+      for (let z = -.2; z < .21; z += .1) u.boite(-.92, .43, z - .04, .92, .47, z + .04, b); // les lattes (dans le sens du banc)
+      for (const x of [-.72, .72]) { u.boite(x - .04, .38, -.24, x + .04, .43, .24, f); // la traverse sous les lattes
+        for (const k of [-1, 1]) { u.tige([x, .4, k * .2], [x + Math.sign(x) * .05, .2, k * .26], .03, 5, f); u.tige([x + Math.sign(x) * .05, .2, k * .26], [x + Math.sign(x) * .16, .02, k * .3], .03, 5, f); u.boite(x + Math.sign(x) * .1, 0, k * .3 - .04, x + Math.sign(x) * .22, .03, k * .3 + .04, f); } } // les pattes recourbées
+    }); carre(s - .95, s + .95, lat - .3, lat + .3);
   }
   function cabane(s, lat) { // les petites cabanes de bois sur pattes, au toit en pente
     auBord(s, lat, HT, (A) => { const u = A.uni, bois = teinte("#8a6a4c"), boisF = teinte("#6c5038"), toit = teinte("#4a4d52");
@@ -1775,12 +1971,26 @@ const Ville = (() => {
     auBord((s0 + s1) / 2, c * (l0 + l1) / 2, 0, (A) => {
       const u = A.uni, h = L / 2, d = w / 2; u.boite(-h, 0, -d, h, HT + .06, d, bord, { haut: mele(bord, BLANC, .25) }); u.boite(-h + .12, HT, -d + .12, h - .12, HT + .08, d - .12, paillis);
       for (let x = -h + .5; x < h - .35; x += .62) for (let z = -d + .45; z < d - .3; z += .7) {
-        if (R() < .22) continue; const t = .35 + R() * .4, xx = x + (R() - .5) * .3, zz = z + (R() - .5) * .3;
-        u.boule(xx, HT + .06 + t * .42, zz, .3 + R() * .12, t * .5, .3 + R() * .1, teinte("#3f8a32"), teinte("#7cc24a"), 6, 4);
-        if (R() < .4) for (let k = 0; k < 4; k++) u.boule(xx + (R() - .5) * .38, HT + .1 + t * .82, zz + (R() - .5) * .38, .055, .045, .055, teinte(R() < .5 ? "#d4508a" : "#b8306a"), undefined, 5, 4);
+        if (R() < .22) continue; const t = .35 + R() * .4, xx = x + (R() - .5) * .3, zz = z + (R() - .5) * .3, [ps, pl] = versMonde((s0 + s1) / 2, c * (l0 + l1) / 2, xx, zz), q = P(ps, pl, HT + .08);
+        plante3D(q[0], q[1], q[2], R() < .4 ? PLANTES.fleurs(.28 + t * .2) : PLANTES.arbuste(.3 + R() * .12, .25 + t * .45), R); // (des vivaces fleuries pis des arbustes, en vraies feuilles)
       }
     });
     carre(s0, s1, c > 0 ? l0 : -l1, c > 0 ? l1 : -l0);
+  }
+  // Plate-bande à ras le trottoir dans une avancée (Monk Café, août 2024) : paillis brun, touffes de graminées hautes pis vivaces basses,
+  // pas de bordure haute (le trottoir fait le tour). L'arbre de la Ville qui pousse dedans a pas de carré d'arbre (LITS).
+  const LITS = [];
+  function litAvancee(s0, s1, c, l0, l1, R) {
+    LITS.push([s0, s1, c > 0 ? l0 : -l1, c > 0 ? l1 : -l0]);
+    const L = s1 - s0, w = l1 - l0, paillis = teinte("#6b4c34");
+    auBord((s0 + s1) / 2, c * (l0 + l1) / 2, 0, (A) => {
+      const u = A.uni, h = L / 2, d = w / 2; u.boite(-h, HT - .02, -d, h, HT + .025, d, paillis, { haut: teinte("#7a5a3e") });
+      for (let x = -h + .35; x < h - .3; x += .55) for (let z = -d + .35; z < d - .3; z += .6) {
+        if (R() < .18) continue; const xx = x + (R() - .5) * .3, zz = z + (R() - .5) * .3;
+        const [ps, pl] = versMonde((s0 + s1) / 2, c * (l0 + l1) / 2, xx, zz), q = P(ps, pl, HT + .03);
+        plante3D(q[0], q[1], q[2], R() < .62 ? PLANTES.graminee(.7 + R() * .55) : PLANTES.arbuste(.3 + R() * .1, .3), R);
+      }
+    });
   }
   // Banc de métal gris à lattes foncées, sans dossier (au bout nord de l'avancée du Green Stop).
   function bancMetal(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni, g = teinte("#8e9398"), f = teinte("#3a3d42"); for (const x of [-.8, .72]) u.boite(x, 0, -.24, x + .08, .44, .24, g); u.boite(-.86, .42, -.27, .86, .46, .27, g); for (let z = -.24; z < .25; z += .12) u.boite(-.86, .46, z, .86, .5, z + .08, f); }); carre(s - .9, s + .9, lat - .3, lat + .3); }
@@ -1788,12 +1998,15 @@ const Ville = (() => {
     // devant le Green Stop : l'avancée de trottoir avec sa plate-bande pis ses deux jeunes arbres, le banc de métal au bout nord
     platebande(306.4, 320.8, -1, 4.45, 7.3, R); bancMetal(305.9, -5.3); potelet(313.6, -4.6);
     // nord-est (Green Stop) : gros pot, potelet, lanterne; sur Jolicoeur l'arrêt de la 37, la poubelle noire pis l'abribus
-    jardiniere(324.0, -8.9, R); potelet(321.4, -7.2); lanterne(322.2, -9.6);
+    jardiniere(321.6, -5.6, R); potelet(321.4, -7.2); lanterne(322.2, -9.6); // (le gros pot : sur l'avancée, au bout du passage, août 2024)
     arretJoli(324.1, -14.2, "37"); poubelleNoire(324.0, -15.6); abribusJoli(322.95, -19.2);
     // sud-est (Moods) : gros pot au coin
-    jardiniere(339.4, -8.9, R);
+    jardiniere(342.3, -5.5, R); // (sur la nouvelle avancée du Moods, août 2024)
     // nord-ouest (Singh Horton) : borne-fontaine, poubelle noire, potelets le long de Jolicoeur
-    borneFontaine(321.9, 7.8); borneFontaine(106.0, -7.6); borneFontaine(245, -6.95); borneFontaine(466.2, -7.6); poubelleNoire(320.5, 8.5); // les bornes-fontaines des images : coin de Jolicoeur, coin de De Biencourt, devant la caserne, coin du parc for (const l of [13.3, 14.8, 16.3]) potelet(324.95, l);
+    // les bornes-fontaines des images : coin de Jolicoeur, coin de De Biencourt, devant la caserne, pis celle du Monk Café : sur l'AVANCÉE de
+    // trottoir, au bout sud de la terrasse (Street View, août 2024, deux images) — avant, elle était dans l'entrée de la rue du parc
+    for (const [s, l] of BORNES_IMAGES) borneFontaine(s, l); poubelleNoire(320.5, 8.5);
+    for (const l of [13.3, 14.8, 16.3]) potelet(324.95, l); // les potelets noirs au bord du carré de plantes, côté Jolicoeur (ils étaient tombés dans le commentaire)
     // sud-ouest (Subway) : gros pot, bac brun, les trois globes sur le poteau des feux, le panneau « Corridor scolaire »
     jardiniere(339.4, 8.9, R); bacBrun(340.7, 9.9); lampadaire(341, 7.15); corridorScolaire(341, 7.15);
     avancee6211(349.4, 357.8, R);
@@ -1804,7 +2017,9 @@ const Ville = (() => {
       const L = s1 - s0;
       auBord((s0 + s1) / 2, -7.6, HT, (A) => {
         const u = A.uni, h = L / 2; u.boite(-h, 0, -.9, h, .06, .9, teinte("#6e5037"));
-        for (let x = -h + .3; x < h - .2; x += .45) for (const z of [-.5, 0, .5]) { const t = 1.1 + R() * .6, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2; u.tour(xx, .04, zz, [[.05, 0, teinte("#58773a")], [.25, .22, teinte("#7b8d3c")], [.2, t * .55, teinte("#c2a659")], [.09, t * .9, teinte("#ead07e")], [0, t, teinte("#f6e09a")]], 6, teinte("#c2a659"), { lisse: true }); }
+        for (let x = -h + .3; x < h - .2; x += .45) for (const z of [-.5, 0, .5]) { const t = 1.1 + R() * .6, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2, [ps, pl] = versMonde((s0 + s1) / 2, -7.6, xx, zz), q = P(ps, pl, HT + .06);
+          if (ps < 482) { if ((Math.round(x / .45) + Math.round(z * 2)) % 2 === 0) plante3D(q[0], q[1], q[2], PLANTES.hosta(.42 + R() * .12), R); } // les hostas du coin du parc
+          else plante3D(q[0], q[1], q[2], PLANTES.graminee(t), R); }
       });
       carre(s0, s1, -8.5, -6.7);
     }
@@ -1932,6 +2147,18 @@ const Ville = (() => {
   }
   let uvBarree = null, uvRayures = null, uvDetour = null;
 
+  // Ce qui barre la rue pour de bon (les chevalets, la pancarte DÉTOUR, la terrasse du café dans la rue) : solide pour TOUS les véhicules
+  // (le trafic, l'autobus, la police s'arrêtent avant ou passent à côté), pas juste pour le kart. Pas dans GAREES : ça, c'est dessiné comme
+  // des chars. Une boîte : le centre, cap = son axe, L = sa longueur sur cet axe, demi = sa demi-largeur.
+  const BARRES = [];
+  function barre(s, lat, L, demi, tourne = 0, coteRue = false) { const p = Trajet.point(s, lat); BARRES.push({ x: p.x, z: p.z, cap: p.cap + tourne, s, lat, L, demi, barre: true, coteRue }); }
+  // Jusqu'où (|lat|) on peut rouler de ce côté-là (c) à la hauteur s, pour un véhicule de demi-longueur F : la bordure (avec les avancées),
+  // pis ce qui est installé dans la voie de stationnement (la terrasse du Monk Café), avec 3 m pour s'en écarter doucement avant.
+  function libreCote(c, s, F = 0) {
+    let l = bordure(c, s);
+    for (const b of BARRES) { if (!b.coteRue || Math.sign(b.lat) !== c) continue; const face = Math.abs(b.lat) - b.demi, d = Math.abs(s - b.s) - b.L / 2 - F; if (d < 3) l = Math.min(l, d <= 0 ? face : face + (l - face) * (d / 3)); }
+    return l;
+  }
   // Autos stationnées (solides)
   const GAREES = [];
   function auto(s, lat, col, type, inverse) { // un char stationné : un vrai modèle (berline, hatchback, VUS, fourgonnette)
@@ -1958,7 +2185,7 @@ const Ville = (() => {
     // Les lampadaires : ceux de la carte, pis ceux vus dans Street View (août 2024). Plus rien d'espacé aux 34 m pour faire beau.
     // Deux sortes sur Monk : les trois globes, pis les grands à bras (tête de cobra). Au parvis de l'église, les petits à deux globes.
     const COBRAS = [[8.2, -7.15], [126, -7.25], [203, -7.25], [257, -7.25], [326, -7.25], [378, -7.25]]; // Jacques-Hertel SE (sur le poteau des feux), De Biencourt, s≈203, la bibliothèque, le coin NE de Jolicoeur, la bannière verte
-    const GLOBES = [[8.2, 7.15], [45, -7.25], [70, 7.25], [170, -7.25], [256, 7.25], [297, -7.25], [341, -7.15], [468, -7.25]]; // JH SO (sur les feux), l'école, Eurofishing, la caisse, la ruelle, Jolicoeur SE (sur les feux), le coin du parc
+    const GLOBES = [[8.2, 7.15], [45, -7.25], [70, 7.25], [170, -7.25], [256, 7.25], [297, -7.25], [341, -7.15], [469.1, -7.1]]; // JH SO (sur les feux), l'école, Eurofishing, la caisse, la ruelle, Jolicoeur SE (sur les feux), le coin du parc
     const deja = (s, l) => COBRAS.concat(GLOBES).some(([a, b]) => Math.abs(a - s) < 6 && Math.sign(b) === Math.sign(l) && Math.abs(l) < 9);
     const L = []; feuille(CARTE.lampes, (s, l) => { if (!deja(s, l)) L.push([s, Math.abs(l) > 9.5 ? l : pousse(l, 7.25)]); });
     for (const [s, l] of L) if (libreIci(s, l, .3)) (l > 9.5 && s > 95 && s < 118 ? lampe2(s, l) : lampadaire(s, l));
@@ -1974,8 +2201,8 @@ const Ville = (() => {
     corridorScolaire(8.2, 7.15); // sur les feux du coin sud-ouest de Jacques-Hertel, comme au Subway
     for (const [s, c, n] of [[-8.6, 1, 0], [8.2, -1, 1], [8.2, 1, 0], [-8.6, -1, 1], [112.8, 1, 0], [115.2, -1, 1], [128, -1, 1], [128, 1, 0], [322.6, 1, 0], [341, -1, 1], [341, 1, 0], [322.6, -1, 1]]) feux(s, c * 7.15, !n, Math.abs(s - 331.7) < 12 ? c : Math.abs(s) < 12 && c > 0 && !n ? "jh" : 0);
     feuille(CARTE.bancs, (s, l) => libreIci(s, l, .3) && (Math.abs(s - 347) < 3 && l < 0 ? bancFonce(s, l) : banc(s, l, 0))); // celui contre la façade au sud de Jolicoeur est foncé
-    bancFonce(221.5, 7.85); // le vrai banc foncé à côté de la jardinière (Street View); plus de banc inventé devant le stationnement ni à 196
-    feuille(CARTE.poubelles, (s, l) => libreIci(s, l, .3) && (l > 0 && Math.abs(s - 356.5) < 1.5 ? poubelleBois(s, pousse(l, 7.3)) : l < 0 && Math.abs(s - 362) < 3 ? poubelle3(360, -7.65) : poubelle(s, pousse(l, 7.6)))); feuille(CARTE.bornes, (s, l) => libreIci(s, l, .3) && borneFontaine(s, pousse(l, 7.1)));
+    bancSansDossier(221.5, 7.85); // le vrai banc de la Ville (sans dossier, parallèle à la bordure; Street View août 2024); plus de banc inventé devant le stationnement ni à 196
+    feuille(CARTE.poubelles, (s, l) => libreIci(s, l, .3) && (l > 0 && Math.abs(s - 356.5) < 1.5 ? poubelleBois(s, pousse(l, 7.3)) : l < 0 && Math.abs(s - 362) < 3 ? poubelle3(360, -7.65) : poubelle(s, pousse(l, 7.6)))); feuille(CARTE.bornes, (s, l) => libreIci(s, l, .3) && !BORNES_IMAGES.some(([a, b]) => Math.sign(b) === Math.sign(l) && Math.abs(a - s) < 6) && borneFontaine(s, pousse(l, 7.1))); // (une borne des images remplace celle de la carte)
     for (const [nom, x, z] of CARTE.arrets) { const q = Trajet.projette(x, z); arret(q.s, pousse(q.lat, 7.1), nom); } coinsJolicoeur(R); bordParc(R);
     stationBixi(130.4, 7, -1, [2, 5]); stationBixi(56.5, 7, -1, [1, 4, 5]);
     coinBiencourt(R); placeCaisse(R);
@@ -1986,14 +2213,54 @@ const Ville = (() => {
     poubelleGrise(276, -7.6); // devant le stationnement
     bac(283, 7.75, teinte("#25272c"), teinte("#1c1d22")); bac(284.1, 7.75, teinte("#8f949b"), teinte("#7a7f86")); bacBrun(245.6, 9.4); bacBrun(246.4, 9.4); // les bacs sortis (devant 6077, devant Les Trouvailles)
     for (const [s, l] of [[11, 8.7], [11, -8.7], [219.8, 7.95], [425, 8.2]]) if (libreIci(s, l, .5)) jardiniere(s, l, R); // les coins de Jacques-Hertel, à côté du banc, devant la physio
-    for (const [s, l] of [[437, -7.45], [449, -7.45], [163, 7.45]]) if (libreIci(s, l, .2)) potelet(s, l); // la saillie du Monk Café, devant le 5975
+    for (const [s, l] of [[446.3, -4.15], [451.1, -4.2], [451.0, -6.7], [163, 7.45]]) if (libreIci(s, l, .2)) potelet(s, l); // l'avancée du Monk Café (août 2024), devant le 5975
+    litAvancee(444.9, 450.9, -1, 4.1, 7.6, hasard(4449)); // la plate-bande de l'avancée du Monk Café : paillis, graminées, l'arbre de la Ville dedans
+    // Les coins de rue relevés sur Street View (août 2024) : les plaques de fonte au bout des passages, les couvercles d'égout, les grilles
+    // de puisard, pis à Jacques-Hertel les avancées plantées avec leurs potelets. Juste ce qu'on voit sur les images.
+    for (const [c, a, b] of [[-1, -10.4, -8.6], [1, -9.8, -6.6], [-1, 5.6, 8.0], [1, 5.6, 8.0], // Jacques-Hertel : les deux passages de Monk
+      [1, -6.2, -5.05], [1, 3.05, 4.2], // Jacques-Hertel ouest : le passage de la rue, aux deux coins ronds
+      [1, 322.8, 325.6], [-1, 338.3, 340.7], [1, 338.2, 340.6], // Jolicoeur (pas au bout nord-est du passage de Monk : y en a pas)
+      [-1, 455.3, 458.3], [-1, 468.25, 469.0]]) plaqueFonte(c, a, b); // le grand coin du Monk Café, pis le coin du parc (passage de Parc-Garneau)
+    plaqueRue(-1, -5, 7.2, 9.3, -1); plaqueRue(-1, 5, 8.0, 9.3, 1); // Jacques-Hertel est : le passage de la rue
+    plaqueRue(-1, 326.7, 10.4, 12.2, -1); plaqueRue(-1, 336.7, 10.4, 12.2, 1); // Jolicoeur est : le passage de la rue
+    for (const [s, l, d] of [[2.1, -3.1, 1], [-1.8, -.2], [-1.35, 9.73, 1], [-7.95, -8.37], [-8.08, 9.7], [4.75, -11.53], // Jacques-Hertel
+      [330.4, .1], [335.9, 10.7], [320.9, -4.8], [322.53, -9.67], [324.59, 10.02], // Jolicoeur
+      [462.27, -9.72], [457.41, -9.05], [451.62, -5.07], [456.75, -10.07]]) regard(s, l, d); // Parc-Garneau nord pis le Monk Café
+    for (const [s, l] of [[7.65, -4.02], [9.3, 3.98], [20.7, 6.05]]) puisard(s, l); // Jacques-Hertel : aux avancées
+    // Jacques-Hertel : les avancées plantées (des arbustes au nord-est, des graminées au sud) pis leurs potelets noirs
+    litBordure(-22.3, -18.6, -1, 6.3, hasard(9101), "arbustes"); litBordure(14.6, 18.5, -1, 6.6, hasard(9102), "graminees"); litBordure(11.0, 18.8, 1, 6.6, hasard(9103), "graminees");
+    for (const [s, l] of [[-18.3, -4.6], [-17.6, -8.5], [15.36, -4.55], [18.47, -5.14], [14.94, -8.03], [11.63, 4.86], [15.77, 4.95], [18.64, 5.46], [18.38, 7.36]]) potelet(s, l);
     borneRecharge(262.3, -7.2);
     // clôtures
-    cloture(44, 66, -10.6); cloture(71, 103, -10.6); cloture(129, 146, 10.7); // pas de clôture à côté du Green Stop
+    cloture(44, 70.4, -10.6); cloture(72.6, 103, -10.6); cloture(129, 146, 10.7); // pas de clôture à côté du Green Stop; le trou de la clôture de la grosse bâtisse est vis-à-vis de son entrée (s ≈ 71,8)
     cloture(120, 128, 15.6); // à côté de l'église
     for (const [a, z, l] of [[71.4, 73.8, 15], [257.2, 261.6, -19.6], [145.8, 148.6, 11.2], [424.6, 427, 11], [216.6, 218.6, -11.4], [257.4, 261.4, -12], [450.6, 453.8, -11.4], [555, 558.6, -11.4], [571.4, 575.8, -11.4]]) palissade(a, z, l);
-    // terrasse en bois du café
-    auBord(440.5, -8.5, HT, (A) => { const u = A.uni, b = teinte("#e0a060"), d = teinte("#c07f42"); for (const x of [-5.2, 5.05]) u.boite(x, 0, -1.1, x + .15, 1.15, 1.2, b); u.boite(-5.2, 0, 1.1, 5.2, 1.05, 1.25, b, { haut: d }); for (let i = 0; i < 9; i++) u.boite(-5.2 + i * 1.28, 0, 1.2, -5.04 + i * 1.28, 1.6, 1.34, d); for (let i = 0; i < 3; i++) { const x = -3.4 + i * 3.4; u.cyl(x, 0, 0, .06, .06, .75, 6, N); u.cyl(x, .75, 0, .5, .5, .07, 12, teinte("#39b5c4")); u.cyl(x, .8, 0, .05, .05, 1.7, 6, N); u.tour(x, 2.2, 0, [[1.35, 0, teinte(i % 2 ? "#ffd34d" : "#ff6f61")], [0, .6, teinte("#fff")]], 8, N); } }); carre(435.2, 445.8, -9.7, -7.2);
+    // La terrasse en bois du Monk Café : DANS LA RUE, dans la voie de stationnement contre la bordure, de 428,9 à 442,4 (Street View,
+    // août 2024 : une image de face, deux de biais), large de 2,6 m. Le plancher à 17 cm; du côté de la rue, des poteaux aux 1,1 m
+    // (un sur deux plus haut, avec la guirlande de lumières), des piquets debout en bas (17 à 83 cm), un jour, pis des planches
+    // couchées en haut (1,09 à 1,75 m); une boîte de plantes à chaque bout (la petite au nord, la grande avec les fleurs au sud);
+    // dedans, les tables à pique-nique de métal noir au dessus bleu. Le côté du trottoir est ouvert (c'est là qu'on rentre).
+    auBord(435.65, -5.1, 0, (A) => {
+      const u = A.uni, h = 6.75, z0 = -1.28, z1 = 1.28, y = .17, pl = teinte("#b9895a"), plF = teinte("#9b6e44"), pq = teinte("#bf9063"), po = teinte("#a5794d"), noir = teinte("#2a2b2e"), bleu = teinte("#3f79b3");
+      u.boite(-h, 0, z0, h, y, z1, plF, { haut: pl }); for (let x = -h + .14; x < h; x += .14) u.boite(x, y, z0 + .02, x + .012, y + .003, z1 - .02, plF); // le plancher pis ses planches
+      const xa = -h + .5, xb = h - 1.1, n = Math.round((xb - xa) / 1.1), pas = (xb - xa) / n, zf = z1 - .06;
+      for (let i = 0; i <= n; i++) { const x = xa + i * pas, grand = i % 2 === 1; u.boite(x - .045, 0, zf - .045, x + .045, grand ? 2.5 : 1.97, zf + .045, po); }
+      for (let x = xa + .08; x < xb - .05; x += .15) u.boite(x, y, zf - .03, x + .09, .83, zf, pq); // les piquets
+      for (let k = 0; k < 4; k++) u.boite(xa, 1.09 + k * .168, zf - .035, xb, 1.09 + k * .168 + .15, zf + .005, k % 2 ? pq : pl); // les planches couchées
+      u.boite(xa, .8, zf - .04, xb, .86, zf + .01, po); // la lisse du bas
+      // les deux boîtes de plantes, sur toute la largeur
+      u.boite(-h, 0, z0, xa, .83, z1, po, { haut: teinte("#6b4f36") }); u.boite(xb, 0, z0, h, .96, z1, po, { haut: teinte("#6b4f36") });
+      const Rp = hasard(4405); for (let k = 0; k < 4; k++) { const [ps, pl] = versMonde(435.65, -5.1, -h + .25, z0 + .35 + k * .6), q = P(ps, pl, .84); plante3D(q[0], q[1], q[2], PLANTES.arbuste(.26, .22), Rp); }
+      for (let k = 0; k < 8; k++) { const [ps, pl] = versMonde(435.65, -5.1, xb + .3 + (k % 2) * .5, z0 + .35 + Math.floor(k / 2) * .62), q = P(ps, pl, .97); plante3D(q[0], q[1], q[2], k % 2 ? PLANTES.fleurs(.3) : PLANTES.arbuste(.3, .28), Rp); }
+      // les tables à pique-nique : le dessus bleu, les bancs pis les pattes de métal noir
+      for (const x of [-4.55, -2.3, 0, 2.3, 4.55]) {
+        u.boite(x - .75, y + .72, -.42, x + .75, y + .76, .32, bleu); for (const zb of [-.75, .65]) u.boite(x - .75, y + .43, zb - .14, x + .75, y + .47, zb + .14, bleu);
+        for (const dx of [-.6, .6]) { u.boite(x + dx - .02, y, -.8, x + dx + .02, y + .04, .7, noir); u.tige([x + dx, y, -.72], [x + dx, y + .72, -.1], .018, 4, noir); u.tige([x + dx, y, .62], [x + dx, y + .72, 0], .018, 4, noir); u.boite(x + dx - .02, y + .41, -.84, x + dx + .02, y + .45, .74, noir); }
+      }
+      // la guirlande de lumières entre les grands poteaux (elle pend un peu)
+      for (let i = 1; i + 2 <= n; i += 2) { const xA = xa + i * pas, xB = xa + (i + 2) * pas; for (let t = .1; t < .95; t += .12) { const xx = xA + (xB - xA) * t, yy = 2.42 - Math.sin(t * Math.PI) * .26; u.boule(xx, yy - .05, zf, .035, .045, .035, teinte("#fff2c4"), undefined, 5, 3); }
+        u.tige([xA, 2.44, zf], [(xA + xB) / 2, 2.17, zf], .006, 3, noir); u.tige([(xA + xB) / 2, 2.17, zf], [xB, 2.44, zf], .006, 3, noir); }
+    }); carre(428.9, 442.4, -6.38, -3.82); barre(435.65, -5.1, 13.5, 1.28, 0, true);
     // pergola du jardin de l'église
     { const p = P(133, 21, HT), u = ch.f("uni", 133), b = teinte("#c9793a"); u.empile(p[0], HT, p[2], Trajet.point(133).cap); for (const x of [-2.4, 2.2]) for (const z of [-3, 2.8]) u.boite(x, 0, z, x + .2, 2.7, z + .2, b); for (let i = 0; i < 8; i++) u.boite(-2.9, 2.7, -3.2 + i * .88, 2.9, 2.85, -3 + i * .88, fonce(b, .9 + (i % 2) * .12)); u.boite(-2.2, 0, -2.8, 2.2, .18, 2.8, teinte("#e0a868")); u.depile(); }
     // rues barrées
@@ -2011,25 +2278,25 @@ const Ville = (() => {
       else if (nom === "stationnement") { /* fermé avec des cônes tout le long (plus bas) */ }
       else if (nom === "entree") { const g = Math.max(bord(s, c * 20, -1, d + 3), s - d - .3), h = Math.min(bord(s, c * 20, 1, d + 3), s + d + .3); bornesChaine(g + .2, h - .2, c * 20); solide(s - d - 4, c * 20, s + d + 4, c * 20); }
     }
-    for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(-24, l), A = atelier(-24); dans(A, p.x, 0, p.z, p.cap, () => treteau(A, Math.abs(l) < 2)); } // en arrière du départ
+    for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(-24, l), A = atelier(-24); dans(A, p.x, 0, p.z, p.cap, () => treteau(A, Math.abs(l) < 2)); barre(-24, l, 1.0, 1.32); } // en arrière du départ
     solide(-23, -13, -23, 13);
-    for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(588, l), A = atelier(588); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, Math.abs(l) < 2)); } // pis après le parc
+    for (const l of [-4.7, -1.6, 1.6, 4.7]) { const p = Trajet.point(588, l), A = atelier(588); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, Math.abs(l) < 2)); barre(588, l, 1.0, 1.32); } // pis après le parc
     solide(586.8, -27, 586.8, 27); for (const l of [-5.6, -3.1, 0, 3.1, 5.6]) { const p = P(584.8, l); cones.push({ x: p[0], z: p[2] }); }
     // Au parc Garneau : la rue est barrée vers le sud, comme sur les photos (chevalets RUE BARRÉE pis la pancarte DÉTOUR).
     // On tourne à gauche pour faire le tour du parc; au retour, on passe entre la pancarte pis les chevalets.
-    for (const l of [2.05, 4.75]) { const p = Trajet.point(472.4, l), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, true)); }
-    { const p = Trajet.point(472.4, -5.3), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => panneauDetour(A)); }
+    for (const l of [2.05, 4.75]) { const p = Trajet.point(472.4, l), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => treteau(A, true)); barre(472.4, l, 1.0, 1.32); }
+    { const p = Trajet.point(472.4, -5.3), A = atelier(472.4); dans(A, p.x, 0, p.z, p.cap + Math.PI, () => panneauDetour(A)); barre(472.4, -5.3, .78, .47); }
     solide(472.4, .65, 472.4, 6.4); poteau(472.4, -5.3, .42);
     for (const [s, l] of NIDS) for (const [a, b] of [[-1.7, -.5], [-1.5, .7]]) if (s % 4 > 1) { const p = P(s + a, l + b); cones.push({ x: p[0], z: p[2] }); } // cônes autour des nids-de-poule
     solide(261, -30, 293, -30); solide(86, 13.6, 104, 13.6); solide(128, 10.7, 127.8, 30); solide(98, -24, 118, -24); solide(155.4, -12.55, 155.4, -22); solide(44, -10.6, 44, -20); // limites invisibles
     // Le stationnement à côté du Green Stop : fermé avec des cônes de Québec. Le gazon, lui, on peut rouler dessus.
     rangCones(263.6, 291.9, -17.35, HT + .02); solide(260.8, -10.6, 260.8, -17.35);
     // Le tour du parc : rue Briand fermée au nord pis au sud, murs derrière les trottoirs.
-    for (const [sB, sens] of [[456.2, 0], [552.8, Math.PI]]) for (const l of [-72.3, -75.6, -78.9]) { const p = Trajet.point(sB, l), A = atelier(sB); dans(A, p.x, 0, p.z, p.cap + sens, () => treteau(A, l === -75.6)); }
+    for (const [sB, sens] of [[456.2, 0], [552.8, Math.PI]]) for (const l of [-72.3, -75.6, -78.9]) { const p = Trajet.point(sB, l), A = atelier(sB); dans(A, p.x, 0, p.z, p.cap + sens, () => treteau(A, l === -75.6)); barre(sB, l, 1.0, 1.32); }
     solide(455.6, -12.4, 455.6, -84.6); solide(553.4, -12.4, 553.4, -84.6); solide(455.6, -84.6, 553.4, -84.6);
     // autos
     const cols = COULEURS_CHARS;
-    for (const [s, c, t] of [[26.5, 1, 0], [32.8, 1, 1], [52, 1, 0], [58.4, 1, 1], [64.8, 1, 0], [84, 1, 1], [52, -1, 0], [64.8, -1, 1], [90.4, -1, 0], [96.8, -1, 0], [148, 1, 1], [154.4, 1, 0], [167.2, 1, 0], [180, 1, 1], [160.8, -1, 0], [173.6, -1, 1], [186.4, -1, 0], [199.2, -1, 0], [263.2, 1, 0], [269.6, 1, 0], [263.2, -1, 1], [352.8, -1, 0], [359.2, -1, 1], [378.4, 1, 0], [384.8, 1, 1], [397.6, 1, 0], [410.4, 1, 0], [384.8, -1, 0], [391.2, -1, 0], [404, -1, 1], [416.8, -1, 0], [423.2, 1, 1], [480.8, 1, 0], [487.2, 1, 1], [571, 1, 0], [577, -1, 1], [603, 1, 1], [609, -1, 0]]) if (libreIci(s, c * 5.28, 2.3) && bordure(c, s) > 6) auto(s, c * 5.28, cols[(R() * cols.length) | 0], t, c < 0);
+    for (const [s, c, t] of [[26.5, 1, 0], [32.8, 1, 1], [52, 1, 0], [58.4, 1, 1], [64.8, 1, 0], [84, 1, 1], [52, -1, 0], [64.8, -1, 1], [90.4, -1, 0], [96.8, -1, 0], [148, 1, 1], [154.4, 1, 0], [167.2, 1, 0], [180, 1, 1], [160.8, -1, 0], [173.6, -1, 1], [186.4, -1, 0], [199.2, -1, 0], [263.2, 1, 0], [269.6, 1, 0], [263.2, -1, 1], [352.8, -1, 0], [359.2, -1, 1], [378.4, 1, 0], [384.8, 1, 1], [397.6, 1, 0], [410.4, 1, 0], [384.8, -1, 0], [391.2, -1, 0], [404, -1, 1], [416.8, -1, 0], [423.2, 1, 1], [480.8, 1, 0], [487.2, 1, 1], [571, 1, 0], [577, -1, 1], [603, 1, 1], [609, -1, 0]]) if (libreIci(s, c * 5.28, 2.3) && [-2.6, -1.3, 0, 1.3, 2.6].every((d) => bordure(c, s + d) > 6.3)) auto(s, c * 5.28, cols[(R() * cols.length) | 0], t, c < 0); // (la bordure sur toute la longueur du char : jamais sur le bout d'une avancée)
     for (const [s, l, t] of [[268, -20, 1], [272, -20.2, 0], [276, -20, 0], [284, -20.1, 1], [288, -20, 0]]) auto(s, l, cols[(R() * cols.length) | 0], t, true); // le stationnement
   }
 
@@ -2049,7 +2316,7 @@ const Ville = (() => {
   }
   // La fosse d'arbre comme sur Monk : la terre noire un peu plus basse que la bordure de granit, du paillis par plaques,
   // quelques touffes de vivaces le long des bords. w : en travers de la rue, l : le long de la rue.
-  function carreArbre(u, R, w, l) {
+  function carreArbre(u, R, w, l, monde) {
     const terre = teinte("#3f3228"), paillis = [teinte("#6b4e36"), teinte("#7d5c40")], granit = teinte("#b9b5ad"), joint = teinte("#8f8b84");
     u.boite(-w / 2, -.02, -l / 2, w / 2, .012, l / 2, terre);
     for (let i = 0; i < 5; i++) { const a = (R() - .5) * (w - .3), b = (R() - .5) * (l - .3), r = .12 + R() * .16; u.boite(a - r, .012, b - r * .8, a + r, .02, b + r * .8, paillis[i % 2]); }
@@ -2060,7 +2327,8 @@ const Ville = (() => {
     const vert = [teinte("#4f7d34"), teinte("#5f8f3d"), teinte("#6e9a45")];
     for (let i = 0; i < 9; i++) { // des touffes de vivaces (hostas, graminées) le long des bords, pas collées sur le tronc
       const cote = i % 4, t = R() - .5, x = cote < 2 ? (cote ? 1 : -1) * (w / 2 - .14) : t * (w - .3), z = cote < 2 ? t * (l - .3) : (cote === 2 ? 1 : -1) * (l / 2 - .14), r = .09 + R() * .07;
-      u.boule(x, .02 + r * .45, z, r, r * .8, r, fonce(vert[i % 3], .85), vert[(i + 1) % 3], 5, 3);
+      if (monde && i % 2 === 0) { const [wx, wy, wz] = monde(x, z); plante3D(wx, wy + .02, wz, i % 4 === 0 ? PLANTES.graminee(.4 + r * 2) : PLANTES.hosta(r + .08), R); } // de vraies vivaces (une sur deux : moins serré)
+      else if (!monde) u.boule(x, .02 + r * .45, z, r, r * .8, r, fonce(vert[i % 3], .85), vert[(i + 1) % 3], 5, 3);
     }
   }
   // Les arbres réalistes (js/arbres3d.js, déc. 2026 : Éric a dit oui aux images). Rangés par carré de 28 m : une version de proche
@@ -2070,9 +2338,27 @@ const Ville = (() => {
   // (on note l'arbre ici, pis on le bâtit à la fin, carré par carré : la mémoire du téléphone en a juste un carré à la fois en chantier)
   function arbre3D(x, y, z, nom, h, cd, d, cr, R) {
     const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); let c = cellules.get(k);
-    if (!c) cellules.set(k, (c = { arbres: [], sx: 0, sz: 0 }));
+    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0 }));
     c.sx += x; c.sz += z; c.arbres.push({ x, y, z, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
   }
+  // Une plante réaliste (arbuste, plante en pot, graminée) : faite des mêmes vraies feuilles que les arbres (Arbres3D.buisson), rangée
+  // dans les mêmes carrés (de proche pis de loin). Déc. 2026, Éric : « je veux toutes ces plantes-là réalistes », pas en boules.
+  function plante3D(x, y, z, o, R) {
+    if (!ARBRES_REALISTES) return;
+    const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); let c = cellules.get(k);
+    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0 }));
+    c.sx += x; c.sz += z; c.plantes.push({ x, y, z, o, graine: (R() * 2147483647) | 0 });
+  }
+  // Les recettes : un arbuste (vert foncé), une vivace à grandes feuilles (hosta), une graminée, des fleurs annuelles, du feuillage
+  // pourpre, pis la patate douce vert lime qui retombe des pots (comme dans les gros pots noirs de Monk sur Street View).
+  const PLANTES = {
+    arbuste: (w = .5, h = .45) => ({ f: "lilas", forme: "dome", rx: w, ry: h, n: 16 + ((w * 14) | 0), taille: .36 }),
+    hosta: (w = .4) => ({ f: "tilleul", forme: "dome", rx: w, ry: w * .55, n: 12, taille: .34, teinte: [.85, 1.05, .9] }),
+    graminee: (h = 1) => ({ f: "jardin", tuiles: [2, 3], forme: "fontaine", rx: .3, ry: h, n: 7, taille: h }),
+    fleurs: (w = .35) => ({ f: "jardin", tuiles: [0, 1], forme: "dome", rx: w, ry: w * .55, n: 12, taille: .3 }),
+    pourpre: (w = .3) => ({ f: "pommetierPourpre", forme: "dome", rx: w, ry: w * .6, n: 9, taille: .3 }),
+    patate: (w = .4) => ({ f: "tilleul", forme: "retombe", rx: w, rz: w, n: 10, taille: .34, teinte: [1.35, 1.5, .62] }),
+  };
   function jeuneArbre(x, z, R) {
     if (ARBRES_REALISTES) { arbre3D(x, HT + .06, z, "freeman", 4.6 + R() * .5, 2.4, 7, .55, R); ronds.push({ x, z, r: .12 }); return; }
     const q = Trajet.projette(x, z), u = ch.f("uni", q.s), br = teinte("#7a6450"), bas = teinte("#3f7d34"), haut = teinte("#8fc45a"), h = 4.6 + R() * .5;
@@ -2125,7 +2411,7 @@ const Ville = (() => {
     const f = (sy) => rC * (.33 + e * sy + .38 * Math.sqrt(sy)); // la hauteur de la couronne pour un étirement sy
     let lo = .5, hi = 3.5; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) < S.cr * H) lo = m; else hi = m; }
     const sy = (lo + hi) / 2, ht = Math.max(.9, H - rC * (.2 + e * sy + .38 * Math.sqrt(sy))), r0 = Math.max(.025, d / 200);
-    if (pit) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6); u.depile(); } // la fosse, d'équerre avec la rue
+    if (pit) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6, (lx, lz) => [x + lx * Math.cos(c.cap) + lz * Math.sin(c.cap), y, z - lx * Math.sin(c.cap) + lz * Math.cos(c.cap)]); u.depile(); } // la fosse, d'équerre avec la rue
     if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R); ronds.push({ x, z, r: d / 200 + .1 }); return; }
     u.empile(x, y, z, R() * TAU);
     u.tour(0, 0, 0, [[r0 * 1.25, 0, fonce(ecorce, .8)], [r0, Math.min(1.4, ht * .4), ecorce], [r0 * .75, ht, ecorce], [r0 * .45, ht + rC * .9 * sy, ecorce]], 7, ecorce, { lisse: true });
@@ -2149,7 +2435,8 @@ const Ville = (() => {
         if (!ok) { log.sautes.push([+q.s.toFixed(1), +q.lat.toFixed(1), sorte]); continue; }
         const p = P(q.s, q.lat); x = p[0]; z = p[2];
       }
-      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2);
+      const qL = Trajet.projette(x, z), dansLit = LITS.some(([a, b, l0, l1]) => qL.s > a && qL.s < b && qL.lat > l0 && qL.lat < l1); // (dans une plate-bande : pas de carré)
+      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2 && !dansLit);
       if (jeune === 1) tuteurs(q.s, q.lat); // les trois piquets jaunes, comme ceux de l'arrondissement sur les photos de Lasnier
       ici.push([x, z]); log.places++;
     }
@@ -2221,6 +2508,8 @@ const Ville = (() => {
       dalles: new THREE.MeshLambertMaterial({ map: Matieres.dalles(), vertexColors: true }),
       gazon: new THREE.MeshLambertMaterial({ map: Matieres.gazon(), vertexColors: true }),
       marque: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      fonte: new THREE.MeshLambertMaterial({ map: Matieres.fonte(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), // les plaques podotactiles
+      regards: new THREE.MeshLambertMaterial({ map: Matieres.regards(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), // couvercles d'égout pis grilles
     };
     const etapes = [() => sol(scene, mats), marquage, batiments, () => terrain(scene, mats), mobilier, vegetation, () => { arcDeRue(S_DEPART, "DÉPART · ARRIVÉE", "#1f7fe0", "#ffffff"); nomsDeRue(); }];
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
@@ -2239,7 +2528,9 @@ const Ville = (() => {
       for (const c of cellules.values()) {
         const P = { fb: new Forge(), ff: new Forge() }, L = { fb: new Forge(), ff: new Forge() };
         for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, L, garde); }
-        arbresLod.push({ x: c.sx / c.arbres.length, z: c.sz / c.arbres.length, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
+        for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, L.ff);
+        const nb = c.arbres.length + (c.plantes || []).length;
+        arbresLod.push({ x: c.sx / nb, z: c.sz / nb, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
       }
       cellules.clear();
     }
@@ -2258,11 +2549,11 @@ const Ville = (() => {
 
   // Ce qu'il y a sous les roues : hauteur et type de surface.
   function sousRoues(s, lat) {
-    const a = Math.abs(lat), c = lat > 0 ? 1 : -1, bl = bordure(c, s);
+    const a = Math.abs(lat), c = lat > 0 ? 1 : -1, cb = courbe(c, s), bl = cb != null ? cb : bordure(c, s); // (la bordure avec ses coins ronds, comme le trottoir est dessiné)
     if (a < bl) return { h: 0, type: "rue" };
     for (const o of CARTE.ouvertures) if (o[1] === c && Math.abs(o[0] - s) < o[2] && (RUE(o) || (a > EXT && BATEAU(o)))) return { h: 0, type: "rue" };
     const h = hTrot(c, s) * borne((a - bl) / .25, 0, 1);
-    if (c < 0 && s > PG.briandN && s < 556 && a > -PG.briand - PG.route && a < -PG.briand + PG.route) return { h: 0, type: "rue" }; // rue Briand
+    if (c < 0 && s > PG.briandN && s < 556 && a > -PG.briand - PG.route && a < -PG.briand + PG.route) return { h: bosse(s, lat), type: "rue" }; // rue Briand (pis son dos d'âne)
     if (c < 0 && a >= -PG.briand + PG.route && Math.abs(s - PG.desm - PG.desmP * Math.max(0, a + PG.briand - PG.route - 4)) < PG.desmL) return { h: 0, type: "rue" }; // boulevard Desmarchais
     if (c < 0 && a > -PG.briand - PG.route - PG.coin && a <= -PG.briand - PG.route) for (const [cs, ds] of [[PG.nord + PG.route, 1], [PG.sud - PG.route, -1]]) { // les coins arrondis du parc
       const k = (s - cs) * ds; if (k >= 0 && k < PG.coin && Math.hypot(PG.coin - k, a - (-PG.briand - PG.route - PG.coin)) > PG.coin) return { h: 0, type: "rue" }; }
@@ -2270,5 +2561,5 @@ const Ville = (() => {
     if ((c < 0 && ((s > 44 && s < 104) || (s > 104.3 && s < 112.1) || (s > 261 && s < 274.5) || (s > 281 && s < 292.3)) && a > 10.5 && a < 17.3) || (c > 0 && s > 127.5 && s < 146 && a > 10.6)) return { h, type: "gazon" };
     return { h, type: "trottoir" };
   }
-  return { batir, murs, ronds, cones, sousRoues, bordure, NIDS, FEUX, VELOS, veloBixi, coneQc, P, GAREES };
+  return { batir, murs, ronds, cones, sousRoues, bordure, libreCote, bosse, NIDS, FEUX, VELOS, veloBixi, coneQc, P, GAREES, BARRES };
 })();

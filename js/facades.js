@@ -160,7 +160,15 @@ Vitres.ajoute("depanneurD", (g, w, h) => { // la vitrine de droite : les barreau
   [["#ffffff", .12, .58, "ARTICLES POUR VAPOTEURS"], ["#f2d58a", .4, .5, ""], ["#dfe8f2", .66, .55, ""], ["#3b6fd8", .8, .6, ""]].forEach(([c, x, y, t]) => { g.fillStyle = c; g.fillRect(w * x, h * y, w * .16, h * .32); if (t) ecrit(g, t, w * (x + .08), h * (y + .16), w * .14, h * .2, "#222222"); });
 });
 Vitres.ajoute("fishing", (g, w, h) => { const R = hasard(21); for (let i = 0; i < 6; i++) { const x = w * (.05 + (i % 3) * .31), y = h * (.12 + ((i / 3) | 0) * .4), aw = w * .26, ah = h * .34; g.fillStyle = ["#3a8fd0", "#e8e4d8", "#5aa04a", "#f2c230"][(R() * 4) | 0]; g.fillRect(x, y, aw, ah); g.fillStyle = "#6b7c8f"; g.beginPath(); g.ellipse(x + aw * .5, y + ah * .55, aw * .35, ah * .12, 0, 0, TAU); g.fill(); } });
-Vitres.ajoute("galerie5975", (g, w, h) => { g.fillStyle = "rgba(255,255,255,.85)"; ecrit(g, "Galerie · Atelier", w * .5, h * .1, w * .8, h * .07, "#ffffff", { gras: "400", police: "Georgia, serif" }); for (let i = 0; i < 3; i++) g.fillRect(w * .3, h * (.2 + i * .05), w * .4, h * .015); });
+// 5975 boul. Monk, la lunetterie Les Binocles (Street View de nov. 2022) : les présentoirs de lunettes dans la vitrine, des tiges
+// verticales avec des montures accrochées une par-dessus l'autre. (Le logo, on le redessine pas.)
+Vitres.ajoute("binocles5975", (g, w, h) => {
+  const R = hasard(5975), cols = ["#1c1c20", "#6b4226", "#c9a46a", "#2c3e8c", "#9a9aa2", "#8c2f39"];
+  for (let i = 0; i < 6; i++) {
+    const x = w * (.1 + i * .16), r = w * .021; g.fillStyle = "rgba(225,225,230,.5)"; g.fillRect(x - 1, h * .28, 2, h * .66);
+    for (let j = 0; j < 4; j++) { const y = h * (.36 + j * .15); g.strokeStyle = cols[(R() * cols.length) | 0]; g.lineWidth = Math.max(1.5, r * .4); g.beginPath(); g.arc(x - r * 1.15, y, r, 0, Math.PI * 2); g.moveTo(x + r * 2.15, y); g.arc(x + r * 1.15, y, r, 0, Math.PI * 2); g.moveTo(x - r * .15, y - r * .2); g.lineTo(x + r * .15, y - r * .2); g.stroke(); }
+  }
+});
 Vitres.ajoute("pouletFouAuvent", (g, w, h) => { g.fillStyle = "#2f7fd0"; g.fillRect(0, 0, w, h); g.fillStyle = "#e86a2a"; g.fillRect(0, h * .72, w, h * .28); g.fillStyle = "#5fb04a"; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(w * (i / 6), h * .72); g.lineTo(w * (i / 6 + .06), h * .3); g.lineTo(w * (i / 6 + .12), h * .72); g.fill(); } });
 Vitres.ajoute("tel6017", (g, w, h) => ecrit(g, "438 928-3690", w * .5, h * .5, w * .8, h * .6, "#d8b850"));
 Vitres.ajoute("ongleSpa", (g, w, h) => { g.strokeStyle = "#3fe06a"; g.lineWidth = Math.max(2, h * .012); g.font = `700 ${Math.round(h * .08)}px Arial`; g.textAlign = "left"; g.strokeText("NEW", w * .05, h * .2); g.strokeStyle = "#ff3b3b"; g.strokeText("ARRIVAL", w * .38, h * .2);
@@ -624,11 +632,14 @@ const FACADES = {
     ["porte", .11, .26, 2.45, "verre", { cadre: "#3a3a38", marches: 1 }], ["vit", .27, .72, .4, 2.7, "dedans:#e6e2d6+aff:fishing", "#3a3a38", { meneaux: [.5] }], ["porte", .74, .88, 2.45, "verre", { cadre: "#3a3a38" }],
     ["bande", .9, 1, .3, 4.4, "#4f7a32", .16],
   ] },
-  // 5975 boul. Monk : la galerie. Un étage tout noir devant, l'auvent noir au-dessus de la porte, le numéro blanc.
+  // 5975 boul. Monk : la lunetterie Les Binocles (pas une galerie : sur Street View d'août 2024, une affiche « Galerie · Atelier » était
+  // juste collée dans sa vitrine). Un étage tout noir devant, l'auvent noir au-dessus de la porte, le numéro blanc, pis l'enseigne en lame
+  // blanche qui sort du mur au-dessus de la vitrine, « les binocles » écrit à la verticale en lettres noires (le dessin de lunettes du logo,
+  // on le redessine pas).
   1046862592: { n: 1.3, mur: "#1b1b1d", mat: "uni", t: "#2a2a2c", p: "plat", el: [
     // le 5977 : la porte est reculée d'environ 60 cm sous son auvent noir (photo du trottoir, nov. 2026)
     ["porte", .05, .2, 2.4, "pleine", { couleur: "#2a2a2c", recul: .6, sol: "#3a3a3c" }], ["auvent", .02, .24, 3.0, 3.9, .9, "#151517"], ["ens", .03, .14, 3.95, 4.2, "5977", null, "#ffffff"],
-    ["vit", .26, .72, .5, 2.9, "noir+aff:galerie5975", "#111113"],
+    ["vit", .26, .72, .5, 2.9, "noir+aff:binocles5975", "#111113"], ["lame", .505, 3.4, 4.1, .62, "les binocles", "#ffffff", "#1b1b1d", "#1b1b1d"],
     ["porte", .75, .93, 2.6, "verre", { cadre: "#111113", recul: .25 }], ["auvent", .72, .98, 3.0, 3.9, .9, "#151517"], ["ens", .88, .99, 3.95, 4.2, "5975", null, "#ffffff"],
   ] },
   // 5981-5985 boul. Monk : la maison de brique rouge, porte blanche, perron avec garde-corps noirs, balcon au deuxième, la petite clôture.
@@ -1067,65 +1078,107 @@ const FACADES = {
     { el: [["vit", .12, .72, .6, 6.2, "noir", "#2f8f9a", { meneaux: [.33, .66], traverse: [2.5, 4.4] }],
       ...[1.4, 3.2, 5.0].map((y) => ["fen", .82, .92, y, y + .7, "fixe", "#e6dccb", "noir", { appui: false }])] },
   ] },
-  // Brique rouge, 3 étages : le balcon noir au 2e, le balcon blanc au 3e, les portes blanches.
+  // ---- Côté nord, refait de face sur Street View (juin 2019, les plus récentes de la rue : trois photos prises dans la rue, chaque maison
+  // placée par sa position mesurée). Les rez sont montés d'à peu près un mètre : chaque maison a sa GALERIE d'en bas avec ses marches pis son
+  // garde-corps, le balcon du 2e, pis l'escalier extérieur qui monte au 2e (en tournant, ou tout droit pour la grise).
+  // Le triplex de brique rouge (le 2375) : la galerie d'en bas avec ses 4 marches pis la porte blanche, le balcon noir du 2e avec ses trois
+  // portes-fenêtres blanches, l'escalier de fer noir qui part du balcon pis descend en tournant vers l'est, le balcon du 3e (dalle blanche,
+  // garde-corps noir) avec ses deux portes-fenêtres, une fenêtre de chaque bord à chaque étage.
   1226656391: { n: 3, mur: "#a8483a", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["porte", .55, .66, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["fen", 0.15, 0.3, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.75, 0.88, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"],
-    ["balcon", .25, .9, 3.9, 1.2, "#2b2d33", "#1e2023"], ["porte", .35, .46, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["porte", .55, .66, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.08, 0.2, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
-    ["balcon", .25, .9, 7.0, 1.2, "#f2f1ee", "#f4f3ef"], ["porte", .35, .46, 2.1, "vitree", { couleur: "#f4f3ef", y: 7.1 }], ["porte", .55, .66, 2.1, "vitree", { couleur: "#f4f3ef", y: 7.1 }], ["fen", 0.08, 0.2, 7.4, 8.8, "guil", "#f4f3ef", "noir"],
+    ["boite", .246, .687, .89, 1.04, 1.5, "#d8d6d0"], ["boite", .25, .683, 0, .89, 1.38, "#c9c5bd"], ["garde", .246, .32, 1.04, 1.5, "g"], ["garde", .54, .687, 1.04, 1.5, "d"], ["perron", .32, .54, 1.04, 1.5, "#9b968f", "#1e2023"],
+    ["porte", .41, .49, 2.05, "vitree", { couleur: "#f4f3ef", y: 1.04 }], ["fen", .15, .24, 1.8, 3.3, "guil", "#f4f3ef", "noir+voile"], ["fen", .66, .76, 1.8, 3.3, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .23, .642, 4.23, 1.2, "#e8e6e1", "#1e2023"], ["porte", .297, .386, 1.9, "vitree", { couleur: "#f4f3ef", y: 4.25 }], ["porte", .41, .493, 1.9, "vitree", { couleur: "#f4f3ef", y: 4.25 }], ["porte", .517, .603, 1.9, "vitree", { couleur: "#f4f3ef", y: 4.25 }],
+    ["fen", .146, .246, 4.66, 6.1, "guil", "#f4f3ef", "noir+voile"], ["fen", .651, .749, 4.66, 6.1, "guil", "#f4f3ef", "noir+voile"], ["escalier", .58, 1, 4.23, "#1e2023"],
+    ["balcon", .237, .642, 7.2, 1.0, "#e8e6e1", "#1e2023"], ["porte", .352, .435, 1.5, "vitree", { couleur: "#f4f3ef", y: 7.25 }], ["porte", .471, .553, 1.5, "vitree", { couleur: "#f4f3ef", y: 7.25 }],
+    ["fen", .158, .257, 7.3, 8.7, "guil", "#f4f3ef", "noir+voile"], ["fen", .65, .749, 7.3, 8.7, "guil", "#f4f3ef", "noir"],
   ] } },
-  // Brique rouge, 3 étages : l'escalier de fer noir en colimaçon, les portes-fenêtres blanches, les balcons noirs.
-  1226656390: { n: 3, mur: "#9e4234", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["porte", .12, .26, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["fen", 0.7, 0.88, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"], ["escalier", .62, -1, 3.95, "#1e2023"],
-    ["balcon", .05, .95, 3.9, 1.2, "#2b2d33", "#1e2023"], ["porte", .15, .3, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.0, double: true }], ["porte", .5, .65, 2.2, "vitree", { couleur: "#f4f3ef", y: 4.0, double: true }], ["fen", 0.75, 0.9, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
-    ["balcon", .05, .95, 7.0, 1.2, "#2b2d33", "#1e2023"], ["porte", .15, .3, 2.2, "vitree", { couleur: "#f4f3ef", y: 7.1, double: true }], ["porte", .5, .65, 2.2, "vitree", { couleur: "#f4f3ef", y: 7.1 }], ["fen", 0.75, 0.9, 7.4, 8.8, "guil", "#f4f3ef", "noir"],
+  // La maison grise de 2 étages (brique beige-gris, fondation de blocs de béton) : la galerie blanche d'en bas avec son treillis blanc pis ses
+  // marches à droite, le balcon blanc du 2e, l'escalier blanc tout droit qui monte de la cour jusqu'au balcon, le débord gris du toit.
+  1226656390: { n: 2, H: 7.1, mur: "#b9b1a2", mat: "brique", t: "#f2f1ee", p: "aucune", R: { el: [
+    ["bande", 0, .25, 0, 1.2, "#9d9a94", .03, "pierre"],
+    ["boite", .25, .6, .98, 1.13, 1.3, "#f2f1ee"], ["boite", .255, .595, 0, .98, 1.22, "#ecebe6"], ["garde", .25, .6, 1.13, 1.3, "g", "#f4f3ef"], ["perron", .6, .74, 1.13, 0, "#f2f1ee", "#f4f3ef"],
+    ["porte", .38, .53, 2.3, "vitree", { couleur: "#f4f3ef", y: 1.13 }], ["fen", .66, .77, 2.1, 3.6, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .26, .76, 4.15, 1.2, "#f2f1ee", "#f4f3ef"], ["porte", .4, .54, 2.0, "vitree", { couleur: "#f4f3ef", y: 4.2 }], ["fen", .13, .325, 4.9, 6.2, "guil", "#f4f3ef", "noir+voile"], ["fen", .66, .79, 4.9, 6.2, "guil", "#f4f3ef", "noir+voile"],
+    ["volee", .77, .93, 4.15, 1.2, 3.7, "#f2f1ee", "#f4f3ef"],
+    ["corniche", 6.65, 7.1, "#9a9893", .6],
   ] } },
-  // Deux maisons d'un même cadastre : à gauche la brique peinte gris pâle avec le balcon pis l'escalier blancs; à droite la brique
-  // jaune avec le fronton décoré en haut, les portes de bois vitrées, le balcon pis l'escalier de fer noirs.
-  1226656389: { n: 2, mur: "#d9c08a", mat: "brique", t: "#f2f1ee", p: "corniche", R: { el: [
-    ["bande", 0, .5, 0, 7.62, "#d8d6d0", .02, "brique"],
-    ["porte", .2, .32, 2.2, "vitree", { couleur: "#f4f3ef", marches: 3 }], ["escalier", .4, -1, 3.95, "#f4f3ef"], ["balcon", .05, .48, 3.9, 1.1, "#f2f1ee", "#f4f3ef"], ["porte", .15, .27, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["porte", .32, .44, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }],
-    ["porte", .58, .7, 2.3, "vitree", { couleur: "#6b4a34", marches: 3 }], ["fen", 0.78, 0.92, 1.0, 2.4, "guil", "#6b4a34", "noir+rideau"], ["escalier", .95, -1, 3.95, "#1e2023"],
-    ["balcon", .53, .97, 3.9, 1.1, "#2b2d33", "#1e2023"], ["porte", .58, .7, 2.2, "vitree", { couleur: "#6b4a34", y: 4.0 }], ["fen", 0.78, 0.92, 4.3, 5.8, "guil", "#6b4a34", "noir+rideau"],
-    ["pignon", .62, .88, 7.0, .7, .08, "#a8483a"], ["bande", .52, .98, 6.85, 7.0, "#3f7f5a", .12],
+  // La maison de brique jaune de 2 étages au fronton décoré (vert pis rouge) : la galerie d'en bas au bord de bois brun avec son garde-corps
+  // noir pis ses marches devant la double porte de bois vitrée, le balcon de bois du 2e au garde-corps noir avec sa porte de bois, une fenêtre
+  // de chaque bord, l'escalier de fer noir qui descend du bout est du balcon en tournant vers l'est.
+  1226656389: { n: 2, mur: "#d9c08a", mat: "brique", t: "#f2f1ee", p: "aucune", R: { el: [
+    ["boite", .12, .86, .95, 1.1, 1.4, "#7a5236"], ["boite", .125, .855, 0, .95, 1.3, "#6a4a32"], ["garde", .12, .375, 1.1, 1.4, "g"], ["garde", .555, .86, 1.1, 1.4, "d"], ["perron", .375, .555, 1.1, 1.4, "#9b968f", "#1e2023"],
+    ["porte", .375, .545, 2.4, "vitree", { couleur: "#6b4a34", y: 1.1, double: true }], ["fen", .2, .3, 1.9, 3.5, "guil", "#6b4a34", "noir+rideau"], ["fen", .635, .76, 1.9, 3.5, "guil", "#6b4a34", "noir+rideau"],
+    ["balcon", .09, .86, 4.15, 1.2, "#7a5236", "#1e2023"], ["porte", .42, .52, 2.1, "vitree", { couleur: "#6b4a34", y: 4.2 }], ["fen", .19, .3, 4.5, 6.0, "guil", "#6b4a34", "noir+rideau"], ["fen", .63, .755, 4.5, 6.0, "guil", "#6b4a34", "noir+rideau"],
+    ["escalier", .78, 1, 4.15, "#1e2023"],
+    ["corniche", 6.45, 6.85, "#7a5236", .7], ["bande", .02, .98, 6.85, 6.97, "#b0403a", .72], ["fronton", .08, .92, 7.17, .5, .62, "#3d7a68"],
   ] } },
-  // Brique rouge, 2 étages : l'escalier pis le balcon de fer noirs.
-  1226656388: { n: 2, mur: "#a6463b", mat: "brique", t: "#f2f1ee", p: "corniche", R: { el: [
-    ["porte", .1, .22, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["fen", 0.4, 0.55, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.7, 0.85, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["escalier", .3, -1, 3.95, "#1e2023"],
-    ["balcon", .05, .6, 3.9, 1.1, "#2b2d33", "#1e2023"], ["porte", .12, .24, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["porte", .38, .5, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.7, 0.85, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
+  // La maison de brique rouge de 2 étages au bout, près de Briand : la galerie d'en bas au garde-corps noir, la porte de bois, le balcon du 2e
+  // (dalle grise, garde-corps noir) avec sa porte, une fenêtre de chaque bord (la gauche du haut avec son linteau de pierre), l'escalier de fer
+  // noir qui descend du bout ouest du balcon en tournant vers l'ouest, la corniche en haut.
+  1226656388: { n: 2, mur: "#a6463b", mat: "brique", t: "#f2f1ee", p: "aucune", R: { el: [
+    ["boite", .25, .84, .95, 1.1, 1.4, "#9a9893"], ["boite", .255, .835, 0, .95, 1.3, "#8a8782"], ["garde", .36, .84, 1.1, 1.4, "d"], ["perron", .25, .36, 1.1, 1.4, "#9b968f", "#1e2023"],
+    ["porte", .37, .49, 2.3, "vitree", { couleur: "#6b4a34", y: 1.1 }], ["fen", .1, .22, 1.9, 3.5, "guil", "#f4f3ef", "noir+voile"], ["fen", .63, .77, 1.9, 3.5, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .25, .84, 4.15, 1.2, "#9a9893", "#1e2023"], ["porte", .315, .485, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.2 }], ["fen", .095, .22, 4.5, 6.0, "guil", "#f4f3ef", "noir+voile"], ["boite", .085, .23, 6.0, 6.22, .12, "#cfc8bc"], ["fen", .635, .77, 4.5, 6.0, "guil", "#f4f3ef", "noir+voile"],
+    ["escalier", .25, -1, 4.15, "#1e2023"],
+    ["corniche", 6.75, 7.2, "#8a7d72", .5],
   ] } },
-  // Côté sud (vu de la rue, la gauche = l'est) : le bloc de brique beige à balcons blancs, 3 étages.
-  1226656379: { n: 3, mur: "#c9a676", mat: "brique", t: "#f2f1ee", p: "plat", Rsegs: [
-    { el: [["fen", 0.2, 0.8, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.2, 0.8, 4.1, 5.5, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.2, 0.8, 7.2, 8.6, "guil", "#f4f3ef", "noir"]] },
-    { el: [["porte", .1, .24, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["balcon", .3, .95, .9, 1.2, "#f2f1ee", "#f4f3ef"], ["balcon", .3, .95, 4.0, 1.2, "#f2f1ee", "#f4f3ef"], ["balcon", .3, .95, 7.1, 1.2, "#f2f1ee", "#f4f3ef"],
-      ...[1.0, 4.1, 7.2].map((y) => ["fen", .4, .85, y, y + 2.1, "coul", "#f4f3ef", "noir+voile", { appui: false }])] },
+  // ---- Côté sud, refait de face sur Street View (oct. 2020, les plus récentes : deux photos prises dans la rue, chaque maison placée par
+  // sa position mesurée — l'ancien relevé était décalé d'une maison). Vu de la rue, la gauche = l'est.
+  // Le duplex du bout est : la tour d'entrée de pierre beige-gris en saillie (la longue bande de blocs de verre, la porte de bois brune au
+  // niveau du trottoir avec ses deux petites fenêtres de blocs de verre), pis la partie de brique rouge : 2 étages sur un demi-sous-sol à
+  // barreaux, une grande fenêtre par étage, la base blanche, la corniche gris foncé. Pas de balcon, pas d'escalier.
+  1226656379: { n: 2, H: 8.0, mur: "#a8483a", mat: "brique", t: "#f2f1ee", p: "aucune", Rsegs: [
+    { el: [["bande", 0, 1, 0, 8.4, "#cbbfa8", .06, "pierre"], ["vit", .48, .75, 4.1, 6.5, "aff:blocsVerre", "#cbbfa8"], ["porte", .34, .78, 2.4, "pleine", { couleur: "#5a3a2a" }],
+      ["vit", .1, .26, 1.33, 2.5, "aff:blocsVerre", "#cbbfa8"], ["vit", .85, .99, 1.33, 2.5, "aff:blocsVerre", "#cbbfa8"]] },
+    { el: [["bande", 0, 1, 0, 1.2, "#e6e4df", .03, "pierre"], ["fen", .12, .42, .27, 1.05, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .54, .875, .27, 1.05, "fixe", "#f4f3ef", "noir", { appui: false }],
+      ["fen", .27, .79, 2.27, 3.83, "coul", "#f4f3ef", "noir+rideaux"], ["fen", .32, .8, 5.27, 6.83, "coul", "#f4f3ef", "noir+voile"], ["corniche", 7.3, 8.0, "#3b3d42", .35]] },
   ] },
-  // Le duplex de brique rouge avec la tour d'entrée en pierre (bloc de verre en long, porte de bois brune).
-  1226656378: { n: 2, mur: "#a8483a", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["fen", 0.08, 0.28, 1.0, 2.3, "guil", "#f4f3ef", "noir+rideaux"], ["fen", 0.34, 0.55, 1.0, 2.3, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.08, 0.28, 4.2, 5.6, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.34, 0.55, 4.2, 5.6, "guil", "#f4f3ef", "noir+rideaux"],
-    ["fen", .08, .28, .25, .75, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .34, .55, .25, .75, "fixe", "#f4f3ef", "noir", { appui: false }],
-    ["bande", .62, 1, 0, 7.62, "#cbbfa8", .12, "pierre"], ["vit", .72, .8, 3.2, 6.6, "aff:blocsVerre", "#cbbfa8"], ["porte", .7, .84, 2.2, "pleine", { couleur: "#6b4a34", marches: 1 }],
+  // Brique brun foncé, 2 étages : TOUT le blanc — la galerie d'en bas (dalle pis garde-corps blancs) avec ses marches au milieu, le balcon
+  // couvert du 2e avec sa porte blanche, ses deux poteaux blancs pis son toit au petit fronton blanc, l'escalier blanc qui descend du bout
+  // ouest du balcon, les linteaux blancs, la base blanche avec les fenêtres du sous-sol.
+  1226656378: { n: 2, H: 8.6, mur: "#5e3229", mat: "brique", t: "#f2f1ee", p: "aucune", R: { el: [
+    ["bande", 0, 1, 0, 1.1, "#ecebe6", .03, "pierre"], ["fen", .153, .29, .3, .9, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .8, .89, .3, .9, "fixe", "#f4f3ef", "noir", { appui: false }],
+    ["boite", .33, .818, 1.05, 1.2, 1.4, "#f2f1ee"], ["boite", .335, .813, 0, 1.05, 1.3, "#e9e8e3"], ["garde", .33, .517, 1.2, 1.4, "g", "#f4f3ef"], ["garde", .725, .818, 1.2, 1.4, "d", "#f4f3ef"], ["perron", .517, .725, 1.2, 1.4, "#f2f1ee", "#f4f3ef"],
+    ["porte", .465, .63, 2.6, "vitree", { couleur: "#f4f3ef", y: 1.2 }], ["fen", .133, .33, 1.95, 4.15, "guil", "#f4f3ef", "noir+voile"], ["fen", .737, .913, 1.95, 4.15, "guil", "#f4f3ef", "noir+voile"],
+    ["boite", .125, .34, 4.18, 4.4, .1, "#f2f1ee"], ["boite", .728, .922, 4.18, 4.4, .1, "#f2f1ee"],
+    ["balcon", .33, .787, 4.83, 1.3, "#f2f1ee", "#f4f3ef"], ["porte", .458, .577, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.85 }], ["fen", .133, .33, 5.27, 7.0, "guil", "#f4f3ef", "noir+voile"], ["fen", .726, .913, 5.27, 7.0, "guil", "#f4f3ef", "noir+voile"],
+    ["boite", .125, .34, 7.02, 7.25, .1, "#f2f1ee"], ["boite", .718, .922, 7.02, 7.25, .1, "#f2f1ee"],
+    ["colonne", .345, 1.2, 7.45, 1.22, .12, "#f4f3ef"], ["colonne", .772, 1.2, 7.45, 1.22, .12, "#f4f3ef"], ["boite", .33, .787, 7.45, 8.18, 1.32, "#f2f1ee"], ["fronton", .33, .787, 8.4, .95, 1.32, "#f2f1ee"],
+    ["escalier", .785, 1, 4.83, "#f4f3ef"], ["corniche", 8.45, 8.6, "#d9d6cf", .2],
   ] } },
-  // Brique brun foncé, 2 étages : l'escalier blanc, le balcon blanc, la porte blanche sous son petit fronton.
-  1226656377: { n: 2, mur: "#6e3a30", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["fen", 0.08, 0.24, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.62, 0.78, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .42, .55, 2.2, "vitree", { couleur: "#f4f3ef", marches: 3 }], ["escalier", .85, 1, 3.95, "#f4f3ef"],
-    ["balcon", .3, .78, 3.9, 1.2, "#f2f1ee", "#f4f3ef"], ["porte", .44, .56, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.08, 0.24, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.62, 0.78, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
-    ["pignon", .38, .62, 7.0, .8, .1, "#f2f1ee"],
+  // Brique rouge-brun, 2 étages : le balcon de bois brun du 2e sous son toit de tôle grise (les ornements noirs sur la corniche), l'escalier
+  // foncé qui descend du bout est du balcon, la galerie de bois d'en bas avec son garde-corps noir pis ses marches de bois.
+  1226656377: { n: 2, H: 8.0, mur: "#7a3a2e", mat: "brique", t: "#f2f1ee", p: "aucune", R: { el: [
+    ["boite", .3, .88, .95, 1.1, 1.4, "#7a5236"], ["boite", .305, .875, 0, .95, 1.3, "#6a4a32"], ["garde", .42, .88, 1.1, 1.4, "d"], ["perron", .3, .42, 1.1, 1.4, "#8a5a3a", "#1e2023"],
+    ["porte", .5, .63, 2.3, "vitree", { couleur: "#6b4a34", y: 1.1 }], ["fen", .1, .24, 2.0, 3.8, "guil", "#f4f3ef", "noir+voile"], ["fen", .75, .9, 2.5, 4.17, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .3, .88, 4.6, 1.3, "#7a5236", "#1e2023"], ["porte", .53, .64, 2.1, "vitree", { couleur: "#6b4a34", y: 4.65 }], ["fen", .1, .24, 5.5, 7.1, "guil", "#f4f3ef", "noir+voile"], ["fen", .71, .85, 5.6, 7.2, "guil", "#f4f3ef", "noir+voile"],
+    ["escalier", .32, -1, 4.6, "#2a2b2e"],
+    ["boite", .15, .85, 7.6, 7.75, 1.45, "#9a9da2"], ["fronton", .15, .85, 7.95, .7, 1.45, "#9a9da2"], ["corniche", 7.75, 8.0, "#5a4a42", .3],
+    ["colonne", .02, 7.75, 8.25, .12, .1, "#1e2023"], ["colonne", .5, 8.6, 9.0, .12, .1, "#1e2023"], ["colonne", .98, 7.75, 8.25, .12, .1, "#1e2023"],
   ] } },
-  // Brique rouge, 2 étages : la galerie pis l'escalier de bois brun, le petit fronton blanc en haut.
-  1226656376: { n: 2, mur: "#a6463b", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["fen", 0.08, 0.24, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .35, .47, 2.2, "vitree", { couleur: "#6b4a34", marches: 3 }], ["fen", 0.55, 0.7, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["escalier", .9, 1, 3.95, "#7a5236"],
-    ["balcon", .3, 1, 3.9, 1.3, "#7a5236", "#8a5a3a"], ["porte", .38, .5, 2.1, "vitree", { couleur: "#6b4a34", y: 4.0 }], ["fen", 0.08, 0.24, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.6, 0.75, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
-    ["pignon", .35, .65, 7.0, .8, .1, "#f2f1ee"],
+  // Le gros triplex de brique rouge sur deux terrains (ici la moitié est) : au 3e, la porte-fenêtre avec son petit balcon à dalle de bois
+  // pis une fenêtre de chaque bord; au 2e, le balcon (dalle de bois, garde-corps noir) avec sa porte, une fenêtre à gauche; en bas, la porte
+  // blanche avec sa petite galerie; l'escalier de fer noir qui part du bout est du balcon du 2e pis descend en tournant vers l'est.
+  1226656376: { n: 3, mur: "#9e4234", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
+    ["boite", .4, .6, .5, .65, 1.1, "#8a8782"], ["garde", .565, .6, .65, 1.1, "d"], ["perron", .4, .565, .65, 1.1, "#9b968f", "#1e2023"], ["porte", .43, .565, 2.55, "vitree", { couleur: "#f4f3ef", y: .65 }],
+    ["fen", .1, .22, 1.3, 3.15, "guil", "#f4f3ef", "noir+voile"], ["fen", .75, .88, 1.3, 3.15, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .335, .72, 4.15, 1.2, "#7a5236", "#1e2023"], ["porte", .46, .565, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.2 }], ["fen", .025, .15, 4.72, 6.45, "guil", "#f4f3ef", "noir+voile"], ["fen", .235, .345, 4.72, 6.45, "guil", "#f4f3ef", "noir+voile"], ["fen", .75, .88, 4.72, 6.45, "guil", "#f4f3ef", "noir+voile"],
+    ["escalier", .335, -1, 4.15, "#1e2023"],
+    ["balcon", .375, .75, 7.5, 1.0, "#7a5236", "#1e2023"], ["porte", .46, .565, 1.75, "vitree", { couleur: "#f4f3ef", y: 7.55 }], ["fen", .22, .36, 7.8, 9.5, "guil", "#f4f3ef", "noir+voile"], ["fen", .75, .88, 7.8, 9.5, "guil", "#f4f3ef", "noir"],
   ] } },
-  // Le triplex de brique rouge : les balcons pis les deux escaliers de fer noirs en colimaçon.
+  // L'autre moitié du gros triplex (ouest) : le balcon du 2e avec ses deux portes pis sa fenêtre, le petit balcon du 3e avec sa porte-fenêtre,
+  // l'escalier de fer noir qui part du bout ouest du balcon du 2e pis descend en tournant vers l'ouest, la porte d'en bas.
   1226656375: { n: 3, mur: "#9e4234", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["porte", .3, .42, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["fen", 0.55, 0.7, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["escalier", .15, 1, 3.95, "#1e2023"], ["escalier", .8, -1, 3.95, "#1e2023"],
-    ["balcon", .12, .45, 3.9, 1.1, "#2b2d33", "#1e2023"], ["porte", .2, .32, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.55, 0.7, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.8, 0.92, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"],
-    ["balcon", .5, .82, 7.0, 1.1, "#2b2d33", "#1e2023"], ["porte", .6, .72, 2.1, "vitree", { couleur: "#f4f3ef", y: 7.1 }], ["fen", 0.1, 0.25, 7.4, 8.8, "guil", "#f4f3ef", "noir+voile"], ["fen", 0.3, 0.45, 7.4, 8.8, "guil", "#f4f3ef", "noir"],
+    ["boite", .5, .7, .5, .65, 1.1, "#8a8782"], ["garde", .5, .537, .65, 1.1, "g"], ["perron", .537, .7, .65, 1.1, "#9b968f", "#1e2023"], ["porte", .537, .643, 2.55, "vitree", { couleur: "#f4f3ef", y: .65 }],
+    ["fen", .151, .274, 1.3, 3.15, "guil", "#f4f3ef", "noir+voile"], ["fen", .72, .85, 1.3, 3.15, "guil", "#f4f3ef", "noir+voile"],
+    ["balcon", .455, .988, 4.15, 1.2, "#7a5236", "#1e2023"], ["porte", .455, .57, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.2 }], ["porte", .865, .985, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.2 }],
+    ["fen", .151, .274, 4.72, 6.45, "guil", "#f4f3ef", "noir+voile"], ["fen", .672, .808, 4.72, 6.45, "guil", "#f4f3ef", "noir+voile"], ["escalier", .985, 1, 4.15, "#1e2023"],
+    ["balcon", .283, .672, 7.5, 1.0, "#7a5236", "#1e2023"], ["porte", .426, .549, 1.75, "vitree", { couleur: "#f4f3ef", y: 7.55 }], ["fen", .126, .266, 7.8, 9.5, "guil", "#f4f3ef", "noir+voile"], ["fen", .643, .783, 7.8, 9.5, "guil", "#f4f3ef", "noir"],
   ] } },
-  // Brique rouge, 2 étages sous la bordure noire : le balcon noir, la porte blanche, l'escalier de fer noir à droite.
+  // Brique rouge, 2 étages sous la bordure noire : la galerie d'en bas sous le balcon noir, la porte blanche, l'escalier de fer noir à droite.
   1226656374: { n: 2, mur: "#a6463b", mat: "brique", t: "#f2f1ee", p: "plat", R: { el: [
-    ["fen", 0.1, 0.28, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .45, .56, 2.2, "vitree", { couleur: "#f4f3ef", marches: 2 }], ["escalier", .88, -1, 3.95, "#1e2023"],
+    ["boite", .38, .78, .8, .95, 1.3, "#9a9893"], ["boite", .385, .775, 0, .8, 1.2, "#8a8782"], ["garde", .38, .45, .95, 1.3, "g"], ["garde", .56, .78, .95, 1.3, "d"], ["perron", .45, .56, .95, 1.3, "#9b968f", "#1e2023"],
+    ["fen", 0.1, 0.28, 1.0, 2.4, "guil", "#f4f3ef", "noir+voile"], ["porte", .45, .56, 2.2, "vitree", { couleur: "#f4f3ef", y: .95 }], ["escalier", .88, -1, 3.95, "#1e2023"],
     ["balcon", .38, .78, 3.9, 1.1, "#2b2d33", "#1e2023"], ["porte", .45, .56, 2.1, "vitree", { couleur: "#f4f3ef", y: 4.0 }], ["fen", 0.1, 0.28, 4.3, 5.7, "guil", "#f4f3ef", "noir+voile"], ["bande", 0, 1, 6.9, 7.62, "#1d1e21", .25],
   ] } },
   // ---- Rue Briand, en face du coin nord-est du parc (Street View, oct. 2023, 6296 pis 6310 Briand). Vu de Briand, la gauche = le nord.

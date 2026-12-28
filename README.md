@@ -271,3 +271,36 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Le survol finit par un gros plan sur la face du pilote (`visage` dans MONTURES : la hauteur pis l'avant/arrière de la tête),
   presque de face, de 1,15 m jusqu'à 95 cm, champ de 30° à 25° : la face remplit la moitié de l'image (qu'on reconnaisse Éric);
   pis la caméra recule jusqu'à la pose du décompte.
+
+- 23 déc. 2026 : survol remis comme avant (5 plans, fin 4,6 s); seule la pose de la fin (= début du décompte) est maintenant à 1,05 m devant la face, presque de face (fov 36/46), pis elle recule derrière le kart pendant le décompte. Version 1798045878-c163.
+
+## Lot du 27 déc. 2026 (le « Go » d'Éric du 23 au 27 déc.)
+- Char de ruelle : le trafic le bloque plus au départ. Coureurs : plus jamais pognés sur le camion de pompier (y peuvent rentrer
+  dedans, faire le tour, ralentir). L'autobus 36 se tasse encore sur le bord pour le camion de pompier (le `decalMin` de la terrasse
+  l'en empêchait : bouchon derrière le char de ruelle).
+- Police : se stationne juste le long du trottoir devant le Singh Horton, jamais en double; le long de l'avancée de trottoir au coin
+  sud-ouest de Jolicoeur, elle reste dans la rue (à côté de l'autobus arrêté) pis se tasse rendue passé l'avancée.
+- La petite vieille à marchette frappée reste couchée jusqu'au dernier passage (elle disparaît plus).
+- Coin du parc (Parc-Garneau nord) : le chevalet est solide pour tout le monde (`BARRES` : chevalets, pancarte DÉTOUR, terrasse);
+  la borne-fontaine de la bouche de rue enlevée (mise à la main comme si le trottoir continuait; la vraie est sur l'avancée du
+  Monk Café, comme dans OSM); lampadaire pis bornes sur le vrai trottoir. Terrasse du Monk Café dans la rue (plancher, poteaux,
+  bacs à fleurs, tables), solide (`libreCote`).
+- Avancées de trottoir mesurées dans Street View (août 2024) : coins de Jacques-Hertel (NE, SE, SO), Jolicoeur (en face du Subway
+  pis du Moods), Monk Café. `SAILLIES` a maintenant ses biseaux à chaque bout; `rayonCoin` par coin; `courbe(c, s)` = la bordure
+  avec les coins ronds, utilisée aussi par `sousRoues` (le sol sous les roues suit le trottoir dessiné).
+- Jacques-Hertel refait : passages piétons (sud à 5,5-8,3), ligne d'arrêt nord à 10,4, passages des deux bouts de JH, plaques de
+  fonte, couvercles d'égout, puisards, plates-bandes pis bornes de coin à leurs places mesurées.
+- Plaques de fonte (podotactiles) aux bouts des passages, couvercles d'égout pis puisards juste là où les images les montrent
+  (les couvercles au hasard, inventés, sont enlevés). Textures `Matieres.fonte` pis `Matieres.regards` (aucune lettre).
+- Rue Briand : le dos d'âne sous la peinture (`BOSSES`, profil en sinus carré, les karts pis les chars le montent), triangles
+  pointe vers le sud.
+- Banc de la ville sans dossier, parallèle à la bordure, comme la photo. Jardinières, plates-bandes, bacs pis buissons réalistes
+  (feuilles en cartes, sorte `jardin` : fleurs pis herbes; `Arbres3D.buisson`), comme devant le Green Stop.
+- Bâtisses : entrée du Silvana reculée, porte inventée du Singh Horton (côté Jolicoeur) enlevée, la grosse bâtisse entre De
+  Biencourt pis JH avec sa porte pis ses marches, au 5975 la vraie lunetterie Les Binocles (pas une galerie : l'affiche « Galerie · Atelier » était juste collée dans sa vitrine), balcons pis escaliers
+  des maisons de Parc-Garneau.
+- Trafic : autour du parc, les chars se tiennent au large dans les virages à droite (coins du trottoir); au virage à gauche du
+  parc, on attend juste ceux qui montent vraiment (plus de face-à-face avec un coureur qui tourne lui aussi).
+- Essais (t110.py) : courses au complet avec chaque bolide, plusieurs graines : tout le monde arrive, personne dans une barre,
+  personne pris, aucun char sur le trottoir (sauf le coin avant de l'autobus qui se colle au trottoir, pis Jolicoeur loin à l'est
+  où `sousRoues` garde une rue droite).

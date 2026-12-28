@@ -104,7 +104,7 @@ class Pietons {
           p.vol = false; p.y = 0; p.vy = 0; p.couche = course ? 1e9 : 2.4; p.bascule = Math.sign(Math.sin(p.bascule) || 1) * Math.PI / 2;
           const r = Trajet.point(p.s, p.lat); p.cap = r.cap + (Math.cos(p.cap - r.cap) >= 0 ? 0 : Math.PI);
           p.cible = versTrottoir(p.s, p.lat, couches.map((o) => o.cible || o)); p.dansRue = !p.cible && Ville.sousRoues(p.s, p.lat).h <= .05;
-          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat) : null;
+          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat, 30) : null; // (30 m : jusqu'au passage du retour de l'autre bord de la rue, même couché loin sur le parvis)
         }
       } else if (p.couche > 0) { // à terre
         if (p.cible) { // y roule jusqu'au bord du trottoir

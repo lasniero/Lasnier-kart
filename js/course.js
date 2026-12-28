@@ -205,12 +205,12 @@ class Coureur {
     this.eGrille = 0; this.dGrille = 0; this.remets();
   }
   remets(eGrille = this.eGrille, dGrille = this.dGrille) { // sa place sur la grille de départ : de côté (e) pis en arrière de la ligne (d < 0)
-    this.eGrille = eGrille; this.dGrille = dGrille; this.d = dGrille; this.e = eGrille; this.eVoulu = eGrille; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.y = 0; this.vy = 0; this.roll = 0; this.rollV = 0; this.cvx = 0; this.cvz = 0; this.spin = 0; this.spinV = 0; this.wob = 1; this.attend = 0; this.depasse = 0; this.roule = 0; this.dist = 0; this.braq = 0;
+    this.eGrille = eGrille; this.dGrille = dGrille; this.d = dGrille; this.e = eGrille; this.eVoulu = eGrille; this.v = 0; this.cap = 0; this.fini = false; this.temps = 0; this.vrille = 0; this.tour = 0; this.y = 0; this.vy = 0; this.roll = 0; this.rollV = 0; this.cvx = 0; this.cvz = 0; this.spin = 0; this.spinV = 0; this.wob = 1; this.attend = 0; this.depasse = 0; this.roule = 0; this.dist = 0; this.braq = 0; this.force = 0; this.pogne = 0; this.fantome = 0; this.arrete = 0; this.chocs = null;
     this.place(0); this.capAvant = this.cap; this.anime(0);
   }
   get rayon() { return IA.rayon; }
   place(dt) {
-    const a = Route.point(this.d, this.e), b = Route.point(this.d + 2.5, this.eVoulu), q = Trajet.point(a.s, a.lat), r = Trajet.point(b.s, b.lat);
+    const a = Route.point(this.d, this.e), b = Route.point(this.d + 2.5, this.eCap ?? this.eVoulu), q = Trajet.point(a.s, a.lat), r = Trajet.point(b.s, b.lat);
     const nx = q.x, nz = q.z; this.x = nx; this.z = nz; this.s = a.s; this.lat = a.lat; this.i = a.i;
     let c = Math.atan2(r.x - q.x, r.z - q.z), dc = c - this.cap; dc = Math.atan2(Math.sin(dc), Math.cos(dc)); this.cap += dt ? dc * Math.min(1, dt * 6) : dc;
   }
@@ -229,10 +229,20 @@ class Coureur {
     // le sens de la rue ici (pas celui du nez du bolide : en zigzaguant, il pointe de travers)
     const r0 = Route.point(this.d), r1 = Route.point(this.d + 1.5), q0 = Trajet.point(r0.s, r0.lat), q1 = Trajet.point(r1.s, r1.lat), qn = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1;
     const fx = (q1.x - q0.x) / qn, fz = (q1.z - q0.z) / qn; let gene = null;
+    // Pogné (déc. 2026 : « y peuvent rentrer dedans, faire le tour, ralentir, mais laisse-les pas pogner là ») : arrêté depuis 2 s à
+    // cause d'un char, de l'autobus ou du camion de pompier, on force doucement : on lui rentre dedans pis on glisse autour (le véhicule
+    // nous tasse, on passe jamais au travers), vers le bord où c'est libre. Jamais à travers le monde à pied, les vélos pis le kart.
+    const forcable = (o) => !(o.pieton || o.vieux || o.cyclo || o.coureur || o.joueur), force = (this.force || 0) > 0; if (force) this.force -= dt;
+    // Le dernier recours : arrêté depuis 7 s quand même (coincé entre deux véhicules, par exemple), y passe tout droit doucement
+    // pendant 2,5 s, sans se faire tasser : jamais pogné pour de bon.
+    const fantome = (this.fantome || 0) > 0; if (fantome) this.fantome -= dt;
     for (const o of ctx.obstacles) {
       if (o === this || (o.travers && !o.mode && o.v > 1)) continue; // ce qui traverse Jolicoeur : on freine pas, on passe sur la rouge (pis des fois on mange un char)
+      if ((force && forcable(o)) || (fantome && !o.joueur)) continue;
       if (o.pieton && (this.impatient || (ctx.feuRouge && Math.abs(this.s - 331.5) < 28))) continue; // trop attendu les piétons, ou le rouge à Jolicoeur : on passe pareil (y revolent)
-      const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, dr = dz * fx - dx * fz, la = Math.abs(dr), cor = (o.demi || 1) + this.rayon + .35, lg = o.long || (o.L ? o.L / 2 : 2.2);
+      const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz, dr = dz * fx - dx * fz, la = Math.abs(dr), lg = o.long || (o.L ? o.L / 2 : 2.2);
+      const cor = (o.demi || 1) + this.rayon + (((o.vx || 0) * fx + (o.vz || 0) * fz) < -2 ? .15 : .35); // (ce qui s'en vient en face pis qui passe à côté : on se croise au ras)
+      if (o.futur && av < lg + 3) continue; // (où le camion va passer : déjà rendu dedans, on en sort au lieu d'arrêter là)
       if (av > 0 && av < 26 && la < cor) { const g = av - lg - 1.2; if (!gene || g < gene.g) gene = { g, o, va: (o.vx || 0) * fx + (o.vz || 0) * fz }; continue; }
       // ce qui traverse (la circulation de Jolicoeur, un char qui sort) : si ça va être dans notre chemin quand on va y être, on freine
       const vla = (o.vz || 0) * fx - (o.vx || 0) * fz, vav = (o.vx || 0) * fx + (o.vz || 0) * fz;
@@ -242,26 +252,38 @@ class Coureur {
       }
     }
     if (gene) vmax = Math.min(vmax, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, gene.g)) + Math.max(0, gene.va * .9)));
+    this.dbgGene = gene ? [gene.o.coureur ? 'coureur:' + gene.o.sorte : gene.o.joueur ? 'kart' : gene.o.pieton ? 'pieton' : gene.o.vieux ? 'vieux' : gene.o.cyclo ? 'velo' : gene.o.camion ? 'camion' : gene.o.travers ? 'travers' : gene.o.sirene !== undefined ? 'police' : gene.o.L > 9 ? 'bus' : 'char', +(gene.o.s ?? 0).toFixed(1), +(gene.o.lat ?? 0).toFixed(1), +(gene.o.v ?? 0).toFixed(1), +gene.g.toFixed(1)] : null; // (pour les essais)
+    this.pogne = gene && forcable(gene.o) && this.v < 1.2 && this.vrille <= 0 ? (this.pogne || 0) + dt : Math.max(0, (this.pogne || 0) - dt * 2);
+    if (this.pogne > 2) { this.force = 2.5; this.pogne = 0; }
+    if (force) vmax = Math.min(vmax, 7); // (on force à petite vitesse : on glisse dessus, on fait pas de tête-à-queue)
+    this.arrete = ctx.course && this.v < .6 && this.vrille <= 0 && !fantome ? (this.arrete || 0) + dt : 0;
+    if (this.arrete > 7) { this.fantome = 2.5; this.arrete = 0; }
+    if (fantome) vmax = Math.min(vmax, 6);
     if (gene && gene.o.pieton && this.v < 2.5) this.attPieton = (this.attPieton || 0) + dt; else if (this.v > 5) this.attPieton = 0;
     this.impatient = (this.attPieton || 0) > 2.5;
     // Zigzaguer : si quelque chose nous ralentit, on prend la voie (sur toute la largeur de la rue) où c'est le plus libre devant.
     const surMonk = seg === 0 || seg === Route.seg.length - 1, s = this.s;
     let choix = surMonk ? [-5, -3.4, -1.7, 0, 1] : [-1.9, 0, 1.9];
     if (seg === Route.seg.length - 1 && s > 456 && s < 490) choix = [-1.7, 0, 1]; // au retour, on passe entre la pancarte de détour pis les barres
-    if (surMonk && Ville.bordure(seg === 0 ? 1 : -1, s) < 6) choix = choix.filter((e) => e < .5); // une avancée de trottoir : pas de place à droite
+    if (surMonk && Ville.libreCote(seg === 0 ? 1 : -1, s, 3) < 6) choix = choix.filter((e) => e < .5); // une avancée de trottoir (ou la terrasse du Monk Café) : pas de place à droite
+    // le camion de pompier qui sort pis s'en va vers le nord dans la voie de l'est : en descendant, on prend jamais son chemin (on
+    // resterait pogné devant lui), on passe du bord ouest
+    const C = ctx.camion; if (C && seg === 0 && C.s - s > -6 && C.s - s < 60) { const c2 = choix.filter((e) => e >= -1.7); if (c2.length) choix = c2; }
+    // en forçant (pogné) : on cherche le moindre trou, aux 40 cm
+    if (force) { const a = Math.min(...choix), b = Math.max(...choix), f = []; for (let e = a; e <= b + .01; e += .4) f.push(+e.toFixed(2)); choix = f; }
     const libre = (e) => {
       let m = 40; const dE = e - this.e;
       for (const o of ctx.obstacles) {
         if (o === this) continue; const dx = o.x - this.x, dz = o.z - this.z, av = dx * fx + dz * fz; if (av < -6 || av > 40) continue;
         const dr = dz * fx - dx * fz, va = (o.vx || 0) * fx + (o.vz || 0) * fz, w = (o.demi || 1) + this.rayon + .3, lg = o.long || (o.L ? o.L / 2 : 2.2);
         // à côté de nous, entre ici pis la voie visée : on peut pas y aller
-        if (Math.abs(dE) > .3 && av > -lg - 2.5 && av < lg + 3 && Math.abs(dr) > w * .6 && dr * dE > 0 && Math.abs(dr) < Math.abs(dE) + w) return -99;
+        if (Math.abs(dE) > .3 && av > -lg - 2.5 && av < lg + 3 && Math.abs(dr) > w * .6 && dr * dE > 0 && Math.abs(dr) < Math.abs(dE) + w && !(force && forcable(o))) return -99; // (en forçant : on glisse le long)
         if (av < -2 || Math.abs(dr - dE) > w || va > this.v + .5) continue;
         m = Math.min(m, av - lg - 1 + (va < 0 ? va * 1.6 : 0));
       }
       return m;
     };
-    if (this.d < 55) this.eVoulu = this.eGrille; // au départ, chacun garde sa ligne
+    if (this.d < 55) { this.eVoulu = this.eGrille; if (surMonk && Ville.libreCote(seg === 0 ? 1 : -1, s, 6) < 6) this.eVoulu = Math.min(this.eVoulu, 0); } // au départ, chacun garde sa ligne (sauf à l'avancée du coin sud-ouest de Jacques-Hertel)
     else {
       if (!choix.includes(this.eVoulu)) this.eVoulu = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a));
       this.revise = (this.revise || 0) - dt;
@@ -271,7 +293,18 @@ class Coureur {
         else { const pref = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a)); if (pref !== this.eVoulu && libre(pref) >= 30) this.eVoulu = pref; }
       }
     }
-    const vl = Math.max(.9, Math.min(3.2, this.v * .36)); this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl); // de côté, jamais trop raide
+    // de côté, jamais trop raide; pis jamais dans ce qui est collé à côté de nous de ce bord-là (un char arrêté, la 37) : on avance
+    // d'abord pour le dépasser, au lieu de pousser dedans pour toujours
+    let coteBloque = false; { const dE = this.eVoulu - this.e, cR = Math.atan2(fx, fz);
+      if (Math.abs(dE) > .3) for (const o of ctx.obstacles) {
+        if (o === this || o.pieton || o.futur || o.x == null) continue; const dx = o.x - this.x, dz = o.z - this.z; if (dx * dx + dz * dz > 100) continue;
+        const av = dx * fx + dz * fz, dr = dz * fx - dx * fz, L2 = o.L ? o.L / 2 : o.long || 1, W = o.demi || o.rayon || .9, k = o.camion ? o.camion.cap : o.cap;
+        const cs = k == null ? 1 : Math.abs(Math.cos(k - cR)), sn = k == null ? 0 : Math.abs(Math.sin(k - cR)), le = cs * L2 + sn * W, tr = sn * L2 + cs * W;
+        if (Math.abs(av) < le + this.rayon + .2 && dr * dE > 0 && Math.abs(dr) < tr + this.rayon + .45) { coteBloque = true; break; }
+      } }
+    this.eCap = coteBloque ? this.e : this.eVoulu;
+    const vl = Math.max(.9, Math.min(3.2, this.v * .36)); if (!coteBloque) this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl);
+    this.dbgV = [+vmax.toFixed(2), +this.v.toFixed(2), +(this.vrille || 0).toFixed(2), +(this.fantome || 0).toFixed(2), +(this.arrete || 0).toFixed(2), +(this.cvx || 0).toFixed(2), +(this.cvz || 0).toFixed(2), +this.d.toFixed(2)]; // (pour les essais)
     this.v += borne(vmax - this.v, -9 * dt, IA.accel * dt * (1 - Math.min(.6, this.v / 30)));
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
     this.secoue(dt);
@@ -285,7 +318,8 @@ class Coureur {
   }
   pousse(nx, nz, prof, bx, bz) {
     this.decale(nx, nz, prof);
-    const vn = (Math.sin(this.cap) * this.v - bx) * nx + (Math.cos(this.cap) * this.v - bz) * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
+    // (juste notre vitesse à nous qui rentre dedans : un char qui nous pousse de côté nous empêche pas de repartir en avant)
+    const vn = Math.sin(this.cap) * this.v * nx + Math.cos(this.cap) * this.v * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
     this.place(1e-6);
   }
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
@@ -297,6 +331,7 @@ class Coureur {
   heurte(bx, bz, nx, nz, choc) {
     this.frappe(choc); this.vrille = Math.max(this.vrille, 1.7); this.wob = 0; // (pas le petit branlement de frappe : le vrai tour)
     this.cvx = bx * .6 + nx * choc * .3; this.cvz = bz * .6 + nz * choc * .3; this.vy = Math.min(4.2, 1.8 + choc * .14); this.y = Math.max(this.y, .02);
+    { const k = Math.hypot(this.cvx, this.cvz); if (k > 8) { this.cvx *= 8 / k; this.cvz *= 8 / k; } } // (y revole à 3-4 m au plus : pas jusqu'au bout de Jolicoeur)
     const cote = this.cvx * Math.cos(this.cap) - this.cvz * Math.sin(this.cap), s = cote >= 0 ? 1 : -1; // de quel bord le coup le pousse
     this.spinV = s * (12 + choc * .3); this.rollV = -s * (2.2 + choc * .1);
   }
@@ -310,7 +345,7 @@ class Coureur {
   anime(dt) {
     const w = dt > 0 ? Math.atan2(Math.sin(this.cap - this.capAvant), Math.cos(this.cap - this.capAvant)) / dt : 0; this.capAvant = this.cap;
     this.braq += (borne(-w / 1.4, -1, 1) - this.braq) * Math.min(1, dt * 8); this.dist += this.v * dt;
-    this.racine.position.set(this.x, this.y || 0, this.z); this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
+    this.racine.position.set(this.x, (this.y || 0) + Ville.bosse(this.s, this.lat), this.z); this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
     const k = borne(this.v / IA.vmax, 0, 1);
     this.mod.anime({ v: this.v, braquage: this.braq, tangage: 0, roulis: this.braq * k * .11, pompe: 0, dist: this.dist, distArr: this.dist, patine: 0, t: this.temps });
   }

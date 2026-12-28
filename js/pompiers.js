@@ -153,7 +153,7 @@ class Pompier {
     // Pas de place entre les deux : on ralentit, ou ben on passe par le trottoir. Si on essaye quand même, le camion nous rentre dedans.
     const bloc = bus && bus.sens > 0 && !bus.vuP && bus.s > sd - 90 && kart.s < sd + 1 && this.pause < 3.4;
     const enPlace = bloc && bus.s > sd + BLOC_BUS.ds - .7 && bus.v < .3 && bus.decal < BLOC_BUS.decal + .12, dA = sortie - .3, dP = sortie + .64 * rayon;
-    this.bloc = bloc && this.d > dA - 1;
+    this.bloc = bloc && this.d > dA - 1; this.blocT = this.bloc ? (this.blocT || 0) + dt : 0; if (this.blocT > 8) this.pause = Math.max(this.pause, 3.4); // (jamais plus que 8 s)
     if (this.d < 8 && !bloc) { // pas encore dans' rue : on attend que la voie soit libre
       if (kart.s > sd - 32 && kart.s < sd + 6 && kart.lat > -12 && kart.lat < 6.5) { voulu = 0; bloque = kart.s > sd - 14; }
       if (bus && Math.abs(bus.s - sd) < 6 && bus.v > .5) voulu = 0;
@@ -165,9 +165,13 @@ class Pompier {
     if (!manoeuvre) for (const a of vois) {
       if (a.camion === this || a.joueur || a.s == null || a.lat == null || a.actif === false || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false)) continue;
       const [eW, eL] = emprise(a, this.cap), ds = this.s - a.s; if (ds <= 0 || ds > 45 || Math.abs(a.lat - this.lat) > eW + POMPIER.demi + .2) continue;
-      voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, ds - eL - POMPIER.av - 2)) + Math.max(0, -(a.vs ?? 0)) * .85);
+      const vc = Math.sqrt(2 * 5 * Math.max(0, ds - eL - POMPIER.av - 2)) + Math.max(0, -(a.vs ?? 0)) * .85;
+      voulu = Math.min(voulu, a.coureur ? Math.max(2.5, vc) : vc); // un coureur planté devant : on ralentit, on attend pas (on le tasse en passant)
     }
-    if (dk > 0 && dk < 7 + this.v * 1.3 && lk < 2.3) { if (!bloc || this.d > dP + .3) voulu = Math.min(voulu, Math.max(0, (dk - 7) * 1.2)); bloque = true; }
+    const kDevant = dk > 0 && dk < 7 + this.v * 1.3 && lk < 2.3;
+    if (kDevant) { if (!bloc || this.d > dP + .3) voulu = Math.min(voulu, Math.max(0, (dk - 7) * 1.2)); bloque = true; }
+    this.attK = kDevant && !bloc && this.d > 8 && Math.abs(kart.avance || 0) < .8 ? (this.attK || 0) + dt : 0;
+    if (this.attK > 2.5) voulu = Math.max(voulu, 1.2); // le kart reste planté là : on avance doucement pis on le tasse (sinon tout le monde reste pogné derrière)
     if (bus && !manoeuvre && bus.sens < 0) { const e = this.s - bus.s; if (e > 0 && e < 18) voulu = Math.min(voulu, bus.v); }
     // L'autobus est arrêté à côté : le camion se tasse sur la ligne pis attend un peu. On passe pas entre les deux.
     if (bloc) {
@@ -190,7 +194,18 @@ class Pompier {
   morceaux() {
     if (!this.racine.visible || this.etat === "dodo" || this.etat === "fini") return [];
     const s = Math.sin(this.cap), c = Math.cos(this.cap);
-    return [4.5, 1.5, -1.5, -4.4].map((f) => { const x = this.x + s * (f + .1), z = this.z + c * (f + .1), q = Trajet.projette(x, z); return { x, z, s: q.s, lat: q.lat, L: 3, demi: 1.3, long: 1.6, vx: this.vx || 0, vz: this.vz || 0, vs: this.vs || 0, actif: true, camion: this }; });
+    const manoeuvre = this.d < POMPIER.sortie + (Math.PI / 2) * POMPIER.rayon + 3; // (en train de sortir pis de tourner : le derrière balaye large, on attend plus loin)
+    return [4.5, 1.5, -1.5, -4.4].map((f) => { const x = this.x + s * (f + .1), z = this.z + c * (f + .1), q = Trajet.projette(x, z); return { x, z, s: q.s, lat: q.lat, L: 3, demi: 1.3, long: 1.6, vx: this.vx || 0, vz: this.vz || 0, vs: this.vs || 0, actif: true, camion: this, manoeuvre }; });
+  }
+  // Où le nez du camion va passer dans les prochaines secondes, pendant qu'y sort pis tourne (pour les coureurs seulement) : y
+  // l'attendent avant, au lieu de se faire tasser par le nez qui tourne.
+  futur() {
+    if (this.etat !== "roule" || !this.racine.visible) return [];
+    const fin = POMPIER.sortie + (Math.PI / 2) * POMPIER.rayon; if (this.d > fin + 1) return [];
+    const r = [];
+    for (const k of [2.5, 5, 7.5]) { const p = this.poseD(Math.min(this.d + k, fin + 1)), s = Math.sin(p.cap), c = Math.cos(p.cap);
+      for (const f of [4.4, 1.4]) { const x = p.x + s * f, z = p.z + c * f, q = Trajet.projette(x, z); r.push({ x, z, s: q.s, lat: q.lat, L: 3, demi: 1.3, long: 1.6, vx: 0, vz: 0, vs: 0, actif: true, camion: this, futur: true }); } }
+    return r;
   }
   // Volume de la sirène, selon la distance.
   volume(x, z) { return this.allume ? .17 * Math.max(0, 1 - Math.hypot(this.x - x, this.z - z) / 190) ** 1.5 : 0; }

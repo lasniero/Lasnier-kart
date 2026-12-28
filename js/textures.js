@@ -105,6 +105,41 @@ const Matieres = {
     for (let i = 0; i < 160; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.22)" : "rgba(70,70,60,.14)"; g.beginPath(); g.arc(R() * 256, R() * 256, 1 + R() * 2, 0, TAU); g.fill(); }
     return textureDe(c, true, 8);
   },
+  // La plaque podotactile de fonte au bord des bateaux de trottoir (Montréal) : la fonte brun-rouille, les petits dômes en carré
+  // aux 6 cm. Carreau de 36 cm (6 x 6 dômes). La couleur vient d'ici (le sommet des sommets un brin plus clair, usé par les souliers).
+  fonte() {
+    const [c, g] = toile(128, 128), R = hasard(31), n = 6, p = 128 / n;
+    g.fillStyle = "#7a3d2c"; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 90; i++) { g.fillStyle = R() < .5 ? "rgba(150,78,48,.35)" : "rgba(60,28,22,.3)"; g.beginPath(); g.arc(R() * 128, R() * 128, 2 + R() * 7, 0, TAU); g.fill(); } // la rouille
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + .5) * p, y = (j + .5) * p, r = p * .34;
+      g.fillStyle = "rgba(40,18,14,.55)"; g.beginPath(); g.arc(x + 1.2, y + 1.6, r + 1, 0, TAU); g.fill(); // l'ombre du dôme
+      const d = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); d.addColorStop(0, "#c27a52"); d.addColorStop(.55, "#9a5236"); d.addColorStop(1, "#6e3527");
+      g.fillStyle = d; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.fillStyle = "rgba(220,170,130,.35)"; g.beginPath(); g.arc(x, y, r * .45, 0, TAU); g.fill(); // le dessus plat, usé
+    }
+    return textureDe(c, true, 8);
+  },
+  // Le couvercle d'égout rond (à gauche) pis la grille de puisard (à droite), en fonte. Gris neutre : la couleur vient de la teinte
+  // (foncé dans la rue, brun-rouille sur le trottoir). Pas de lettres (on écrit pas le nom de la Ville).
+  regards() {
+    const [c, g] = toile(512, 256), R = hasard(41);
+    g.fillStyle = "#8c8a88"; g.fillRect(0, 0, 512, 256);
+    const cx = 128, cy = 128;
+    g.fillStyle = "#6f6c6a"; g.beginPath(); g.arc(cx, cy, 126, 0, TAU); g.fill(); // le cadre
+    g.fillStyle = "#8f8b88"; g.beginPath(); g.arc(cx, cy, 112, 0, TAU); g.fill();  // le couvercle
+    g.strokeStyle = "#5e5b59"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 112, 0, TAU); g.stroke();
+    for (const r of [96, 72, 46]) { g.strokeStyle = "rgba(70,66,64,.75)"; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke(); } // les anneaux
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; g.strokeStyle = "rgba(70,66,64,.6)"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a) * 46, cy + Math.sin(a) * 46); g.lineTo(cx + Math.cos(a) * 108, cy + Math.sin(a) * 108); g.stroke(); } // les rayons
+    for (let i = -100; i <= 100; i += 13) for (let j = -100; j <= 100; j += 13) { const r = Math.hypot(i, j); if (r > 104 || (r > 40 && r < 52)) continue; g.fillStyle = "rgba(170,165,160,.55)"; g.fillRect(cx + i - 3, cy + j - 3, 6, 6); } // les petites bosses carrées
+    g.fillStyle = "#3e3b3a"; for (const [dx, dy] of [[-30, 0], [30, 0]]) { g.beginPath(); g.ellipse(cx + dx, cy + dy, 8, 4, 0, 0, TAU); g.fill(); } // les trous pour lever
+    for (let i = 0; i < 60; i++) { g.fillStyle = R() < .5 ? "rgba(255,255,255,.12)" : "rgba(40,30,25,.16)"; g.beginPath(); g.arc(cx + (R() - .5) * 200, cy + (R() - .5) * 200, 2 + R() * 6, 0, TAU); g.fill(); }
+    // la grille de puisard : le cadre, les barreaux en long, deux traverses
+    g.fillStyle = "#6c6967"; g.fillRect(266, 8, 238, 240); g.fillStyle = "#1f1d1c"; g.fillRect(282, 24, 206, 208);
+    for (let x = 290; x < 484; x += 17) { g.fillStyle = "#86827f"; g.fillRect(x, 24, 9, 208); g.fillStyle = "rgba(255,255,255,.15)"; g.fillRect(x, 24, 3, 208); }
+    for (const y of [84, 168]) { g.fillStyle = "#77736f"; g.fillRect(282, y, 206, 10); }
+    return textureDe(c, false, 8);
+  },
   gazon() {                // carreau de 5 m
     const [c, g] = toile(256, 256), R = hasard(11);
     g.fillStyle = "#f2f2e8"; g.fillRect(0, 0, 256, 256);

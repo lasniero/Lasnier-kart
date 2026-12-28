@@ -151,7 +151,7 @@ class Autobus {
   }
   // Vers le nord, rendu à Jacques-Hertel (Monk est barré en arrière du départ) : virage à droite sur Jacques-Hertel, pis il disparaît.
   majVirage(dt, roule) {
-    const P = [[14, -2.85], [6.4, -3.7], [2.6, -9.6], [2.6, -24]], g = this.libreDevant(12);
+    const P = [[14, -2.85], [4.6, -2.9], [2.0, -9.6], [2.0, -24]], g = this.libreDevant(12); // (l'avancée du coin sud-est : l'autobus tourne plus loin, dans le milieu du coin)
     this.v += borne((roule ? (g < 12 ? Math.max(0, (g - 1.5) * .9) : 5.5) : 0) - this.v, -6 * dt, 2 * dt);
     const ou = (vv) => { let u = vv, i = 0; for (; i < P.length - 2; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (u <= L) break; u -= L; } const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0), t = Math.min(1, u / L), a = Trajet.point(s0 + (s1 - s0) * t, l0 + (l1 - l0) * t), b = Trajet.point(s0 + (s1 - s0) * Math.min(1, t + .1), l0 + (l1 - l0) * Math.min(1, t + .1)); return { x: a.x, z: a.z, cap: Math.hypot(b.x - a.x, b.z - a.z) > .01 ? Math.atan2(b.x - a.x, b.z - a.z) : this.cap }; };
     if (this.v > 0 && rentre(this, BUS.L / 2, BUS.l / 2, this, ou(this.vire + this.v * dt), this.voisins || [])) this.v = 0; // le garde-fou
@@ -212,7 +212,10 @@ class Autobus {
       if (ds > -Lm + .5 && ds < Lm + 2.5 && Math.abs(a.lat - this.sens * 2.85) < (a.demi || .9) + BUS.l / 2 + .25) { retient = true; break; }
     }
     if (retient) voulu = 0;
-    this.decal += borne((retient ? this.decal : this.decalVoulu) - this.decal, -dt * rL, dt * rL);
+    // une avancée de trottoir ou la terrasse du Monk Café dans la voie de stationnement : on se tasse vers le milieu juste ce qu'il faut
+    const limC = Ville.libreCote(this.sens, this.s, BUS.L / 2 + this.v * .5) - BUS.l / 2 - .12, decalMin = Math.max(0, 2.85 - limC);
+    const cibleD = retient ? this.decal : this.decalVoulu; // (se tasser sur le bord pour le camion de pompier pis la police : toujours permis là où y a de la place)
+    this.decal += borne((decalMin > 0 ? Math.max(cibleD, decalMin) : cibleD) - this.decal, -dt * rL, dt * rL);
     const pm = .08 * Math.min(1, this.v / 3), pV = this.v > .4 ? borne((this.decal - dAvant) / (this.v * dt), -pm, pm) : this.pente * Math.max(0, 1 - dt * 3); this.pente += borne(pV - this.pente, -dt * .3, dt * .3); // pas trop de travers : le derrière (5 m en arrière des roues) balaierait la voie d'à côté, on le garde presque droit
     if (this.sens > 0 && !this.fait && this.s > 292) { voulu = Math.min(voulu, Math.max(0, (309 - this.s) * .8)); if (this.s > 308) { this.arret += dt; if (this.arret > 4.5) this.fait = true; } }
     if (pompier && pompier.etat === "roule") { // le camion de pompier a la priorité

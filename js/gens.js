@@ -311,7 +311,7 @@ class PetitsVieux {
           p.vol = false; p.aTerre = true; p.y = 0; p.vy = 0; p.couche = 0; p.roul = Math.sign(Math.sin(p.roul) || 1) * Math.PI / 2;
           const r = Trajet.point(p.s, p.lat); p.cap = r.cap + (Math.sin(p.cap - r.cap) >= 0 ? 1 : -1) * Math.PI / 2;
           p.cible = versTrottoir(p.s, p.lat, this.gens.filter((o) => o !== p && o.aTerre).map((o) => o.cible || o)); p.dansRue = !p.cible && Ville.sousRoues(p.s, p.lat).h <= .05;
-          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat) : null;
+          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat, 30) : null; // (30 m : jusqu'au passage du retour de l'autre bord de la rue, même couché loin sur le parvis)
         }
       } else if (p.aTerre) {
         if (p.cible) { const ds = p.cible.s - p.s, dl = p.cible.lat - p.lat, d = Math.hypot(ds, dl), k = Math.min(d, 2.6 * dt); if (d < .02) p.cible = null; else { p.s += (ds / d) * k; p.lat += (dl / d) * k; } const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z; }

@@ -43,6 +43,14 @@ function rentre(moi, F, D, p0, p1, liste, glisse = false) {
   };
   for (const a of liste) { if (a === moi) continue; const g = gabarit(a); if (g && teste(a.x, a.z, g[2], g[0], g[1])) return (moi.garde = a); }
   for (const a of Ville.GAREES) if (teste(a.x, a.z, a.cap, a.L / 2, a.demi)) return (moi.garde = a);
+  // les chevalets, la pancarte, la terrasse : jamais au travers. Plus sévère que pour un char : on peut en sortir, mais on y rentre pas pis
+  // on avance pas dedans (un vélo tassé par un char à côté de lui attend derrière la terrasse, y passe pas au travers)
+  const testeB = (x, z, c, f, d) => {
+    const dx = x - p1.x, dz = z - p1.z, r = F + D + f + d; if (dx * dx + dz * dz > r * r) return false;
+    const d1 = profBoites(p1.x, p1.z, p1.cap, F, D, x, z, c, f, d); if (d1 <= .03) return false;
+    return d1 >= profBoites(p0.x, p0.z, p0.cap, F, D, x, z, c, f, d) - 1e-4;
+  };
+  for (const a of Ville.BARRES || []) if (testeB(a.x, a.z, a.cap, a.L / 2, a.demi)) return (moi.garde = a);
   return null;
 }
 // Dans un virage (le détour du parc, Jacques-Hertel) : le premier véhicule dans le chemin qu'on va vraiment suivre (pas juste en
@@ -50,8 +58,8 @@ function rentre(moi, F, D, p0, p1, liste, glisse = false) {
 // poses : nos poses à 1,5 m, 3 m, 4,5 m... d'ici. Retourne { g : la place libre, va : sa vitesse dans notre sens } ou null.
 function cheminLibre(moi, F, D, poses, liste) {
   let r = null; const p0 = { x: moi.x, z: moi.z, cap: moi.cap };
-  for (const a of liste) {
-    if (a === moi) continue; const g = gabarit(a); if (!g) continue;
+  for (const a of liste.concat(Ville.BARRES || [])) {
+    if (a === moi) continue; const g = a.barre ? [a.L / 2, a.demi, a.cap] : gabarit(a); if (!g) continue;
     const dx = a.x - p0.x, dz = a.z - p0.z; if (dx * dx + dz * dz > 22 * 22) continue;
     if (profBoites(p0.x, p0.z, p0.cap, F + .35, D + .2, a.x, a.z, g[2], g[0], g[1]) > 0) continue; // déjà à côté de nous (aussi proche que le chemin qu'on regarde) : le garde-fou s'en occupe
     for (let i = 0; i < poses.length; i++) { const p = poses[i];
@@ -70,6 +78,7 @@ function emprise(a, cap) {
 function placeCote(cote, sA, sB, D, mB = .15) { // (mB : l'espace qu'on laisse avec la bordure)
   let m = Math.min(Ville.bordure(cote, sA), Ville.bordure(cote, (sA + sB) / 2), Ville.bordure(cote, sB)) - mB;
   for (const g of Ville.GAREES) if ((g.lat > 0) === (cote > 0) && g.s + g.L / 2 > sA && g.s - g.L / 2 < sB) m = Math.min(m, Math.abs(g.lat) - g.demi - .15);
+  for (const g of Ville.BARRES || []) if (Math.abs(g.lat) < 30 && (g.lat > 0) === (cote > 0) && g.s + g.L / 2 > sA && g.s - g.L / 2 < sB) m = Math.min(m, Math.abs(g.lat) - g.demi - .15);
   return m - D;
 }
 
@@ -135,8 +144,9 @@ class Trafic {
   // La vitesse selon le rôle : dans notre sens, des lambins qu'on doit dépasser; en face, du monde normal pis des matantes.
   vitesse(c, role) { const R = this.R; return c.cyclo ? 5 + R() * 1.5 : role === "lent" ? 7.2 + R() * 2.4 : role === "matante" ? 6.8 + R() * 1.4 : 11 + R() * 2.5; }
   remets() {
-    const R = this.R, depart = [[42, 1, "lent"], [126, 1, "lent"], [150, 1, "lent"], [204, 1, "lent"], [262, 1, "lent"], [378, 1, "lent"], [418, 1, "lent"],
+    const R = this.R, depart = [[232, 1, "lent"], [126, 1, "lent"], [150, 1, "lent"], [204, 1, "lent"], [262, 1, "lent"], [378, 1, "lent"], [418, 1, "lent"],
       [64, -1, "n"], [118, -1, "n"], [172, -1, "matante"], [194, -1, "n"], [250, -1, "n"], [350, -1, "n"], [395, -1, "matante"], [417, -1, "n"], [470, -1, "n"], [520, -1, "matante"], [544, -1, "n"]];
+    // (pas de lambin vers le sud entre la ruelle pis l'église au départ : il attendait les petits vieux pis bloquait le char de la ruelle)
     this.depEnCours = null;
     this.chars.forEach((c, i) => { if (i >= depart.length) { c.actif = false; c.m.visible = false; c.attente = 2 + i - depart.length; return; } const [s, sens, role] = depart[i]; this.lance(c, s, sens, this.vitesse(c, role)); });
     [[76, 1], [200, 1], [300, 1], [404, 1], [60, -1], [150, -1], [236, -1], [380, -1], [500, -1]].forEach(([s, sens], i) => this.lance(this.velos[i], s, sens, 5 + R() * 1.5));
@@ -153,7 +163,7 @@ class Trafic {
     }
     return r;
   }
-  pose(c, s, lat, s2, l2) { const p = Trajet.point(s, lat), q = Trajet.point(s2, l2); c.s = s; c.lat = lat; c.x = p.x; c.z = p.z; c.cap = Math.atan2(q.x - p.x, q.z - p.z); c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.cap; }
+  pose(c, s, lat, s2, l2) { const p = Trajet.point(s, lat), q = Trajet.point(s2, l2); c.s = s; c.lat = lat; c.x = p.x; c.z = p.z; c.cap = Math.atan2(q.x - p.x, q.z - p.z); c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = 0; c.m.position.set(c.x, Ville.bosse(s, lat), c.z); c.m.rotation.y = c.cap; } // (le dos d'âne de Briand : le char monte dessus)
   // Rue barrée au parc Garneau : on suit le détour (le tour du parc, comme la course), pis on remonte Monk vers le nord.
   majDetour(c, dt, o) {
     let voulu = c.vmax; const vr = Route.virage(c.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 4.5 : 6.5; voulu = Math.min(voulu, Math.sqrt(vc * vc + 2 * 5 * Math.max(0, vr.dist - 2))); }
@@ -161,7 +171,8 @@ class Trafic {
       const g = cheminLibre(c, c.L / 2, c.cyclo ? .3 : c.demi, poses, o.vehicules); if (g) voulu = Math.min(voulu, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, g.g)) + g.va * .85)); } // ce qui est dans notre chemin, dans le tour du parc
     if (c.d < Route.cum[1] - .5 && occupeParc(o.vehicules, c)) voulu = Math.min(voulu, Math.sqrt(2 * 5 * Math.max(0, Route.cum[1] - 1.5 - c.d))); // virage à gauche : on laisse passer ceux qui montent
     c.v += borne(voulu - c.v, -9 * dt, (c.cyclo ? 1.5 : 3) * dt); if (c.v < .02 && voulu < .1) c.v = 0; const d1 = c.d + c.v * dt, e0 = c.e;
-    { const eN = c.cyclo ? 1.35 : 0; c.e += borne(eN - c.e, -c.v * dt * .35, c.v * dt * .35); } c.tasse = 0; // (encore tassé ou en dépassement en rentrant dans le détour : on revient doucement sur son chemin; un vélo garde sa droite)
+    { const C = Route.cum, coin = (c.d > C[3] - 8 && c.d < C[4] + 6) || (c.d > C[5] - 8 && c.d < C[6] + 6); // les deux virages à droite autour du parc (Briand) : on se tient au large pour pas couper le coin du trottoir
+      const eN = c.cyclo ? (coin ? .4 : 1.35) : coin ? -.7 : 0; c.e += borne(eN - c.e, -c.v * dt * .35, c.v * dt * .35); } c.tasse = 0; // (encore tassé ou en dépassement en rentrant dans le détour : on revient doucement sur son chemin; un vélo garde sa droite)
     if (d1 >= Route.cum[8] + 1) { c.d = d1; c.mode = "monk"; c.sens = -1; c.lat0 = -(c.cyclo ? 3.95 : 2.85); c.lat = c.lat0; c.s = Route.point(c.d).s; this.place(c); return; }
     const a = Route.point(d1, c.e), b = Route.point(d1 + 1.5, c.e);
     if (rentre(c, c.L / 2, c.cyclo ? .3 : c.demi, c, this.poseVers(a.s, a.lat, b.s, b.lat), o.vehicules)) { c.v = 0; c.vs = 0; c.e = e0; return; } // le garde-fou
@@ -171,7 +182,7 @@ class Trafic {
   poseDe(c, s, lat) { const p = Trajet.point(s, lat); return { x: p.x, z: p.z, cap: p.cap + (c.sens < 0 ? Math.PI : 0) }; }
   // Vers le nord, rendu à Jacques-Hertel : on tourne à droite sur Jacques-Hertel (le bout de Monk au nord est barré).
   majVirage(c, dt, o) {
-    const P = [c.vP || [12, c.lat0], [5.2, c.lat0 - 1.4], [2.3 + (c.cyclo ? 1.35 : 0), -8.6], [2.3 + (c.cyclo ? 1.35 : 0), -19]]; // part d'où le char est rendu (pas de saut de côté); le vélo à 1,35 m du char : y se touchent pas
+    const P = [c.vP || [12, c.lat0], [5.6, c.lat0 - .5], [2.3 + (c.cyclo ? 1.35 : 0), -8.6], [2.3 + (c.cyclo ? 1.35 : 0), -19]]; // (pas sur l'avancée du coin sud-est : on tourne serré) // part d'où le char est rendu (pas de saut de côté); le vélo à 1,35 m du char : y se touchent pas
     const ou = (uu) => { let u = uu, i = 0; for (; i < P.length - 2; i++) { const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); if (u <= L) break; u -= L; } const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0), t = Math.min(u, L + 6) / L; return [s0 + (s1 - s0) * t, l0 + (l1 - l0) * t, s0 + (s1 - s0) * (t + .05), l0 + (l1 - l0) * (t + .05)]; };
     let voulu = Math.min(c.vmax, c.cyclo ? 5 : 6.5);
     { const poses = []; for (let k = 1.5; k <= 15; k += 1.5) { const q = ou(c.u + k); poses.push(this.poseVers(q[0], q[1], q[2], q[3])); }
@@ -192,7 +203,7 @@ class Trafic {
     // trop loin du kart (ou rendu au bout) : on le replace en avant, dans la brume
     const essaie = (c) => {
       const sens = R() < .5 ? -devant : devant, s = kart.s + devant * (175 + R() * 70);
-      if (s > 20 && s < (sens > 0 ? 438 : 560) && liste.every((a) => a === c || Math.abs(a.s - s) > 14 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a === c || a.s == null || Math.abs(a.s - s) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) { const role = sens === devant ? "lent" : R() < .35 ? "matante" : "n"; this.lance(c, s, sens, this.vitesse(c, role)); liste.push(c); // (ceux qui partent dans la même image se voient entre eux)
+      if (s > 20 && s < (sens > 0 ? 438 : 560) && Ville.libreCote(sens, s, 6) - (c.cyclo ? .3 : c.demi) - .12 >= Math.abs(c.cyclo ? 3.95 : 2.85) - .01 && liste.every((a) => a === c || Math.abs(a.s - s) > 14 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a === c || a.s == null || Math.abs(a.s - s) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) { const role = sens === devant ? "lent" : R() < .35 ? "matante" : "n"; this.lance(c, s, sens, this.vitesse(c, role)); liste.push(c); // (ceux qui partent dans la même image se voient entre eux)
         if (role === "matante" && !c.cyclo) { const b = this.chars.find((x) => !x.actif && x.attente > .3); const s2 = s - sens * (16 + R() * 6); if (b && liste.every((a) => a === b || Math.abs(a.s - s2) > 9 || Math.sign(a.lat) !== sens) && (o.vehicules || []).every((a) => a.s == null || liste.includes(a) || Math.abs(a.s - s2) > 16 || Math.abs(a.lat - sens * 2.85) > 3)) { this.lance(b, s2, sens, this.vitesse(b, "n")); liste.push(b); } } // le 2e char, pas dans l'autobus non plus
         return true; }
       c.actif = false; c.m.visible = false; c.attente = 1.2 + R(); return false;
@@ -224,7 +235,7 @@ class Trafic {
       if (c.tasse > 0) { const arr = c.v * c.v / 24 + 1, sA = c.s - F - (c.sens < 0 ? arr : .5), sB = c.s + F + (c.sens > 0 ? arr : .5), voulT = borne(placeCote(c.sens, sA, sB, D) - Math.abs(c.lat0), 0, c.cyclo ? .4 : 2.4);
         c.decT = (c.decT ?? voulT) + borne(voulT - (c.decT ?? voulT), -2.5 * dt, 2.5 * dt); } else c.decT = null;
       const latDep = c.depVelo ? c.sens * 1.5 : -c.sens * 2.2; c.lat = c.lat0 + c.sens * c.tasse * (c.decT ?? 0) + (c.dep || 0) * (latDep - c.lat0) + c.sens * (c.esq || 0);
-      { const lim = Ville.bordure(Math.sign(c.lat) || 1, c.s) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; } // les avancées de trottoir : on rentre pas dedans
+      { const lim = Ville.libreCote(Math.sign(c.lat) || 1, c.s, F) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; } // les avancées de trottoir pis la terrasse du Monk Café : on rentre pas dedans
       // ce qu'il y a devant dans la voie. Jamais au travers de personne, même pris longtemps : en dépassement depuis 6 s sans
       // bouger, on lâche le dépassement (on revient dans sa voie dès qu'y a de la place); derrière le kart planté là, on le contourne.
       let esquive = false, gMin = 99, bl = null;
@@ -239,7 +250,7 @@ class Trafic {
         if (dl > aW + c.demi) continue;
         // le kart nous arrive dans la face : on le voit tard, on freine pas assez, on klaxonne pis on se tasse un brin
         if (a === kart && !c.cyclo && (a.vs ?? 0) * c.sens < -2) { if (ds < 30) { voulu = Math.min(voulu, Math.max(0, c.v - 5 * dt)); esquive = true; if (c.klaxon <= 0) { c.klaxon = 3; o.evenement("klaxon"); } } continue; }
-        const gros = ((a.L || 0) > 4.9 || a.camion) && !liste.includes(a), g = ds - aL - c.L / 2 - (gros ? 3.2 : 1.6), va = Math.max(0, (a.vs ?? 0) * c.sens); // derrière l'autobus (y freine sec) : on laisse plus de place
+        const gros = ((a.L || 0) > 4.9 || a.camion) && !liste.includes(a), g = ds - aL - c.L / 2 - (a.manoeuvre ? 6 : gros ? 3.2 : 1.6), va = Math.max(0, (a.vs ?? 0) * c.sens); // derrière l'autobus (y freine sec) : on laisse plus de place; le camion qui tourne (son derrière balaye) : encore plus
         voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, g)) + va * .85); if (g < gMin) { gMin = g; bl = a; }
         if (a === kart && g < 6 && c.klaxon <= 0 && !c.cyclo) { c.klaxon = 4; o.evenement("klaxon"); }
       }
@@ -378,7 +389,7 @@ class Travers {
     { const arr = c.v * c.v / 24 + 1, sA = c.s - F - (c.sensM < 0 ? arr : .5), sB = c.s + F + (c.sensM > 0 ? arr : .5), voulT = borne(placeCote(c.sensM, sA, sB, D) - Math.abs(c.latM), 0, 2.4);
       c.decT = (c.decT ?? voulT) + borne(voulT - (c.decT ?? voulT), -2.5 * dt, 2.5 * dt); }
     c.lat = c.latM + c.sensM * c.tasse * c.decT;
-    { const lim = Ville.bordure(Math.sign(c.lat) || 1, c.s) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; }
+    { const lim = Ville.libreCote(Math.sign(c.lat) || 1, c.s, c.L / 2) - c.demi - .12; if (Math.abs(c.lat) > lim) c.lat = Math.sign(c.lat) * lim; } // (les avancées pis la terrasse du Monk Café)
     let s1 = c.s + c.sensM * c.v * dt;
     if (rentre(c, F, D, c, vers(s1, c.lat, s1 + c.sensM, c.lat), liste, c.lat === l0)) { // le garde-fou
       if (c.lat !== l0 && !rentre(c, F, D, c, vers(s1, l0, s1 + c.sensM, l0), liste, true)) { c.lat = l0; c.tasse = t0; }
@@ -461,12 +472,15 @@ class Travers {
         if (a === c) continue;
         if (a.dir === c.dir) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 30) voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - a.L / 2 - c.L / 2 - 1.8)) + a.v * .8); }
         else if (a === kart && !(c === B && B.coupe) && (c.attendK || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 12) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.2 - c.L / 2))); if (c.v < .3) c.attendK = (c.attendK || 0) + dt; } }
+        // un coureur planté devant (y vient de se faire frapper, y tourne sur lui-même) : on le pousse pas le long de Jolicoeur, on attend
+        // qu'y reparte (2,5 s au plus)
+        else if (a.coureur && !(c === B && B.coupe) && (c.attendC || 0) < 2.5 && Math.abs(a.s - c.s) < 1.6 + c.demi) { const d = (a.lat - c.lat) * c.dir; if (d > 0 && d < 9) { voulu = Math.min(voulu, Math.sqrt(2 * 7 * Math.max(0, d - 1.1 - c.L / 2))); if (c.v < .3) c.attendC = (c.attendC || 0) + dt; } }
       }
       c.v += borne(voulu - c.v, -9 * dt, (c === B && B.coupe ? 4 : 3) * dt); if (c.v < .02) c.v = 0;
       const l1 = c.lat + c.dir * c.v * dt; if (rentre(c, c.L / 2, c.cyclo ? .3 : c.demi, c, this.poseJ(c, l1), tous.concat(surMonk))) c.v = 0; else c.lat = l1; // le garde-fou
       c.angle = (c.angle || 0) + (c.v * dt) / .5; this.place(c);
       if (c.tourne && feux.joliVert && (c.lat - c.dir * -10.4) * c.dir >= 0 && Math.abs(c.lat) < 14) this.debutVirage(c);
-      if (Math.abs(c.lat) > 30) c.attendK = 0;
+      if (Math.abs(c.lat) > 30) { c.attendK = 0; c.attendC = 0; }
       if (Math.abs(c.lat) > 122) { c.actif = false; (c.m || c.racine).visible = false; }
     }
     if (this.bus.actif) this.bus.dessine(o.temps);
@@ -482,9 +496,13 @@ class Travers {
 }
 
 // ------------------------------------------------------------------ le char qui sort vite de la première ruelle à gauche
+// Y sort vite, tourne à gauche serré pis descend Monk vers le sud. Le trafic le bloque jamais (déc. 2026 : « y avait du trafic qui
+// bloquait le char qui sort de la ruelle ») : il contourne un vélo ou les petits vieux en se tassant, pis il dépasse ce qui est lent
+// ou arrêté devant par la voie d'en face quand c'est libre. Rendu proche du parc (la rue est barrée), y se stationne sur le bord, pis
+// y disparaît quand le kart est loin (dans la brume), comme le reste du trafic.
 class CharRuelle {
   constructor(scene) { const a = nouveauChar(null, "berline", "#27292e"); this.m = a.m; scene.add(this.m); this.L = a.L; this.demi = a.demi; this.remets(); }
-  remets() { this.etat = "attend"; this.d = 0; this.v = 0; this.m.visible = false; this.actif = false; this.place(); }
+  remets() { this.etat = "attend"; this.d = 0; this.v = 0; this.dec = 0; this.decV = 0; this.arret = 0; this.coince = 0; this.recule = 0; this.m.visible = false; this.actif = false; this.place(); }
   chemin(d) { // dans la ruelle vers l'ouest, virage à gauche serré, pis vers le sud dans la voie
     const R = 5.6, l1 = 2.85 - R, q = (Math.PI / 2) * R;
     const l0 = -16;
@@ -493,17 +511,69 @@ class CharRuelle {
     if (e <= q) { const f = e / R; return { s: 37.9 + R - R * Math.cos(f), lat: l1 + R * Math.sin(f), ds: Math.sin(f), dl: Math.cos(f) }; }
     return { s: 37.9 + R + (e - q), lat: 2.85, ds: 1, dl: 0 };
   }
-  place() { const c = this.chemin(this.d); this.s = c.s; this.lat = c.lat; const p = Trajet.point(c.s, c.lat); this.x = p.x; this.z = p.z; this.cap = capDe(c.s, c.lat, c.ds, c.dl); this.vx = Math.sin(this.cap) * this.v; this.vz = Math.cos(this.cap) * this.v; this.vs = this.v * c.ds; this.m.position.set(this.x, 0, this.z); this.m.rotation.y = this.cap; }
-  maj(dt, tete, vehicules) {
+  // la pose rendu à d, tassé de « dec » vers la gauche (vers la voie d'en face) une fois dans sa voie
+  pose(d, dec, decV = 0) { const c = this.chemin(d), k = c.ds > .999, lat = k ? c.lat - dec : c.lat, p = Trajet.point(c.s, lat); return { c, s: c.s, lat, x: p.x, z: p.z, cap: capDe(c.s, lat, c.ds, k ? -decV / Math.max(3, this.v) : c.dl) }; }
+  place() { const p = this.pose(this.d, this.dec, this.decV); this.s = p.s; this.lat = p.lat; this.x = p.x; this.z = p.z; this.cap = p.cap; this.vx = Math.sin(this.cap) * this.v; this.vz = Math.cos(this.cap) * this.v; this.vs = this.v * p.c.ds; this.m.position.set(this.x, 0, this.z); this.m.rotation.y = this.cap; }
+  cache() { this.etat = "fini"; this.m.visible = false; this.actif = false; this.v = 0; }
+  maj(dt, tete, vehicules, kart) {
     if (this.etat === "attend") { if (tete.i === 0 && tete.s > 16.5) { this.etat = "sort"; this.v = 7.5; this.m.visible = true; this.actif = true; } else return; }
     if (this.etat === "fini") return;
-    let voulu = this.d < 13 ? 11 : this.d < 22 ? 8.5 : 12.5; // y sort vite, pis y freine à peine pour tourner
-    if (this.d > 20) for (const a of vehicules) { if (a === this) continue; const ds = a.s - this.s; if (ds > 0 && ds < 30 && Math.abs(a.lat - this.lat) < emprise(a, this.cap)[0] + this.demi + .25) voulu = Math.min(voulu, Math.sqrt(2 * 6 * Math.max(0, ds - (a.L || 2) / 2 - this.L / 2 - 2)) + Math.max(0, a.vs ?? 0) * .85); }
-    this.v += borne(voulu - this.v, -9 * dt, 6 * dt);
-    { const d1 = this.d + this.v * dt, q = this.chemin(d1), p = Trajet.point(q.s, q.lat); // le garde-fou
-      if (rentre(this, this.L / 2, this.demi, this, { x: p.x, z: p.z, cap: capDe(q.s, q.lat, q.ds, q.dl) }, vehicules)) this.v = 0; else this.d = d1; }
+    // loin du kart (y l'a dépassé depuis longtemps, ou y est resté loin en arrière) : il continue sa route dans la brume
+    if (kart && this.d > 22 && Math.hypot(this.x - kart.x, this.z - kart.z) > (this.s > kart.s ? 230 : 115)) { this.cache(); return; }
+    const F = this.L / 2, D = this.demi, voie = this.d >= 22.04, lat0 = 2.85;
+    let voulu = this.d < 13 ? 11 : this.d < 22 ? 8.5 : this.dec > 3 ? 14 : 12.5, latV = lat0; // y sort vite, pis y freine à peine pour tourner
+    if (!voie) { if (this.d > 20) for (const a of vehicules) { if (a === this || a.s == null || a.lat == null) continue; const ds = a.s - this.s; if (ds > 0 && ds < 30 && Math.abs(a.lat - this.lat) < emprise(a, this.cap)[0] + this.demi + .25) voulu = Math.min(voulu, Math.sqrt(2 * 6 * Math.max(0, ds - (a.L || 2) / 2 - this.L / 2 - 2)) + Math.max(0, a.vs ?? 0) * .85); } }
+    else {
+      // ce qui est autour, en avant (le kart, les coureurs, les chars, les vélos, l'autobus, le camion, les petits vieux)
+      const proches = [];
+      for (const a of vehicules) {
+        if (a === this || a.s == null || a.lat == null || a.actif === false || a.pieton || (a.m && a.m.visible === false) || (a.racine && a.racine.visible === false) || Math.abs(a.lat) > 7) continue;
+        const ds = a.s - this.s; if (ds < -F - 9 || ds > 45) continue;
+        const [aW, aL] = emprise(a, this.cap), petit = !!(a.vieux || a.cyclo);
+        const gros = !!(a.manoeuvre || a.futur); // (le camion de pompier qui sort pis tourne, pis où y va passer : on reste loin)
+        proches.push({ a, ds, aW, aL, g: ds - aL - F - (gros ? 4.5 : 0), va: a.vs ?? 0, w: aW + D + (petit ? .8 : gros ? 1.2 : .35), petit });
+      }
+      // La place libre devant (en m) dans le corridor centré sur « lat » : ce qui nous ralentit (arrêté, lent, un vélo, les petits
+      // vieux, ce qui s'en vient en face), pis ce qui est encore à côté de nous (pas dépassé d'un bout) : là, la place est zéro.
+      const ralentit = (o) => o.petit || o.va < 8.5;
+      const place = (lat) => { let m = 99; for (const o of proches) if (ralentit(o) && o.ds > -(F + o.aL + 2.5) && Math.abs(o.a.lat - lat) < o.w) m = Math.min(m, Math.max(0, o.g)); return m; };
+      // la voie d'en face : rien qui s'en vient (ou qui est là) d'ici à « loin »
+      const enFace = (loin) => vehicules.some((a) => a !== this && a.s != null && a.lat != null && a.lat < 1.3 && Math.abs(a.lat) < 7 && a.s - this.s > -8 && a.s - this.s < loin && a.actif !== false && !(a.m && a.m.visible === false) && !(a.racine && a.racine.visible === false));
+      const peutPasser = (this.s < 280 || this.s > 380) && this.s < 395;
+      const ici = place(lat0); let note = ici;
+      if (ici < 40) {
+        // un vélo sur le bord, les petits vieux pas loin : on se tasse juste ce qu'y faut dans sa voie
+        for (const l of [2.55, 2.25, 1.95, 1.65, 1.35, 1.1]) { const n = place(l) - 1.2 * Math.abs(l - lat0); if (n > note + 2) { note = n; latV = l; } }
+        // ce qui est lent ou arrêté devant (un char, un coureur pogné, l'autobus) : on dépasse par la voie d'en face, si c'est libre
+        // assez loin pour finir le dépassement pis s'il y a de la place pour revenir de l'autre bord
+        if (peutPasser && !enFace(this.dec > 3 ? 45 : 130)) { const n = place(-2.85) - 6; if (n > note + 6) { note = n; latV = -2.85; } }
+      }
+      // pogné dans la voie d'en face (ça s'en vient, pas de place pour revenir) : on recule doucement pour revenir dans sa voie
+      if (this.dec > 1.5 && this.arret > 2) { latV = lat0; voulu = -1.2; }
+      // coincé contre le camion de pompier, l'autobus ou la police (y peuvent pas tourner à cause de nous) : on recule un brin
+      if ((this.coince || 0) > 2) { this.recule = 2.2; this.coince = 0; }
+      if (this.recule > 0) { this.recule -= dt; voulu = -1.5; latV = this.lat; }
+      // rendu proche du parc (barré plus loin) : on se tasse sur le bord pis on se stationne
+      if (this.s > 412) { latV = Math.min(4.6, placeCote(1, this.s - F - 2, this.s + F + 6, D, .2)); voulu = Math.min(voulu, Math.sqrt(2 * 4 * Math.max(0, 438 - this.s))); }
+      // la vitesse : ce qui est devant dans notre corridor (où on est pis où on s'en va)
+      if (voulu > 0) for (const o of proches) {
+        if (o.ds <= 0) continue; const m = o.aW + D + (o.petit ? .4 : .15);
+        if (Math.abs(o.a.lat - this.lat) < m || (Math.abs(o.a.lat - latV) < m && o.ds < 14)) voulu = Math.min(voulu, Math.sqrt(2 * 6.5 * Math.max(0, o.g - (o.petit ? 2.2 : 1.6))) + Math.max(0, o.va) * .85);
+      }
+    }
+    this.v += borne(voulu - this.v, -9 * dt, 6 * dt); if (Math.abs(this.v) < .02 && Math.abs(voulu) < .1) this.v = 0;
+    // de côté : doucement, jamais plus vite que 2,6 m/s (pis moins quand on roule pas)
+    const decVoulu = voie ? lat0 - latV : 0, vl = Math.min(2.6, .35 + Math.abs(this.v) * .22); this.decV = borne((decVoulu - this.dec) * 1.8, -vl, vl);
+    this.garde = null;
+    { const d1 = this.d + this.v * dt, dec1 = this.dec + this.decV * dt; // le garde-fou : jamais dans personne
+      if (!rentre(this, F, D, this, this.pose(d1, dec1, this.decV), vehicules)) { this.d = d1; this.dec = dec1; }
+      else if (!rentre(this, F, D, this, this.pose(d1, this.dec), vehicules, true)) { this.d = d1; this.decV = 0; }
+      else if (!rentre(this, F, D, this, this.pose(this.d, dec1, this.decV), vehicules)) { this.dec = dec1; this.v = 0; }
+      else { this.v = 0; this.decV = 0; } }
     this.place();
-    if (this.s > 575) { this.etat = "fini"; this.m.visible = false; this.actif = false; }
+    this.arret = Math.abs(this.v) < .3 ? this.arret + dt : this.v < 0 ? this.arret : 0;
+    const G = this.garde; this.coince = G && (G.camion || G.racine === undefined && (G.L || 0) > 6 || G.sirene !== undefined || (G.L || 0) > 9) && Math.abs(this.v) < .3 ? (this.coince || 0) + dt : 0;
+    if (this.s > 430 && this.v < .3 && (!kart || Math.hypot(this.x - kart.x, this.z - kart.z) > 70)) this.cache(); // stationné proche du parc : quand le kart est plus là, on le revoit plus
   }
 }
 
@@ -599,9 +669,14 @@ class Police {
       // on se stationne le long du trottoir, en plein devant le Singh Horton, proche du coin de Jolicoeur (jamais dans l'autobus arrêté plus loin)
       if (this.s < 350) { // on se tasse sur le bord seulement quand y a personne à côté (les vélos de la bande cyclable, entre autres)
         const cote = vois.some((o) => o !== this && o.s != null && !o.pieton && Math.abs(o.s - this.s) < this.L / 2 + (o.L ? o.L / 2 : 1) + 1 && o.lat > this.lat + .3 && o.lat < 6.6);
-        if (!cote) this.lat += borne(5.45 - this.lat, -dt * 2.2, dt * 2.2);
-        this.attCote = cote && this.s < 320 && this.v < .3 ? (this.attCote || 0) + dt : 0; // (rendue à sa place, mais quelqu'un est collé sur le bord depuis 4 s : elle se stationne en double, comme de raison)
-        voulu = Math.min(voulu, Math.max(this.lat > 5 || cote ? 0 : 1.2, (this.s - 318.6) * .9 + .5));
+        const limB = Math.min(...[-this.L / 2, 0, this.L / 2].map((d) => Ville.libreCote(1, this.s + d))) - this.demi - .12; // (jamais sur l'avancée de trottoir au coin de Jolicoeur, d'un bout à l'autre du char)
+        if (!cote && limB > 5.3) this.lat += borne(Math.min(5.45, limB) - this.lat, -dt * 2.2, dt * 2.2); // (le long de l'avancée, on reste dans la rue, à côté de l'autobus arrêté s'il est là)
+        // Jamais en double au milieu de la rue (déc. 2026 : « la police se stationne des fois dans le milieu de la rue ») : sa place
+        // est prise à côté (la file au feu rouge, un vélo), elle avance doucement le long de la file devant le Singh Horton jusqu'au
+        // premier trou sur le bord (pas plus loin que 305), pis elle se stationne là.
+        this.attCote = cote && this.s < 320 ? (this.attCote || 0) + dt : 0;
+        const fin = this.attCote > 1.2 ? 305.5 : 318.6;
+        voulu = Math.min(voulu, Math.max(this.lat > 5 ? 0 : cote ? (this.s > fin + .3 ? 1.4 : 0) : 1.2, (this.s - fin) * .9 + .5));
       }
       if (busDevant && B.s < this.s && this.s - B.s < 11.5) voulu = 0;
       this.v += borne(voulu - this.v, -10 * dt, 5 * dt);
@@ -612,7 +687,7 @@ class Police {
           else { this.v = 0; if (!pareil && rentre(this, this.L / 2, this.demi, this, pose(this.s, this.lat, this.dLat || 0), vois)) { this.lat = avant; this.dLat = dL0; } }
         } else this.s = s1; }
       this.vs = -this.v;
-      if ((this.s <= 319.2 && this.lat > 5.28) || (this.attCote || 0) > 4) { if (this.lat > 5.28) this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.boiteBeignes.visible = true; this.dLat = 0; }
+      if (this.s <= 319.2 && this.lat > 5.28) { this.lat = 5.4; this.etat = "beignes"; this.v = 0; this.vs = 0; this.sirene = false; this.flics.visible = true; this.boiteBeignes.visible = true; this.dLat = 0; }
       this.place();
     }
     // gyrophares
@@ -685,8 +760,11 @@ function quiTourne(liste) {
   return (liste || []).some((a) => a && a.actif !== false && ((a.mode === "detour" && a.d > a0 && a.d < a1) || (a.detour != null && a.detour > a0 && a.detour < a1) || (a.coureur && !a.fini && Route.point(a.d).i === 1)));
 }
 // Devant le parc Garneau, le virage à gauche du détour coupe la voie de ceux qui remontent vers le nord : y a-tu quelqu'un?
+// Juste ceux qui montent vraiment : pas un coureur ou le kart qui descend pis tourne dans la rue du parc derrière nous (on l'attendrait
+// pendant qu'y nous attend : plus personne bouge).
 function occupeParc(liste, moi) {
-  return (liste || []).some((a) => a !== moi && a.mode !== "detour" && a.detour == null && a.s > 448 && a.s < 506 && a.lat < .9 && a.lat > -6.6);
+  const monte = (a) => (a.coureur ? a.i >= 7 : a.joueur ? Math.cos((a.cap ?? 0) - Trajet.point(a.s).cap - Math.PI) > .2 : !(a.sens > 0));
+  return (liste || []).some((a) => a !== moi && a.mode !== "detour" && a.detour == null && a.s > 448 && a.s < 506 && a.lat < .9 && a.lat > -6.6 && monte(a));
 }
 
 // ------------------------------------------------------------------ les BIXI des stations : on peut rentrer dedans pis les faire revoler
