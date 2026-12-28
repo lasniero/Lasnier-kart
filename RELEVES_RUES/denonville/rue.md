@@ -35,7 +35,7 @@ Arbres de la Ville : pas encore lus pour cette rue (tâche 139).
 | 1332108228 |  |  | nord | relevée |  | 2 | confirmé | Street View oct. 2020 | pas d'adresse; image la plus récente : oct. 2020 (plus de 3 ans) |
 | 1248384007 |  |  | sud | relevée |  | 2 | estimé (source pas notée) |  | aucune source datée; pas d'adresse |
 | 1248459868 |  |  | sud | relevée | à mesurer (un des 5 triplex pas encore mesurés) | 3 | estimé (source pas notée) |  | aucune source datée; pas d'adresse |
-| 1332108229 |  |  | nord | relevée |  | 2 | confirmé | Street View oct. 2020, juin 2019, oct. 2020, sept. 2023 | pas d'adresse; image la plus récente : sept. 2023 (plus de 3 ans) |
+| 1332108229 |  |  | nord | relevée |  | 2 | confirmé | Street View juin 2019, juin 2019, oct. 2020, sept. 2023 | pas d'adresse; image la plus récente : sept. 2023 (plus de 3 ans) |
 | 1248459867 |  |  | sud | relevée |  | 3 | estimé (source pas notée) |  | aucune source datée; pas d'adresse |
 | 1332108230 |  |  | nord | relevée |  | 2 | confirmé | Street View oct. 2020 | pas d'adresse; image la plus récente : oct. 2020 (plus de 3 ans) |
 | 1248459866 |  |  | sud | relevée | à mesurer (un des 5 triplex pas encore mesurés) | 2 | estimé (source pas notée) |  | aucune source datée; pas d'adresse |

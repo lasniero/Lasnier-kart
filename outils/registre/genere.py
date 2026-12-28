@@ -331,10 +331,17 @@ def main():
         sources.append({"type": "OpenStreetMap", "quoi": "l'empreinte", "ref": f"way/{i}", "ou": osm.get(i) or x.get("liste")})
         den = [(ref, l) for ref, l in notes if ref.startswith("releve/denonville-2026.md")]
         den_src = None
-        if den:
+        if den and dos in ("denonville", "cardinal"):
+            propres = dates_de(" ".join(l for _, l in den))
+            if propres:
+                date, vient = propres[-1], "les lignes de la bâtisse dans releve/denonville-2026.md"
+            elif dos == "cardinal":
+                date, vient = "sept. 2023", "NOTES-RELEVE.md (« Denonville pis Cardinal ») : Cardinal en sept. 2023"
+            else:
+                date, vient = "oct. 2020", "l'en-tête de releve/denonville-2026.md"
+            den_src = {"type": "Street View", "date": date, "date_vient_de": vient, "ou": [ref for ref, _ in den][:4]}
             k = next((m for _, l in den for m in re.findall(r"\b(k\d+)([NS])\b", l)), None)
-            den_src = {"type": "Street View", "date": "oct. 2020", "date_vient_de": "l'en-tête de releve/denonville-2026.md", "ou": [ref for ref, _ in den][:4]}
-            if k and k[0] in panos:
+            if dos == "denonville" and k and k[0] in panos:
                 den_src["camera"] = dict(panos[k[0]], cap=4 if k[1] == "N" else 184)
             sources.insert(len(sources) - 1, den_src)
         datee = bool(eric or cam or ds or den_src)
@@ -393,7 +400,7 @@ def main():
         c["eric"] += bool(eric)
         c["adresse"] += bool(manuel.get("adresse") or adr)
         c["manque"] += bool(manques)
-        resume_src = ", ".join((["photo d'Éric"] if eric else []) + (["Street View août 2024"] if cam else []) + (["Street View oct. 2020"] if den_src else []) + ds)
+        resume_src = ", ".join((["photo d'Éric"] if eric else []) + (["Street View août 2024"] if cam else []) + ([f"Street View {den_src['date']}"] if den_src else []) + ds)
         rangs.setdefault(dos, []).append([i, manuel.get("adresse") or adr, manuel.get("nom") or nom, cote, etat, manuel.get("statut"),
                                           n, (manuel.get("fiabilite") or {}).get("facade") or fi["facade"], resume_src, "; ".join(manques)])
 

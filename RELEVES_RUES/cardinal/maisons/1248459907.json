@@ -49,8 +49,8 @@
   "sources": [
    {
     "type": "Street View",
-    "date": "oct. 2020",
-    "date_vient_de": "l'en-tête de releve/denonville-2026.md",
+    "date": "sept. 2023",
+    "date_vient_de": "NOTES-RELEVE.md (« Denonville pis Cardinal ») : Cardinal en sept. 2023",
     "ou": [
      "releve/denonville-2026.md:177"
     ]
@@ -75,7 +75,7 @@
   ],
   "manques": [
    "pas d'adresse",
-   "image la plus récente : oct. 2020 (plus de 3 ans)"
+   "image la plus récente : sept. 2023 (plus de 3 ans)"
   ]
  },
  "manuel": {
