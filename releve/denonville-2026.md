@@ -202,10 +202,12 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
 - À mesure (k00NO) : le coin nord-ouest Denonville/Briand a une pancarte ARRÊT pis une borne-fontaine (à vérifier dans le jeu).
 
 ### À faire (28 déc. 2026)
-- Cardinal, à l'ouest du 1331764306 : au moins 3 maisons pas bâties (on voit le gazon à leur place du parc). Pano G4JbpBZ77MYwVOyWFrHC-A
-  (sept. 2023, 45.4602554,-73.5940101, vue vers le sud) : à g. une bâtisse de brique beige 3 étages (porte blanche sous un auvent
-  d'alu blanc, balcon rouge-brun au 2e, balcon bleu-gris au 3e); au centre une brique rouge 2 étages (petit balcon de fer noir au 2e
-  à g., marches de béton, 2 fenêtres par étage); à dr. une brique rouge à galeries pis balcons d'alu blancs, escalier blanc.
-  Il manque leur largeur de la carte (Overpass bloqué le 28 déc. 2026).
+- Cardinal, à l'ouest du 1331764306 (fait le 28 déc. 2026) : 1331764305 à 302 bâties (OSM : ways lues une par une avec l'API,
+  .../way/ID/full.json). Images : c0S (gZUq0, sept. 2023) pour 305; G4JbpBZ77MYwVOyWFrHC-A (sept. 2023, 45.4602554,-73.5940101,
+  vers le sud, capture de Google Maps : champ de 106° en largeur) pour 304, 303 pis 302 (la carte de Google cache le 3e du 304, pis le
+  bout ouest du 302 sort de l'image : brique unie là). Les images ont un peu plus de 3 ans (sept. 2023).
+- Reste : 301 (45.4601749,-73.5942785 → 45.4601705,-73.5941775), 300, 299 (jusqu'à -73.5944752) pis plus à l'ouest, pis le bord nord
+  de Cardinal à l'ouest du parc : pas d'images (le navigateur est fermé à cause des données d'Éric). Du parc, on voit encore du gazon
+  après le 302.
 - L'entrée entre 1332108233 pis 1248459748 : le garage de cour au fond, pas bâti (règle « cabanons pis garages de cour »);
   la clôture de planches brunes au fond à la place.
