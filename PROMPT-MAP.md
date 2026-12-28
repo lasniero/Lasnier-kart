@@ -44,6 +44,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - **Coins de rue :** chaque coin se mesure dans au moins deux ou trois Street View différentes : passages, lignes d’arrêt, rayon du coin, largeur du trottoir. Les repères sont les bornes, les poteaux, les plaques pis les couvercles. Jamais avec l’image satellite (elle est décalée de 2-3 m), pis jamais copié d’un autre coin.
 - **Plaques de fonte :** il les faut. À chaque coin, on regarde dans les images où elles sont (bouts des passages, bateaux de trottoir) pis on les met toutes, à leur vraie place.
 - **Couvercles d’égout pis puisards :** juste là où les images les montrent, à leur place exacte. Jamais au hasard.
+- **Couvercles à mesure :** les couvercles d’égout pis les puisards se relèvent au fur pis à mesure, comme les craques, pas de tournée spéciale.
 
 ## La peinture à terre
 
@@ -164,7 +165,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Dans ta réponse, la liste de ce que t’as pas pu vérifier.
 - Dans ta réponse, la liste des photos qu’Éric doit aller prendre : chaque logo, chaque lettrage pis chaque murale qui manque, chaque enseigne illisible pis chaque affaire qu’on voit mal sur les images, avec le nom du commerce, l’adresse pis quoi photographier (bien de face, au complet, de jour). La même liste est gardée à jour sur GitHub avec le jeu.
 - Pour chaque bâtisse, tu gardes tes notes de relevé sur GitHub avec le jeu : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
-- **Essais :** après chaque lot, on roule des courses au complet avec chaque bolide pis plusieurs départs. Tout le monde doit arriver, personne pris, personne dans une barrière, aucun véhicule sur le trottoir.
+- **Essais :** une course au complet à la fin du lot seulement quand Éric le demande (tout le monde arrive, personne pris, personne dans une barrière, aucun véhicule sur le trottoir), sinon une vérif rapide que le jeu part sans erreur.
 
 ## La façon de travailler avec Éric
 
