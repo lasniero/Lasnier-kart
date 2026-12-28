@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lasnier Kart · Boulevard Monk</title>
-<meta name="claude:search" content="Jeu de kart 3D en Three.js sur le vrai boulevard Monk, à Ville-Émard (Montréal), de la rue Jacques-Hertel au parc Garneau. Rues et bâtiments tirés d'OpenStreetMap, en style cartoon : église Notre-Dame-du-Perpétuel-Secours, Green Stop et son graffiti, Singh Horton, autobus 36 et piétons. Se joue au doigt sur iPhone avec quatre boutons.">
+<meta name="claude:search" content="Jeu de kart 3D en Three.js sur le vrai boulevard Monk, à Ville-Émard (Montréal) : départ au parc Émery-Sauvé, la rue Denonville, le passage Albert-Millaire, Monk jusqu'au parc Garneau, Briand pis Springland, arrivée au coin de Denonville. Rues et bâtiments tirés d'OpenStreetMap, en style cartoon : église Notre-Dame-du-Perpétuel-Secours, Green Stop et son graffiti, Singh Horton, autobus 36 et piétons. Se joue au doigt sur iPhone avec quatre boutons.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#7fd0ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -180,7 +180,7 @@
 <main id="titre" class="cache">
   <div id="logo"><h1 class="contour">LASNIER</h1><div><h1 class="contour"><em>KART</em></h1><span id="plaque"><small>BOUL.</small>MONK</span></div></div>
   <div id="bas">
-    <p>De Jacques-Hertel au parc Garneau, le tour du parc, pis retour : 1,2&nbsp;km de vraie rue. Choisis ton bolide : les trois autres courent contre toi. <span id="t-record"></span></p>
+    <p>Du parc Émery-Sauvé par Denonville pis le passage Albert-Millaire, Monk jusqu'au parc Garneau, Briand, Springland, pis retour sur Monk jusqu'à Denonville : 2&nbsp;km de vraies rues. Choisis ton bolide : les trois autres courent contre toi. <span id="t-record"></span></p>
     <div id="choix" role="radiogroup" aria-label="Ton véhicule">
       <button type="button" role="radio" data-m="kart" aria-checked="true"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 22h35l4-4H31l-4-6h-7l-3 6H8z" fill="#2468ee" stroke="#2b2d47" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="9" r="5" fill="#f7c59c" stroke="#2b2d47" stroke-width="2"/><path d="M17 8a5 5 0 0 1 10 0z" fill="#ee2f3a" stroke="#2b2d47" stroke-width="2"/><circle cx="12" cy="24" r="5" fill="#34364f" stroke="#2b2d47" stroke-width="2"/><circle cx="38" cy="24" r="4.5" fill="#34364f" stroke="#2b2d47" stroke-width="2"/></svg><span>Kart</span></button>
       <button type="button" role="radio" data-m="eve" aria-checked="false"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 22h35l4-4H31l-4-6h-7l-3 6H8z" fill="#ff2f96" stroke="#2b2d47" stroke-width="2" stroke-linejoin="round"/><path d="M15 11l1.5-6 3 3.5L22 3l2.5 5.5 3-3.5L29 11z" fill="#ffb0d8" stroke="#2b2d47" stroke-width="1.6" stroke-linejoin="round"/><circle cx="31" cy="17" r="2.6" fill="#fff"/><circle cx="25" cy="18" r="2.2" fill="#ffd23f"/><circle cx="12" cy="24" r="5" fill="#1c1c21" stroke="#2b2d47" stroke-width="2"/><circle cx="38" cy="24" r="4.5" fill="#1c1c21" stroke="#2b2d47" stroke-width="2"/></svg><span>Kart d'Eve</span></button>
@@ -193,7 +193,7 @@
 </main>
 
 <div id="fin" class="cache" role="dialog" aria-labelledby="f-titre">
-  <h2 id="f-titre">T'es revenu à Jacques-Hertel!</h2>
+  <h2 id="f-titre">T'es revenu au coin de Denonville!</h2>
   <div id="f-temps"></div><div id="f-record"></div><p id="f-mot"></p>
   <div class="rang"><button id="b-encore" class="gros">Recommencer</button><button id="b-rouler" class="lien">Continuer à rouler</button></div>
 </div>
@@ -204,7 +204,7 @@
   // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
   (async () => {
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
-    const JEU = ["carte", "arbres", "outils", "textures", "arbres3d", "facades", "ville", "eric", "kart", "eve", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
+    const JEU = ["carte", "nouvelles", "arbres", "outils", "textures", "arbres3d", "facades", "ville", "eric", "kart", "eve", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
     const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
     const jauge = (p) => { document.getElementById("j-plein").style.width = 4 + p * 96 + "%"; }, panne = (m) => { document.getElementById("ch-mot").textContent = m; document.getElementById("chargement").classList.add("panne"); };
     const police = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('40px "Lilita One"', "ÉMARD36"), document.fonts.load('40px "Yellowtail"', "Singh Horton")]), new Promise((r) => setTimeout(r, 2500))]).catch(() => {}) : null;

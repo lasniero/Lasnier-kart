@@ -104,7 +104,7 @@ class Pietons {
           p.vol = false; p.y = 0; p.vy = 0; p.couche = course ? 1e9 : 2.4; p.bascule = Math.sign(Math.sin(p.bascule) || 1) * Math.PI / 2;
           const r = Trajet.point(p.s, p.lat); p.cap = r.cap + (Math.cos(p.cap - r.cap) >= 0 ? 0 : Math.PI);
           p.cible = versTrottoir(p.s, p.lat, couches.map((o) => o.cible || o)); p.dansRue = !p.cible && Ville.sousRoues(p.s, p.lat).h <= .05;
-          const c = p.cible || p; p.dFin = course ? Route.dernier(c.s, c.lat, 30) : null; // (30 m : jusqu'au passage du retour de l'autre bord de la rue, même couché loin sur le parvis)
+          const c = p.cible || p; p.dFin = course ? Parcours.dernier(c.s, c.lat, 30) : null; // (30 m : jusqu'au passage du retour de l'autre bord de la rue, même couché loin sur le parvis)
         }
       } else if (p.couche > 0) { // à terre
         if (p.cible) { // y roule jusqu'au bord du trottoir
@@ -112,7 +112,7 @@ class Pietons {
           if (d < .02) p.cible = null; else { p.s += (ds / d) * k; p.lat += (dl / d) * k; }
           const q = Trajet.point(p.s, p.lat); p.x = q.x; p.z = q.z; p.vx = p.vz = 0;
         } else { p.vx *= Math.exp(-dt * 6); p.vz *= Math.exp(-dt * 6); p.x += p.vx * dt; p.z += p.vz * dt; const q = Trajet.projette(p.x, p.z); p.s = q.s; p.lat = q.lat; }
-        if (course && p.dFin != null) { if (Route.passe(p.dFin, course.prog, course.coureurs)) { p.parti = true; return; } } // tout le monde l'a dépassé pour la dernière fois
+        if (course && p.dFin != null) { if (Parcours.passe(p.dFin, course.prog, course.coureurs)) { p.parti = true; return; } } // tout le monde l'a dépassé pour la dernière fois
         else { if (p.couche > 10) p.couche = 2.4; p.couche -= dt; } // hors course : y se relève au bout de 2,4 s
         if (p.couche <= 0) { // y se relève pis retourne sur son bout de trottoir
           p.bascule = 0;

@@ -5,7 +5,7 @@ const Jeu = (() => {
   const $ = (id) => document.getElementById(id), montre = (id, v) => $(id).classList.toggle("cache", !v);
   const PAS = 1 / 90, cmd = { gaz: false, frein: false, gauche: false, droite: false }, vide = { gaz: false, frein: false, gauche: false, droite: false };
   let rendu, scene, camera, soleil, ville, kart, bus, pompier, pietons, cones, bouffees, confettis, mangeux, vieux;
-  let feux, trafic, travers, ruelle, police, autoArret, velos, coureurs = [], progK = Route.nouveau(), arrives = [], rang = 1, rangVu = 0, tete = { i: 0, s: 0, v: 0 };
+  let feux, trafic, travers, ruelle, police, autoArret, velos, coureurs = [], progK = Parcours.nouveau(), arrives = [], rang = 1, rangVu = 0, tete = { i: 0, s: 0, v: 0 };
   // le décompte : la toune de départ (2 s), pis 3, 2, 1 (une seconde chaque), pis GO! (Son.depart joue pareil)
   const DECOMPTE = 5;
   let MODS = {}, choix = "kart", boucane = null, fumeeT = 0, echappement = null;
@@ -35,7 +35,7 @@ const Jeu = (() => {
     equipe(choix); police.bus = bus; bus.police = police; bus.feux = feux; bus.trafic = trafic; // l'autobus arrête au rouge de Jolicoeur, pis réapparaît jamais sur un char
     Object.assign(kart, { L: 1.95, demi: .72, long: 1 }); Object.assign(bus, { L: BUS.L, demi: BUS.l / 2, long: BUS.L / 2 }); Object.assign(pompier, { L: 11.8, demi: 1.25, long: 6 }); Object.assign(police, { long: 2.55 });
     // les p'tits dessins sur la barre du trajet : l'église, le Green Stop, le parc
-    for (const [id, d] of [["t-eglise", 92], ["t-stop", 278], ["t-parc", Route.cum[1]]]) $(id).style.left = ((d / Route.total) * 100).toFixed(1) + "%";
+    for (const [id, d] of [["t-eglise", Parcours.dA(78.6)], ["t-stop", Parcours.dA(264.6)], ["t-parc", Parcours.cum[Parcours.ALLER + 1]]]) $(id).style.left = ((d / Parcours.total) * 100).toFixed(1) + "%";
     progres(.95); taille(); remets();
     // on prépare tout de suite les matériaux (l'auto de police est cachée au départ) pour pas que ça accroche quand elle arrive
     try { ville.arbresVus(camera.position); if (rendu.compile) rendu.compile(scene, camera); } catch (e) { /* tant pis, ça se fera au premier affichage */ }
@@ -81,7 +81,7 @@ const Jeu = (() => {
     return h;
   }
   let camLeve = 0;
-  function remets() { kart.remets(S_DEPART - 1.1, 2.95); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); pietons.remets(); progK = Route.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 }; $("place").textContent = premier(1);
+  function remets() { const g = Parcours.point(0, .1); kart.remets(g.s, g.lat, Parcours.cap(0)); camCap = kart.cap; camDist = 5; chrono = 0; secousse = 0; legende = 0; zone30 = false; bus.remets(); pompier.remets(); cones.remets(); pietons.remets(); progK = Parcours.nouveau(); arrives = []; rang = 1; rangVu = 0; tete = { i: 0, s: 0, v: 0 }; $("place").textContent = premier(1);
     if (feux) { feux.remets(); trafic.remets(); travers.remets(); ruelle.remets(); police.remets(); autoArret.remets(); velos.remets(); vieux.remets(); for (const c of coureurs) c.remets(); } confettis.arrete(); bulles.length = 0; for (const b of $("bulles").children) b.classList.add("cache"); montre("legende", false); }
 
   // ------------------------------------------------------------------ taille de l'écran et fluidité
@@ -162,7 +162,12 @@ const Jeu = (() => {
   function ecrisChrono() { const m = Math.floor(chrono / 60), s = chrono - m * 60; $("chrono").textContent = m + ":" + (s < 10 ? "0" : "") + s.toFixed(1).replace(".", ","); }
 
   // Les coins à remarquer
-  const REPERES = [[32, "Boulevard Monk", "Ville-Émard"], [92, "Notre-Dame-du-Perpétuel-Secours", "Asteure, c'est le Théâtre Paradoxe"], [166, "Caserne 33", "Tasse-toé, les pompiers sortent!"], [278, "Le Green Stop", "Watche le graffiti dans' ruelle!"], [319, "Singh Horton", "Un p'tit café avec ça?"], [332, "Jolicoeur", "Watche le feu rouge!"], [440, "Monk Café", ""], [454, "Parc Garneau", "À gauche, pis fais le tour du parc!"], [Route.cum[3] + 4, "Rue Briand", "Le tour du parc"], [Route.cum[7] + 4, "Retour à Jacques-Hertel", "Envoye, t'achèves!"], [Route.cum[8] + 535.4 - 318, "Singh Horton", "Les beignes roses, ça pressait!"]];
+  const PA = Parcours, REPERES = [[6, "Parc Émery-Sauvé", "Sors du parc, pis à gauche sur Denonville!"], [PA.cum[3] + 8, "Rue Denonville", "Sens unique : watche le dos d'âne!"],
+    [PA.cum[4] - 6, "Passage Albert-Millaire", "Tout drette dans l'passage!"], [PA.cum[PA.ALLER] - 2, "Boulevard Monk", "À gauche, vers le sud!"], [PA.dA(18.6), "Jacques-Hertel", "Ville-Émard"],
+    [PA.dA(78.6), "Notre-Dame-du-Perpétuel-Secours", "Asteure, c'est le Théâtre Paradoxe", "cloche"], [PA.dA(152.6), "Caserne 33", "Tasse-toé, les pompiers sortent!"], [PA.dA(264.6), "Le Green Stop", "Watche le graffiti dans' ruelle!"],
+    [PA.dA(305.6), "Singh Horton", "Un p'tit café avec ça?"], [PA.dA(318.6), "Jolicoeur", "Watche le feu rouge!"], [PA.dA(426.6), "Monk Café", ""], [PA.dA(440.6), "Parc Garneau", "À gauche, pis à droite sur Briand!"],
+    [PA.cum[PA.ALLER + 3] + 4, "Rue Briand", "Tout drette jusqu'à Springland!"], [PA.cum[PA.RETOUR - 2] + 2, "Rue Springland", "À droite, vers Monk!"], [PA.cum[PA.RETOUR] + 4, "Retour sur Monk", "Envoye, t'achèves!"],
+    [PA.dR(318), "Singh Horton", "Les beignes roses, ça pressait!"], [PA.dR(-90), "Denonville", "L'arrivée est au coin!"]];
   let legendeT = 0; function ditLegende(a, b) { $("l-nom").textContent = a; $("l-mot").textContent = b; $("l-mot").classList.toggle("cache", !b); montre("legende", true); legendeT = 2.6; }
 
   // Bulles des piétons
@@ -207,7 +212,7 @@ const Jeu = (() => {
     { de: [286, -5, 2.4, 300, 11, 2.8], a: [311, -5.5, 3.6, 322, 11, 2.6], d: 3.3, nom: "Singh Horton" },
     { de: [323, -2.2, 2.4, 313, -9.75, 1.3], a: [318.6, -3.0, 1.85, 312.95, -9.75, 1.3], d: 4.0, fov: 30, nom: "Green Stop" }, // on zoome sur le couple qui mange dans l'entrée
     { de: [515, -3.2, 2.2, 523, 11, 2], a: [531, -2.4, 2.9, 539, 11, 1.8], d: 3.4, nom: "Bicycles Eddy" },
-    { de: [75, .5, 34], d: 4.6, nom: "", fin: true },                                                                     // retour au départ
+    { de: [-112, -95, 40], m: [-50, -222], d: 5.2, nom: "Parc Émery-Sauvé", fin: true },                            // retour au départ : on plonge sur le parc
   ];
   const SURVOL_FIN = SURVOL.reduce((t, p) => t + p.d, 0);
   function debutSurvol() {
@@ -230,7 +235,7 @@ const Jeu = (() => {
     }
     // le dernier plan : on part de haut, on plonge vers la ligne de départ pis on arrive face au kart, à la pose du décompte
     const fov = cameraCourse(dt), B = cz.clone(), cam = MONTURES[kart.sorte].cam, vise = new THREE.Vector3(kart.x, kart.y * .7 + cam.vise, kart.z);
-    const A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(14, -3.5), P1 = new THREE.Vector3(M.x, 15, M.z), P2 = new THREE.Vector3(B.x + (B.x - kart.x) * 1.6, B.y + 2.2, B.z + (B.z - kart.z) * 1.6);
+    const A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(p.m[0], p.m[1]), P1 = new THREE.Vector3(M.x, 15, M.z), P2 = new THREE.Vector3(B.x + (B.x - kart.x) * 1.6, B.y + 2.2, B.z + (B.z - kart.z) * 1.6);
     const w = 1 - Math.pow(1 - u, 2.2), a = 1 - w, F = facePilote(), k = adoucis(borne((u - .5) / .5, 0, 1)); vise.set(vise.x + (F.x - vise.x) * k, vise.y + (F.y - vise.y) * k, vise.z + (F.z - vise.z) * k); // on finit les yeux dans les yeux
     cz.set(a * a * a * P0.x + 3 * a * a * w * P1.x + 3 * a * w * w * P2.x + w * w * w * B.x, a * a * a * P0.y + 3 * a * a * w * P1.y + 3 * a * w * w * P2.y + w * w * w * B.y, a * a * a * P0.z + 3 * a * a * w * P1.z + 3 * a * w * w * P2.z + w * w * w * B.z);
     camera.lookAt(vise.x, vise.y, vise.z);
@@ -300,7 +305,7 @@ const Jeu = (() => {
     }
     echappement.maj(dt); mangeux.maj(dt, temps);
     if (etat === "course") {
-      while (legende < REPERES.length && progK.d > REPERES[legende][0]) { const r = REPERES[legende++]; ditLegende(r[1], r[2]); if (legende === 2) Son.joue("cloche"); }
+      while (legende < REPERES.length && progK.d > REPERES[legende][0]) { const r = REPERES[legende++]; ditLegende(r[1], r[2]); if (r[3]) Son.joue(r[3]); }
       if (!zone30 && kart.kmh > 45 && kart.s > 44 && kart.s < 72) { zone30 = true; ditLegende("C't'une zone 30, champion", "Tu clanches à " + Math.round(kart.kmh) + " km/h"); }
       if (progK.fini) arrivee();
     }
@@ -314,16 +319,16 @@ const Jeu = (() => {
   function circulation(dt) {
     const enCourse = etat === "course" || etat === "fini" || etat === "libre";
     // où est rendu chacun, pis qui est premier
-    Route.suit(progK, kart.s, kart.lat);
+    Parcours.suit(progK, kart.s, kart.lat);
     const capM = Trajet.point(kart.s).cap; kart.vs = kart.vx * Math.sin(capM) + kart.vz * Math.cos(capM);
     bus.vx = Math.sin(bus.cap) * bus.v; bus.vz = Math.cos(bus.cap) * bus.v; bus.vs = bus.v * bus.sens; pompier.vx = Math.sin(pompier.cap) * pompier.v; pompier.vz = Math.cos(pompier.cap) * pompier.v; pompier.vs = -pompier.v;
     let lead = { d: progK.d, s: kart.s, v: Math.abs(kart.avance) };
-    for (const c of coureurs) { c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = c.v * Route.point(c.d).ds; c.L = 1.7; c.demi = c.rayon; c.long = .85; if (c.d > lead.d) lead = { d: c.d, s: c.s, v: c.v }; }
-    tete = { i: Route.point(lead.d).i, s: lead.s, v: lead.v };
-    feux.maj(dt, tete, [{ i: progK.i, s: kart.s, v: (kart.vs || 0) * (progK.i === 0 ? 1 : -1) }].concat(coureurs.filter((c) => !c.fini).map((c) => ({ i: Route.point(c.d).i, s: c.s, v: c.v }))));
+    for (const c of coureurs) { c.vx = Math.sin(c.cap) * c.v; c.vz = Math.cos(c.cap) * c.v; c.vs = c.v * Parcours.point(c.d).ds; c.L = 1.7; c.demi = c.rayon; c.long = .85; if (c.d > lead.d) lead = { d: c.d, s: c.s, v: c.v }; }
+    tete = { i: Parcours.point(lead.d).i, s: lead.s, v: lead.v };
+    feux.maj(dt, tete, [{ i: progK.i, s: kart.s, v: (kart.vs || 0) * (progK.i === Parcours.ALLER ? 1 : -1) }].concat(coureurs.filter((c) => !c.fini).map((c) => ({ i: Parcours.point(c.d).i, s: c.s, v: c.v }))));
     const monk = [kart, ...coureurs, bus, ...pompier.morceaux(), police, autoArret, ruelle].filter((o) => (o === police ? police.racine.visible : (o.actif ?? true))), tous = monk.concat(trafic.tous(), travers.liste());
     vieux.maj(dt, temps, etat, tous, etat === "course" || etat === "fini" ? { prog: progK, coureurs } : null); const vieuxO = vieux.obstacles(); bus.voisins = tous.concat(vieuxO); vehiculesCam = tous; // l'autobus regarde devant lui dans les virages (détour du parc, Jacques-Hertel)
-    trafic.maj(dt, { kart, vehicules: tous.concat(vieuxO), feux, police, sensKart: progK.i >= 6 ? -1 : 1, evenement });
+    trafic.maj(dt, { kart, vehicules: tous.concat(vieuxO), feux, police, sensKart: progK.i >= Parcours.RETOUR - 1 ? -1 : 1, evenement });
     travers.maj(dt, { kart, feux, monk: monk.concat(trafic.tous()), temps, prog: progK, coureurs, police });
     ruelle.maj(dt, tete, tous.concat(vieuxO, pompier.futur()), kart); // (les petits vieux aussi : y les contourne, ou y arrête; pis où le camion de pompier va passer)
     police.voisins = tous.concat(pietons.dansLaRue()); police.maj(dt, tete, autoArret, temps); autoArret.maj(dt, police, 381.5 + 21, tous);
@@ -407,8 +412,8 @@ const Jeu = (() => {
     Son.sirene(pompier.volume(kart.x, kart.z), temps); Son.sirenePolice(police.volume(kart.x, kart.z), temps);
     if (etat === "course") ecrisChrono();
     const v = Math.round(kart.kmh); if (v !== vitesseVue) { vitesseVue = v; $("vitesse").textContent = v; }
-    $("curseur").style.left = borne((progK.d / Route.total) * 100, 0, 100).toFixed(2) + "%";
-    for (const c of coureurs) c.pastille.style.left = borne((c.d / Route.total) * 100, 0, 100).toFixed(2) + "%";
+    $("curseur").style.left = borne((progK.d / Parcours.total) * 100, 0, 100).toFixed(2) + "%";
+    for (const c of coureurs) c.pastille.style.left = borne((c.d / Parcours.total) * 100, 0, 100).toFixed(2) + "%";
     Son.moteur(borne(Math.abs(kart.avance) / REGL.vmax, 0, 1), cmd.gaz && etat !== "titre" && etat !== "survol", Math.abs(kart.glisse) / 8, etat !== "titre" && (etat !== "survol" || survolT > SURVOL_FIN - 2.2)); Son.maj();
   }
   function boucle(t) {

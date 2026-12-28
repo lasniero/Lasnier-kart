@@ -13,9 +13,8 @@ function degageBoite(o, F, D, x, z, r, frappe) {
   const v = o.v || 0; frappe(ef * s - ed * c, ef * c + ed * s, prof, s * v, c * v);
 }
 
-const Route = (() => {
-  // Le trajet, au centre de la voie de droite, en (s, lat). Les coins sont coupés en diagonale.
-  const P = [[S_DEPART - 1.1, 2.85], [455, 2.85], [466.6, -5.6], [466.6, -69.4], [472.6, -73.4], [537, -73.4], [542.4, -68.4], [542.4, -7.8], [535.4, -2.85], [S_DEPART, -2.85]];
+// Un trajet en (s, lat), au centre de la voie de droite. Les coins sont coupés en diagonale.
+function trajetCourse(P) {
   const seg = [], cum = [0];
   for (let i = 0; i < P.length - 1; i++) { const [s0, l0] = P[i], [s1, l1] = P[i + 1], L = Math.hypot(s1 - s0, l1 - l0); seg.push({ s0, l0, s1, l1, ds: (s1 - s0) / L, dl: (l1 - l0) / L, L }); cum.push(cum[i] + L); }
   const total = cum[cum.length - 1];
@@ -41,7 +40,23 @@ const Route = (() => {
   function dernier(s, lat, R = 16) { for (let d = total; d >= 0; d -= 1) { const q = point(d); if (Math.hypot(q.s - s, q.lat - lat) < R) return d; } return 0; }
   // Tout le monde (le kart pis les deux autres coureurs) est passé là pour la dernière fois (8 m de marge)?
   function passe(dFin, prog, coureurs = []) { if (!prog) return false; let m = prog.fini ? Infinity : prog.d; for (const c of coureurs) if (!c.fini) m = Math.min(m, c.d); return m > dFin + 8; }
-  return { point, suit, virage, dernier, passe, total, cum, seg, nouveau: () => ({ i: 0, d: 0, fini: false }) };
+  return { point, suit, virage, dernier, passe, total, cum, seg, P, nouveau: () => ({ i: 0, d: 0, fini: false }) };
+}
+// L'ancienne boucle (Jacques-Hertel, le tour du parc Garneau, retour à Jacques-Hertel) : le trafic pis l'autobus font encore ce détour-là.
+const Route = trajetCourse([[S_DEPART - 1.1, 2.85], [455, 2.85], [466.6, -5.6], [466.6, -69.4], [472.6, -73.4], [537, -73.4], [542.4, -68.4], [542.4, -7.8], [535.4, -2.85], [S_DEPART, -2.85]]);
+// La course (déc. 2026, Éric) : départ dans le parc Émery-Sauvé, on sort sur Denonville vers l'ouest (sens unique), on traverse Briand
+// pis le passage Albert-Millaire, à gauche sur Monk jusqu'au parc Garneau, la rue du Parc-Garneau, Briand jusqu'à Springland, Springland
+// jusqu'à Monk, pis on remonte Monk jusqu'au coin de Denonville : l'arrivée. Les points des nouvelles rues viennent de la carte (NOUV).
+const Parcours = (() => {
+  const sl = (la, lo) => { const [x, z] = NOUV.G(la, lo), q = Trajet.projette(x, z); return [q.s, q.lat]; };
+  const P = [sl(45.4607022, -73.5937061), sl(45.4608133, -73.5938313), sl(45.4608757, -73.5940400), sl(45.4609672, -73.5960000), // le parc, la sortie, Denonville
+    sl(45.4610331, -73.5963158), sl(45.4609831, -73.5966129), sl(45.4609459, -73.5968322), // le passage Albert-Millaire jusqu'au trottoir de Monk
+    [-120, 2.85], [455, 2.85], [466.6, -5.6], [466.6, -69.4], [472.6, -73.4], [655, -73.4], [659.7, -68.4], [659.7, -7.8], [653, -2.85], [S_ARRIVEE, -2.85]];
+  const T = trajetCourse(P);
+  T.ALLER = 7; T.RETOUR = P.length - 2; T.PASSAGE = [4, 5]; // Monk vers le sud, Monk vers le nord, le passage (étroit)
+  T.cap = (d) => { const a = T.point(d), b = T.point(d + 1), A = Trajet.point(a.s, a.lat), B = Trajet.point(b.s, b.lat); return Math.atan2(B.x - A.x, B.z - A.z); }; // le cap du monde
+  T.dA = (s) => T.cum[T.ALLER] + (s - P[T.ALLER][0]); T.dR = (s) => T.cum[T.RETOUR] + (P[T.RETOUR][0] - s); // la distance d'un point de Monk, à l'aller pis au retour
+  return T;
 })();
 
 // Quelqu'un est couché dans la rue (frappé) : le point le plus proche hors de la rue (trottoir, gazon), libre de poteaux pis de murs,
@@ -221,7 +236,7 @@ class Coureur {
   }
   get rayon() { return IA.rayon; }
   place(dt) {
-    const a = Route.point(this.d, this.e), b = Route.point(this.d + 2.5, this.eCap ?? this.eVoulu), q = Trajet.point(a.s, a.lat), r = Trajet.point(b.s, b.lat);
+    const a = Parcours.point(this.d, this.e), b = Parcours.point(this.d + 2.5, this.eCap ?? this.eVoulu), q = Trajet.point(a.s, a.lat), r = Trajet.point(b.s, b.lat);
     const nx = q.x, nz = q.z; this.x = nx; this.z = nz; this.s = a.s; this.lat = a.lat; this.i = a.i;
     let c = Math.atan2(r.x - q.x, r.z - q.z), dc = c - this.cap; dc = Math.atan2(Math.sin(dc), Math.cos(dc)); this.cap += dt ? dc * Math.min(1, dt * 6) : dc;
   }
@@ -229,16 +244,16 @@ class Coureur {
   maj(dt, ctx) {
     this.roule = ctx.course ? 1 : 0;
     // arrivé : on continue un bout passé la ligne pis on se tasse à droite, pour pas bloquer l'arrivée des autres
-    if (this.fini) { this.v = Math.min(Math.max(0, this.v - 6 * dt), Math.max(0, (Route.total + 8.5 - this.d) * 1.6)); this.d += this.v * dt; this.eVoulu = 2.6; this.e += borne(this.eVoulu - this.e, -dt * 1.6, dt * 1.6); this.place(dt); this.anime(dt); return; }
+    if (this.fini) { this.v = Math.min(Math.max(0, this.v - 6 * dt), Math.max(0, (Parcours.total + 8.5 - this.d) * 1.6)); this.d += this.v * dt; this.eVoulu = 2.6; this.e += borne(this.eVoulu - this.e, -dt * 1.6, dt * 1.6); this.place(dt); this.anime(dt); return; }
     if (!ctx.course) { this.place(dt); this.anime(dt); return; }
     this.temps += dt;
     // vitesse voulue : le max, l'élastique (on lâche pas le joueur trop loin), les virages, ce qu'il y a devant
     let vmax = IA.vmax * (ctx.dKart > 60 ? .94 : ctx.dKart < -35 ? 1.14 : 1) * (this.vrille > 0 ? 0 : 1);
-    const vr = Route.virage(this.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 5.2 : vr.angle > .7 ? 7 : 10; vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * 5.5 * Math.max(0, vr.dist - 2))); }
-    const seg = Route.point(this.d).i; // pas d'arrêt au feu rouge : les coureurs passent pareil, en zigzaguant
+    const vr = Parcours.virage(this.d); if (vr.angle > .2) { const vc = vr.angle > 1.2 ? 5.2 : vr.angle > .7 ? 7 : 10; vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * 5.5 * Math.max(0, vr.dist - 2))); }
+    const seg = Parcours.point(this.d).i; // pas d'arrêt au feu rouge : les coureurs passent pareil, en zigzaguant
     // devant : le plus proche dans le corridor
     // le sens de la rue ici (pas celui du nez du bolide : en zigzaguant, il pointe de travers)
-    const r0 = Route.point(this.d), r1 = Route.point(this.d + 1.5), q0 = Trajet.point(r0.s, r0.lat), q1 = Trajet.point(r1.s, r1.lat), qn = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1;
+    const r0 = Parcours.point(this.d), r1 = Parcours.point(this.d + 1.5), q0 = Trajet.point(r0.s, r0.lat), q1 = Trajet.point(r1.s, r1.lat), qn = Math.hypot(q1.x - q0.x, q1.z - q0.z) || 1;
     const fx = (q1.x - q0.x) / qn, fz = (q1.z - q0.z) / qn; let gene = null;
     // Pogné (déc. 2026 : « y peuvent rentrer dedans, faire le tour, ralentir, mais laisse-les pas pogner là ») : arrêté depuis 2 s à
     // cause d'un char, de l'autobus ou du camion de pompier, on force doucement : on lui rentre dedans pis on glisse autour (le véhicule
@@ -273,13 +288,13 @@ class Coureur {
     if (gene && gene.o.pieton && this.v < 2.5) this.attPieton = (this.attPieton || 0) + dt; else if (this.v > 5) this.attPieton = 0;
     this.impatient = (this.attPieton || 0) > 2.5;
     // Zigzaguer : si quelque chose nous ralentit, on prend la voie (sur toute la largeur de la rue) où c'est le plus libre devant.
-    const surMonk = seg === 0 || seg === Route.seg.length - 1, s = this.s;
-    let choix = surMonk ? [-5, -3.4, -1.7, 0, 1] : [-1.9, 0, 1.9];
-    if (seg === Route.seg.length - 1 && s > 456 && s < 490) choix = [-1.7, 0, 1]; // au retour, on passe entre la pancarte de détour pis les barres
-    if (surMonk && Ville.libreCote(seg === 0 ? 1 : -1, s, 3) < 6) choix = choix.filter((e) => e < .5); // une avancée de trottoir (ou la terrasse du Monk Café) : pas de place à droite
+    const surMonk = seg === Parcours.ALLER || seg === Parcours.RETOUR, s = this.s;
+    let choix = surMonk ? [-5, -3.4, -1.7, 0, 1] : Parcours.PASSAGE.includes(seg) ? [-.4, 0, .4] : seg < 3 ? [-1.2, 0, 1.2] : [-1.9, 0, 1.9]; // le passage pis le parc : étroit
+    if (seg === Parcours.RETOUR && s > 456 && s < 490) choix = [-1.7, 0, 1]; // au retour, on passe entre la pancarte de détour pis les barres
+    if (surMonk && Ville.libreCote(seg === Parcours.ALLER ? 1 : -1, s, 3) < 6) choix = choix.filter((e) => e < .5); // une avancée de trottoir (ou la terrasse du Monk Café) : pas de place à droite
     // le camion de pompier qui sort pis s'en va vers le nord dans la voie de l'est : en descendant, on prend jamais son chemin (on
     // resterait pogné devant lui), on passe du bord ouest
-    const C = ctx.camion; if (C && seg === 0 && C.s - s > -6 && C.s - s < 60) { const c2 = choix.filter((e) => e >= -1.7); if (c2.length) choix = c2; }
+    const C = ctx.camion; if (C && seg === Parcours.ALLER && C.s - s > -6 && C.s - s < 60) { const c2 = choix.filter((e) => e >= -1.7); if (c2.length) choix = c2; }
     // en forçant (pogné) : on cherche le moindre trou, aux 40 cm
     if (force) { const a = Math.min(...choix), b = Math.max(...choix), f = []; for (let e = a; e <= b + .01; e += .4) f.push(+e.toFixed(2)); choix = f; }
     const libre = (e) => {
@@ -294,7 +309,7 @@ class Coureur {
       }
       return m;
     };
-    if (this.d < 55) { this.eVoulu = this.eGrille; if (surMonk && Ville.libreCote(seg === 0 ? 1 : -1, s, 6) < 6) this.eVoulu = Math.min(this.eVoulu, 0); } // au départ, chacun garde sa ligne (sauf à l'avancée du coin sud-ouest de Jacques-Hertel)
+    if (this.d < 55) { this.eVoulu = this.eGrille; if (surMonk && Ville.libreCote(seg === Parcours.ALLER ? 1 : -1, s, 6) < 6) this.eVoulu = Math.min(this.eVoulu, 0); } // au départ, chacun garde sa ligne (sauf à l'avancée du coin sud-ouest de Jacques-Hertel)
     else {
       if (!choix.includes(this.eVoulu)) this.eVoulu = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a));
       this.revise = (this.revise || 0) - dt;
@@ -320,11 +335,11 @@ class Coureur {
     if (this.vrille > 0) { this.vrille -= dt; this.tour += dt * 9; }
     this.secoue(dt);
     this.d += this.v * dt; this.place(dt); this.anime(dt);
-    if (this.d >= Route.total) { this.fini = true; ctx.arrive(this); }
+    if (this.d >= Parcours.total) { this.fini = true; ctx.arrive(this); }
   }
   // Un char le tasse : on sort de la boîte (en d pis en e, le long du trajet), pis on perd la vitesse qui rentrait dedans.
   decale(nx, nz, prof) { // bouge de prof mètres dans la direction (nx, nz), en d pis en e le long du trajet
-    const a = Route.point(this.d, this.e), b = Route.point(this.d + 1, this.e), c = Route.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
+    const a = Parcours.point(this.d, this.e), b = Parcours.point(this.d + 1, this.e), c = Parcours.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
     this.d += (nx * (pb.x - pa.x) + nz * (pb.z - pa.z)) * prof; this.e += (nx * (pc.x - pa.x) + nz * (pc.z - pa.z)) * prof;
   }
   pousse(nx, nz, prof, bx, bz) {
@@ -356,7 +371,7 @@ class Coureur {
   anime(dt) {
     const w = dt > 0 ? Math.atan2(Math.sin(this.cap - this.capAvant), Math.cos(this.cap - this.capAvant)) / dt : 0; this.capAvant = this.cap;
     this.braq += (borne(-w / 1.4, -1, 1) - this.braq) * Math.min(1, dt * 8); this.dist += this.v * dt;
-    this.racine.position.set(this.x, (this.y || 0) + Ville.bosse(this.s, this.lat), this.z); this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
+    this.racine.position.set(this.x, (this.y || 0) + (Ville.dansNouv(this.x, this.z) ? Ville.solXZ(this.x, this.z).h : Ville.bosse(this.s, this.lat)), this.z); // (dans le parc pis le passage : sur le gazon pis l'allée) this.racine.rotation.set(0, this.cap + (this.spin || 0) + (this.vrille > 0 ? Math.sin(this.tour) * 1.2 * (this.wob ?? 1) : 0), this.roll || 0);
     const k = borne(this.v / IA.vmax, 0, 1);
     this.mod.anime({ v: this.v, braquage: this.braq, tangage: 0, roulis: this.braq * k * .11, pompe: 0, dist: this.dist, distArr: this.dist, patine: 0, t: this.temps });
   }

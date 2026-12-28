@@ -323,7 +323,7 @@ class Chantier {
       m.castShadow = ombres.includes(nom); if (profondeurs[nom]) m.customDepthMaterial = profondeurs[nom];
       m.receiveShadow = true;
       m.matrixAutoUpdate = false;
-      scene.add(m); this.mailles.push({ m, c: g.boundingSphere.center.clone(), r: g.boundingSphere.radius }); // (pour cacher ce qui est passé le brouillard)
+      scene.add(m); this.mailles.push({ m, c: g.boundingSphere.center.clone(), r: g.boundingSphere.radius, fin: nom.endsWith("~") }); // (pour cacher ce qui est passé le brouillard; « ~ » : les petits détails, passé 150 m)
       Chantier.lache(g);
     }
     this.forges.clear();

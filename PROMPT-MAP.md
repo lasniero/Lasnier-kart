@@ -1,6 +1,6 @@
 # Prompt Lasnier · La map : rues pis bâtisses
 
-Copie du doc « Prompt Lasnier · La map » (version du 27 décembre 2026, au soir). Le doc reste la version principale : quand on le change, cette copie est remise à jour.
+22 déc. 2026 · @Eric Lasnier
 
 ## À quoi sert ce prompt
 
@@ -140,6 +140,8 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Le jeu doit rouler sur iPhone sans ralentir, ça fait que la map reste légère : rien de détaillé là où personne regarde.
 - Le look (cartoon ou réaliste) se décide pour chaque jeu. Les places pis les mesures, elles, changent jamais.
 - **Ce qu’on voit pas :** on le dessine pas. Rien passé le brouillard, rien en arrière de la caméra, pis ce qui est loin en version légère.
+- **Détails de façade de loin :** passé 150 m, on cache les petits morceaux des façades (cadres, garde-corps, marches). Dans la brume, on voit juste le mur pis les fenêtres, comme les chars stationnés.
+- **Murs collés pis murs d’en arrière :** pas d’ombre, pis pas de mur du tout entre deux maisons collées.
 - **On efface rien :** on allège en dessinant moins, jamais en enlevant ce qui est fait.
 - **Morceaux :** jamais un seul bloc pour toute la rue (comme tous les chars stationnés ensemble). On coupe en bouts d’environ 50 m.
 - **Mesure :** après chaque lot, on compte ce que la caméra dessine le long de la course, ombres comprises, pis on compare avec avant. Si ça monte, on le dit à Éric.
@@ -174,6 +176,11 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Un nouveau texte (prompt, règles, doc) : tu l’écris dans la conversation, Éric l’approuve, pis après seulement tu le mets dans le doc pis sur GitHub.
 - Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
 - **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est juste quand Éric le demande. Pas d’images ni de lectures de gros fichiers pour rien.
+- **Nouvelles rues : la façade d’abord.** Sur une nouvelle rue, toutes les bâtisses ont la même profondeur (12 m). D’OpenStreetMap, on prend juste la ligne de la façade pis la largeur de chaque bâtisse, pas la forme au complet. Les images pis le travail vont sur la façade : la couleur, les étages, les fenêtres, les portes, les balcons pis les escaliers. Une bâtisse de coin a aussi son côté sur la rue traité comme une façade. L’arrière pis les côtés qu’on voit pas, on les relève pas.
+- **Cabanons pis garages de cour :** on les prend pas pantoute, ni dans les données ni dans le jeu. Ils sont cachés derrière les maisons.
+- **Rues de côté :** sur une rue où la course passe pas, on bâtit juste le premier bout qu’on voit du coin (une maison ou deux de chaque bord). Le reste part dans la brume.
+- **Petits détails au sol :** les couvercles, les craques, les rapiéçages pis les carrés d’arbre, c’est juste sur les rues de la course pis les coins qu’on voit de la course, pas sur les rues de côté.
+- **Maisons du même modèle :** quand des maisons collées sont pareilles, on décrit la façade une fois pis on la réutilise. Juste la couleur change si elle change. Si c’est pas le même modèle, chaque maison a sa propre façade.
 - **À mesure :** chaque fois que tu ouvres une image pour quelque chose, tu relèves tout ce qu’elle montre pendant que t’es là : les craques, les couvercles, les plaques de fonte, la peinture à terre, les T de stationnement, les pancartes, le mobilier, les carrés d’arbre, les vitrines pis la bâtisse au complet (portes, marches, fenêtres). Pas de tournée spéciale pour un seul genre d’affaire : tout se fait au fur pis à mesure, pour sauver les données d’Éric.
 - **Notes :** chaque image qui sert va dans les notes de relevé sur GitHub (laquelle, sa date, de combien son GPS est décalé), pour pas la rouvrir pour rien.
 - **Images légères :** tu coupes l’image au bout qui sert pis tu la réduis avant de la regarder. Un avant-après, c’est une seule image côte à côte.

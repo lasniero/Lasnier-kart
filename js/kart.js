@@ -139,9 +139,9 @@ class Kart {
   // mod : la monture qu'on conduit (le kart, le bikexi ou le quadriporteur, voir course.js); la physique est la même pour les trois.
   constructor(mod) { this.m = mod; this.sorte = mod.sorte; this.remets(S_DEPART - 1.1, 2.95); }
   prend(mod) { this.m = mod; this.sorte = mod.sorte; }
-  remets(s, lat) {
+  remets(s, lat, cap) { // cap : le cap voulu (au départ dans le parc); sinon celui de Monk
     const p = Trajet.point(s, lat);
-    this.x = p.x; this.z = p.z; this.cap = p.cap; this.vx = this.vz = 0; this.y = 0; this.vy = 0; this.braquage = 0; this.roulis = this.tangage = 0; this.angleRoues = 0; this.temps = 0; this.coup = 0; this.s = s; this.lat = lat; this.surface = "rue"; this.avance = 0; this.glisse = 0; this.pompe = 0; this.vpompe = 0; this.dist = 0; this.distArr = 0; this.patine = 0; this.crie = 0;
+    this.x = p.x; this.z = p.z; this.cap = cap ?? p.cap; this.vx = this.vz = 0; this.y = 0; this.vy = 0; this.braquage = 0; this.roulis = this.tangage = 0; this.angleRoues = 0; this.temps = 0; this.coup = 0; this.s = s; this.lat = lat; this.surface = "rue"; this.avance = 0; this.glisse = 0; this.pompe = 0; this.vpompe = 0; this.dist = 0; this.distArr = 0; this.patine = 0; this.crie = 0;
   }
   get kmh() { return Math.abs(this.avance) * 3.6; }
   // c = { gaz, frein, gauche, droite }
@@ -185,8 +185,11 @@ class Kart {
     }
     this.garde(x0, z0);
     const q = Trajet.projette(this.x, this.z); this.s = q.s; this.lat = q.lat;
-    const lim = q.lat < 0 && q.s > 450 && q.s < 558 ? 90 : 27; if (Math.abs(q.lat) > lim) { const p = Trajet.point(q.s, Math.sign(q.lat) * lim); this.x = p.x; this.z = p.z; this.vx *= .5; this.vz *= .5; }
-    const sol = Ville.sousRoues(q.s, q.lat); if (sol.type !== this.surface) { if (Math.abs(av) > 3 && sol.h !== this._h) { this.vpompe += .9; evenement("bordure", Math.abs(av)); } this.surface = sol.type; } this._h = sol.h;
+    // les nouvelles rues (Denonville, le parc Émery-Sauvé, le passage Albert-Millaire) : le sol se lit en (x, z); on en sort juste par le passage
+    const nv = Ville.dansNouv(this.x, this.z), lim = q.lat < 0 && q.s > 450 && q.s < 668 ? 90 : 27;
+    if (!nv && Math.abs(q.lat) > lim) { if (this._nv) { this.x = x0; this.z = z0; this.vx *= -.3; this.vz *= -.3; } else { const p = Trajet.point(q.s, Math.sign(q.lat) * lim); this.x = p.x; this.z = p.z; this.vx *= .5; this.vz *= .5; } }
+    this._nv = Ville.dansNouv(this.x, this.z);
+    const sol = this._nv ? Ville.solXZ(this.x, this.z) : Ville.sousRoues(q.s, q.lat); if (sol.type !== this.surface) { if (Math.abs(av) > 3 && sol.h !== this._h) { this.vpompe += .9; evenement("bordure", Math.abs(av)); } this.surface = sol.type; } this._h = sol.h;
     // hauteur et petits sauts
     const monte = sol.type === "rue" && this.y <= (this._hAvant ?? sol.h) + .01 ? Math.max(0, sol.h - (this._hAvant ?? sol.h)) : 0; this._hAvant = sol.h; // un dos d'âne : le sol monte doucement sous les roues
     this.vy -= 22 * dt; this.y += this.vy * dt; if (this.y < sol.h) { if (this.vy < -2.5) this.vpompe += this.vy * .3; this.y = sol.h; this.vy = monte > 0 && monte < .02 ? monte / dt : 0; if (monte > 0 && monte < .02) this.vpompe += (monte / dt) * 1.6; } else if (this.vy <= 0 && this.y - sol.h < .05) { this.y = sol.h; this.vy = 0; }

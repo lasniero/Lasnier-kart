@@ -1303,3 +1303,180 @@ const FACADES = {
       ["escalier", .74, 1, 3.6, "#f2f1ee"], ["corniche", 9.9, 10.2, "#d8c6a8", .12]] },
   } },
 };
+
+// ------------------------------------------------------------------ les nouvelles rues (déc. 2026) : Denonville, Briand sud, Springland
+// Règle « Nouvelles rues : la façade d'abord » : un plex décrit court d'après Street View (Denonville oct. 2020, Briand août 2024).
+// o.n étages, o.y0 hauteur du rez (monté au-dessus du sous-sol), o.e[k] les ouvertures de l'étage k : ["f" fenêtre | "a" fenêtre en arc |
+// "p" porte, a, z] (a, z : de gauche à droite en regardant la façade); o.g galeries [étage, a, z, fer, toit]; o.s escaliers [a, sens, fer];
+// o.pe perrons [a, z, fer]; o.ss fenêtres du sous-sol; o.b baie vitrée [étage, a, z, couleur]; o.m fausse mansarde (couleur); o.pi pierre
+// du bas (jusqu'à cette hauteur); o.v bandes verticales [[a, z, couleur]]; o.toit toit en pente (couleur). Une façade pas encore vue :
+// juste le mur de sa couleur (à compléter à mesure, rien d'inventé).
+function plex(o) {
+  const el = [], y0 = o.y0 ?? 1, hE = 3, n = o.n || 2, fc = o.fc || "#f4f3ef", t = o.t || "#e8e6e1", FER = { n: "#1e2023", b: "#f2f1ee", v: "#2f6b3a", g: "#8b8d90", br: "#6e4a2e" }, fer = (f) => FER[f] || f || FER.n;
+  if (o.pi) el.push(["bande", 0, 1, 0, o.pi, "#9a9690", .02, "pierre"]);
+  for (const [a, z, c] of o.v || []) el.push(["bande", a, z, 0, y0 + n * hE, c, .03]);
+  (o.e || []).forEach((r, k) => { const b = y0 + k * hE; for (const [s, a, z] of r) {
+    if (s === "p") el.push(["porte", a, z, 2.05, "vitree", { couleur: o.pc || "#f4f3ef", y: b }]);
+    else el.push(["fen", a, z, b + .85, b + 2.25, "guil", fc, k ? "noir+voile" : "noir", s === "a" ? { arc: t } : undefined]); } });
+  for (const [a, z] of o.ss || []) el.push(["fen", a, z, .12, Math.max(.3, y0 - .25), "fixe", fc, "noir", { appui: false }]);
+  for (const [k, a, z, c] of o.b || []) el.push(["baie", a, z, y0 + k * hE + .3, .6, c || "#f2f1ee"]);
+  for (const [k, a, z, f, toit] of o.g || []) { const y = y0 + k * hE; el.push(["balcon", a, z, y, 1.3, k ? "#c9c6bf" : "#b9b4ab", fer(f)]); if (toit) el.push(["boite", a, z, y + 2.72, y + 2.82, 1.45, toit === true ? "#eceae4" : toit]); }
+  for (const [a, sens, f] of o.s || []) el.push(["escalier", a, sens, y0 + hE, fer(f)]);
+  for (const [a, z, f] of o.pe || []) el.push(["perron", a, z, y0, 1.2, "#b7b2aa", fer(f)]);
+  if (o.bd) el.push(["bande", 0, 1, y0 + hE - .16, y0 + hE - .02, t, .03]);
+  if (o.cor) el.push(["corniche", y0 + n * hE + .15, y0 + n * hE + .5, o.cor, .14]);
+  if (o.m) el.push(["pente", y0 + n * hE - .1, y0 + n * hE + .9, .55, o.m]);
+  if (o.toit) el.push(["pente", y0 + n * hE, y0 + n * hE + 2.2, 2.6, o.toit]);
+  return { n, H: y0 + n * hE + (o.m ? 1 : o.toit ? 2.4 : .5), mur: o.mur, mat: o.mat || "brique", t, p: o.m || o.toit ? "aucune" : "plat", R: { el } };
+}
+const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, mat, t: "#e2ddd4", p: "plat", R: { el: [] } }); // pas encore vue
+{
+  const R1 = "#a5482f", BR = "#8a4a36", OR = "#b5553a", BN = "#7a4b3a", f3 = (a, b, c) => [["f", ...a], ["p", ...b], ["f", ...c]];
+  const duplexBlanc = (mur) => plex({ mur, e: [[["p", .15, .27], ["f", .45, .6], ["p", .72, .84]], [["p", .15, .27], ["f", .45, .6], ["p", .72, .84]]], g: [[0, .05, .95, "b"], [1, .05, .95, "b", true]], s: [[.4, 1, "b"]] });
+  const duplexNoir = (mur, x = .8) => plex({ mur, e: [[["f", .1, .3], ["p", .45, .56], ["f", .7, .9]], [["p", .3, .42], ["f", .6, .8]]], g: [[1, .1, .7, "n"]], s: [[x, 1, "n"]] });
+  const tanBriand = plex({ mur: "#c4a06a", e: [[["f", .1, .28], ["p", .45, .57], ["f", .72, .9]], [["f", .1, .28], ["p", .45, .57], ["f", .72, .9]]], g: [[1, .3, .75, "b", true]], s: [[.25, -1, "b"]], pe: [[.42, .6, "n"]] });
+  Object.assign(FACADES, {
+    // ---- Denonville, côté sud (de Briand vers l'est)
+    1248459840: plex({ mur: R1, n: 1, y0: .6, e: [[["f", .12, .2], ["a", .38, .46], ["a", .58, .66], ["a", .78, .86]]], toit: "#55575e", v: [[0, 1, R1]], pi: .6 }), // la chapelle au coin
+    1248459841: plex({ mur: R1, t: "#efeae0", e: [f3([.1, .28], [.42, .56], [.7, .88]), [["f", .1, .28], ["f", .42, .56], ["f", .7, .88]]], ss: [[.1, .28], [.7, .88]], pe: [[.4, .58, "n"]], bd: true }),
+    1248459858: plex({ mur: "#d8cfc0", e: [[["p", .15, .27], ["f", .4, .6], ["f", .72, .86]], [["f", .15, .3]]], b: [[1, .38, .86]], g: [[0, .05, .45, "b"]], pe: [[.12, .3, "b"]] }),
+    1248459857: plex({ mur: "#7c3a2e", e: [[["p", .12, .22], ["f", .3, .45], ["p", .6, .7], ["f", .78, .92]], [["p", .12, .22], ["f", .3, .45], ["p", .6, .7], ["f", .78, .92]]], g: [[1, .05, .75, "n"]], s: [[.85, 1, "n"]] }),
+    1248459856: duplexNoir(BN, .75),
+    1248459855: plex({ mur: OR, m: "#4a4a50", e: [f3([.08, .25], [.45, .58], [.72, .88]), [["f", .1, .25], ["p", .38, .5], ["f", .62, .78]]], g: [[0, .38, .62, "n"], [1, .32, .6, "n"]], s: [[.62, 1, "n"]] }),
+    1248459854: plex({ mur: BR, e: [[["p", .2, .32], ["f", .72, .88]], [["p", .2, .32], ["p", .42, .54], ["f", .72, .88]]], g: [[0, .05, .62, "b"], [1, .05, .62, "b", true]], s: [[.05, -1, "b"]] }),
+    1248459853: plex({ mur: BR, e: [[["f", .1, .28], ["p", .4, .5], ["f", .58, .76], ["p", .82, .9]], [["f", .1, .28], ["f", .4, .56], ["f", .66, .84]]], pe: [[.38, .95, "n"]] }),
+    1248459850: plex({ mur: "#c8a07e", e: [[["p", .15, .26], ["f", .4, .6], ["p", .72, .82]], [["p", .15, .26], ["f", .4, .6], ["f", .72, .88]]], g: [[1, .05, .65, "n"]], s: [[.7, 1, "n"]] }),
+    1248384006: duplexNoir(BN),
+    1248384007: plex({ mur: R1, e: [f3([.1, .3], [.45, .55], [.7, .9]), [["f", .1, .3], ["f", .45, .55], ["f", .7, .9]]], cor: "#b9b2a4" }),
+    1248459868: plex({ mur: R1, n: 3, y0: .6, pi: 6.6, e: [[["f", .1, .45], ["p", .6, .72]], [["f", .1, .45], ["p", .6, .72], ["f", .8, .92]], [["f", .1, .45], ["p", .6, .72], ["f", .8, .92]]], g: [[1, .5, .95, "b"], [2, .5, .95, "b", true]] }),
+    1248459867: plex({ mur: R1, n: 3, y0: .6, pi: 6.6, e: [[["p", .28, .4], ["f", .55, .9]], [["f", .08, .2], ["p", .28, .4], ["f", .55, .9]], [["f", .08, .2], ["p", .28, .4], ["f", .55, .9]]], g: [[1, .05, .5, "n"], [2, .05, .5, "n"]] }),
+    1248459866: plex({ mur: "#eceae4", mat: "uni", y0: .7, v: [[.3, .34, "#7a5233"], [.66, .7, "#7a5233"]], e: [[["p", .12, .24], ["f", .4, .54], ["p", .75, .87]], [["f", .08, .22], ["f", .76, .9]]], g: [[0, .05, .95, "br"]], pe: [[.9, 1, "br"]] }),
+    1248459863: plex({ mur: BN, n: 3, e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[1, .05, .7, "n"], [2, .05, .7, "n"]], s: [[.8, 1, "n"]] }),
+    1248459862: duplexNoir("#c8ab84"),
+    1248459861: plex({ mur: "#a99482", e: [[["p", .25, .36], ["f", .6, .78]], [["p", .25, .36], ["f", .6, .78]]], g: [[1, .05, .55, "b", true]], s: [[.62, 1, "b"]], pe: [[.22, .4, "b"]] }),
+    1248459860: plex({ mur: "#8e3b2c", e: [[["f", .1, .28], ["p", .5, .62]], [["f", .1, .28], ["p", .42, .54], ["f", .7, .88]]], g: [[1, .35, .65, "n", "#3a3d42"]], s: [[.75, 1, "n"]], pe: [[.48, .64, "n"]], cor: "#3f7a5a" }),
+    1248459859: plex({ mur: "#c98d74", e: [[["p", .2, .3], ["f", .45, .6], ["p", .7, .8]], [["p", .2, .3], ["f", .45, .6], ["p", .7, .8]]], g: [[0, .15, .85, "b"], [1, .15, .85, "b", true]], s: [[.05, -1, "b"]] }),
+    1248459622: plex({ mur: R1, n: 3, e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[1, .1, .8, "n"], [2, .1, .8, "n"]], s: [[.85, 1, "n"]] }),
+    1248600602: murSeul(R1), 1248351239: murSeul(BR, 3),
+    // ---- Denonville, côté nord (de Briand vers l'est)
+    1332108217: murSeul(R1), 1332108218: murSeul(OR),
+    1332108219: duplexBlanc(OR),
+    1332108220: plex({ mur: OR, e: [[["p", .25, .37], ["f", .6, .78]], [["p", .35, .47], ["f", .6, .78]]], g: [[1, .3, .75, "g", true]], s: [[.1, 1, "g"]], pe: [[.23, .4, "n"]] }),
+    1332108221: plex({ mur: "#b04f36", e: [[["p", .2, .3], ["f", .45, .62], ["f", .7, .86]], [["p", .2, .3], ["p", .4, .5], ["f", .7, .86]]], g: [[1, .05, .6, "n", true]], s: [[.7, 1, "n"]] }),
+    1332108223: plex({ mur: "#9a4a36", e: [[["p", .15, .27], ["f", .5, .68]], [["p", .15, .27], ["p", .35, .47], ["f", .6, .78]]], g: [[1, .1, .75, "b", true]], s: [[.85, -1, "b"]] }),
+    1332108224: plex({ mur: BR, t: "#efeae0", e: [[["f", .08, .3], ["p", .42, .54], ["f", .62, .86]], [["f", .08, .28], ["p", .38, .48], ["p", .52, .62], ["f", .72, .9]]], g: [[1, .32, .68, "b", true]], s: [[.9, -1, "b"]], bd: true }), // la garderie
+    1332108225: duplexBlanc(R1), 1332108226: duplexBlanc(R1),
+    1332108227: plex({ mur: "#b8603f", e: [[["p", .2, .3], ["f", .45, .62], ["p", .72, .82]], [["p", .2, .3], ["f", .45, .62], ["p", .72, .82]]], g: [[1, .15, .8, "b", true]], s: [[.85, -1, "b"]] }),
+    1332108229: plex({ mur: R1, e: [[["p", .08, .2], ["f", .4, .58], ["f", .7, .88]], [["p", .08, .2], ["f", .4, .58], ["f", .7, .88]]], g: [[0, .05, .3, "b"], [1, .05, .45, "b"]] }),
+    1332108230: plex({ mur: R1, y0: .8, pi: 3.8, e: [[["f", .08, .42], ["f", .5, .84], ["p", .88, .97]], [["f", .08, .42], ["f", .5, .84]]], ss: [[.1, .3], [.6, .8]] }),
+    1332108231: plex({ mur: "#eceae4", mat: "uni", n: 1, y0: .7, pi: .7, e: [[["p", .45, .56], ["f", .65, .9]]], pe: [[.4, .6, "b"]] }),
+    1332108232: murSeul(R1), 1332108233: murSeul(R1),
+    1248459748: plex({ mur: "#9c9fa1", mat: "uni", fc: "#5a4a3a", e: [f3([.1, .28], [.42, .52], [.7, .88]), f3([.1, .28], [.42, .52], [.7, .88])], g: [[1, .35, .6, "n"]], s: [[.15, 1, "n"]], pe: [[.4, .55, "n"]] }),
+    1248459717: plex({ mur: "#c99086", e: [[["p", .55, .66], ["f", .78, .92]], [["f", .1, .3], ["p", .55, .66], ["p", .7, .8]]], g: [[0, .5, .95, "b"], [1, .5, .95, "b", "#8a5a3a"]], s: [[.3, -1, "n"]] }),
+    1248459718: murSeul(R1), 1248459723: murSeul(BR), 1248459726: murSeul(R1),
+    1248459727: plex({ mur: R1, e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[0, .1, .8, "b"], [1, .1, .8, "b", true]], s: [[.9, 1, "b"]] }),
+    1248459730: plex({ mur: "#d9c07a", e: [[["p", .15, .27], ["f", .45, .62], ["p", .72, .84]], [["p", .15, .27], ["f", .45, .62], ["f", .72, .88]]], g: [[0, .05, .6, "b"], [1, .05, .6, "b", true]], s: [[.1, 1, "b"], [.35, 1, "b"]] }),
+    1248459733: plex({ mur: "#a3a6a5", mat: "pierre", e: [[["f", .1, .25], ["p", .42, .52], ["f", .65, .82]], [["p", .35, .45], ["p", .48, .58], ["f", .68, .85]]], g: [[0, .35, .6, "v"], [1, .3, .65, "v", true]], s: [[.08, 1, "v"]] }),
+    1248459736: plex({ mur: R1, m: "#5a5c62", e: [[["p", .55, .68], ["f", .75, .9]], [["f", .1, .3], ["p", .55, .68]]], g: [[1, .45, .95, "n"]], s: [[.35, -1, "n"]], pe: [[.52, .72, "n"]] }),
+    1248459697: plex({ mur: R1, e: [[["p", .45, .56], ["f", .65, .85]], [["f", .1, .3], ["p", .45, .56], ["f", .65, .85]]], g: [[1, .4, .85, "n"]], s: [[.15, 1, "n"]] }),
+    1248459698: plex({ mur: "#cfd2d3", mat: "uni", e: [[["p", .2, .32], ["f", .55, .75]], [["p", .2, .32], ["f", .55, .75]]], g: [[1, .1, .5, "n"]], s: [[.6, 1, "n"]] }),
+    1248459701: plex({ mur: R1, n: 3, e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[1, .4, .9, "n"], [2, .4, .9, "n"]], s: [[.2, 1, "n"]] }),
+    1248459702: murSeul(R1, 3), 1248473283: murSeul(BR, 3),
+    // ---- de l'autre bord de Cardinal (on les voit juste de loin, du parc)
+    1331764306: murSeul(R1), 1331764307: murSeul(BR), 1248459909: murSeul(OR), 1248459910: murSeul(R1), 1248459908: murSeul(BN), 1248459907: murSeul(R1), 1248459902: murSeul(BR),
+    // ---- Briand au sud du parc Garneau (août 2024) : côté ouest la rangée de duplex de brique beige, côté est un mélange
+    1226656368: tanBriand, 1226656369: tanBriand, 1226656370: tanBriand, 1226656371: tanBriand, 1226656372: tanBriand,
+    1226656366: murSeul("#9a9a96"), 1226656367: murSeul("#9a9a96"),
+    1228337772: plex({ mur: "#c9b089", n: 2, e: [[["p", .2, .32], ["f", .5, .7]], [["f", .2, .35], ["f", .5, .7]]], s: [[.08, 1, "#a77a4c"]] }), // l'escalier de bois
+    1228337771: plex({ mur: "#eceae4", mat: "uni", n: 1, y0: .5, e: [[["f", .12, .32], ["p", .45, .56], ["f", .68, .88]]], pe: [[.42, .6, "n"]] }), // le chalet de vinyle blanc
+    1228337770: plex({ mur: "#9a5a40", e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[1, .55, .95, "b", true]], s: [[.2, 1, "n"], [.45, 1, "n"]] }),
+    1228337769: murSeul(R1, 3), 1228337768: murSeul(BR), 1228337766: murSeul(R1), 1228337765: murSeul(OR), 1228337764: murSeul(BR, 3),
+    1228337760: murSeul(R1), 1228337761: murSeul(BR), 1228337762: murSeul(R1), 1228337763: murSeul(OR),
+    1108042964: murSeul("#a9aaa5"), 1108042965: murSeul("#a9aaa5"), 1108042966: murSeul("#a9aaa5"),
+  });
+  FACADES[1332108222] = FACADES[1332108221]; FACADES[1332108228] = FACADES[1332108227]; // même modèle que le voisin (vu sur l'image)
+}
+// ---- Monk au nord de Jacques-Hertel (Street View août 2024; SIRR juil. 2025) : les façades sur Monk (el au premier niveau, comme
+// celles de la carte : le côté le plus proche de Monk). Les vitrines pleines d'affiches pis les logos : pas reproduits (vitres foncées).
+{
+  const monkF = (o, plus = []) => { const f = plex(o); f.el = f.R.el.concat(plus); f.R = undefined; return f; };
+  Object.assign(FACADES, {
+    1046889138: monkF({ mur: "#a5482f", n: 2, y0: .6, e: [[["p", .12, .26], ["f", .4, .62], ["f", .72, .9]], [["p", .12, .26], ["f", .4, .62], ["f", .72, .9]]], g: [[1, .03, .97, "b", true]], pe: [[.04, .36, "b"]] },
+      [["auvent", .1, .28, 2.75, 3.05, .7, "#f4f3ef", "#e6e4df"]]), // le balcon d'alu blanc avec son toit (le drapeau), l'auvent blanc, la galerie
+    1046889139: monkF({ mur: "#d4a596", n: 2, y0: .15, e: [[], [["f", .18, .4], ["f", .58, .8]]] },
+      [["porte", .05, .15, 2.1, "vitree", { couleur: "#f4f3ef" }], ["porte", .2, .3, 2.2, "verre"], ["vit", .34, .95, .75, 2.75, "noir", "#c9a24a"], ["boite", 0, 1, 2.95, 3.12, .22, "#d6d6d1"]]), // la vitrine au cadre doré, le petit auvent d'alu
+    1046889140: monkF({ mur: "#c9c7c0", n: 2, y0: .15, e: [[], [["f", .12, .4], ["f", .6, .88]]] },
+      [["boite", .05, .95, .3, 2.6, .06, "#3a3c42"], ["auvent", 0, 1, 2.75, 3.35, .9, "#c8323a", "#2f8f4a"]]), // la vitrine placardée (les affiches : pas reproduites), l'auvent rouge pis vert
+    1046889141: monkF({ mur: "#c8a77a", n: 2 }), 1046889142: monkF({ mur: "#a5482f", n: 2 }), 1046889143: monkF({ mur: "#8a4a36", n: 2 }), 1046889144: monkF({ mur: "#a5482f", n: 3 }), 1046889145: monkF({ mur: "#8a4a36", n: 3 }), // le coin nord-ouest : vus de loin
+    1046866439: monkF({ mur: "#a6d5c0", mat: "uni", n: 2, y0: .3, e: [[["f", .08, .2], ["f", .3, .42], ["p", .6, .68]], [["f", .08, .2], ["f", .3, .42], ["f", .6, .72]]] }), // le métal vert menthe, au nord du passage
+    1046889137: monkF({ mur: "#eeede8", mat: "uni", n: 2, y0: .15, m: "#5e4636", e: [[], [["f", .12, .32], ["f", .68, .88]]], g: [[1, .4, .6, "v"]] },
+      [["porte", .04, .13, 2.1, "vitree", { couleur: "#f4f3ef" }], ["porte", .16, .26, 2.15, "verre"], ["bande", .3, .96, 0, .75, "#a5482f", .04, "brique"], ["vit", .3, .96, .75, 2.7, "noir", "#d9d9d4"], ["boite", 0, 1, 2.75, 3.25, .12, "#4a3b33"]]), // le clin blanc, le bandeau brun, le petit balcon vert
+    1046889136: monkF({ mur: "#cfcfca", n: 2, y0: .15, e: [[], [["f", .1, .3], ["p", .42, .52], ["f", .66, .86]]], g: [[1, 0, 1, "n"]] },
+      [["bande", 0, 1, 0, .6, "#a5482f", .03, "brique"], ["vit", .05, .4, .6, 2.6, "dedans:#d8d0b8", "#e9e7e1"], ["porte", .44, .56, 2.2, "verre", { marches: 1 }], ["vit", .6, .95, .6, 2.6, "dedans:#d8d0b8", "#e9e7e1"]]), // le dépanneur, le long balcon de fer noir
+    1046889135: monkF({ mur: "#a5482f", n: 2, y0: .15, e: [[], [["f", .12, .34], ["p", .44, .54], ["f", .66, .88]]], g: [[1, 0, .6, "n"]] },
+      [["bande", .04, .96, .1, 2.9, "#f2f1ee", .03, undefined, { troue: true }], ["vit", .1, .52, .7, 2.6, "noir", "#3f8e8c"], ["porte", .58, .7, 2.2, "vitree", { couleur: "#f4f3ef" }], ["vit", .76, .92, .7, 2.6, "noir", "#3f8e8c"]]),
+    1046889134: monkF({ mur: "#a5482f", n: 3, y0: .15, e: [[], [["a", .12, .28], ["a", .42, .58], ["a", .72, .88]], [["a", .12, .28], ["a", .42, .58], ["a", .72, .88]]] },
+      [["bande", 0, .08, 0, 3.0, "#f1efe9", .04], ["bande", .92, 1, 0, 3.0, "#f1efe9", .04], ["vit", .1, .9, .2, 2.85, "film62+noir", "#2c3034"], ["dents", 9.15, 9.45, "#8f3e2a"]]), // SIRR 2025 : les fenêtres en arc, les pilastres blancs, la devanture foncée
+    1046889133: monkF({ mur: "#8a4a36", n: 3, y0: .15, e: [[["p", .12, .24], ["p", .76, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .3, .66, "n"], [2, .3, .66, "n"]] },
+      [["bande", .28, .72, .2, 2.7, "#5f7c80", .03]]),
+    // les deux tours d'appartements, reculées derrière leur gazon
+    1027523968: { n: 6, H: 19.5, mur: "#8a4a36", t: "#e2ddd4", tour: { n: 6, bal: "#cfc6b4", fer: "#cfc6b4" } },
+    1420297761: { n: 6, H: 19.5, mur: "#5e3428", t: "#d9d4cc", tour: { n: 6, bal: "#3a3c40", fer: "#2a2b2f" } },
+  });
+}
+// ---- Briand au sud du parc Garneau (Street View août 2024 « 6427 Briand », s 613; SIRR sept. 2025, s 573) : ce qui a été revu
+Object.assign(FACADES, {
+  1228337763: plex({ mur: "#8a4a36", n: 3, e: [[["f", .12, .32], ["p", .55, .66]], [["f", .12, .32], ["p", .55, .66], ["f", .75, .9]], [["f", .12, .32], ["f", .55, .66], ["f", .75, .9]]], g: [[0, .05, .95, "b", true], [1, .05, .95, "b", true]], s: [[.5, 1, "b"]] }), // les galeries blanches
+  1228337772: plex({ mur: "#6e3b2e", n: 2, e: [[["f", .1, .3], ["p", .42, .54], ["f", .66, .86]], [["f", .1, .3], ["p", .42, .54], ["f", .66, .86]]], g: [[1, .05, .7, "n", "#2a2b2f"]], s: [[.85, 1, "n"]] }), // SIRR 2025
+  1228337769: plex({ mur: "#eeede8", mat: "uni", n: 1, y0: .6, e: [[["f", .1, .28], ["p", .44, .56], ["f", .72, .9]]], g: [[0, .3, .7, "n", true]], toit: "#5a5c63" }), // la petite maison de clin blanc
+  1228337768: Object.assign(plex({ mur: "#b5553a", t: "#9a9a96", n: 2, bd: true, e: [[["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .25, .75, "n", "#2a2b2f"]], s: [[.18, 1, "n"], [.82, -1, "n"]] }), {}),
+  1228337766: plex({ mur: "#a5482f", n: 2, e: [[["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .05, .95, "b", true]], s: [[.3, 1, "b"], [.7, -1, "b"]] }),
+  1226656368: plex({ mur: "#c8a467", e: [[["f", .1, .26], ["p", .32, .42], ["f", .5, .62], ["p", .72, .82]], [["f", .1, .26], ["p", .3, .38], ["f", .5, .62], ["f", .74, .88]]], g: [[1, .02, .42, "b", true]], s: [[.06, 1, "b"]] }),
+  1226656369: plex({ mur: "#c09060", e: [[["f", .1, .3], ["p", .46, .56], ["f", .7, .9]], [["f", .1, .3], ["p", .46, .56], ["f", .7, .9]]], g: [[1, .38, .62, "n", true]], s: [[.62, -1, "n"]] }),
+  1226656370: plex({ mur: "#b06a40", e: [[["f", .1, .3], ["p", .4, .5], ["f", .62, .8]], [["f", .1, .3], ["f", .4, .55], ["p", .78, .88]]], g: [[1, .62, .98, "b", true]], s: [[.55, 1, "b"]] }),
+});
+FACADES[1228337768].R.el.push(["chaine", 0, 0, 7, "#9a9a96"], ["chaine", 1, 0, 7, "#9a9a96"]); // les chaînes d'angle de pierre grise
+FACADES[1228337766].R.el.push(["fronton", .3, .7, 7.4, 1.0, .12, "#efe6d0"]); // le fronton crème par-dessus la galerie
+// ---- Monk entre le parc Garneau pis Springland (Street View août 2024 : « 6379 », « 6393 », « 6423 », « 6445 Monk ») : la course remonte
+// asteure par là. Les noms des commerces en lettres simples; les logos, les affiches pis les pancartes d'agent d'immeubles : pas reproduits.
+{
+  const monkF = (o, plus = [], R) => { const f = plex(o); f.el = f.R.el.concat(plus); f.R = R; return f; };
+  const blancBalcons = (plus) => monkF({ mur: "#ecebe6", n: 3, y0: .15, e: [[], [["f", .1, .3], ["p", .45, .58], ["f", .72, .9]], [["f", .1, .3], ["p", .45, .58], ["f", .72, .9]]], g: [[1, .4, .63, "n"], [2, .4, .63, "n"]] },
+    [["bande", 0, 1, 0, 3.0, "#b9bbbd", .03, undefined, { troue: true }]].concat(plus)); // le blanc de 3 étages aux balcons de fer forgé ronds
+  Object.assign(FACADES, {
+    // côté ouest, du parc vers Springland (a : le bout sud, en regardant la façade)
+    547330038: monkF({ mur: "#d9d6cf", n: 2 }), // pas encore vue
+    547330040: monkF({ mur: "#a9a69d", n: 2, y0: .15, e: [[["p", .7, .76]], [["f", .08, .25], ["p", .32, .4], ["f", .55, .7], ["f", .8, .92]]], g: [[1, .05, .45, "n"]] },
+      [["vit", .05, .45, .7, 2.6, "noir", "#3a3c40"], ["boite", .1, .4, 2.7, 3.2, .06, "#d4541e"], ["vit", .78, .95, .6, 2.6, "noir", "#e9e7e1"]]),
+    547330041: monkF({ mur: "#e3e1db", n: 2, y0: .15, e: [[], [["f", .15, .4], ["f", .6, .85]]] }, [["porte", .05, .17, 2.2, "verre"], ["vit", .25, .95, .5, 2.7, "noir", "#2f3236"]]),
+    547330042: monkF({ mur: "#c9a57a", n: 2, y0: .15, e: [[], [["f", .12, .38], ["f", .6, .86]]] },
+      [["bande", 0, 1, 0, .7, "#a5482f", .03, "brique"], ["vit", .05, .4, .7, 2.6, "dedans:#e6e2d6", "#d9d6cf"], ["porte", .45, .55, 2.3, "verre", { cadre: "#d9a62e", recul: .8 }], ["vit", .6, .95, .7, 2.6, "dedans:#e6e2d6", "#d9d6cf"]]),
+    547330049: monkF({ mur: "#8f4a36", n: 2, y0: .15, e: [[], [["f", .3, .62]]], cor: "#9c9d9a" },
+      [["porte", .04, .16, 2.3, "pleine", { couleur: "#2a2b2f" }], ["vit", .22, .98, .2, 2.75, "dedans:#e9e6df", "#1f2124"], ["ens", .22, .98, 2.85, 3.45, "CLINIQUE VÉTÉRINAIRE", "#1f2124", "#ffffff", { boite: true }]]), // la clinique vétérinaire
+    547330043: monkF({ mur: "#ecebe6", n: 2, y0: .15, m: "#3d3f45", e: [[], [["f", .3, .62]]] },
+      [["vit", .05, .55, .45, 2.65, "dedans:#e4efe0", "#e9e7e1"], ["porte", .6, .7, 2.2, "pleine", { couleur: "#2a2b2f" }], ["porte", .78, .9, 2.2, "vitree", { couleur: "#4e7d5a" }], ["ens", .05, .55, 2.75, 3.1, "FLEURISTE", "#f4f3ef", "#3b6e4a", { boite: true }]]),
+    547330050: monkF({ mur: "#e1e0da", n: 2, y0: .15, m: "#3d3f45", e: [[], [["f", .2, .45], ["f", .6, .85]]] }, [["vit", .08, .7, .5, 2.65, "noir", "#2f3236"], ["porte", .76, .88, 2.2, "pleine", { couleur: "#2a2b2f" }]]),
+    547330044: blancBalcons([["vit", .05, .55, .4, 2.6, "dedans:#e8f0f4", "#d9d6cf"], ["porte", .62, .72, 2.2, "verre"], ["vit", .76, .96, .4, 2.6, "noir", "#d9d6cf"]]),
+    547330045: blancBalcons([["vit", .05, .8, .3, 2.6, "dedans:#e8f0f4", "#2f3236"], ["porte", .84, .95, 2.2, "verre"], ["ens", .05, .8, 2.7, 3.15, "CÉLESTE", "#2a63b8", "#ffffff", { boite: true }]]),
+    547330046: monkF({ mur: "#b5553a", n: 2, y0: .15, e: [[], [["f", .2, .4], ["f", .6, .8]]] },
+      [["bande", 0, 1, 0, 3.0, "#8c8f93", .04, undefined, { troue: true }], ["vit", .05, .75, .45, 2.6, "noir", "#2f3236"], ["porte", .8, .92, 2.2, "pleine", { couleur: "#2a2b2f" }], ["ens", .05, .75, 2.75, 3.15, "PÂTISSERIE MONK", "#4a4c52", "#f2f1ee", { boite: true }]]),
+    547330047: monkF({ mur: "#9a5340", n: 2, y0: .15, e: [[], [["f", .1, .2], ["f", .3, .4], ["f", .6, .7], ["f", .8, .9]]], cor: "#a3a39e" },
+      [["vit", .05, .48, .4, 2.55, "dedans:#e6dccb", "#2a2b2f"], ["porte", .5, .58, 2.2, "verre"], ["vit", .62, .97, .4, 2.55, "noir", "#2a2b2f"], ["auvent", .02, .98, 2.65, 3.15, .55, "#202124", "#202124"]], { el: [] }), // le coin de Springland (6448)
+    // côté est, du parc vers Springland (a : le bout nord, en regardant la façade)
+    547330052: monkF({ mur: "#a5482f", n: 2, y0: .15, e: [[["p", .88, .97]], [["f", .1, .3], ["p", .42, .52], ["f", .66, .86]]], g: [[1, .32, .62, "n"]] },
+      [["vit", .02, .25, .6, 2.6, "dedans:#e9ecd9", "#e9e7e1"], ["porte", .3, .4, 2.2, "verre"], ["vit", .45, .78, .6, 2.6, "noir", "#e9e7e1"], ["ens", .02, .8, 2.7, 3.15, "WULI", "#c9c3e6", "#c8323a", { boite: true }], ["auvent", .38, .58, 5.4, 5.8, .6, "#2f8f4a", "#f4f3ef"]]),
+    547330053: monkF({ mur: "#eeede8", n: 3, y0: .15, e: [[], [["f", .2, .45], ["f", .6, .85]], [["f", .2, .45], ["f", .6, .85]]] },
+      [["bande", 0, 1, 0, 3.0, "#8d8a83", .04, "pierre", { troue: true }], ["vit", .08, .7, .4, 2.6, "noir", "#2a2b2f"], ["porte", .76, .9, 2.2, "pleine", { couleur: "#2a2b2f" }], ["dents", 9.0, 9.4, "#c8323a"]]), // le blanc aux demi-ronds rouges, le rez de pierre
+    547330056: monkF({ mur: "#c9a57a", n: 2, y0: .15, e: [[], [["f", .2, .42], ["f", .6, .82]]] }, [["vit", .05, .7, .4, 2.55, "noir", "#2a2b2f"], ["porte", .75, .88, 2.2, "verre"], ["ens", .05, .7, 2.65, 3.1, "SHOOTERS CAFÉ", "#2a1d1d", "#d8323a", { boite: true }]]),
+    547330055: monkF({ mur: "#e8e7e2", n: 3, y0: .15, e: [[], [["f", .1, .45], ["f", .55, .9]], [["f", .1, .45], ["f", .55, .9]]] }, [["vit", .05, .75, .4, 2.55, "dedans:#e8eef4", "#d9d6cf"], ["porte", .8, .92, 2.2, "verre"], ["auvent", .02, .75, 2.65, 3.05, .6, "#b8bcc2", "#9da2a8"]]),
+    547330054: monkF({ mur: "#ecebe6", n: 2, y0: .15, e: [[], [["f", .1, .4], ["f", .55, .82]]] },
+      [["vit", .04, .6, .4, 2.6, "noir", "#2a2b2f"], ["porte", .64, .74, 2.3, "verre", { cadre: "#1f2124" }], ["porte", .8, .9, 2.3, "verre", { cadre: "#1f2124" }], ["ens", .04, .62, 2.75, 3.25, "BOUTIQUE TACTIQUE", "#f4f3ef", "#1f2124", { boite: true, bord: "#1f2124" }]]),
+    547330058: monkF({ mur: "#a5482f", n: 2, y0: .15, toit: "#55575e", e: [[], [["f", .2, .45], ["f", .6, .85]]] },
+      [["bande", 0, 1, 0, .7, "#8d8a83", .04, "pierre"], ["vit", .05, .6, .7, 2.6, "dedans:#efe7d6", "#e9e7e1"], ["porte", .66, .76, 2.2, "vitree", { couleur: "#f4f3ef" }], ["ens", .05, .6, 2.7, 3.05, "ÉCOLE DE DANSE", "#1f2124", "#ffffff", { boite: true }]]),
+    547330059: monkF({ mur: "#b5553a", n: 2, y0: .15, e: [[], [["f", .15, .35], ["f", .6, .8]]] },
+      [["bande", .02, .5, .1, 2.7, "#e07a2e", .04, undefined, { troue: true }], ["vit", .08, .45, .5, 2.4, "dedans:#f0e6cf", "#e07a2e"], ["porte", .55, .65, 2.2, "vitree", { couleur: "#f4f3ef" }], ["vit", .7, .97, .5, 2.4, "noir", "#e9e7e1"], ["auvent", .7, .97, 2.5, 2.9, .6, "#e05a8a", "#f4f3ef"]]),
+    547330057: monkF({ mur: "#8f4a36", n: 2, y0: .15, e: [[], [["f", .2, .4], ["f", .6, .8]]] },
+      [["vit", .05, .55, .4, 2.6, "dedans:#f2efe6", "#e9e7e1"], ["porte", .6, .72, 2.2, "vitree", { couleur: "#f4f3ef" }], ["vit", .76, .96, .4, 2.6, "dedans:#f2efe6", "#e9e7e1"], ["ens", .1, .9, 2.75, 3.2, "BOUCHERIE MONK", "#f4f3ef", "#c8323a", { boite: true }]],
+      { el: [["porte", .7, .8, 2.1, "pleine", { couleur: "#f4f3ef" }], ["boite", .45, .6, 1.0, 2.4, .04, "#8e2d2a"]] }), // le côté de Springland (SIRR mai 2024)
+  });
+}

@@ -103,8 +103,8 @@ class Feux {
   // tourne : rouge pour Monk, vert pour Jolicoeur. Ça fait que ça passe sur Jolicoeur quand on arrive. Le rouge dure tant
   // qu'un coureur est dans le bout avant le coin (32 s au plus : arrêté à la ligne, on finit par avoir notre vert).
   maj(dt, tete, coureurs = []) {
-    this.t += dt; const der = Route.seg.length - 1;
-    this.vientQuelquun = coureurs.some((r) => r.v > -1 && ((r.i === 0 && r.s > 222 && r.s < 334) || (r.i === der && r.s < 456 && r.s > 327)));
+    this.t += dt; const der = Parcours.RETOUR, all = Parcours.ALLER;
+    this.vientQuelquun = coureurs.some((r) => r.v > -1 && ((r.i === all && r.s > 222 && r.s < 334) || (r.i === der && r.s < 456 && r.s > 327)));
     if (this.etat === "vert") { if (this.vientQuelquun && this.t > 6) this.passe("jaune"); } // au moins 6 s de vert pour Monk, que les files se vident
     else if (this.etat === "jaune" && this.t > 3) this.passe("rouges1");
     else if (this.etat === "rouges1" && this.t > 1) this.passe("rouge");
@@ -430,7 +430,7 @@ class Travers {
     // ceux qui tournent sur Monk s'en vont vers les coureurs : à l'aller (ils arrivent du nord), on tourne vers le nord (de l'est);
     // au retour (ils arrivent du sud), vers le sud (de l'ouest)
     const ref = kartPres || !(o.coureurs || []).length ? null : (o.coureurs || []).reduce((a, b) => (Math.abs(b.s - 331) < Math.abs(a.s - 331) ? b : a));
-    const aller = ref ? Route.point(ref.d).i === 0 : !P0 || P0.i === 0, dirVers = aller ? 1 : -1;
+    const aller = ref ? Parcours.point(ref.d).i <= Parcours.ALLER : !P0 || P0.i <= Parcours.ALLER, dirVers = aller ? 1 : -1;
     const attendent = (dir) => tous.filter((c) => c.dir === dir && c !== this.bus && (c.lat - (dir > 0 ? -2 : 2)) * dir < 0).length;
     if (pres && (!feux.joliVert || feux.t < 13 || feux.vientQuelquun)) for (const k of [0, 1]) {
       this.minuterie[k] -= dt; if (this.minuterie[k] > 0) continue; this.minuterie[k] = (feux.joliVert ? 2.2 : 1.4) + R() * 1.5;
@@ -442,7 +442,7 @@ class Travers {
     // La 37 : elle arrive sur Monk juste quand on arrive au coin, pis elle nous coupe le chemin (à l'aller, de l'ouest; au retour, de l'est).
     const P = o.prog, B = this.bus;
     if (P && !B.actif) for (const k of [0, 1]) {
-      if (this.coupe[k]) continue; const ok = k === 0 ? P.i === 0 && kart.s > 110 && kart.s < 300 : P.i === Route.seg.length - 1 && kart.s > 360 && kart.s < 540; if (!ok) continue;
+      if (this.coupe[k]) continue; const ok = k === 0 ? P.i === Parcours.ALLER && kart.s > 110 && kart.s < 300 : P.i === Parcours.RETOUR && kart.s > 360 && kart.s < 540; if (!ok) continue;
       const v = Math.max(6, Math.abs(kart.avance)), T = Math.abs((k === 0 ? 332 : 331.5) - kart.s) / v, dist = 118 - 2.85;
       if (dist / T < 9.5) continue; // pas encore : on part quand il faut rouler à peu près à 9,5 m/s pour arriver en même temps
       this.coupe[k] = true; B.actif = true; B.racine.visible = true; B.vu = true; B.coupe = k + 1; this.lance(B, k === 0 ? -1 : 1, dist / T);
@@ -516,7 +516,7 @@ class CharRuelle {
   place() { const p = this.pose(this.d, this.dec, this.decV); this.s = p.s; this.lat = p.lat; this.x = p.x; this.z = p.z; this.cap = p.cap; this.vx = Math.sin(this.cap) * this.v; this.vz = Math.cos(this.cap) * this.v; this.vs = this.v * p.c.ds; this.m.position.set(this.x, 0, this.z); this.m.rotation.y = this.cap; }
   cache() { this.etat = "fini"; this.m.visible = false; this.actif = false; this.v = 0; }
   maj(dt, tete, vehicules, kart) {
-    if (this.etat === "attend") { if (tete.i === 0 && tete.s > 16.5) { this.etat = "sort"; this.v = 7.5; this.m.visible = true; this.actif = true; } else return; }
+    if (this.etat === "attend") { if (tete.i === Parcours.ALLER && tete.s > 16.5) { this.etat = "sort"; this.v = 7.5; this.m.visible = true; this.actif = true; } else return; }
     if (this.etat === "fini") return;
     // loin du kart (y l'a dépassé depuis longtemps, ou y est resté loin en arrière) : il continue sa route dans la brume
     if (kart && this.d > 22 && Math.hypot(this.x - kart.x, this.z - kart.z) > (this.s > kart.s ? 230 : 115)) { this.cache(); return; }
@@ -630,14 +630,14 @@ class Police {
   maj(dt, tete, auto, temps) {
     this.t += dt; const m = 381.5; // vis-à-vis chez Ping
     if (this.etat === "attend") {
-      if (tete.i === 0 && tete.s > 334) this.vient = true; if (!this.vient) return; // (une fois partie, elle arrive même si la place est prise un bout de temps)
+      if (tete.i === Parcours.ALLER && tete.s > 334) this.vient = true; if (!this.vient) return; // (une fois partie, elle arrive même si la place est prise un bout de temps)
       const vois = this.voisins || [], s0 = [552, 560, 568, 576, 584, 592].find((s) => vois.every((a) => !gabarit(a) || a.s == null || a.lat == null || Math.abs(a.s - s) > this.L / 2 + (a.L || 2) / 2 + 5 || Math.abs(a.lat + 2.85) > (a.demi || .9) + this.demi + .6));
       if (s0 == null) return; // la place est prise : elle arrive un brin plus tard
       this.etat = "arrive"; this.racine.visible = true; this.sirene = true; this.s = s0; this.lat = -2.85; this.v = 15; this.dLat = 0; auto.depart(m + 21, this.bus, vois);
     }
     if (this.etat === "arrive" || this.etat === "fonce") {
       let voulu = 18;
-      if (this.etat === "arrive") { const tL = tete.i === 0 ? (m - tete.s) / Math.max(4, tete.v) : 0; voulu = tL > .2 ? borne((this.s - m) / tL, 6, 22) : 22; }
+      if (this.etat === "arrive") { const tL = tete.i === Parcours.ALLER ? (m - tete.s) / Math.max(4, tete.v) : 0; voulu = tL > .2 ? borne((this.s - m) / tL, 6, 22) : 22; }
       // dans la voie d'en face pour dépasser le char arrêté, pis on y reste (à contresens) jusqu'au Singh Horton
       // dans la voie d'en face (à contresens) quand le premier est devant chez Ping; si l'autobus s'en vient dans cette voie-là, on passe au ras de la ligne du centre
       const B = this.bus, busDevant = B && B.racine.visible && !B.detour && B.sens > 0 && B.s < this.s + 3 && B.s > this.s - 75, vois = this.voisins || [];
