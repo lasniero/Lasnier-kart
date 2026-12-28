@@ -117,7 +117,7 @@ function fabriqueKartRaton(matEns) {
 
   // les roues : gros pneus noirs à crampons, jantes foncées (celles d'en arrière plus larges)
   const roues = [];
-  for (const [x, z, r, l, av] of [[-.62, .55, .2, .22, 1], [.62, .55, .2, .22, 1], [-.66, -.58, .22, .28, 0], [.66, -.58, .22, .28, 0]]) {
+  for (const [x, z, r, l, av] of [[-.62, .55, .2, .22, 1], [.62, .55, .2, .22, 1], [-.635, -.58, .22, .28, 0], [.635, -.58, .22, .28, 0]]) {
     const q = new Forge(); q.roue(0, 0, 0, r, l, pneu, jante, 18);
     for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; q.boite(-l * .48, Math.cos(a) * r - .012, Math.sin(a) * r - .03, l * .48, Math.cos(a) * r + .012, Math.sin(a) * r + .03, pneu); } // les crampons
     const gg = new T.Group(), m = maille(q, .012); gg.add(m); gg.position.set(x, r, z); caisse.add(gg); roues.push({ g: gg, m, r, av });

@@ -2621,20 +2621,21 @@ const Ville = (() => {
       };
       for (const c of cellules.values()) {
         const P = { fb: new Forge(), ff: new Forge() }, L = { fb: new Forge(), ff: new Forge() };
-        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, L, garde); }
-        for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, L.ff);
+        // (la version légère, juste pour le milieu du parc Garneau : partout ailleurs, l'arbre pis le buisson restent au complet)
+        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, c.parc ? L : null, garde); }
+        for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, c.parc ? L.ff : null);
         const nb = c.arbres.length + (c.plantes || []).length;
         arbresLod.push({ x: c.sx / nb, z: c.sz / nb, parc: !!c.parc, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
       }
       cellules.clear();
     }
-    // De proche (à moins de 58 m du milieu du carré, 64 m pour revenir), l'arbre au complet; plus loin, la version légère.
-    // Très belle qualité partout : la version complète à moins de 85 m (92 m pour revenir), sauf au milieu du parc Garneau, loin des rues
-    // (36 m, 40 m pour revenir). Déc. 2026, Éric : « remets tous les arbres en très belle qualité à part le milieu du parc Garneau ».
+    // Top qualité partout : l'arbre pis le buisson au complet, de proche comme de loin, sauf au milieu du parc Garneau, loin des rues
+    // (au complet à moins de 36 m, 40 m pour revenir; la version légère plus loin). Déc. 2026, Éric : « je veux tous les arbres pis
+    // buissons top qualité, à part le milieu du parc » (avant, la version légère prenait la place passé 85 m).
     // vue : { x, y, z, fx, fy, fz } (la caméra pis où elle regarde) : ce qui est au complet passé le brouillard (500 m de profondeur) se
     // dessine pas, ni de proche ni de loin (on le voit pas : c'est juste la couleur de la brume).
     const arbresVus = (p, vue) => { for (const c of arbresLod) {
-      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.parc ? (c.pres ? 40 : 36) : c.pres ? 92 : 85, pres = d < cut;
+      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.parc ? (c.pres ? 40 : 36) : Infinity, pres = d < cut;
       const brume = vue ? (c.x - vue.x) * vue.fx + (c.z - vue.z) * vue.fz - 45 > BRUME : false, etat = brume ? null : pres;
       if (etat !== c.pres || c.brume !== brume) { c.pres = etat; c.brume = brume; for (const m of c.proche) m.visible = etat === true; for (const m of c.loin) m.visible = etat === false; } } };
     ARBRES_VUS = arbresVus; livreGarees(scene);

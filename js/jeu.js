@@ -212,7 +212,10 @@ const Jeu = (() => {
     { de: [286, -5, 2.4, 300, 11, 2.8], a: [311, -5.5, 3.6, 322, 11, 2.6], d: 3.3, nom: "Singh Horton" },
     { de: [323, -2.2, 2.4, 313, -9.75, 1.3], a: [318.6, -3.0, 1.85, 312.95, -9.75, 1.3], d: 4.0, fov: 30, nom: "Green Stop" }, // on zoome sur le couple qui mange dans l'entrée
     { de: [515, -3.2, 2.2, 523, 11, 2], a: [531, -2.4, 2.9, 539, 11, 1.8], d: 3.4, nom: "Bicycles Eddy" },
-    { de: [-112, -95, 40], m: [-50, -222], d: 5.2, nom: "Parc Émery-Sauvé", fin: true },                            // retour au départ : on plonge sur le parc
+    // retour au départ : on file au ras des toits au-dessus de Denonville, en suivant la piste (de 165 m à 4 m de la ligne, de 8 m de
+    // haut jusqu'à 2,2 m), pis on se pose face au kart (déc. 2026, Éric : « le fly over qui amène au parc, fais le bout sur Denonville
+    // plus bas »; avant, ça partait de 40 m de haut)
+    { route: [165, 4, 8, 2.2], d: 5.2, nom: "Parc Émery-Sauvé", fin: true },
   ];
   const SURVOL_FIN = SURVOL.reduce((t, p) => t + p.d, 0);
   function debutSurvol() {
@@ -235,9 +238,14 @@ const Jeu = (() => {
     }
     // le dernier plan : on part de haut, on plonge vers la ligne de départ pis on arrive face au kart, à la pose du décompte
     const fov = cameraCourse(dt), B = cz.clone(), cam = MONTURES[kart.sorte].cam, vise = new THREE.Vector3(kart.x, kart.y * .7 + cam.vise, kart.z);
-    const A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(p.m[0], p.m[1]), P1 = new THREE.Vector3(M.x, 15, M.z), P2 = new THREE.Vector3(B.x + (B.x - kart.x) * 1.6, B.y + 2.2, B.z + (B.z - kart.z) * 1.6);
     const w = 1 - Math.pow(1 - u, 2.2), a = 1 - w, F = facePilote(), k = adoucis(borne((u - .5) / .5, 0, 1)); vise.set(vise.x + (F.x - vise.x) * k, vise.y + (F.y - vise.y) * k, vise.z + (F.z - vise.z) * k); // on finit les yeux dans les yeux
-    cz.set(a * a * a * P0.x + 3 * a * a * w * P1.x + 3 * a * w * w * P2.x + w * w * w * B.x, a * a * a * P0.y + 3 * a * a * w * P1.y + 3 * a * w * w * P2.y + w * w * w * B.y, a * a * a * P0.z + 3 * a * a * w * P1.z + 3 * a * w * w * P2.z + w * w * w * B.z);
+    if (p.route) { // on suit la piste à reculons (la rue, pis l'allée du parc) : jamais au travers d'une bâtisse; à la fin, on se pose à la pose du décompte
+      const [d0, d1, h0, h1] = p.route, q = Parcours.point(melange(d0, d1, w), 0), Q = Trajet.point(q.s, q.lat), y = h1 + (h0 - h1) * Math.pow(a, .6), k2 = adoucis(borne((u - .62) / .38, 0, 1));
+      cz.set(Q.x + (B.x - Q.x) * k2, y + (B.y - y) * k2, Q.z + (B.z - Q.z) * k2);
+    } else {
+      const A = Trajet.point(p.de[0], p.de[1]), P0 = new THREE.Vector3(A.x, p.de[2], A.z), M = Trajet.point(p.m[0], p.m[1]), P1 = new THREE.Vector3(M.x, p.m[2] ?? 15, M.z), P2 = new THREE.Vector3(B.x + (B.x - kart.x) * 1.6, B.y + 2.2, B.z + (B.z - kart.z) * 1.6);
+      cz.set(a * a * a * P0.x + 3 * a * a * w * P1.x + 3 * a * w * w * P2.x + w * w * w * B.x, a * a * a * P0.y + 3 * a * a * w * P1.y + 3 * a * w * w * P2.y + w * w * w * B.y, a * a * a * P0.z + 3 * a * a * w * P1.z + 3 * a * w * w * P2.z + w * w * w * B.z);
+    }
     camera.lookAt(vise.x, vise.y, vise.z);
     return melange(55, fov, w);
   }
