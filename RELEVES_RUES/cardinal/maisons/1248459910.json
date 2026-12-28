@@ -1,0 +1,85 @@
+{
+ "id": "1248459910",
+ "rue": "Rue Cardinal",
+ "adresse": null,
+ "nom": null,
+ "cote": "sud (déduit d'une autre rue)",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    160.1,
+    -286
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#b7895a",
+   "mat": "uni",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "bande": 3,
+    "clin": 1,
+    "fen": 6,
+    "porte": 1,
+    "balcon": 1,
+    "droit": 1
+   }
+  },
+  "description": "clin de bois vertical",
+  "description_ou": "js/facades.js:1552",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "oct. 2020",
+    "date_vient_de": "l'en-tête de releve/denonville-2026.md",
+    "ou": [
+     "releve/denonville-2026.md:173"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1248459910",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/denonville-2026.md:173"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

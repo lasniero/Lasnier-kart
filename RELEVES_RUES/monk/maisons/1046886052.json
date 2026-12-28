@@ -1,0 +1,98 @@
+{
+ "id": "1046886052",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 44.6,
+   "lat": 20,
+   "centre_xz": [
+    -86.6,
+    -206.6
+   ],
+   "cotes_empreinte": "PPPAMP",
+   "releve": {
+    "s0": 40.8,
+    "s1": 48.6,
+    "L": 7.7,
+    "lat": 10.4,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#523629",
+   "mat": "brique",
+   "t": "#d8d2c8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "ens": 2,
+    "vit": 2,
+    "porte": 3,
+    "fen": 4,
+    "balcon": 2,
+    "dents": 1
+   }
+  },
+  "description": "OSM la coupe en deux : 1046886051 (bout sud : Spooks & Spanks, les deux portes blanches) pis 1046886052 (bout nord : le dépanneur).",
+  "description_ou": "js/facades.js:594",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459404,
+     "lon": -73.596361,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046886052",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:39",
+   "releve/notes/table_portes.txt:39"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

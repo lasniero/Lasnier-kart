@@ -1,0 +1,97 @@
+{
+ "id": "1046862586",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6025",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 197.7,
+   "lat": 23,
+   "centre_xz": [
+    -50.2,
+    -57.8
+   ],
+   "cotes_empreinte": "AAAAMP",
+   "releve": {
+    "s0": 193.1,
+    "s1": 200.9,
+    "L": 7.9,
+    "lat": 10.1,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#9b4a3b",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "porte": 4,
+    "ens": 1,
+    "bande": 1,
+    "vit": 1,
+    "fen": 4,
+    "balcon": 2
+   }
+  },
+  "description": "6025 boul. Monk : 3 étages de brique rouge, porte noire à imposte, la vitrine givrée blanche sous le revêtement blanc, deux balcons noirs (des chaises rouges sur celui du deuxième).",
+  "description_ou": "js/facades.js:702",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458079,
+     "lon": -73.595861,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862586",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:10",
+   "releve/notes/table_portes.txt:51"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

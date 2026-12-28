@@ -1,0 +1,86 @@
+{
+ "id": "1332108227",
+ "rue": "Rue Denonville",
+ "adresse": null,
+ "nom": null,
+ "cote": "nord",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    28.7,
+    -397.9
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#a5482f",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "porte": 2,
+    "fen": 3,
+    "balcon": 1,
+    "colonne": 2,
+    "boite": 1,
+    "droit": 1,
+    "bande": 1
+   }
+  },
+  "description": "k04NO",
+  "description_ou": "js/facades.js:1500",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "oct. 2020",
+    "date_vient_de": "l'en-tête de releve/denonville-2026.md",
+    "ou": [
+     "releve/denonville-2026.md:187"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1332108227",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/denonville-2026.md:187"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

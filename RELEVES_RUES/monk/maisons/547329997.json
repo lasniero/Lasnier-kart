@@ -1,0 +1,99 @@
+{
+ "id": "547329997",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6211",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "spéciale (subway)",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 345.3,
+   "lat": 18.7,
+   "centre_xz": [
+    -8.6,
+    83.8
+   ],
+   "cotes_empreinte": "MPAR",
+   "releve": {
+    "s0": 341.5,
+    "s1": 349,
+    "L": 7.4,
+    "lat": 9.8,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": "subway",
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#8a4a38",
+   "mat": "brique",
+   "t": "#cfc8bc",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el",
+    "R"
+   ],
+   "pieces": {
+    "bande": 8,
+    "porte": 4,
+    "vit": 5,
+    "auvent": 3,
+    "ens": 2,
+    "fen": 24,
+    "auventT": 2
+   }
+  },
+  "description": "6211 boul. Monk : 3 étages de brique brun-rouge avec les cadres de béton beige autour des rangées de fenêtres, le rez beige avec deux panneaux en creux pis le numéro, deux vitrines fermées par des grilles blanches, la porte noire. Le Subway (6201 boul. Monk, coin Jolicoeur) : 3 étages de brique brun-rouge, les fenêtres groupées deux par deux dans des cadres de béton, le rez en pierre grise rustique. Sur Monk : la porte noire des logements, la vitrine sous l'auvent vert (l'affiche du sandwich), la porte double vitrée en retrait au coin, pis « SUBWAY » en lettres jaunes simples sur la pierre (pas de logo). Sur Jolicoeur : le même lettrage au coin, quatre auvents verts (« SUBWAY » sur deux), les vitrines, la porte blanche vitrée, la porte noire au bout, pis les deux cages d'escalier avec leurs fenêtres en quinconce.",
+  "description_ou": "js/facades.js:815",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456789,
+     "lon": -73.595378,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547329997",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:63",
+   "PHOTOS-A-PRENDRE.md:6"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

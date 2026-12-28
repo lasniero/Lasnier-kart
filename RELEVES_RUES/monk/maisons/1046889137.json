@@ -1,0 +1,79 @@
+{
+ "id": "1046889137",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": -104.6,
+   "lat": 19.7,
+   "centre_xz": [
+    -124.4,
+    -350.9
+   ],
+   "cotes_empreinte": "AAAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.15,
+   "mur": "#eeede8",
+   "mat": "uni",
+   "t": "#e8e6e1",
+   "p": "aucune",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R",
+    "el"
+   ],
+   "pieces": {
+    "fen": 2,
+    "balcon": 1,
+    "pente": 1,
+    "porte": 2,
+    "bande": 1,
+    "vit": 1,
+    "boite": 1
+   }
+  },
+  "description": null,
+  "description_ou": null,
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046889137",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

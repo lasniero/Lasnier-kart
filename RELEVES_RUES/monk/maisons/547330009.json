@@ -1,0 +1,97 @@
+{
+ "id": "547330009",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 397.3,
+   "lat": 25.5,
+   "centre_xz": [
+    -1.8,
+    135.8
+   ],
+   "cotes_empreinte": "MPAAAP",
+   "releve": {
+    "s0": 393.9,
+    "s1": 401.8,
+    "L": 7.8,
+    "lat": 10.2,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#e3d2ac",
+   "mat": "brique",
+   "t": "#e8e2d4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 4,
+    "porte": 3,
+    "boite": 3,
+    "vit": 3,
+    "fen": 3
+   }
+  },
+  "description": "La boutique de décorations (6245) : 2 étages de brique beige. Au rez, la porte grise du logement sous le stuc gris, l'entrée de la boutique en retrait sous son petit auvent bleu, le bandeau de tôle bleue, la vitrine en baie qui avance (décorations blanches suspendues, l'affiche « LIQUIDATION D'INVENTAIRE »), le bas en tuiles bleues, la porte de bois brune.",
+  "description_ou": "js/facades.js:905",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456332,
+     "lon": -73.595206,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330009",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:24",
+   "releve/notes/marches.md:29",
+   "releve/notes/table_portes.txt:68"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

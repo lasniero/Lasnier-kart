@@ -1,0 +1,99 @@
+{
+ "id": "1046866435",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 28.8,
+   "lat": -13.4,
+   "centre_xz": [
+    -58.4,
+    -230.4
+   ],
+   "cotes_empreinte": "AAMP",
+   "releve": {
+    "s0": 22.6,
+    "s1": 35,
+    "L": 12.3,
+    "lat": -10.1,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#b5583c",
+   "mat": "brique",
+   "t": "#e8e2d6",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 2,
+    "porte": 4,
+    "bande": 1,
+    "fen": 6,
+    "balcon": 2,
+    "corniche": 1,
+    "dents": 1
+   }
+  },
+  "description": "en denticules, arcs de brique au-dessus des fenêtres. OSM la coupe en deux : 1046866436 (bout nord) pis 1046866435 (bout sud).",
+  "description_ou": "js/facades.js:397",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459542,
+     "lon": -73.596413,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046866435",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:13",
+   "releve/notes/entrees.md:47",
+   "releve/notes/table_portes.txt:4"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

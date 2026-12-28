@@ -1,0 +1,99 @@
+{
+ "id": "1046866437",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5836",
+ "nom": "Proximed",
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": -17.3,
+   "lat": -18.9,
+   "centre_xz": [
+    -64.7,
+    -276.3
+   ],
+   "cotes_empreinte": "PAAPRM",
+   "releve": {
+    "s0": -21.9,
+    "s1": -9.1,
+    "L": 12.7,
+    "lat": -9.9,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#8b4836",
+   "mat": "brique",
+   "t": "#e4dccb",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "chaine": 2,
+    "bande": 5,
+    "vit": 3,
+    "porte": 4,
+    "ens": 1,
+    "fen": 8,
+    "balcon": 1
+   }
+  },
+  "description": "5836 boul. Monk, coin nord-est de Jacques-Hertel : 3 étages de brique, linteaux de pierre à clé, chaînes d'angle; au rez, la fenêtre du Centre éducatif, l'entrée reculée beige, le panneau gris foncé avec la porte noire, pis la pharmacie Proximed.",
+  "description_ou": "js/facades.js:381",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459928,
+     "lon": -73.596557,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046866437",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:12",
+   "releve/notes/entrees.md:45",
+   "releve/notes/table_portes.txt:2"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

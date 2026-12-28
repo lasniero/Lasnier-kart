@@ -1,0 +1,85 @@
+{
+ "id": "1226656379",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 566.5,
+   "lat": -61.4,
+   "centre_xz": [
+    125.4,
+    277.1
+   ],
+   "cotes_empreinte": "RARAAAAAAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 8,
+   "mur": "#a8483a",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "aucune",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "Rsegs"
+   ],
+   "pieces": {
+    "bande": 2,
+    "vit": 3,
+    "porte": 1,
+    "fen": 4,
+    "corniche": 1
+   }
+  },
+  "description": "---- Côté sud, refait de face sur Street View (oct. 2020, les plus récentes : deux photos prises dans la rue, chaque maison placée par sa position mesurée — l'ancien relevé était décalé d'une maison). Vu de la rue, la gauche = l'est. Le duplex du bout est : la tour d'entrée de pierre beige-gris en saillie (la longue bande de blocs de verre, la porte de bois brune au niveau du trottoir avec ses deux petites fenêtres de blocs de verre), pis la partie de brique rouge : 2 étages sur un demi-sous-sol à barreaux, une grande fenêtre par étage, la base blanche, la corniche gris foncé. Pas de balcon, pas d'escalier.",
+  "description_ou": "js/facades.js:1140",
+  "sources": [
+   {
+    "type": "images datées (dates écrites dans les notes)",
+    "dates": [
+     "oct. 2020"
+    ],
+    "ou": [
+     "js/facades.js:1140"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656379",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

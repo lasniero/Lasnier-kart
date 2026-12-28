@@ -1,0 +1,96 @@
+{
+ "id": "1046862582",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6047-6051",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 244.7,
+   "lat": 22.5,
+   "centre_xz": [
+    -37.7,
+    -12.5
+   ],
+   "cotes_empreinte": "AAAPAPMP",
+   "releve": {
+    "s0": 238.9,
+    "s1": 247.1,
+    "L": 8.2,
+    "lat": 10.3,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#cfb48c",
+   "mat": "brique",
+   "t": "#e3dccd",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 4,
+    "ens": 2,
+    "porte": 2,
+    "bande": 1,
+    "fen": 2
+   }
+  },
+  "description": "6047-6051 boul. Monk : Les Trouvailles. 2 étages de brique beige, l'auvent noir avec les lettres rouges pis les bannières rouges (« LIQUIDATION »), la pancarte bleue du téléphone, la porte blanche avec le bloc de verre au-dessus.",
+  "description_ou": "js/facades.js:742",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457679,
+     "lon": -73.59571,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862582",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:13",
+   "releve/notes/table_portes.txt:55"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

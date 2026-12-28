@@ -1,0 +1,98 @@
+{
+ "id": "1046886056",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5900-5906",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 15.9,
+   "lat": 20.6,
+   "centre_xz": [
+    -94.6,
+    -234.1
+   ],
+   "cotes_empreinte": "AAPRAMP",
+   "releve": {
+    "s0": 11.7,
+    "s1": 18.9,
+    "L": 7.3,
+    "lat": 10.3,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#8a4a38",
+   "mat": "brique",
+   "t": "#dcd3c2",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 5,
+    "porte": 4,
+    "vit": 3,
+    "fen": 4,
+    "balcon": 2
+   }
+  },
+  "description": "5900-5906 boul. Monk, coin sud-ouest de Jacques-Hertel : brique brun-rouge, frise de brique jaune en haut, deux balcons noirs au milieu, le rez en stucco pêche avec les cadres noirs, le bandeau de bardeaux bruns, la pancarte « À LOUER ».",
+  "description_ou": "js/facades.js:582",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.45966,
+     "lon": -73.596458,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046886056",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:16",
+   "releve/notes/entrees.md:36",
+   "releve/notes/marches.md:8",
+   "releve/notes/table_portes.txt:36"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

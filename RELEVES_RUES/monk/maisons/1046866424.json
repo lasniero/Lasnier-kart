@@ -1,0 +1,93 @@
+{
+ "id": "1046866424",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 212.2,
+   "lat": -20.5,
+   "centre_xz": [
+    -4.5,
+    -55
+   ],
+   "cotes_empreinte": "AAAAAMP",
+   "releve": {
+    "s0": 208.1,
+    "s1": 216.4,
+    "L": 8.3,
+    "lat": -10.3,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#a14b3a",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "porte": 1
+   }
+  },
+  "description": "entre Candylabs pis la caserne : le passage clôturé, avec sa grille de métal en retrait; le reste en brique pleine",
+  "description_ou": "js/facades.js:533",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457947,
+     "lon": -73.595811,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046866424",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:54",
+   "releve/notes/entrees.md:61",
+   "releve/notes/table_portes.txt:12"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

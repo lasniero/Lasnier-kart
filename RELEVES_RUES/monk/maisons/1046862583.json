@@ -1,0 +1,96 @@
+{
+ "id": "1046862583",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6035-6045",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 227.6,
+   "lat": 22.5,
+   "centre_xz": [
+    -42.1,
+    -29
+   ],
+   "cotes_empreinte": "AAMP",
+   "releve": {
+    "s0": 216.2,
+    "s1": 238.9,
+    "L": 22.7,
+    "lat": 10.2,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#958b7d",
+   "mat": "uni",
+   "t": "#bdb6aa",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "porte": 2,
+    "vit": 2,
+    "fen": 10,
+    "boite": 6
+   }
+  },
+  "description": "6035-6045 boul. Monk : le H2O MMA. Le haut en béton gris à nervures verticales avec sa rangée de fenêtres, la longue vitrine givrée avec la bande noire des disciplines (BOOT CAMP, CROSS TRAINING, KICKBOXING, MMA, YOGA...) pis les affiches de combattants.",
+  "description_ou": "js/facades.js:729",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457814,
+     "lon": -73.595761,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862583",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:12",
+   "releve/notes/table_portes.txt:54"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

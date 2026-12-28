@@ -1,0 +1,74 @@
+{
+ "id": "1248459862",
+ "rue": "Rue Denonville",
+ "adresse": null,
+ "nom": null,
+ "cote": "sud",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    80.4,
+    -362.2
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#cdb1a0",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "fen": 4,
+    "porte": 2,
+    "balcon": 2,
+    "boite": 1,
+    "droit": 1
+   }
+  },
+  "description": "beige-rose pâle",
+  "description_ou": "js/facades.js:1529",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1248459862",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

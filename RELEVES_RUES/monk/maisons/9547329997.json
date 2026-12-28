@@ -1,0 +1,73 @@
+{
+ "id": "9547329997",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 348.4,
+   "lat": 29.8,
+   "centre_xz": [
+    -18.5,
+    89.6
+   ],
+   "cotes_empreinte": "APPAPR"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#c4a26a",
+   "mat": "brique",
+   "t": "#d8d0c0",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "fen": 4,
+    "porte": 1,
+    "auventT": 1
+   }
+  },
+  "description": "Le bureau d'avocat sur Jolicoeur, collé sur le Subway : 2 étages de brique jaune, la marquise noire « Me Alain Gagnon » avec « AVOCAT • LAWYER » dans la bande blanche, la porte double de bois brun, les deux fenêtres du rez à barreaux (l'affiche « ALAIN GAGNON AVOCAT » dans celle de gauche), les deux fenêtres à stores verticaux en haut.",
+  "description_ou": "js/facades.js:848",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/9547329997",
+    "ou": "CARTE.batiments (js/carte.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "estimé (pas dans les fichiers OSM du dépôt)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,10 +1,11 @@
+import os, sys  # les chemins partent du dépôt
 # Côte à côte : l'image Street View (à g.) pis le jeu vu de la même place (à dr.).
 # python3 compare.py sortie lat,lon,yaw,image[,d[,pitch]] ...   (yaw : degrés depuis le nord, horaire; FOV 90° en largeur)
 # fov : le champ horizontal en degrés (90 pour les vignettes; 106,26 pour une capture de Google Maps « 90y »)
 # pitch : comme dans l'adresse de la vignette Street View (positif = vers le bas; 6 par défaut). (28 déc. 2026 : c'était à l'envers avant.)
 # d : la caméra est replacée à d m de la première façade que le regard frappe (règle « calage » : le GPS de Street View se trompe)
 import sys, math
-sys.path.insert(0, "/home/claude/monk/essai")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "outils", "banc"))
 from banc import Banc
 from PIL import Image
 out = sys.argv[1]; vues = [v.split(",") for v in sys.argv[2:]]
@@ -21,7 +22,7 @@ for i, v in enumerate(vues):
         c.position.set(g[0],2.5,g[1]); c.lookAt(g[0]+Math.sin(r)*10, 2.5+Math.tan(p)*10, g[1]-Math.cos(r)*10); c.updateMatrixWorld(true); }};
       J.ville.arbresVus && J.ville.arbresVus({{x:g[0],y:2.5,z:g[1]}}); place(); J.dessine(); place(); J.rendu.render(J.scene, c); }}""")
     b.photo(f"cmp_{i}", dessine=False)
-    sv = Image.open(img).convert("RGB").resize((800, 600)); jeu = Image.open(f"/home/claude/monk/essai/cmp_{i}.jpg").convert("RGB").resize((800, 600))
+    sv = Image.open(img).convert("RGB").resize((800, 600)); jeu = Image.open(os.path.join(os.environ.get("SORTIE", "/tmp/lasnier-essai"), f"cmp_{i}.jpg")).convert("RGB").resize((800, 600))
     pl = Image.new("RGB", (1600, 600)); pl.paste(sv, (0, 0)); pl.paste(jeu, (800, 0)); planches.append(pl.resize((1000, 375)))
 tout = Image.new("RGB", (1000, 375 * len(planches)))
 for i, pl in enumerate(planches): tout.paste(pl, (0, 375 * i))

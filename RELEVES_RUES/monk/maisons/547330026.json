@@ -1,0 +1,99 @@
+{
+ "id": "547330026",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6285-6287",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 481.3,
+   "lat": 19.8,
+   "centre_xz": [
+    25.2,
+    215.5
+   ],
+   "cotes_empreinte": "MAMAMAAAAAAA",
+   "releve": {
+    "s0": 482.9,
+    "s1": 485.8,
+    "L": 2.9,
+    "lat": 13.8,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": 11.6,
+   "mur": "#5d3a30",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "aplatir",
+    "el"
+   ],
+   "pieces": {
+    "vit": 2,
+    "porte": 4,
+    "auventT": 1,
+    "bande": 2,
+    "balcon": 2,
+    "fen": 3,
+    "boite": 3
+   }
+  },
+  "description": "6285-6287 boul. Monk : la maison de brique rouge foncé avec la galerie de bois blanche sur deux étages, le treillis, la porte blanche, la petite cour avec sa clôture noire pis les hortensias. Le Centre de Laminage et d'Encadrement : 3 étages de brique brun foncé (rez haut), l'enseigne rouge en lettres blanches, les deux vitrines pleines de cadres de chaque bord de l'entrée en retrait (tapis noir), la porte blanche des logements, les balcons aux garde-corps de lattes beiges au 2e pis au 3e avec leurs portes-fenêtres blanches, la pergola de bois en haut. Le cadastre dessine les balcons comme un avancé de la bâtisse : la façade est droite.",
+  "description_ou": "js/facades.js:984",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.455579,
+     "lon": -73.594923,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330026",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:75"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "id": "547329999",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6225-6229",
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 381.2,
+   "lat": -20.1,
+   "centre_xz": [
+    38.1,
+    108.6
+   ],
+   "cotes_empreinte": "APMA",
+   "releve": {
+    "s0": 376.2,
+    "s1": 386.1,
+    "L": 9.8,
+    "lat": -10.1,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#c9a978",
+   "mat": "brique",
+   "t": "#dcd6cc",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 2,
+    "porte": 2,
+    "ens": 1,
+    "vit": 3,
+    "fen": 6
+   }
+  },
+  "description": "6225-6229 boul. Monk : Chez Ping. 3 étages de brique beige, un grand pilier de tuiles blanches à gauche, l'enseigne jaune, les affiches du Yu Sushi, pis l'autre local fermé par une grille blanche. (Le haut, à droite, est caché par l'arbre.)",
+  "description_ou": "js/facades.js:446",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456477,
+     "lon": -73.595261,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547329999",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:14",
+   "releve/notes/entrees.md:56",
+   "releve/notes/table_portes.txt:17"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

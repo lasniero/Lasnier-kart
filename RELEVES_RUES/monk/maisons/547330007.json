@@ -1,0 +1,97 @@
+{
+ "id": "547330007",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 406,
+   "lat": 22.6,
+   "centre_xz": [
+    3.2,
+    143.5
+   ],
+   "cotes_empreinte": "MPAP",
+   "releve": {
+    "s0": 401.8,
+    "s1": 410.4,
+    "L": 8.6,
+    "lat": 10.2,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#e3d2ac",
+   "mat": "brique",
+   "t": "#e8e2d4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "vit": 1,
+    "porte": 2,
+    "auventT": 1,
+    "lampe": 5,
+    "fen": 2
+   }
+  },
+  "description": "J.M. Vallières : 2 étages de brique beige. L'auvent couleur sable avec « J.M.Vallières » en lettres attachées pâles, les spots noirs au-dessus, la grande vitrine couverte d'affiches bleues pis blanches sur le muret de béton, le pilier de stuc gris pis l'entrée vitrée en retrait au bout, à droite.",
+  "description_ou": "js/facades.js:921",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.45626,
+     "lon": -73.595179,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330007",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:25",
+   "releve/notes/table_portes.txt:69"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

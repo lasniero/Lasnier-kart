@@ -1,0 +1,97 @@
+{
+ "id": "547330023",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 467.6,
+   "lat": 19.7,
+   "centre_xz": [
+    21.8,
+    202.4
+   ],
+   "cotes_empreinte": "AAAAAPMAMAMA",
+   "releve": {
+    "s0": 469.1,
+    "s1": 472.2,
+    "L": 3,
+    "lat": 13.5,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#7a3a30",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "segs"
+   ],
+   "pieces": {
+    "fen": 4,
+    "boite": 2,
+    "balcon": 3,
+    "porte": 2,
+    "bande": 1
+   }
+  },
+  "description": null,
+  "description_ou": null,
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.455699,
+     "lon": -73.594967,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330023",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:28",
+   "releve/notes/marches.md:31",
+   "releve/notes/table_portes.txt:74"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "id": "547330036",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 533.2,
+   "lat": 25.6,
+   "centre_xz": [
+    32.8,
+    267.2
+   ],
+   "cotes_empreinte": "MPAAAAAAAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#d6b98a",
+   "mat": "brique",
+   "t": "#e8e2d4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 4,
+    "ens": 1,
+    "boite": 2,
+    "porte": 5,
+    "vit": 3,
+    "fen": 14,
+    "balcon": 5
+   }
+  },
+  "description": "Bicycles Eddy (6341) : 3 étages de brique beige avec des bandes de brique rouge, les balcons de fer forgé noirs, la bande noire avec les vélos peints pis « Bicycles EDDY », la vitrine du magasin (vélos, OUVERT), les portes noires des logements.",
+  "description_ou": "js/facades.js:1042",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330036",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:81"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

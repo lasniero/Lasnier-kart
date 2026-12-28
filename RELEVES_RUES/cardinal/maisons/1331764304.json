@@ -1,0 +1,74 @@
+{
+ "id": "1331764304",
+ "rue": "Rue Cardinal",
+ "adresse": null,
+ "nom": null,
+ "cote": "sud (déduit d'une autre rue)",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    121.9,
+    -288.8
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": 10.5,
+   "mur": "#cdb88f",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "fen": 2,
+    "porte": 1,
+    "balcon": 2,
+    "boiteZ": 1,
+    "auvent": 1
+   }
+  },
+  "description": "brique beige 3 étages, le balcon aux panneaux rouge vin, celui gris-bleu au 2e, la porte blanche sous l'auvent d'alu",
+  "description_ou": "js/facades.js:1558",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1331764304",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

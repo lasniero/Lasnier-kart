@@ -1,0 +1,75 @@
+{
+ "id": "9547330033",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 521.5,
+   "lat": 18.9,
+   "centre_xz": [
+    43.9,
+    252.2
+   ],
+   "cotes_empreinte": "AMAA"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 1,
+   "H": 4.2,
+   "mur": "#141416",
+   "mat": "uni",
+   "t": "#2a2b2f",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 2,
+    "porte": 1
+   }
+  },
+  "description": "Impôt Montréal Taxe (6335) : le rez d'un étage en avant, noir, les deux grandes affiches bleues pis la porte vitrée.",
+  "description_ou": "js/facades.js:1036",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/9547330033",
+    "ou": "CARTE.batiments (js/carte.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "estimé (pas dans les fichiers OSM du dépôt)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:80"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

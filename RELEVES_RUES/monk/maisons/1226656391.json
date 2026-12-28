@@ -1,0 +1,86 @@
+{
+ "id": "1226656391",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 440.7,
+   "lat": -38.8,
+   "centre_xz": [
+    71.4,
+    161.4
+   ],
+   "cotes_empreinte": "RPAAAAAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#a8483a",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "boite": 2,
+    "garde": 2,
+    "perron": 1,
+    "porte": 6,
+    "fen": 6,
+    "balcon": 2,
+    "escalier": 1
+   }
+  },
+  "description": "---- Côté nord, refait de face sur Street View (juin 2019, les plus récentes de la rue : trois photos prises dans la rue, chaque maison placée par sa position mesurée). Les rez sont montés d'à peu près un mètre : chaque maison a sa GALERIE d'en bas avec ses marches pis son garde-corps, le balcon du 2e, pis l'escalier extérieur qui monte au 2e (en tournant, ou tout droit pour la grise). Le triplex de brique rouge (le 2375) : la galerie d'en bas avec ses 4 marches pis la porte blanche, le balcon noir du 2e avec ses trois portes-fenêtres blanches, l'escalier de fer noir qui part du balcon pis descend en tournant vers l'est, le balcon du 3e (dalle blanche, garde-corps noir) avec ses deux portes-fenêtres, une fenêtre de chaque bord à chaque étage.",
+  "description_ou": "js/facades.js:1097",
+  "sources": [
+   {
+    "type": "images datées (dates écrites dans les notes)",
+    "dates": [
+     "juin 2019"
+    ],
+    "ou": [
+     "js/facades.js:1097"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656391",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

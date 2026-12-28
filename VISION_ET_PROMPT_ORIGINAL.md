@@ -1,5 +1,7 @@
 # Vision pis prompt original · Lasnier Kart
 
+> **Le système de travail (déc. 2026)** : [la bibliothèque](BIBLIOTHEQUE_ARCHITECTURALE.md), [le générateur de façades](GENERATEUR_FACADES.md), [la méthode pour une nouvelle rue](METHODE_NOUVELLE_RUE.md), [le registre des erreurs](ERREURS.md), [le registre des rues](RELEVES_RUES/PROGRESSION.md) pis [les outils](outils/LISEZMOI.md). Ce fichier-ci reste la référence centrale : si un de ces documents le contredit, c'est lui qui gagne.
+
 Ce fichier garde à la même place d'où vient Lasnier Kart pis ce qu'Éric veut : son prompt de départ mot pour mot, toutes ses exigences visuelles, les contraintes de qualité pis de performances, pis les décisions déjà prises. À jour au 28 décembre 2026 (prompt de la map à la révision 66).
 
 - Le jeu : https://claude.ai/artifact/D1K2xNyoGykE58UfGsurne

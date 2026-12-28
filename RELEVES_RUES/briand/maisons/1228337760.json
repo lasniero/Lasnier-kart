@@ -1,0 +1,70 @@
+{
+ "id": "1228337760",
+ "rue": "Briand, en face du parc Garneau",
+ "adresse": null,
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "simple",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 545.4,
+   "lat": -96,
+   "centre_xz": [
+    153.5,
+    247.7
+   ],
+   "cotes_empreinte": "AAAAAAAAPRARARAA"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": true,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#a5482f",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {}
+  },
+  "description": "La maison revêtue de pierre beige-gris, 2 étages : la baie qui avance (fenêtres en avant pis sur les côtés), la fausse mansarde de bardeaux gris foncé en haut, la porte noire sous sa marquise de cuivre vert-de-gris.",
+  "description_ou": "js/facades.js:1265",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1228337760",
+    "ou": "donnees/osm/batiments_briand.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

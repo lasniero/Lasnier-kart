@@ -1,0 +1,96 @@
+{
+ "id": "547330021",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6283",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 459.1,
+   "lat": 22.3,
+   "centre_xz": [
+    17,
+    194.8
+   ],
+   "cotes_empreinte": "MPAAAAAP",
+   "releve": {
+    "s0": 455.3,
+    "s1": 463.1,
+    "L": 7.8,
+    "lat": 9.7,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#5d3a30",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 2,
+    "porte": 3,
+    "fen": 8,
+    "balcon": 2,
+    "bande": 1
+   }
+  },
+  "description": "6283 boul. Monk : Umai Sushi & Poké. 3 étages de brique brun foncé, galeries blanches au deuxième pis au troisième, le lettrage blanc « UMAI SUSHI & POKÉ » pis les menus collés dans la vitrine, le OUVERT, deux portes, les climatiseurs.",
+  "description_ou": "js/facades.js:969",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.455798,
+     "lon": -73.595005,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330021",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:29",
+   "releve/notes/table_portes.txt:73"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

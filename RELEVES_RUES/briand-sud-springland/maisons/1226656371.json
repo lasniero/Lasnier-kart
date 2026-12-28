@@ -1,0 +1,75 @@
+{
+ "id": "1226656371",
+ "rue": "Briand au sud du parc Garneau, pis Springland",
+ "adresse": null,
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    128.6,
+    307.5
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BS (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#c4a06a",
+   "mat": "brique",
+   "t": "#e8e6e1",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "fen": 4,
+    "porte": 2,
+    "balcon": 1,
+    "boite": 1,
+    "escalier": 1,
+    "perron": 1
+   }
+  },
+  "description": null,
+  "description_ou": null,
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656371",
+    "ou": "NOUV.BS (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": "à refaire (tâche 136 : les façades de Springland pis Briand sud)",
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "id": "1046862584",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6031-6033",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 212.6,
+   "lat": 21.5,
+   "centre_xz": [
+    -45,
+    -43.8
+   ],
+   "cotes_empreinte": "AAAAAMP",
+   "releve": {
+    "s0": 208.5,
+    "s1": 216.3,
+    "L": 7.8,
+    "lat": 9.9,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#8f6a52",
+   "mat": "brique",
+   "t": "#ddd6cb",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "ens": 1,
+    "porte": 2,
+    "vit": 1,
+    "fen": 2
+   }
+  },
+  "description": "6031-6033 boul. Monk : Terry & Bill. L'enseigne blanche « TERRY & BILL / Lettrage / Imprimerie, Signalisation, Conception graphique » (sans leur logo), le néon « CARTES D'AFFAIRES », le bonhomme sourire, la porte grise découpée.",
+  "description_ou": "js/facades.js:720",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457946,
+     "lon": -73.59581,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862584",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:11",
+   "releve/notes/table_portes.txt:53"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

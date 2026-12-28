@@ -1,0 +1,69 @@
+{
+ "id": "1046889145",
+ "rue": "Monk au nord, près de Denonville pis du passage (NOUV.MN)",
+ "adresse": null,
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "simple",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    -140.9,
+    -417.4
+   ],
+   "coins": 12
+  },
+  "jeu": {
+   "liste": "NOUV.MN (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": 10.5,
+   "mur": "#8a4a36",
+   "mat": "brique",
+   "t": "#e8e6e1",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R",
+    "el"
+   ],
+   "pieces": {}
+  },
+  "description": "le coin nord-ouest : vus de loin",
+  "description_ou": "js/facades.js:1361",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046889145",
+    "ou": "NOUV.MN (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "inconnu (à vérifier dans js/nouvelles.js)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

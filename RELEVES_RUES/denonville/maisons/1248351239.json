@@ -1,0 +1,90 @@
+{
+ "id": "1248351239",
+ "rue": "Rue Denonville",
+ "adresse": null,
+ "nom": null,
+ "cote": "sud",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    210.8,
+    -355.2
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": 10.4,
+   "mur": "#9c3f2e",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "bande": 1,
+    "fen": 9,
+    "porte": 2,
+    "balcon": 1
+   }
+  },
+  "description": "le condo du coin est « 2110 » (le bout est pas vu en face), k13S",
+  "description_ou": "js/facades.js:1547",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "oct. 2020",
+    "date_vient_de": "l'en-tête de releve/denonville-2026.md",
+    "ou": [
+     "releve/denonville-2026.md:161"
+    ],
+    "camera": {
+     "pano": "-kozQwQm6es7K2c0hFKuRg",
+     "lat": 45.4608304,
+     "lon": -73.5928734,
+     "a_peu_pres": false,
+     "cap": 184
+    }
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1248351239",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/denonville-2026.md:161"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

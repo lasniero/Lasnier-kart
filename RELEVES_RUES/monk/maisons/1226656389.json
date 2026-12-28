@@ -1,0 +1,80 @@
+{
+ "id": "1226656389",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 441.3,
+   "lat": -53.5,
+   "centre_xz": [
+    85.8,
+    158.2
+   ],
+   "cotes_empreinte": "RPAAAAAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#d9c08a",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "aucune",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "boite": 2,
+    "garde": 2,
+    "perron": 1,
+    "porte": 2,
+    "fen": 4,
+    "balcon": 1,
+    "escalier": 1,
+    "corniche": 1,
+    "bande": 1,
+    "fronton": 1
+   }
+  },
+  "description": "La maison de brique jaune de 2 étages au fronton décoré (vert pis rouge) : la galerie d'en bas au bord de bois brun avec son garde-corps noir pis ses marches devant la double porte de bois vitrée, le balcon de bois du 2e au garde-corps noir avec sa porte de bois, une fenêtre de chaque bord, l'escalier de fer noir qui descend du bout est du balcon en tournant vers l'est.",
+  "description_ou": "js/facades.js:1118",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656389",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

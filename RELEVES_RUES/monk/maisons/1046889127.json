@@ -1,0 +1,97 @@
+{
+ "id": "1046889127",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5845",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": -16.2,
+   "lat": 18.2,
+   "centre_xz": [
+    -100.3,
+    -265.9
+   ],
+   "cotes_empreinte": "PMARPAA",
+   "releve": {
+    "s0": -21.4,
+    "s1": -11.2,
+    "L": 10.2,
+    "lat": 10.6,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#55382b",
+   "mat": "brique",
+   "t": "#dcd6cc",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "porte": 2,
+    "vit": 2,
+    "fen": 7
+   }
+  },
+  "description": "---------------- côté ouest (la gauche de la façade, vue de la rue, c'est le sud) 5845 boul. Monk, coin nord-ouest de Jacques-Hertel : Verbe de Vie. Brique brun foncé, bandeau de déclin blanc, le rez peint en bleu avec les deux ronds « VERBE DE VIE », la porte blanche à imposte en arc.",
+  "description_ou": "js/facades.js:490",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459935,
+     "lon": -73.59656,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046889127",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:16",
+   "releve/notes/entrees.md:35",
+   "releve/notes/marches.md:7",
+   "releve/notes/table_portes.txt:35"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

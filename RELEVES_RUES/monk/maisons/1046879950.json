@@ -1,0 +1,97 @@
+{
+ "id": "1046879950",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6247",
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 404.4,
+   "lat": -19.2,
+   "centre_xz": [
+    43.2,
+    131.2
+   ],
+   "cotes_empreinte": "MPAAAP",
+   "releve": {
+    "s0": 401.3,
+    "s1": 409.1,
+    "L": 7.9,
+    "lat": -10.1,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#f2f1ee",
+   "mat": "uni",
+   "t": "#e8e6e1",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 2,
+    "bande": 1,
+    "porte": 1,
+    "fen": 2,
+    "boite": 4
+   }
+  },
+  "description": "6247 boul. Monk : Boom J's Cuisine. 2 étages en déclin blanc, volets noirs au deuxième, la grande enseigne noire, le bas en pierre beige, la porte de bois vitrée pis le néon OUVERT.",
+  "description_ou": "js/facades.js:468",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456268,
+     "lon": -73.595182,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046879950",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:15",
+   "releve/notes/entrees.md:58",
+   "releve/notes/table_portes.txt:19"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

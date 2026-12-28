@@ -1,0 +1,99 @@
+{
+ "id": "547330030",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "spéciale (escalier)",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 497.1,
+   "lat": 16.7,
+   "centre_xz": [
+    32.1,
+    230
+   ],
+   "cotes_empreinte": "PMAMPA",
+   "releve": {
+    "s0": 496.6,
+    "s1": 501.1,
+    "L": 4.6,
+    "lat": 12.1,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": "escalier",
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#b8442e",
+   "mat": "brique",
+   "t": "#e3ddd2",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "aplatir",
+    "el"
+   ],
+   "pieces": {
+    "ens": 1,
+    "vit": 1,
+    "porte": 2,
+    "escalier": 1,
+    "balcon": 1,
+    "fen": 2,
+    "bande": 1
+   }
+  },
+  "description": "Beverly Hills (6317) : 2 étages de brique rouge sous la bordure de tôle rouge, la vitrine au lettrage blanc pis l'enseigne noire, la porte vitrée en haut de trois marches à rampes noires, l'escalier de fer noir pis le balcon noir du 2e.",
+  "description_ou": "js/facades.js:1005",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.455453,
+     "lon": -73.594875,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330030",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:32",
+   "releve/notes/table_portes.txt:77"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

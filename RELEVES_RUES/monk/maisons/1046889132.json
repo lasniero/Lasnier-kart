@@ -1,0 +1,82 @@
+{
+ "id": "1046889132",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": -57.9,
+   "lat": 19.8,
+   "centre_xz": [
+    -112.4,
+    -305.8
+   ],
+   "cotes_empreinte": "AAPMP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#9b3a30",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "boite": 2,
+    "garde": 1,
+    "porte": 2,
+    "vit": 1,
+    "escalier": 1,
+    "balcon": 1,
+    "fen": 2
+   }
+  },
+  "description": "la petite maison de brique rouge avec l'escalier extérieur noir jusqu'au balcon du deuxième, la porte du rez en dessous; au nord, la maison en déclin blanc",
+  "description_ou": "js/facades.js:523",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046889132",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:61",
+   "releve/notes/marches.md:3",
+   "releve/notes/marches.md:11",
+   "releve/notes/table_portes.txt:31"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,6 +1,7 @@
+import os, sys  # les chemins partent du dépôt
 # Les coureurs sur Denonville avec les chars stationnés : la distance la plus petite à un char (le coin du kart compris), pis s'ils arrêtent
 import sys
-sys.path.insert(0, "/home/claude/monk/essai")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "outils", "banc"))
 from banc import Banc
 b = Banc(w=390, h=844, mobile=True)
 b.js("()=>Jeu.essai.fige()"); b.js("()=>Jeu.essai.equipe('kart')"); b.js("()=>Jeu.essai.depart()")

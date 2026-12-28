@@ -1,0 +1,97 @@
+{
+ "id": "547330002",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6235-6245",
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 393.7,
+   "lat": -22.7,
+   "centre_xz": [
+    43.9,
+    120
+   ],
+   "cotes_empreinte": "AAMP",
+   "releve": {
+    "s0": 386.1,
+    "s1": 401.3,
+    "L": 15.2,
+    "lat": -10.1,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#77392c",
+   "mat": "brique",
+   "t": "#d9d3c9",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 2,
+    "ens": 1,
+    "porte": 4,
+    "vit": 2,
+    "fen": 8
+   }
+  },
+  "description": "6235-6245 boul. Monk : le Dollarium. 3 étages de brique brun-rouge, le bandeau de bardeaux gris avec les lettres roses, les vitrines pleines d'affiches DOLLARIUM / VENTE AU DÉTAIL / GROSSISTE.",
+  "description_ou": "js/facades.js:457",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456368,
+     "lon": -73.59522,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330002",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:14",
+   "releve/notes/entrees.md:57",
+   "releve/notes/table_portes.txt:18"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

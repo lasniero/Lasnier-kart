@@ -1,0 +1,98 @@
+{
+ "id": "1046886050",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5943-5945",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 60.3,
+   "lat": 23.4,
+   "centre_xz": [
+    -85.9,
+    -190.5
+   ],
+   "cotes_empreinte": "AAAAAPMP",
+   "releve": {
+    "s0": 56.1,
+    "s1": 63.3,
+    "L": 7.2,
+    "lat": 11,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#9a4b3a",
+   "mat": "brique",
+   "t": "#e3ddd2",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "dents": 1,
+    "bande": 1,
+    "fen": 4,
+    "porte": 2,
+    "balcon": 1,
+    "boite": 4
+   }
+  },
+  "description": "5943-5945 boul. Monk : 2 étages de brique rouge à corniche de brique en denticules, la longue galerie blanche du deuxième, la porte rouge à imposte.",
+  "description_ou": "js/facades.js:619",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459274,
+     "lon": -73.596312,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046886050",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:17",
+   "releve/notes/marches.md:16",
+   "releve/notes/table_portes.txt:41"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

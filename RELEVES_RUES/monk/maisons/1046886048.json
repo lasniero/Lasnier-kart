@@ -1,0 +1,95 @@
+{
+ "id": "1046886048",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "spéciale (tourelle)",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 81.1,
+   "lat": 26.4,
+   "centre_xz": [
+    -83.4,
+    -169.7
+   ],
+   "cotes_empreinte": "AMAAAAAA",
+   "releve": {
+    "s0": 73.5,
+    "s1": 86.6,
+    "L": 13.1,
+    "lat": 13.6,
+    "n": 3.4
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": "tourelle",
+   "aussi_dans_NOUV_BS": false,
+   "n": null,
+   "H": null,
+   "mur": "#cbc3b6",
+   "mat": "pierre",
+   "t": "#d9d2c6",
+   "p": "plat",
+   "champs": [
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 3,
+    "porte": 2,
+    "auvent": 1,
+    "fen": 2
+   }
+  },
+  "description": "la bâtisse de pierre à la tourelle : le perron de 7 marches jusqu'à la porte du rez surélevé, la double porte noire au niveau du trottoir avec sa marquise, le soupirail à barreaux, pis les grandes fenêtres",
+  "description_ou": "js/facades.js:538",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459097,
+     "lon": -73.596245,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046886048",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "inconnu",
+   "hauteur": "inconnu",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:43",
+   "releve/notes/entrees.md:61",
+   "releve/notes/table_portes.txt:43"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

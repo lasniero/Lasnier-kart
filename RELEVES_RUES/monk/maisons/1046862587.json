@@ -1,0 +1,96 @@
+{
+ "id": "1046862587",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6021",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 190.7,
+   "lat": 23.9,
+   "centre_xz": [
+    -52.9,
+    -64.3
+   ],
+   "cotes_empreinte": "AAAAAAMP",
+   "releve": {
+    "s0": 185.5,
+    "s1": 193.1,
+    "L": 7.6,
+    "lat": 10.1,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2.4,
+   "H": null,
+   "mur": "#3b3c44",
+   "mat": "brique",
+   "t": "#d6d2ca",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "vit": 4,
+    "ens": 2,
+    "porte": 2,
+    "fen": 3
+   }
+  },
+  "description": "6021 boul. Monk : Poulet Fou. 2 étages de brique peinte gris foncé, la grande enseigne noire « POULET FOU », l'auvent bleu peint, la porte orange, l'enseigne verticale jaune au deuxième.",
+  "description_ou": "js/facades.js:668",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458146,
+     "lon": -73.595886,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862587",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:8",
+   "releve/notes/entrees.md:9",
+   "releve/notes/table_portes.txt:50"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

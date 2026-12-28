@@ -1,0 +1,97 @@
+{
+ "id": "1046862589",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6003",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 173.6,
+   "lat": 26,
+   "centre_xz": [
+    -59.3,
+    -80.4
+   ],
+   "cotes_empreinte": "AAAAAAAAAPMP",
+   "releve": {
+    "s0": 170.2,
+    "s1": 177.7,
+    "L": 7.5,
+    "lat": 10.2,
+    "n": 2.4
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#a4533f",
+   "mat": "brique",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "ens": 1,
+    "bande": 3,
+    "auvent": 2,
+    "vit": 2,
+    "porte": 6,
+    "fen": 4,
+    "balcon": 2
+   }
+  },
+  "description": "6003 boul. Monk : Rembourrage. 3 étages de brique rouge, l'enseigne « REMBOURRAGE », les deux auvents bleus, le revêtement blanc, deux balcons de fer forgé noir l'un au-dessus de l'autre.",
+  "description_ou": "js/facades.js:690",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.45828,
+     "lon": -73.595937,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862589",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:48"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "id": "1332108231",
+ "rue": "Rue Denonville",
+ "adresse": null,
+ "nom": null,
+ "cote": "nord",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "monde : x = est, z = sud (m)",
+   "centre_xz": [
+    67.1,
+    -394.3
+   ],
+   "coins": 4
+  },
+  "jeu": {
+   "liste": "NOUV.BAT (js/nouvelles.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 1,
+   "H": 5.099999999999999,
+   "mur": "#eeede8",
+   "mat": "uni",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "bande": 1,
+    "clin": 1,
+    "fen": 2,
+    "porte": 1,
+    "perron": 1,
+    "boite": 1
+   }
+  },
+  "description": "la maison d'un étage « 2217 »",
+  "description_ou": "js/facades.js:1505",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "oct. 2020",
+    "date_vient_de": "l'en-tête de releve/denonville-2026.md",
+    "ou": [
+     "releve/denonville-2026.md:85",
+     "releve/denonville-2026.md:128"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1332108231",
+    "ou": "NOUV.BAT (js/nouvelles.js)"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "estimé (la règle des 12 m des nouvelles rues)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/denonville-2026.md:85",
+   "releve/denonville-2026.md:128"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

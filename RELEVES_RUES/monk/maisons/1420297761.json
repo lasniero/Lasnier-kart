@@ -1,0 +1,70 @@
+{
+ "id": "1420297761",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "simple",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": -53.4,
+   "lat": -29.6,
+   "centre_xz": [
+    -63.5,
+    -314.1
+   ],
+   "cotes_empreinte": "AAAAAAAAAAAA"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 6,
+   "H": 19.5,
+   "mur": "#5e3428",
+   "mat": null,
+   "t": "#d9d4cc",
+   "p": null,
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "t",
+    "tour"
+   ],
+   "pieces": {}
+  },
+  "description": null,
+  "description_ou": null,
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1420297761",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/denonville_notes.md:83"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

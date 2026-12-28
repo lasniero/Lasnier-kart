@@ -1,0 +1,99 @@
+{
+ "id": "1046862590",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5987-5991",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 165.9,
+   "lat": 17.2,
+   "centre_xz": [
+    -52.8,
+    -90
+   ],
+   "cotes_empreinte": "AAAPMAMP",
+   "releve": {
+    "s0": 165.2,
+    "s1": 170.2,
+    "L": 5,
+    "lat": 10.2,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#f2f1ee",
+   "mat": "uni",
+   "t": "#e6e1d8",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "segs"
+   ],
+   "pieces": {
+    "porte": 2,
+    "balcon": 1,
+    "fen": 2,
+    "auvent": 1,
+    "bande": 1,
+    "vit": 2
+   }
+  },
+  "description": "5987-5991 boul. Monk : la petite maison blanche en retrait (galerie blanche au deuxième), pis le déclin noir avec le rez blanc, la fenêtre givrée avec son affiche pis la porte foncée.",
+  "description_ou": "js/facades.js:659",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458334,
+     "lon": -73.595957,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862590",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:5",
+   "releve/notes/entrees.md:6",
+   "releve/notes/marches.md:18",
+   "releve/notes/table_portes.txt:47"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

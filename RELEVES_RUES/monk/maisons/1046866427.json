@@ -1,0 +1,98 @@
+{
+ "id": "1046866427",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6016-6024",
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 189.8,
+   "lat": -20.4,
+   "centre_xz": [
+    -10.3,
+    -76.6
+   ],
+   "cotes_empreinte": "MPAAAAP",
+   "releve": {
+    "s0": 185.8,
+    "s1": 193.3,
+    "L": 7.5,
+    "lat": -10.4,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#94806c",
+   "mat": "brique",
+   "t": "#cfcbc4",
+   "p": "gradins",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "vit": 1,
+    "porte": 1,
+    "fen": 3
+   }
+  },
+  "description": "6016-6024 boul. Monk (juste au sud de la caisse) : 2 étages de brique beige, parapet en gradins, cinq pilastres orange au rez. OSM en fait deux : 1046866427 (bout nord) pis 1046866426 (bout sud).",
+  "description_ou": "js/facades.js:421",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458144,
+     "lon": -73.595886,
+     "cap": 67
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046866427",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:14",
+   "releve/notes/entrees.md:51",
+   "releve/notes/table_portes.txt:9",
+   "NOTES-RELEVE.md:27",
+   "releve/notes/mobilier.md:27"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

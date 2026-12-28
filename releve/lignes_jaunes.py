@@ -1,6 +1,7 @@
+import os, sys  # les chemins partent du dépôt
 # Y a-tu quelque chose d'arrêté sur les lignes jaunes en face de la caserne (côté ouest, s 196-248, lat > 3,2)? Pis au début de la course?
 import sys
-sys.path.insert(0, "/home/claude/monk/essai")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "outils", "banc"))
 from banc import Banc
 b = Banc(w=390, h=844, mobile=True)
 b.js("()=>Jeu.essai.fige()"); b.js("()=>Jeu.essai.equipe('kart')")

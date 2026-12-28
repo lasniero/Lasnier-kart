@@ -1,0 +1,77 @@
+{
+ "id": "1226656376",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 563.4,
+   "lat": -38,
+   "centre_xz": [
+    102,
+    280.1
+   ],
+   "cotes_empreinte": "RPAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#9e4234",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "boite": 1,
+    "garde": 1,
+    "perron": 1,
+    "porte": 3,
+    "fen": 7,
+    "balcon": 2,
+    "escalier": 1
+   }
+  },
+  "description": "Le gros triplex de brique rouge sur deux terrains (ici la moitié est) : au 3e, la porte-fenêtre avec son petit balcon à dalle de bois pis une fenêtre de chaque bord; au 2e, le balcon (dalle de bois, garde-corps noir) avec sa porte, une fenêtre à gauche; en bas, la porte blanche avec sa petite galerie; l'escalier de fer noir qui part du bout est du balcon du 2e pis descend en tournant vers l'est.",
+  "description_ou": "js/facades.js:1172",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656376",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

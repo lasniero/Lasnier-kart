@@ -1,0 +1,70 @@
+{
+ "id": "1228337761",
+ "rue": "Briand, en face du parc Garneau",
+ "adresse": null,
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "simple",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 555.7,
+   "lat": -98.8,
+   "centre_xz": [
+    158.8,
+    257
+   ],
+   "cotes_empreinte": "AAAAAPAP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": true,
+   "n": 2,
+   "H": 7.5,
+   "mur": "#8a4a36",
+   "mat": "brique",
+   "t": "#e2ddd4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {}
+  },
+  "description": "Le triplex de brique chamois, 3 étages : à gauche les balcons blancs à barreaux noirs, trois portes blanches par étage, deux en bas; à droite les fenêtres blanches sous leurs arcs de brique pis l'escalier de fer noir qui monte au deuxième.",
+  "description_ou": "js/facades.js:1275",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1228337761",
+    "ou": "donnees/osm/batiments_briand.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

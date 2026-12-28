@@ -1,0 +1,105 @@
+{
+ "id": "1046862592",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5975",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 151.6,
+   "lat": 20,
+   "centre_xz": [
+    -59.1,
+    -103.2
+   ],
+   "cotes_empreinte": "AAMP",
+   "releve": {
+    "s0": 148.2,
+    "s1": 154.9,
+    "L": 6.6,
+    "lat": 10,
+    "n": 1.3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 1.3,
+   "H": null,
+   "mur": "#1b1b1d",
+   "mat": "uni",
+   "t": "#2a2a2c",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "porte": 2,
+    "auvent": 2,
+    "ens": 2,
+    "vit": 1,
+    "lame": 1
+   }
+  },
+  "description": "5975 boul. Monk : la lunetterie Les Binocles (pas une galerie : sur Street View d'août 2024, une affiche « Galerie · Atelier » était juste collée dans sa vitrine). Un étage tout noir devant, l'auvent noir au-dessus de la porte, le numéro blanc, pis l'enseigne en lame blanche qui sort du mur au-dessus de la vitrine, « les binocles » écrit à la verticale en lettres noires (le dessin de lunettes du logo, on le redessine pas).",
+  "description_ou": "js/facades.js:639",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458475,
+     "lon": -73.59601,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "images datées (dates écrites dans les notes)",
+    "dates": [
+     "août 2024"
+    ],
+    "ou": [
+     "js/facades.js:639"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862592",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:3",
+   "releve/notes/table_portes.txt:45"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

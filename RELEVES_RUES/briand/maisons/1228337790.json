@@ -1,0 +1,83 @@
+{
+ "id": "1228337790",
+ "rue": "Briand, en face du parc Garneau",
+ "adresse": "6310",
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 461.3,
+   "lat": -94.4,
+   "centre_xz": [
+    130.4,
+    167
+   ],
+   "cotes_empreinte": "AAAPRARARA"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7,
+   "mur": "#d5d2cb",
+   "mat": "brique",
+   "t": "#f4f3ef",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "Rsegs"
+   ],
+   "pieces": {
+    "fen": 5,
+    "porte": 2,
+    "balcon": 1
+   }
+  },
+  "description": "---- Rue Briand, en face du coin nord-est du parc (Street View, oct. 2023, 6296 pis 6310 Briand). Vu de Briand, la gauche = le nord. La maison de brique peinte gris pâle, 2 étages : la porte vitrée blanche, le balcon blanc en haut avec sa porte pis sa fenêtre.",
+  "description_ou": "js/facades.js:1196",
+  "sources": [
+   {
+    "type": "images datées (dates écrites dans les notes)",
+    "dates": [
+     "oct. 2023"
+    ],
+    "ou": [
+     "js/facades.js:1196"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1228337790",
+    "ou": "donnees/osm/batiments_briand.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

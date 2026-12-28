@@ -1,0 +1,77 @@
+{
+ "id": "1228337791",
+ "rue": "Briand, en face du parc Garneau",
+ "adresse": null,
+ "nom": null,
+ "cote": null,
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 470.2,
+   "lat": -92.2,
+   "centre_xz": [
+    130.5,
+    175.7
+   ],
+   "cotes_empreinte": "APRPRARP"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": 7.8,
+   "mur": "#c9a47b",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "plat",
+   "champs": [
+    "n",
+    "H",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "Rsegs"
+   ],
+   "pieces": {
+    "bande": 5,
+    "porte": 1,
+    "boite": 1,
+    "lampe": 1,
+    "fen": 6,
+    "balcon": 2
+   }
+  },
+  "description": "Le 6296 : brique beige en haut (la bande décorée sous le toit), pierre grise en bas, le demi-sous-sol à barreaux, deux balcons à barreaux noirs avec leurs portes coulissantes; à droite, l'entrée en saillie avec sa porte grise, son petit toit pis sa lampe.",
+  "description_ou": "js/facades.js:1203",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1228337791",
+    "ou": "donnees/osm/batiments_briand.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

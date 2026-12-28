@@ -1,0 +1,98 @@
+{
+ "id": "1046862588",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6011-6017",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 182.2,
+   "lat": 20,
+   "centre_xz": [
+    -51.3,
+    -73.5
+   ],
+   "cotes_empreinte": "AAAAAAPMP",
+   "releve": {
+    "s0": 177.7,
+    "s1": 185.5,
+    "L": 7.8,
+    "lat": 10.1,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#9d4c3b",
+   "mat": "brique",
+   "t": "#e3ddd2",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "ens": 1,
+    "bande": 2,
+    "vit": 3,
+    "boite": 1,
+    "porte": 3,
+    "fen": 5,
+    "balcon": 2
+   }
+  },
+  "description": "6011-6017 boul. Monk : Ongle Spa Mimi. 3 étages de brique rouge, l'enseigne grise aux lettres dorées, la devanture dorée avec le téléphone, le néon, les plantes, le OUVERT; deux balcons noirs à droite.",
+  "description_ou": "js/facades.js:678",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.458213,
+     "lon": -73.595912,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862588",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:8",
+   "releve/notes/table_portes.txt:49"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

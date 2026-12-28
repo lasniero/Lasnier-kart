@@ -1,0 +1,97 @@
+{
+ "id": "1046862577",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6077-6081",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 282,
+   "lat": 21,
+   "centre_xz": [
+    -26.8,
+    22.8
+   ],
+   "cotes_empreinte": "AAAAPMP",
+   "releve": {
+    "s0": 277.5,
+    "s1": 285.5,
+    "L": 7.8,
+    "lat": 10.2,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#e9e9e6",
+   "mat": "brique",
+   "t": "#cfcfcb",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 3,
+    "vit": 1,
+    "porte": 1,
+    "fen": 5
+   }
+  },
+  "description": "6077-6081 boul. Monk : 3 étages de brique peinte blanche, le rez en blocs de béton gris avec l'entrée en retrait au milieu.",
+  "description_ou": "js/facades.js:784",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457344,
+     "lon": -73.595584,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862577",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:18",
+   "releve/notes/table_portes.txt:60",
+   "NOTES-RELEVE.md:36",
+   "releve/notes/mobilier.md:36"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

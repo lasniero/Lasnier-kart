@@ -1,0 +1,109 @@
+{
+ "id": "1046862576",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "6083-6089",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 289.5,
+   "lat": 22.2,
+   "centre_xz": [
+    -26.2,
+    30.4
+   ],
+   "cotes_empreinte": "MAAP",
+   "releve": {
+    "s0": 285.5,
+    "s1": 292.9,
+    "L": 7.5,
+    "lat": 10,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#8c6c54",
+   "mat": "brique",
+   "t": "#d9d3c9",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "boite": 2,
+    "ens": 1,
+    "bande": 5,
+    "vit": 2,
+    "porte": 2,
+    "photo": 1,
+    "balcon": 1,
+    "fen": 3,
+    "dents": 1
+   }
+  },
+  "description": "6083-6089 boul. Monk : AirMax, d'après la photo de Lasnier (déc. 2026) pis Street View de face (août 2024). Le rez au complet en aluminium argent : la petite vitre du coin (les heures collées), la porte 6087 (une marche, son numéro dans l'imposte), les trois grandes vitres avec leurs affiches (« Parce qu'au Québec, / l'hiver y fait froid... / ...mais l'été y fait chaud! », le téléphone, le site, les fournaises, la femme aux bras ouverts, les climatiseurs, la vague bleue), le panneau plein, la porte 6085, pis le panneau de l'interphone. En haut, la grande bande d'aluminium blanc : l'enseigne est enlevée, il reste la trace pâle du rond pis des lettres. Le balcon de fer forgé noir est posé dessus, au deuxième, du côté de la ruelle.",
+  "description_ou": "js/facades.js:796",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457277,
+     "lon": -73.595561,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "images datées (dates écrites dans les notes)",
+    "dates": [
+     "août 2024"
+    ],
+    "ou": [
+     "js/facades.js:796"
+    ]
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046862576",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:19",
+   "releve/notes/table_portes.txt:61"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

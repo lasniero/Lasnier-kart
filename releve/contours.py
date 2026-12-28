@@ -1,7 +1,8 @@
+import os, sys  # les chemins partent du dépôt
 # Les contours des maisons du jeu dessinés PAR-DESSUS l'image Street View (pour lire les hauteurs pis les places).
 # python3 contours.py sortie lat,lon,yaw,image[,pitch[,fov]] ...  (pitch comme Street View : positif = vers le bas; fov horizontal)
 import sys, math, json
-sys.path.insert(0, "/home/claude/monk/essai")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "outils", "banc"))
 from banc import Banc
 from PIL import Image, ImageDraw, ImageFont
 out = sys.argv[1]; vues = [v.split(",") for v in sys.argv[2:]]

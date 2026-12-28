@@ -1,0 +1,96 @@
+{
+ "id": "547330033",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 516.9,
+   "lat": 22,
+   "centre_xz": [
+    29.6,
+    250.7
+   ],
+   "cotes_empreinte": "MPAAAAAAAP",
+   "releve": {
+    "s0": 518.9,
+    "s1": 524.1,
+    "L": 5.1,
+    "lat": 9.9,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "H": null,
+   "mur": "#d8c08e",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "porte": 10,
+    "fen": 1,
+    "escalier": 2,
+    "balcon": 4
+   }
+  },
+  "description": "6329-6333 : la même brique beige, l'autre escalier blanc, les balcons blancs; au sud, le bureau d'impôts d'un étage devant.",
+  "description_ou": "js/facades.js:1024",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.455256,
+     "lon": -73.594801,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330033",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:33",
+   "releve/notes/marches.md:32",
+   "releve/notes/table_portes.txt:79"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "id": "544416191",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "spéciale (singh)",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 307.7,
+   "lat": 24.9,
+   "centre_xz": [
+    -23.9,
+    49.4
+   ],
+   "cotes_empreinte": "RPAAAM",
+   "releve": {
+    "s0": 297.3,
+    "s1": 321.7,
+    "L": 24,
+    "lat": 10.1,
+    "n": 3
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": false,
+   "fen": false,
+   "speciale": "singh",
+   "aussi_dans_NOUV_BS": false,
+   "n": 3,
+   "mur": "#dc4b3c",
+   "t": "#8a4a35",
+   "vient_de": "js/carte.js (étages pis couleurs vus de la rue)"
+  },
+  "description": null,
+  "description_ou": null,
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.457101,
+     "lon": -73.595493,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/544416191",
+    "ou": "donnees/osm/batiments_centre.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/table_portes.txt:62"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

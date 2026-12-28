@@ -1,0 +1,99 @@
+{
+ "id": "1046886054",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": "5916-5920",
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 31.1,
+   "lat": 22.1,
+   "centre_xz": [
+    -92.1,
+    -219.1
+   ],
+   "cotes_empreinte": "AMAA",
+   "releve": {
+    "s0": 26.4,
+    "s1": 35.9,
+    "L": 9.5,
+    "lat": 10.4,
+    "n": 2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#c6a77f",
+   "mat": "brique",
+   "t": "#e3dccd",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "el"
+   ],
+   "pieces": {
+    "bande": 7,
+    "dents": 1,
+    "ens": 2,
+    "vit": 4,
+    "porte": 2,
+    "fen": 3
+   }
+  },
+  "description": "5916-5920 boul. Monk : 2 étages de brique jaune avec la frise en zigzag; au rez, La Petite Pause pis Linda T Coiffure Esthétique (le néon bleu, le OUVERT rouge, la grande affiche du Bouddha), l'auvent de métal noir.",
+  "description_ou": "js/facades.js:569",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.459522,
+     "lon": -73.596406,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1046886054",
+    "ou": "donnees/osm/batiments_nord.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/avancement.md:17",
+   "releve/notes/entrees.md:38",
+   "releve/notes/marches.md:10",
+   "releve/notes/table_portes.txt:38"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

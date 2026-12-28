@@ -1,0 +1,98 @@
+{
+ "id": "547330003",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "ouest",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 390.5,
+   "lat": 16.3,
+   "centre_xz": [
+    5.3,
+    126.8
+   ],
+   "cotes_empreinte": "MAMAMPAP",
+   "releve": {
+    "s0": 392.4,
+    "s1": 393.9,
+    "L": 1.6,
+    "lat": 9.8,
+    "n": 2.2
+   }
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": true,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#5b3f30",
+   "mat": "brique",
+   "t": "#cfc4b4",
+   "p": "plat",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "aplatir",
+    "el"
+   ],
+   "pieces": {
+    "bande": 1,
+    "vit": 3,
+    "porte": 2,
+    "boite": 2,
+    "ens": 1,
+    "fen": 3
+   }
+  },
+  "description": "Le Dépanneur Gatal : 2 étages de brique brun foncé (losange de pierre en haut, arcs de brique sur champ), l'enseigne de lattes brun-gris « DEPANNEUR GATAL » en lettres blanches avec un octogone turquoise à chaque bout, l'auvent de tôle grise, la vitrine du OUVERT (papier blanc, affiche bleue en bas), l'entrée en retrait avec deux marches, la vitrine « BIÈRE-VIN », pis le pilier beige avec la porte brune du logement. Le cadastre fait un renfoncement : seulement au rez.",
+  "description_ou": "js/facades.js:888",
+  "sources": [
+   {
+    "type": "Street View",
+    "date": "août 2024",
+    "date_vient_de": "l'en-tête de js/facades.js (le relevé des façades de Monk)",
+    "camera": {
+     "lat": 45.456373,
+     "lon": -73.595221,
+     "cap": 247
+    },
+    "ou": "releve/notes/facades.json"
+   },
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/547330003",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "confirmé",
+   "etages": "confirmé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": [
+   "releve/notes/entrees.md:24",
+   "releve/notes/table_portes.txt:67"
+  ]
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}

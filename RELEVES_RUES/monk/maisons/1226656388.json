@@ -1,0 +1,78 @@
+{
+ "id": "1226656388",
+ "rue": "Boulevard Monk (pis les bâtisses de coin)",
+ "adresse": null,
+ "nom": null,
+ "cote": "est",
+ "auto": {
+  "etat": "relevée",
+  "position": {
+   "repere": "Monk : s vers le sud depuis Jacques-Hertel, lat > 0 = ouest (m)",
+   "s": 439.8,
+   "lat": -61.7,
+   "centre_xz": [
+    93.4,
+    154.6
+   ],
+   "cotes_empreinte": "PAAAAAAR"
+  },
+  "jeu": {
+   "liste": "CARTE.batiments (js/carte.js)",
+   "fiche_facades": true,
+   "fen": false,
+   "speciale": null,
+   "aussi_dans_NOUV_BS": false,
+   "n": 2,
+   "H": null,
+   "mur": "#a6463b",
+   "mat": "brique",
+   "t": "#f2f1ee",
+   "p": "aucune",
+   "champs": [
+    "n",
+    "mur",
+    "mat",
+    "t",
+    "p",
+    "R"
+   ],
+   "pieces": {
+    "boite": 3,
+    "garde": 1,
+    "perron": 1,
+    "porte": 2,
+    "fen": 4,
+    "balcon": 1,
+    "escalier": 1,
+    "corniche": 1
+   }
+  },
+  "description": "La maison de brique rouge de 2 étages au bout, près de Briand : la galerie d'en bas au garde-corps noir, la porte de bois, le balcon du 2e (dalle grise, garde-corps noir) avec sa porte, une fenêtre de chaque bord (la gauche du haut avec son linteau de pierre), l'escalier de fer noir qui descend du bout ouest du balcon en tournant vers l'ouest, la corniche en haut.",
+  "description_ou": "js/facades.js:1128",
+  "sources": [
+   {
+    "type": "OpenStreetMap",
+    "quoi": "l'empreinte",
+    "ref": "way/1226656388",
+    "ou": "donnees/osm/batiments_sud.txt"
+   }
+  ],
+  "fiabilite": {
+   "empreinte": "confirmé (OSM)",
+   "profondeur": "confirmé (OSM)",
+   "facade": "estimé (source pas notée)",
+   "etages": "estimé",
+   "hauteur": "estimé",
+   "couleurs": "estimé"
+  },
+  "notes": []
+ },
+ "manuel": {
+  "statut": null,
+  "adresse": null,
+  "nom": null,
+  "photos_eric": [],
+  "fiabilite": {},
+  "notes": ""
+ }
+}
