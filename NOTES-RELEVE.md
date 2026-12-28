@@ -156,3 +156,10 @@ Images : /tmp/claude-tool-results/... (copiées dans releve/prompt/sv/ au besoin
   refait : la course passe là.
 - Corrigé : les pancartes des nouvelles rues avaient leur poteau qui passait par-dessus le dessin (la face est asteure en avant).
 - Toujours pas mesurés (le haut sort des images) : les triplex 701, 702, 866, 868 pis 1248473283; faudrait de nouvelles images.
+
+## Les lignes jaunes (28 déc. 2026)
+- Éric : en face de la caserne, c'est interdit de se stationner sur les lignes jaunes. Dans le jeu, la zone hachurée jaune du côté
+  ouest (s 198 à 246) a aucun char stationné ni T de stationnement; vérifié en faisant rouler le trafic (releve/lignes_jaunes.py) :
+  rien s'arrête dessus (le vélo roule juste le long, à 3,95).
+- Denonville : le char stationné au sud sur le dos d'âne (x 49, k05S) est ôté : il était sur les triangles jaunes.
+- Prompt : « Les couleurs » pis « Les chars stationnés » ajoutées dans La rue pis les trottoirs (rev 66), avec les lignes jaunes.

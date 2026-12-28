@@ -46,6 +46,8 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - **Plaques de fonte :** il les faut. À chaque coin, on regarde dans les images où elles sont (bouts des passages, bateaux de trottoir) pis on les met toutes, à leur vraie place.
 - **Couvercles d’égout pis puisards :** juste là où les images les montrent, à leur place exacte. Jamais au hasard.
 - **Couvercles à mesure :** les couvercles d’égout pis les puisards se relèvent au fur pis à mesure, comme les craques, pas de tournée spéciale.
+- **Les couleurs :** le sol pis tout le reste dans leurs vraies couleurs (asphalte gris, béton gris, gazon vert d’été naturel), jamais cartoon.
+- **Les chars stationnés :** d’après les images (la place, la sorte, la couleur); les bouts que les images montrent pas sont remplis avec le même espace entre les chars. Jamais devant une entrée, sur les lignes jaunes (comme en face de la caserne), à moins de 5 m d’une borne-fontaine ou d’un coin, ni là où les bolides passent.
 
 ## La peinture à terre
 

@@ -2937,7 +2937,8 @@ const Ville = (() => {
     // ---- les chars stationnés des deux bords (Street View oct. 2020 : la rue est pleine des deux bords). Ceux qu'on voit dans les images
     // (k00 à k13, nord pis sud, pis les vues en biais) sont à leur place, de leur sorte pis de leur couleur; les bouts que les images montrent
     // pas sont comblés au même pas (sortes pis couleurs de la rue). Jamais au coin de Briand (jusqu'à la pancarte), devant l'entrée du
-    // 233-748, à 5 m des bornes-fontaines, devant la cour du 702-283, ni là où les images montrent la place vide; au sud, rien devant le
+    // 233-748, à 5 m des bornes-fontaines, devant la cour du 702-283, sur les lignes jaunes (les triangles du dos d'âne, au sud : le char
+    // de k05S est ôté), ni là où les images montrent la place vide; au sud, rien devant le
     // parc (pas d'image de ce bord-là, pis les bolides sortent du parc par là). Tous vers l'ouest (sens unique), sauf le pick-up rouge (k02S).
     { const Rg = hasard(9090), COLS = ["#f4f5f7", "#f4f5f7", "#a7adb6", "#a7adb6", "#27292e", "#27292e", "#70767f", "#d8262b", "#1d2f5e", "#2b62c8"], SORTES = ["berline", "berline", "hatch", "vus", "vus"];
       const NORD = [[-36.42, "vus", "#f4f5f7"], [-30.62, "hatch", "#a7adb6"], [-23.53, "berline", "#f4f5f7"], [-17.63], [-11.76], [-5.87, "berline", "#27292e"], [.13, "vus", "#27292e"],
@@ -2946,7 +2947,7 @@ const Ville = (() => {
         [165.94, "berline", "#27292e"], [173.5], [181.1, "berline", "#27292e"], [189.19, "vus", "#f4f5f7"], [205.4, "berline", "#f4f5f7"], [210.9, "berline", "#27292e"]];
       const SUD = [[-39.22, "berline", "#2b62c8"], [-32.08, "vus", "#f4f5f7"], [-25.8, "berline", "#a7adb6"], [-19.39], [-12.99], [-6.3, "vus", "#d8262b", true], [-.24, "vus", "#d8262b"],
         [7.6], [15.49, "vus", "#d8262b"], [21.23, "vus", "#1d2f5e"], [27.17, "berline", "#27292e"], [32.9], [38.22, "berline", "#a7adb6"], [43.5, "berline", "#27292e"],
-        [49, "berline", "#27292e"], [56.18, "vus", "#f4f5f7"], [62.19, "hatch"], [68.2, "hatch", "#2b62c8"], [78.62], [84.02], [89.44, "vus", "#a7adb6"], [96, "berline", "#f4f5f7"],
+        [56.18, "vus", "#f4f5f7"], [62.19, "hatch"], [68.2, "hatch", "#2b62c8"], [78.62], [84.02], [89.44, "vus", "#a7adb6"], [96, "berline", "#f4f5f7"],
         [179.6], [189.44, "berline", "#a7adb6"], [194.95, "hatch"], [200.47, "berline", "#a7adb6"], [205.82, "berline", "#d8262b"], [211]];
       for (const [liste, c] of [[NORD, 1], [SUD, -1]]) for (const [x, sorte, couleur, versEst] of liste) {
         const nom = sorte || SORTES[(Rg() * SORTES.length) | 0], col = couleur || COLS[(Rg() * COLS.length) | 0], M = MODELES_AUTO[nom];
