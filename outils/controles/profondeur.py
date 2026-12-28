@@ -90,23 +90,23 @@ def main():
         for x in rs:
             surv = ", ".join(t for t, v in (("le toit", x["toit_vu_survol"]), ("les côtés", x["cotes_vus_survol"]), ("l'arrière", x["arriere_vu_survol"])) if v) or "rien"
             vu = x.get("prolongement_vu_piste_m", x["profondeur_vue_piste_m"]) if x["boite_12m"] else x["profondeur_vue_piste_m"]
-            v = x["verdict"] + (f"; côté marqué collé sans voisin ({len(x['colles_sans_voisin'])})" if x["colles_sans_voisin"] else "")
+            v = x["verdict"] + (f"; {len(x['colles_sans_voisin'])} côté libre (sans voisin collé) : son mur se voit" if x["colles_sans_voisin"] else "")
             lignes.append("| " + " | ".join(jeu.cellule(t) for t in (x["id"], x["adresse"], x["profondeur_jeu_m"], vu, x["profondeur_minimale_m"], surv, v)) + " |")
         tete = (f"**{len(rs)} bâtisses** mesurées avec {len(Vc)} places de la caméra de la course pis {len(Vs)} du survol. "
                 f"{c['courtes']} trop courtes vues de la piste, {c['survol']} dont le bout se voit du survol, {c['simple']} dont le fond "
-                f"se voit jamais (il peut rester simple), {c['jamais']} jamais vues, {c['sans_voisin']} avec un côté marqué collé sans voisin.\n\n"
+                f"se voit jamais (il peut rester simple), {c['jamais']} jamais vues, {c['sans_voisin']} avec un côté libre marqué collé (le mur est là, sans voisin : il se voit).\n\n"
                 "« Vue de la piste » : jusqu'où, à partir de la façade, la caméra de la course voit les côtés (pour une boîte de 12 m, "
                 "en la prolongeant jusqu'à 30 m). « Profondeur minimale » : ce qu'il faut pour jamais voir le bout de la piste. "
                 "Rien a changé dans le jeu.\n\n")
         jeu.remplace_auto(os.path.join(d, "rue.md"), "profondeur", tete + "\n".join(lignes), SCRIPT)
     if not rue:
-        t = ["| Rue | Bâtisses | Trop courtes (piste) | Bout vu du survol | Fond jamais vu | Jamais vues | Côté collé sans voisin |", "|---|---|---|---|---|---|---|"]
+        t = ["| Rue | Bâtisses | Trop courtes (piste) | Bout vu du survol | Fond jamais vu | Jamais vues | Côté libre marqué collé |", "|---|---|---|---|---|---|---|"]
         t += [f"| [{dos}]({dos}/rue.md) | {n} | {c['courtes']} | {c['survol']} | {c['simple']} | {c['jamais']} | {c['sans_voisin']} |" for dos, n, c in resume]
         jeu.remplace_auto(os.path.join(jeu.REG, "PROGRESSION.md"), "profondeur", "**La profondeur des bâtisses** (le détail dans chaque rue.md) :\n\n" + "\n".join(t), SCRIPT)
     print(f"vues : piste {len(Vc)}, survol {len(Vs)}; erreurs du jeu : {len(erreurs)}; {round(time.time() - t0)} s")
     for dos, n, c in resume:
         print(f"  {dos} : {n} bâtisses — trop courtes {c['courtes']}, bout vu du survol {c['survol']}, fond jamais vu {c['simple']}, "
-              f"jamais vues {c['jamais']}, côté collé sans voisin {c['sans_voisin']}")
+              f"jamais vues {c['jamais']}, côté libre marqué collé {c['sans_voisin']}")
     return 0 if not erreurs else 1
 
 

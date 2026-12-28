@@ -263,7 +263,7 @@ Arbres de la Ville : 115 sur « Monk » (releve/monk.csv, lu le 23 déc. 2026)
 <!-- AUTO:DEBUT profondeur -->
 _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 
-**247 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 78 dont le fond se voit jamais (il peut rester simple), 13 jamais vues, 3 avec un côté marqué collé sans voisin.
+**247 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 78 dont le fond se voit jamais (il peut rester simple), 13 jamais vues, 3 avec un côté libre marqué collé (le mur est là, sans voisin : il se voit).
 
 « Vue de la piste » : jusqu'où, à partir de la façade, la caméra de la course voit les côtés (pour une boîte de 12 m, en la prolongeant jusqu'à 30 m). « Profondeur minimale » : ce qu'il faut pour jamais voir le bout de la piste. Rien a changé dans le jeu.
 
@@ -421,8 +421,8 @@ _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 | 1046886051 | 5921-5929 | 15.2 | 14.8 | 15.5 | le toit, les côtés | sa profondeur se voit en partie : correcte |
 | 1046886052 |  | 15.2 | 13.3 | 14.0 | le toit | sa profondeur se voit en partie : correcte |
 | 1226656443 |  | 15.2 | 0.5 | 1.0 | le toit, les côtés, l'arrière | sa profondeur se voit en partie : correcte |
-| 547330031 |  | 15.2 | 0.5 | 1.0 | les côtés | ses côtés pis son fond se voient jamais de la piste : ils peuvent rester simples; côté marqué collé sans voisin (1) |
-| 547330040 |  | 15.3 | 3.4 | 4.0 | les côtés | le fond, passé 3 m, se voit jamais : il peut rester simple; côté marqué collé sans voisin (1) |
+| 547330031 |  | 15.2 | 0.5 | 1.0 | les côtés | ses côtés pis son fond se voient jamais de la piste : ils peuvent rester simples; 1 côté libre (sans voisin collé) : son mur se voit |
+| 547330040 |  | 15.3 | 3.4 | 4.0 | les côtés | le fond, passé 3 m, se voit jamais : il peut rester simple; 1 côté libre (sans voisin collé) : son mur se voit |
 | 1046862579 | 6067 | 15.4 | 1.5 | 2.0 | les côtés | le fond, passé 2 m, se voit jamais : il peut rester simple |
 | 1046862581 | 6053 | 15.4 | 1.4 | 2.0 | le toit, les côtés | le fond, passé 1 m, se voit jamais : il peut rester simple |
 | 1226656403 |  | 15.4 | 15.4 | 16.0 | le toit, les côtés, l'arrière | toute sa profondeur se voit de la piste |
@@ -459,7 +459,7 @@ _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 | 1046879950 | 6247 | 17.8 | 2.5 | 3.0 | les côtés | le fond, passé 2 m, se voit jamais : il peut rester simple |
 | 547330060 |  | 18.0 | 17.5 | 18.0 | rien | sa profondeur se voit en partie : correcte |
 | 547330041 |  | 18.1 | 1.4 | 2.0 | rien | le fond, passé 1 m, se voit jamais : il peut rester simple |
-| 1226656478 |  | 18.5 | 0.5 | 1.0 | le toit, les côtés, l'arrière | sa profondeur se voit en partie : correcte; côté marqué collé sans voisin (1) |
+| 1226656478 |  | 18.5 | 0.5 | 1.0 | le toit, les côtés, l'arrière | sa profondeur se voit en partie : correcte; 1 côté libre (sans voisin collé) : son mur se voit |
 | 547330033 |  | 18.5 | 18.0 | 18.5 | le toit, les côtés | sa profondeur se voit en partie : correcte |
 | 1046886049 | 5951 | 18.8 | 15.1 | 16.0 | le toit, les côtés | le fond, passé 15 m, se voit jamais : il peut rester simple |
 | 547330052 |  | 19.7 | 19.7 | 20.5 | les côtés | toute sa profondeur se voit de la piste |

@@ -34,7 +34,7 @@ Arbres de la Ville : 34 sur « Briand » (releve/rues.csv, lu le 23 déc. 2026) 
 <!-- AUTO:DEBUT profondeur -->
 _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 
-**18 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 7 dont le fond se voit jamais (il peut rester simple), 0 jamais vues, 0 avec un côté marqué collé sans voisin.
+**18 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 7 dont le fond se voit jamais (il peut rester simple), 0 jamais vues, 0 avec un côté libre marqué collé (le mur est là, sans voisin : il se voit).
 
 « Vue de la piste » : jusqu'où, à partir de la façade, la caméra de la course voit les côtés (pour une boîte de 12 m, en la prolongeant jusqu'à 30 m). « Profondeur minimale » : ce qu'il faut pour jamais voir le bout de la piste. Rien a changé dans le jeu.
 

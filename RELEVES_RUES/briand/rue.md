@@ -26,7 +26,7 @@ Arbres de la Ville : 34 sur « Briand » (releve/rues.csv, lu le 23 déc. 2026)
 <!-- AUTO:DEBUT profondeur -->
 _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 
-**10 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 2 dont le fond se voit jamais (il peut rester simple), 0 jamais vues, 1 avec un côté marqué collé sans voisin.
+**10 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 2 dont le fond se voit jamais (il peut rester simple), 0 jamais vues, 1 avec un côté libre marqué collé (le mur est là, sans voisin : il se voit).
 
 « Vue de la piste » : jusqu'où, à partir de la façade, la caméra de la course voit les côtés (pour une boîte de 12 m, en la prolongeant jusqu'à 30 m). « Profondeur minimale » : ce qu'il faut pour jamais voir le bout de la piste. Rien a changé dans le jeu.
 
@@ -39,7 +39,7 @@ _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 | 1228337756 |  | 9.4 | 9.4 | 10.0 | le toit, les côtés, l'arrière | toute sa profondeur se voit de la piste |
 | 1228337757 |  | 11.1 | 11.1 | 12.0 | le toit, les côtés, l'arrière | toute sa profondeur se voit de la piste |
 | 1228337792 |  | 11.9 | 11.9 | 12.5 | les côtés | toute sa profondeur se voit de la piste |
-| 1228337791 |  | 15.4 | 14.9 | 15.5 | le toit, les côtés | sa profondeur se voit en partie : correcte; côté marqué collé sans voisin (1) |
+| 1228337791 |  | 15.4 | 14.9 | 15.5 | le toit, les côtés | sa profondeur se voit en partie : correcte; 1 côté libre (sans voisin collé) : son mur se voit |
 | 1228337760 |  | 15.6 | 12.9 | 13.5 | les côtés | le fond, passé 13 m, se voit jamais : il peut rester simple |
 | 1228337790 | 6310 | 16.4 | 14.1 | 15.0 | le toit, les côtés | le fond, passé 14 m, se voit jamais : il peut rester simple |
 <!-- AUTO:FIN profondeur -->

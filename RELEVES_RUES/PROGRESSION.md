@@ -42,7 +42,7 @@ _Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
 
 **La profondeur des bâtisses** (le détail dans chaque rue.md) :
 
-| Rue | Bâtisses | Trop courtes (piste) | Bout vu du survol | Fond jamais vu | Jamais vues | Côté collé sans voisin |
+| Rue | Bâtisses | Trop courtes (piste) | Bout vu du survol | Fond jamais vu | Jamais vues | Côté libre marqué collé |
 |---|---|---|---|---|---|---|
 | [briand](briand/rue.md) | 10 | 0 | 0 | 2 | 0 | 1 |
 | [briand-sud-springland](briand-sud-springland/rue.md) | 18 | 0 | 0 | 7 | 0 | 0 |
