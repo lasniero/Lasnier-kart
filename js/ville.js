@@ -42,8 +42,9 @@ const Ville = (() => {
   // Les places réservées : rien d'autre ne s'y installe (autos, parcomètres, lampadaires...).
   const RESERVES = [
     [99.2, 115.6, -6.7, -4.2],    // avancée de trottoir plantée, coin De Biencourt nord
-    [124.6, 129.8, -6.7, -4.2],   // pis celle du coin sud
-    [129.8, 137.9, -6.7, -3.8],   // station BIXI de De Biencourt
+    [124.6, 131.7, -6.7, -3.8],   // pis celles du coin sud, des deux bords (Street View, août 2024 : bornes à 128,5 pis 130,85)
+    [124.6, 133.5, 3.8, 6.7],
+    [131.7, 139.3, -6.7, -3.8],   // station BIXI de De Biencourt
     [56.0, 64.0, -6.7, -3.8],     // station BIXI de Jacques-Hertel
     [214.5, 236.5, -12.4, -2.6],  // devant les portes de la caserne
     [155.3, 163, -13.2, -9.4],    // la petite place de la caisse
@@ -61,7 +62,8 @@ const Ville = (() => {
   // avance aussi de 2 m dans Jacques-Hertel). Le coin nord-ouest est normal. (Les potelets mesurés disent où est la bordure.)
   // [côté, début, fin, |lat| de la bordure, retour au début (m), retour à la fin (m)]
   const SAILLIES = [[-1, 305.2, 330, 4.3], [1, 333, 357.8, 4.3], [-1, 443.6, 459.6, 3.82], [-1, 336.7, 349.5, 4.3, 1.1, 5],
-    [-1, -22.5, -5, 3.8, 1.6, 1.1], [-1, 5, 18.5, 4.3, 1.1, 2], [1, 3, 17.5, 4.3, 1.1, 3]], BISEAU = 1.1;
+    [-1, -22.5, -5, 3.8, 1.6, 1.1], [-1, 5, 18.5, 4.3, 1.1, 2], [1, 3, 17.5, 4.3, 1.1, 3],
+    [-1, 548.8, 562, 5.2, 1.1, 2]], BISEAU = 1.1; // la dernière : coin sud-est de Parc-Garneau sud, le long du 6379 (Street View d'août 2024, vue du sud)
   function bordure(c, s) {
     let l = DEMI_RUE;
     for (const [cc, a, b, w, ba = BISEAU, bb = BISEAU] of SAILLIES) { if (cc !== c) continue; const d = s < a ? a - s : s > b ? s - b : 0, bis = s < a ? ba : bb; if (d >= bis) continue; l = Math.min(l, melange(DEMI_RUE, w, d <= 0 ? 1 : .5 + .5 * Math.cos((d / bis) * Math.PI))); }
@@ -70,8 +72,11 @@ const Ville = (() => {
   // Les dos d'âne : [s0, s1, lat0, lat1, hauteur], le profil en sinus carré sur toute la largeur de la rue. Rue Briand : Street View
   // (oct. 2023) montre la pancarte du dos d'âne pis les trois triangles jaunes peints sur la montée (pointe vers le sud, le sens de la
   // rue). Éric : « tu as mis les lignes de peinture sans mettre le dos d'âne ». La peinture d'un dos d'âne va TOUJOURS avec la bosse.
-  const BOSSES = [[511.9, 515.6, -79.9, -71.3, .08]];
-  function bosse(s, lat) { for (const [a, b, l0, l1, H] of BOSSES) if (s > a && s < b && lat > l0 && lat < l1) return H * Math.sin((Math.PI * (s - a)) / (b - a)) ** 2; return 0; }
+  // Boulevard Monk, voie vers le nord au sud de De Biencourt (Street View, août 2024 : la pancarte du dos d'âne avec sa flèche, pis deux
+  // triangles jaunes, pointe vers le nord) : la bosse dans cette voie-là seulement, entre la ligne du centre pis l'avancée de trottoir.
+  // Ses bords de côté descendent sur 50 cm (pas de marche).
+  const BOSSES = [[511.9, 515.6, -79.9, -71.3, .08], [129.1, 131.9, -3.9, -.05, .07]];
+  function bosse(s, lat) { for (const [a, b, l0, l1, H] of BOSSES) if (s > a && s < b && lat > l0 && lat < l1) return H * Math.sin((Math.PI * (s - a)) / (b - a)) ** 2 * Math.min(1, (lat - l0) / .5, (l1 - lat) / .5); return 0; }
   // Les bouts de trottoir de Monk, d'un coin de rue à l'autre : [côté, début, fin]. Au coin sud-ouest de Jacques-Hertel, l'avancée
   // rentre aussi de 2 m dans Jacques-Hertel (Street View août 2024 : la bordure de Jacques-Hertel est à 3, pas à 5, proche de Monk).
   const BANDES = [];
@@ -205,9 +210,10 @@ const Ville = (() => {
       const gazonT = (s0, s1, l0, l1) => zone("gazon", s0, s1, Math.min(l0, l1), Math.max(l0, l1), HT + .012, teinte("#6fae42"), 5);
       // la rue Briand, prolongée au nord jusqu'au boulevard Desmarchais
       ruban("route", [P(PG.briandN, bL), P(556, bL)].map((p) => [p[0], p[2]]), r, -.012, cRue);
-      for (const [a, b, l0, l1] of BOSSES) { const f = ch.f("route", a), n = 16, e = 3; // la bosse elle-même, en asphalte un brin plus foncé
-        for (let i = 0; i < n; i++) { const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n, h0 = bosse(s0 + 1e-4, (l0 + l1) / 2) + .003, h1 = bosse(s1 - 1e-4, (l0 + l1) / 2) + .003;
-          aPlat(f, P(s0, l0, h0), P(s0, l1, h0), P(s1, l1, h1), P(s1, l0, h1), fonce(cRue, .93), [l0 / e, s0 / e, l1 / e, s1 / e]); } }
+      for (const [a, b, l0, l1] of BOSSES) { const f = ch.f("route", a), n = 16, e = 3, L = [l0 + 1e-4, l0 + .5, l1 - .5, l1 - 1e-4]; // la bosse elle-même, en asphalte un brin plus foncé
+        for (let i = 0; i < n; i++) { const s0 = a + ((b - a) * i) / n + 1e-4, s1 = a + ((b - a) * (i + 1)) / n - 1e-4;
+          for (let j = 0; j < 3; j++) { const la = L[j], lb = L[j + 1], h = (ss, ll) => bosse(ss, ll) + .003;
+            aPlat(f, P(s0, la, h(s0, la)), P(s0, lb, h(s0, lb)), P(s1, lb, h(s1, lb)), P(s1, la, h(s1, la)), fonce(cRue, .93), [la / e, s0 / e, lb / e, s1 / e]); } } }
       // Desmarchais (relevé satellite) : part de Briand vers l'est, chaussée de 9,5 m, centrée à s 490,6 au coin; après les cônes
       // elle penche de 0,2 m vers le sud par mètre vers l'est, comme pour vrai.
       const lA = bL - r, lB = -146, dW = PG.desmL, axe = [[d, lA], [d, lA - 4], [d + PG.desmP * (lA - 4 - lB), lB]];
@@ -322,7 +328,11 @@ const Ville = (() => {
     for (const s of [114.5, 126]) zebre(s, bl, -4.3); // le passage arrive sur les avancées de trottoir
     for (const s of [456.5, 471, 537.8, 552]) zebre(s, ja);
     for (const [s, c] of [[-12.3, 1], [10.4, -1], [111.8, 1], [128.8, -1], [321.2, 1], [342.6, -1]]) m(s - .2, s + .2, c * .2, c * 6.1, bl);
-    { const fj = ch.f("marque", 119.5); for (const l of [-1.55, -4.1]) { const a = P(120.6, l - .62, .015), b = P(120.6, l + .62, .015), c = P(119.2, l, .015); fj.quad(a, b, c, c, ja); fj.quad(b, a, c, c, ja); } } // les triangles jaunes du dos d'âne, voie vers le nord, juste après le passage de De Biencourt
+    // les deux triangles jaunes du dos d'âne de Monk, voie vers le nord : SUR la bosse au sud de la ligne d'arrêt de De Biencourt, la
+    // base au sud (131,6), la pointe vers le nord (130). (Avant, y étaient au nord du passage : pas de bosse là.)
+    { const fj = ch.f("marque", 130.8); for (const l of [-1.1, -2.85]) for (let k = 0; k < 4; k++) {
+      const sa = 131.6 - .4 * k, sb = sa - .4, wa = .55 * (1 - k / 4), wb = .55 * (1 - (k + 1) / 4), ha = bosse(sa, l) + .008, hb = bosse(sb, l) + .008;
+      aPlat(fj, P(sa, l - wa, ha), P(sa, l + wa, ha), P(sb, l + Math.max(wb, .005), hb), P(sb, l - Math.max(wb, .005), hb), ja, [0, 0, 1, 1]); } }
     // rue Briand : le dos d'âne avec ses trois triangles jaunes peints SUR la montée de la bosse, la base au nord pis la pointe vers le sud
     // (Street View, oct. 2023, mesuré : la base à 512,3, la pointe à 513,9)
     { const fj = ch.f("marque", 512.8); for (const l of [-73.15, -75.0, -77.0]) for (let k = 0; k < 4; k++) {
@@ -1666,6 +1676,9 @@ const Ville = (() => {
     const ink = "#1d1e21";
     PANC.max30 = Enseignes.unique("max30", 96, 128, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8); texteAjuste(g, "MAXIMUM", w / 2, 25, w - 22, 15, { col: ink, gras: "700" }); texteAjuste(g, "30", w / 2, h * .63, w - 20, 68, { col: ink, gras: "700" }); });
     PANC.dosDane = Enseignes.unique("dosDane", 120, 120, (g, w, h) => { g.fillStyle = ink; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd21a"; g.fillRect(7, 7, w - 14, h - 14); g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = ink; g.fillRect(-36, 8, 72, 8); g.beginPath(); g.ellipse(0, 9, 21, 17, 0, Math.PI, 0); g.fill(); g.restore(); });
+    PANC.fleche = Enseignes.unique("flecheBas", 120, 64, (g, w, h) => { g.fillStyle = ink; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd21a"; g.fillRect(4, 4, w - 8, h - 8); g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI * .75); g.fillStyle = ink; g.fillRect(-20, -4, 30, 8); g.beginPath(); g.moveTo(22, 0); g.lineTo(8, -13); g.lineTo(8, 13); g.closePath(); g.fill(); g.restore(); }); // la flèche en bas à gauche, sous la pancarte du dos d'âne (« c'est ici »)
+    PANC.retrecit = Enseignes.unique("chausseeRetrecie", 120, 120, (g, w, h) => { g.fillStyle = ink; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd21a"; g.fillRect(7, 7, w - 14, h - 14); g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.strokeStyle = ink; g.lineWidth = 7; g.lineCap = "round";
+      for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 17, -33); g.lineTo(k * 17, -12); g.lineTo(k * 8, 0); g.lineTo(k * 8, 33); g.stroke(); } g.restore(); }); // la chaussée qui rétrécit des deux bords
     PANC.tab30 = Enseignes.unique("tab30kmh", 120, 48, (g, w, h) => { g.fillStyle = ink; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd21a"; g.fillRect(4, 4, w - 8, h - 8); texteAjuste(g, "30 km/h", w / 2, h / 2 + 1, w - 16, 30, { col: ink, gras: "700" }); });
     PANC.pietons = Enseignes.unique("passagePietons", 120, 120, (g, w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
       g.fillStyle = ink; for (let i = 0; i < 5; i++) g.fillRect(17 + i * 18, 94, 10, 12);
@@ -1767,13 +1780,14 @@ const Ville = (() => {
   }
   // ---------------------------------------------------- le coin De Biencourt
   // Avancée de trottoir dans la voie de stationnement, plantée de grandes graminées dorées.
-  function saillie(s0, s1, c, R) {
-    const L = s1 - s0, bord = teinte("#e6dac4"), terre = teinte("#6e5037");
-    auBord((s0 + s1) / 2, c * 5.42, 0, (A) => {
-      const u = A.uni, h = L / 2; u.boite(-h, 0, -1.08, h, HT + .02, 1.08, bord, { haut: mele(bord, BLANC, .3) }); u.boite(-h + .14, HT, -.94, h - .14, HT + .05, .94, terre);
-      for (let x = -h + .4; x < h - .3; x += .5) for (const z of [-.55, .05, .62]) { const t = 1.15 + R() * .5, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2, [ps, pl] = versMonde((s0 + s1) / 2, c * 5.42, xx, zz), q = P(ps, pl, HT + .05); plante3D(q[0], q[1], q[2], PLANTES.graminee(t), R); }
+  // li : le bord du côté de la rue. palier : le bout pavé où le passage arrive (pas de plantes, la plaque de fonte au bord).
+  function saillie(s0, s1, c, R, li = 4.34, palier = 0) {
+    const L = s1 - s0, bord = teinte("#e6dac4"), terre = teinte("#6e5037"), lc = (li + 6.5) / 2, d = (6.5 - li) / 2;
+    auBord((s0 + s1) / 2, c * lc, 0, (A) => { // (repère local : x = +s du bord est, -s du bord ouest; le bout pavé est toujours au nord, à s0)
+      const u = A.uni, h = L / 2, x0 = c < 0 ? -h + palier : -h, x1 = c < 0 ? h : h - palier; u.boite(-h, 0, -d, h, HT + .02, d, bord, { haut: mele(bord, BLANC, .3) }); u.boite(x0 + .14, HT, -d + .14, x1 - .14, HT + .05, d - .14, terre);
+      for (let x = x0 + .4; x < x1 - .3; x += .5) for (let z = -d + .5; z < d - .3; z += .58) { const t = 1.15 + R() * .5, xx = x + (R() - .5) * .25, zz = z + (R() - .5) * .2, [ps, pl] = versMonde((s0 + s1) / 2, c * lc, xx, zz), q = P(ps, pl, HT + .05); plante3D(q[0], q[1], q[2], PLANTES.graminee(t), R); }
     });
-    carre(s0, s1, c * 4.3, c * 6.5);
+    carre(s0, s1, c * li, c * 6.5); barre((s0 + s1) / 2, c * lc, L, d, 0, true); // (solide pour les véhicules : y passent à côté)
   }
   function tablePique(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni, b = teinte("#c98a4e"), d = teinte("#a9703c"); u.boite(-.4, .72, -.95, .4, .78, .95, b); for (const x of [-.66, .66]) u.boite(x - .14, .42, -.95, x + .14, .47, .95, b); for (const z of [-.7, .7]) for (const k of [-1, 1]) u.tige([k * .1, .74, z], [k * .7, 0, z], .04, 5, d); }); carre(s - .8, s + .8, lat - 1, lat + 1); }
   function chaiseLongue(s, lat, col) { auBord(s, lat, HT, (A) => { const u = A.uni, c = teinte(col); u.boite(-.34, 0, -.9, -.26, .32, .9, fonce(c, .8)); u.boite(.26, 0, -.9, .34, .32, .9, fonce(c, .8)); u.boite(-.34, .3, -.15, .34, .36, .9, c); u.empile(0, .33, -.15, 0, 1, 1, 1, -.85); u.boite(-.34, 0, -.95, .34, .06, 0, c); u.depile(); }); carre(s - .4, s + .4, lat - .95, lat + .95); }
@@ -1819,9 +1833,12 @@ const Ville = (() => {
       plante3D(p[0], HT + .03, p[2], sorte === "arbustes" || R() < .25 ? PLANTES.arbuste(.36 + R() * .12, .4 + R() * .15) : PLANTES.graminee(.7 + R() * .55), R); } }
     carre(s0, s1, c > 0 ? courbe(c, (s0 + s1) / 2) + .3 : -l1, c > 0 ? l1 : -(courbe(c, (s0 + s1) / 2) + .3));
   }
-  function potelet(s, lat) { auBord(s, lat, HT, (A) => { A.uni.cyl(0, 0, 0, .09, .08, .9, 8, N); A.uni.boule(0, .9, 0, .085, .06, .085, N); A.uni.boite(-.095, .62, -.095, .095, .68, .095, teinte("#ffd34d")); }); poteau(s, lat, .12); }
+  function potelet(s, lat, bande = "#ffd34d") { auBord(s, lat, HT, (A) => { A.uni.cyl(0, 0, 0, .09, .08, .9, 8, N); A.uni.boule(0, .9, 0, .085, .06, .085, N); A.uni.boite(-.095, .62, -.095, .095, .68, .095, teinte(bande)); }); poteau(s, lat, .12); }
   function coinBiencourt(R) {
-    saillie(99.2, 115.6, -1, R); saillie(124.6, 129.7, -1, R);
+    // au sud (Street View, août 2024, deux vues) : une avancée de chaque bord, le bord à 3,9 m du centre, le bout pavé où le passage
+    // arrive pis la plaque de fonte, ensuite les graminées pis les bornes noires à bande blanche (128,5 pis 130,85)
+    saillie(99.2, 115.6, -1, R); saillie(124.6, 131.6, -1, R, 3.9, 3); saillie(124.6, 133.4, 1, R, 3.9, 3);
+    for (const c of [1, -1]) for (const s of [128.5, 130.85]) potelet(s, c * 4.1, "#ffffff");
     for (const s of [112.7, 114.1, 115.5]) potelet(s, -10.9);
     // d'après les photos de Lasnier (déc. 2026, vues du coin de la rue Briand, sans la neige) : le kiosque au toit en pente avec ses lumières,
     // le banc foncé, les deux petites cabanes, les jeunes arbres sur leurs tuteurs jaunes, les lampadaires à globes, pis les plaques au coin de Briand
@@ -1830,7 +1847,8 @@ const Ville = (() => {
     lampadaire(114.4, -50.4); lampadaire(117.6, -27.5); lampadaire(123.1, -40.5);
     coinBriand(117.4, -66.4);
     // plaques podotactiles au bout des passages
-    for (const [a, b] of [[113.1, 114.3], [126.3, 127.5]]) for (const c of [1, -1]) { const f = ch.f("fonte", a), y = HT + .006, l0 = c > 0 ? 6.72 : -7.32, l1 = c > 0 ? 7.32 : -6.72;
+    for (const c of [1, -1]) { const f = ch.f("fonte", 126), y = HT + .026, a = 125.4, b = 126.9, l0 = c * 4.2, l1 = c * 4.8; aPlat(f, P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y), teinte("#ffffff"), [0, 0, (b - a) / .36, .6 / .36]); } // (sur les avancées du sud)
+    for (const [a, b] of [[113.1, 114.3]]) for (const c of [1, -1]) { const f = ch.f("fonte", a), y = HT + .006, l0 = c > 0 ? 6.72 : -7.32, l1 = c > 0 ? 7.32 : -6.72;
       aPlat(f, P(a, l0, y), P(b, l0, y), P(b, l1, y), P(a, l1, y), teinte("#ffffff"), [0, 0, (b - a) / .36, .6 / .36]); } // (en fonte, comme pour vrai)
   }
   // Le kiosque de la place : six poteaux, le toit à deux pentes (le faîte dans le sens de la rue), pis les lumières qui pendent en dessous
@@ -2166,7 +2184,7 @@ const Ville = (() => {
     GAREES.push({ nom, col, x: p.x, z: p.z, cap: p.cap + (inverse ? Math.PI : 0), s, lat, L: M.L, demi: M.W / 2 }); carre(s - M.L / 2, s + M.L / 2, lat - M.W / 2, lat + M.W / 2);
   }
   function livreGarees(scene) { // tous les chars stationnés dans deux maillages (carrosseries pis vitres) : deux dessins pour toute la rue
-    const fusion = (cle) => {
+    const fusion = (cle, GAREES) => {
       let nv = 0, ni = 0; for (const a of GAREES) { const g = geomAuto(a.nom, a.col)[cle]; nv += g.attributes.position.count; ni += g.index.count; }
       const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = new Uint32Array(ni); let ov = 0, oi = 0;
       for (const a of GAREES) {
@@ -2177,8 +2195,42 @@ const Ville = (() => {
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g;
     };
     if (!GAREES.length) return;
-    const m = materiauxAutos(), corps = new THREE.Mesh(fusion("corps"), m.corps); corps.castShadow = true; corps.receiveShadow = true; scene.add(corps); scene.add(new THREE.Mesh(fusion("vitres"), m.vitres));
+    // Par bouts de 50 m de rue (le jeu laisse tomber ceux qu'on voit pas, pis l'ombre prend juste ceux proches), chacun en deux versions :
+    // le vrai char, pis passé 150 m une boîte de la même grandeur, de la même couleur, avec ses vitres (environ 10 pixels de large).
+    const m = materiauxAutos(), bouts = new Map(), boites = new Map();
+    for (const a of GAREES) { const k = Math.floor(a.s / 50); if (!bouts.has(k)) bouts.set(k, []); bouts.get(k).push(a); }
+    const gabaritAuto = (a) => { // la boîte du char pis celle de ses vitres (sans les phares, qui sont en bas), dans son repère
+      const cle = a.nom + "|" + a.col; if (boites.has(cle)) return boites.get(cle); const G = geomAuto(a.nom, a.col), bb = (g, yMin) => { const p = g.attributes.position.array, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < p.length; i += 3) { if (p[i + 1] < yMin) continue; for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], p[i + k]); b[k + 3] = Math.max(b[k + 3], p[i + k]); } } return b; };
+      const c = bb(G.corps, -1e9), v = bb(G.vitres, c[1] + (c[4] - c[1]) * .7), r = { c, v }; boites.set(cle, r); return r; };
+    const leger = (liste) => { const fc = new Forge(), fv = new Forge();
+      for (const a of liste) { const { c, v } = gabaritAuto(a), P0 = teinte(a.col), dessous = fonce(P0, .45), vitre = teinte("#1b2430");
+        fc.empile(a.x, 0, a.z, a.cap); fv.empile(a.x, 0, a.z, a.cap);
+        const w = MODELES_AUTO[a.nom].W / 2; fc.boite(-w, .1, c[2], w, .36, c[5], dessous); fc.boite(-w, .36, c[2], w, v[1], c[5], P0); // (la carrosserie sans les miroirs)
+        fv.boite(v[0], v[1], v[2], v[3], v[4], v[5], vitre); if (c[4] > v[4] + .02) fc.boite(v[0] + .04, v[4], v[2] + .12, v[3] - .04, c[4], v[5] - .12, P0);
+        fc.depile(); fv.depile(); }
+      return [fc, fv]; };
+    for (const liste of bouts.values()) {
+      const proche = [], loin = [];
+      { const g = fusion("corps", liste), me = new THREE.Mesh(g, m.corps); me.castShadow = me.receiveShadow = true; proche.push(me); }
+      proche.push(new THREE.Mesh(fusion("vitres", liste), m.vitres));
+      const [fc, fv] = leger(liste); for (const [f, mt] of [[fc, m.corps], [fv, m.vitres]]) { const me = new THREE.Mesh(f.geometrie(false), mt); me.receiveShadow = true; me.visible = false; loin.push(me); }
+      for (const me of proche.concat(loin)) { me.matrixAutoUpdate = false; scene.add(me); Chantier.lache(me.geometry); }
+      const cx = liste.reduce((t, a) => t + a.x, 0) / liste.length, cz = liste.reduce((t, a) => t + a.z, 0) / liste.length;
+      GAREES_LOD.push({ x: cx, z: cz, r: Math.max(...liste.map((a) => Math.hypot(a.x - cx, a.z - cz))) + 3, proche, loin, pres: true }); }
   }
+  const GAREES_LOD = [];
+  // Ce que la caméra voit pas, on le dessine pas (déc. 2026, Éric : « tout ce qu'on voit pas »). Passé le brouillard (500 m de
+  // profondeur), c'est juste la couleur de la brume : les carrés d'arbres, les bouts de la ville pis les chars stationnés qui sont au
+  // complet plus loin que ça se dessinent pas. Les chars stationnés : la version légère passé 150 m (160 m pour revenir).
+  const BRUME = 500;
+  function vus(cam) {
+    const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], fx = -e[8], fy = -e[9], fz = -e[10];
+    ARBRES_VUS && ARBRES_VUS({ x, z }, { x, z, fx, fz });
+    for (const g of GAREES_LOD) { const dx = g.x - x, dz = g.z - z, brume = dx * fx + dz * fz - g.r > BRUME, pres = brume ? null : Math.max(0, Math.hypot(dx, dz) - g.r) < (g.pres ? 160 : 150);
+      if (pres !== g.pres) { g.pres = pres; for (const me of g.proche) me.visible = pres === true; for (const me of g.loin) me.visible = pres === false; } }
+    for (const c of ch.mailles || []) { const dx = c.c.x - x, dy = c.c.y - y, dz = c.c.z - z; c.m.visible = dx * fx + dy * fy + dz * fz - c.r <= BRUME; }
+  }
+  let ARBRES_VUS = null;
   function mobilier() {
     const R = hasard(2026), feuille = (t, f) => { for (let i = 0; i < t.length; i += 2) { const q = Trajet.projette(t[i], t[i + 1]); f(q.s, q.lat); } };
     const pousse = (lat, m) => (Math.abs(lat) < m ? Math.sign(lat) * m : lat);
@@ -2196,7 +2248,12 @@ const Ville = (() => {
     monumentGarneau(504.79, -38.16); // le monument aux morts, au milieu du parc (photo d'Éric, déc. 2026)
     // Les pancartes vues dans Street View (celles qu'on peut lire). Sur le lampadaire d'Eurofishing : MAXIMUM 30, dos d'âne, 30 km/h.
     pancartes(70, 7.25, "nord", [[PANC.max30 || (textesPancartes(), PANC.max30), .52, .69, 2.95], [PANC.dosDane, .5, .5, 2.08, Math.PI / 4], [PANC.tab30, .5, .2, 1.56]], false);
-    pancartes(377, 7.25, "nord", [[PANC.max30, .52, .69, 2.75]], false); // le 30, sur le lampadaire à globes au sud de chez Silvana
+    pancartes(377, 7.25, "nord", [[PANC.max30, .52, .69, 2.75]], false);
+    // coin sud-est de Parc-Garneau sud (Street View, août 2024) : le lampadaire à globe du coin avec la pancarte de la chaussée qui
+    // rétrécit (l'avancée), la plate-bande d'arbustes pis de fleurs sur l'avancée, trois bornes noires à bande blanche
+    globeCol(554.2, -8.85); pancartes(554.2, -8.85, "sud", [[PANC.retrecit, .55, .55, 2.6, Math.PI / 4]], false);
+    litBordure(549.3, 561.5, -1, 7.0, hasard(5490), "arbustes"); for (const t of [551.0, 557.2, 560.2]) potelet(t, -5.45, "#ffffff");
+    pancartes(128, -7.15, "sud", [[PANC.dosDane, .55, .55, 2.85, Math.PI / 4], [PANC.fleche, .55, .3, 2.32]], false); // sur le poteau des feux de De Biencourt, pour ceux qui montent : le dos d'âne, avec sa flèche (Street View, août 2024) // le 30, sur le lampadaire à globes au sud de chez Silvana
     pancartes(452.5, -7.4, "nord", [[PANC.pietons, .6, .6, 2.55]]); // le passage pour piétons du Monk Café
     corridorScolaire(8.2, 7.15); // sur les feux du coin sud-ouest de Jacques-Hertel, comme au Subway
     for (const [s, c, n] of [[-8.6, 1, 0], [8.2, -1, 1], [8.2, 1, 0], [-8.6, -1, 1], [112.8, 1, 0], [115.2, -1, 1], [128, -1, 1], [128, 1, 0], [322.6, 1, 0], [341, -1, 1], [341, 1, 0], [322.6, -1, 1]]) feux(s, c * 7.15, !n, Math.abs(s - 331.7) < 12 ? c : Math.abs(s) < 12 && c > 0 && !n ? "jh" : 0);
@@ -2204,7 +2261,7 @@ const Ville = (() => {
     bancSansDossier(221.5, 7.85); // le vrai banc de la Ville (sans dossier, parallèle à la bordure; Street View août 2024); plus de banc inventé devant le stationnement ni à 196
     feuille(CARTE.poubelles, (s, l) => libreIci(s, l, .3) && (l > 0 && Math.abs(s - 356.5) < 1.5 ? poubelleBois(s, pousse(l, 7.3)) : l < 0 && Math.abs(s - 362) < 3 ? poubelle3(360, -7.65) : poubelle(s, pousse(l, 7.6)))); feuille(CARTE.bornes, (s, l) => libreIci(s, l, .3) && !BORNES_IMAGES.some(([a, b]) => Math.sign(b) === Math.sign(l) && Math.abs(a - s) < 6) && borneFontaine(s, pousse(l, 7.1))); // (une borne des images remplace celle de la carte)
     for (const [nom, x, z] of CARTE.arrets) { const q = Trajet.projette(x, z); arret(q.s, pousse(q.lat, 7.1), nom); } coinsJolicoeur(R); bordParc(R);
-    stationBixi(130.4, 7, -1, [2, 5]); stationBixi(56.5, 7, -1, [1, 4, 5]);
+    stationBixi(131.9, 7, -1, [2, 5]); stationBixi(56.5, 7, -1, [1, 4, 5]);
     coinBiencourt(R); placeCaisse(R);
     // les gros pots de fleurs vus sur les photos (les coins de Jolicoeur sont dans coinsJolicoeur)
     for (const [s, l] of [[245.6, -7.75], [248.6, -7.75], [524.5, 7.8]]) if (libreIci(s, l, .6)) jardiniere(s, l, R);
@@ -2225,7 +2282,8 @@ const Ville = (() => {
     plaqueRue(-1, 326.7, 10.4, 12.2, -1); plaqueRue(-1, 336.7, 10.4, 12.2, 1); // Jolicoeur est : le passage de la rue
     for (const [s, l, d] of [[2.1, -3.1, 1], [-1.8, -.2], [-1.35, 9.73, 1], [-7.95, -8.37], [-8.08, 9.7], [4.75, -11.53], // Jacques-Hertel
       [330.4, .1], [335.9, 10.7], [320.9, -4.8], [322.53, -9.67], [324.59, 10.02], // Jolicoeur
-      [462.27, -9.72], [457.41, -9.05], [451.62, -5.07], [456.75, -10.07]]) regard(s, l, d); // Parc-Garneau nord pis le Monk Café
+      [462.27, -9.72], [457.41, -9.05], [451.62, -5.07], [456.75, -10.07], // Parc-Garneau nord pis le Monk Café
+      [127.2, 7.35]]) regard(s, l, d); // De Biencourt, sur le trottoir ouest (deux vues de Street View, août 2024)
     for (const [s, l] of [[7.65, -4.02], [9.3, 3.98], [20.7, 6.05]]) puisard(s, l); // Jacques-Hertel : aux avancées
     // Jacques-Hertel : les avancées plantées (des arbustes au nord-est, des graminées au sud) pis leurs potelets noirs
     litBordure(-22.3, -18.6, -1, 6.3, hasard(9101), "arbustes"); litBordure(14.6, 18.5, -1, 6.6, hasard(9102), "graminees"); litBordure(11.0, 18.8, 1, 6.6, hasard(9103), "graminees");
@@ -2336,17 +2394,21 @@ const Ville = (() => {
   // (arbresVus). window.__arbresCartoon : les anciens arbres en boules, pour comparer dans les essais.
   const ARBRES_REALISTES = !(typeof window !== "undefined" && window.__arbresCartoon === true), CELL = 28, cellules = new Map();
   // (on note l'arbre ici, pis on le bâtit à la fin, carré par carré : la mémoire du téléphone en a juste un carré à la fois en chantier)
+  // Au milieu du parc Garneau (à plus de 7 m de toutes ses rues), les arbres ont leurs carrés à eux : on les voit juste de loin pendant la
+  // course, ça fait qu'y prennent la version légère plus tôt (déc. 2026, Éric : « ceux qui sont pas sur le bord de la rue, allège-les,
+  // tant que ça paraît pas »).
+  const milieuParc = (x, z) => { const q = Trajet.projette(x, z), a = -q.lat; return q.s > 477 && q.s < 532.5 && a > 19.3 && a < 59.5; };
   function arbre3D(x, y, z, nom, h, cd, d, cr, R) {
-    const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); let c = cellules.get(k);
-    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0 }));
+    const parc = milieuParc(x, z), k = Math.floor(x / CELL) + "," + Math.floor(z / CELL) + (parc ? "|parc" : ""); let c = cellules.get(k);
+    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0, parc }));
     c.sx += x; c.sz += z; c.arbres.push({ x, y, z, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
   }
   // Une plante réaliste (arbuste, plante en pot, graminée) : faite des mêmes vraies feuilles que les arbres (Arbres3D.buisson), rangée
   // dans les mêmes carrés (de proche pis de loin). Déc. 2026, Éric : « je veux toutes ces plantes-là réalistes », pas en boules.
   function plante3D(x, y, z, o, R) {
     if (!ARBRES_REALISTES) return;
-    const k = Math.floor(x / CELL) + "," + Math.floor(z / CELL); let c = cellules.get(k);
-    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0 }));
+    const parc = milieuParc(x, z), k = Math.floor(x / CELL) + "," + Math.floor(z / CELL) + (parc ? "|parc" : ""); let c = cellules.get(k);
+    if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0, parc }));
     c.sx += x; c.sz += z; c.plantes.push({ x, y, z, o, graine: (R() * 2147483647) | 0 });
   }
   // Les recettes : un arbuste (vert foncé), une vivace à grandes feuilles (hosta), une graminée, des fleurs annuelles, du feuillage
@@ -2530,13 +2592,19 @@ const Ville = (() => {
         for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, L, garde); }
         for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, L.ff);
         const nb = c.arbres.length + (c.plantes || []).length;
-        arbresLod.push({ x: c.sx / nb, z: c.sz / nb, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
+        arbresLod.push({ x: c.sx / nb, z: c.sz / nb, parc: !!c.parc, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
       }
       cellules.clear();
     }
     // De proche (à moins de 58 m du milieu du carré, 64 m pour revenir), l'arbre au complet; plus loin, la version légère.
-    const arbresVus = (p) => { for (const c of arbresLod) { const d = Math.hypot(p.x - c.x, p.z - c.z), pres = c.pres ? d < 64 : d < 58; if (pres !== c.pres) { c.pres = pres; for (const m of c.proche) m.visible = pres; for (const m of c.loin) m.visible = !pres; } } };
-    livreGarees(scene);
+    // Au milieu du parc : la version complète juste à moins de 36 m (40 m pour revenir).
+    // vue : { x, y, z, fx, fy, fz } (la caméra pis où elle regarde) : ce qui est au complet passé le brouillard (500 m de profondeur) se
+    // dessine pas, ni de proche ni de loin (on le voit pas : c'est juste la couleur de la brume).
+    const arbresVus = (p, vue) => { for (const c of arbresLod) {
+      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.parc ? (c.pres ? 40 : 36) : c.pres ? 64 : 58, pres = d < cut;
+      const brume = vue ? (c.x - vue.x) * vue.fx + (c.z - vue.z) * vue.fz - 45 > BRUME : false, etat = brume ? null : pres;
+      if (etat !== c.pres || c.brume !== brume) { c.pres = etat; c.brume = brume; for (const m of c.proche) m.visible = etat === true; for (const m of c.loin) m.visible = etat === false; } } };
+    ARBRES_VUS = arbresVus; livreGarees(scene);
     for (const { cv, pts } of PEINTURES) { const f = new Forge(); f.quad(...pts, BLANC, [0, 0, 1, 1]); const m = new THREE.Mesh(f.geometrie(), new THREE.MeshLambertMaterial({ map: textureDe(cv, false, 8), transparent: true, opacity: .9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.receiveShadow = true; scene.add(m); }
     // la porte de garage qui roule vers le haut quand les pompiers sortent
     const porte = { s: PORTE.s, mesh: null };
@@ -2544,13 +2612,13 @@ const Ville = (() => {
       const f = new Forge(); f.panneau(0, -4.5, 0, 4.5, 4.5, BLANC, uvDeco("garage"));
       const m = new THREE.Mesh(f.geometrie(), mats.deco); m.position.set(...PORTE.pos); m.rotation.y = PORTE.ry; m.castShadow = true; scene.add(m); porte.mesh = m;
     }
-    return { ...ciel(scene), mats, porte, arbresVus, arbresLod };
+    return { ...ciel(scene), mats, porte, arbresVus, arbresLod, vus, garees: GAREES_LOD };
   }
 
   // Ce qu'il y a sous les roues : hauteur et type de surface.
   function sousRoues(s, lat) {
     const a = Math.abs(lat), c = lat > 0 ? 1 : -1, cb = courbe(c, s), bl = cb != null ? cb : bordure(c, s); // (la bordure avec ses coins ronds, comme le trottoir est dessiné)
-    if (a < bl) return { h: 0, type: "rue" };
+    if (a < bl) return { h: bosse(s, lat), type: "rue" };
     for (const o of CARTE.ouvertures) if (o[1] === c && Math.abs(o[0] - s) < o[2] && (RUE(o) || (a > EXT && BATEAU(o)))) return { h: 0, type: "rue" };
     const h = hTrot(c, s) * borne((a - bl) / .25, 0, 1);
     if (c < 0 && s > PG.briandN && s < 556 && a > -PG.briand - PG.route && a < -PG.briand + PG.route) return { h: bosse(s, lat), type: "rue" }; // rue Briand (pis son dos d'âne)

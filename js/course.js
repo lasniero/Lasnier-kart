@@ -171,9 +171,20 @@ function fabriqueHipster() {
 
 // Fabrique une monture prête à poser : { sorte, racine, anime(e) }.
 // e : { v (vitesse vers l'avant), braquage, tangage, roulis, pompe, dist (roues d'en avant), distArr (roues d'en arrière, qui spinnent), patine, t }
+// Les deux gros karts (celui d'Eve pis le kart) ont aussi une version légère : le même modèle rebâti avec moins de côtés à chaque rond,
+// sans les traits noirs. Passé 40 m de la caméra (36 m pour revenir), on voit pas les détails : c'est elle qu'on dessine (detail()).
 function fabriqueMonture(sorte, matEns) {
-  if (sorte === "eve") { const m = fabriqueKartEve(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e) }; }
-  if (sorte === "kart") { const m = fabriqueKart(matEns); return { sorte, racine: m.racine, anime: (e) => animeKart(m, e), pilote: (qui) => { const e = qui === "eric"; m.corps.visible = m.tete.visible = !e; m.eric.corps.visible = m.eric.tete.visible = e; } }; }
+  if (sorte === "eve" || sorte === "kart") {
+    const fab = sorte === "eve" ? fabriqueKartEve : fabriqueKart, m = fab(matEns); let ml;
+    Forge.detail = .4; try { ml = fab(matEns); } finally { Forge.detail = 1; }
+    const traits = []; ml.racine.traverse((o) => { if (o.isMesh && o.material && o.material.side === THREE.BackSide) traits.push(o); }); for (const o of traits) o.parent.remove(o);
+    const plein = new THREE.Group(); while (m.racine.children.length) plein.add(m.racine.children[0]); m.racine.add(plein);
+    ml.racine.position.set(0, 0, 0); ml.racine.rotation.set(0, 0, 0); ml.racine.visible = false; m.racine.add(ml.racine);
+    let proche = true;
+    const pilote = (k, qui) => { const e = qui === "eric"; k.corps.visible = k.tete.visible = !e; k.eric.corps.visible = k.eric.tete.visible = e; };
+    return { sorte, racine: m.racine, anime: (e) => { animeKart(m, e); if (!proche) animeKart(ml, e); }, detail(p) { if (p === proche) return; proche = p; plein.visible = p; ml.racine.visible = !p; },
+      get proche() { return proche; }, ...(sorte === "kart" ? { pilote: (qui) => { pilote(m, qui); pilote(ml, qui); } } : {}) };
+  }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), racine = new THREE.Group(), caisse = new THREE.Group(); racine.rotation.order = "YXZ"; racine.add(caisse);
   const maille = (f) => { const m = new THREE.Mesh(f.geometrie(false), mat); m.castShadow = true; return m; };
   if (sorte === "hipster") {

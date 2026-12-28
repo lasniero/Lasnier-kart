@@ -304,3 +304,25 @@ Pour changer la vitesse ou la tenue de route : `REGL` en haut de la physique dan
 - Essais (t110.py) : courses au complet avec chaque bolide, plusieurs graines : tout le monde arrive, personne dans une barre,
   personne pris, aucun char sur le trottoir (sauf le coin avant de l'autobus qui se colle au trottoir, pis Jolicoeur loin à l'est
   où `sousRoues` garde une rue droite).
+
+## Lot du 27 déc. 2026 (soir) : alléger le jeu, De Biencourt, Parc-Garneau sud
+- Ce qu'on voit pas, on le dessine pas (rien d'effacé) : `Ville.vus(caméra)` à chaque image. Passé le brouillard (500 m de profondeur),
+  les carrés d'arbres, les bouts de la ville (`Chantier.mailles`) pis les chars stationnés se dessinent pas.
+- Chars stationnés : en bouts de 50 m (`GAREES_LOD`), la vraie version jusqu'à 150 m (160 m pour revenir), passé ça une boîte de la
+  même grandeur pis de la même couleur avec ses vitres. Avant : un seul gros morceau de 160 000 triangles, dessiné au complet (pis
+  dans les ombres) tout le temps.
+- Monde à pied : la fenêtre de dessin suit le bord où la caméra regarde (`pietons.sensVue`) : au retour vers le nord, 150 m en avant
+  pis 26 m en arrière (avant : le contraire).
+- Karts d'Eve pis kart : une version légère (`Forge.detail = .4`, sans les traits noirs) passé 40 m de la caméra (36 m pour revenir).
+- Arbres au milieu du parc Garneau (à plus de 7 m de ses rues) : leurs carrés à eux, la version complète juste à moins de 36 m.
+- La mémoire : les morceaux de la ville pis les chars stationnés lâchent leur copie une fois dans la carte graphique (`Chantier.lache`).
+- Mesuré le long de la course : de 10 à 26 % moins de triangles par image (jusqu'à 39 % autour du parc), 15 à 25 % de moins dans les
+  ombres. L'arrière des maisons pèse environ 30 000 triangles sur 2 millions : pas touché.
+- De Biencourt : le passage sud pis la ligne d'arrêt du jeu étaient bons (le GPS du Street View était décalé de 3,5 m vers le nord :
+  vérifié en comparant une capture du jeu avec la photo). Corrigé : les deux triangles jaunes sur une vraie bosse dans la voie vers le
+  nord (129,1-131,9), la pancarte du dos d'âne avec sa flèche sur le poteau des feux, l'avancée ouest ajoutée pis l'avancée est
+  allongée (bord à 3,9 m, solides pour les véhicules via `barre`), le bout pavé où le passage arrive avec la plaque de fonte, les bornes
+  noires à bande blanche, la BIXI décalée à 131,9, un couvercle d'égout sur le trottoir ouest. `bosse()` descend sur 50 cm de côté.
+- Parc-Garneau sud, coin sud-est (Street View d'août 2024, vue du sud) : l'avancée plantée le long du 6379 Monk (bord à 5,2 m), le
+  lampadaire à globe avec la pancarte de la chaussée qui rétrécit, trois bornes; le mur du 6379 sur Monk refait (brique rouge, deux
+  étages sur un sous-sol). À photographier : la façade du 6379 sur Parc-Garneau sud pis les autres coins.

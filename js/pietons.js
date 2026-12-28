@@ -139,7 +139,7 @@ class Pietons {
           if (marche) p.ph += dt * p.v * 5.4;
         }
       }
-      if (p.s < centre - 26 || p.s > centre + 150) return; // trop loin : on le dessine pas
+      if (p.s < centre - (this.sensVue < 0 ? 150 : 26) || p.s > centre + (this.sensVue < 0 ? 26 : 150)) return; // trop loin, ou en arrière de la caméra : on le dessine pas (sensVue : -1 quand on regarde vers le nord)
       let cap;
       if (auSol) {
         const q = Trajet.point(p.s, p.lat + p.dl); p.x = q.x; p.z = q.z;

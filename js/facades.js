@@ -1078,6 +1078,16 @@ const FACADES = {
     { el: [["vit", .12, .72, .6, 6.2, "noir", "#2f8f9a", { meneaux: [.33, .66], traverse: [2.5, 4.4] }],
       ...[1.4, 3.2, 5.0].map((y) => ["fen", .82, .92, y, y + .7, "fixe", "#e6dccb", "noir", { appui: false }])] },
   ] },
+  // 6379 boul. Monk, au coin sud-est de Parc-Garneau sud (Street View d'août 2024, de face depuis Monk) : le mur sur Monk, en brique rouge,
+  // deux étages sur un sous-sol (6 m de haut), trois rangées de fenêtres blanches à guillotine (la double au milieu), les petites fenêtres
+  // du sous-sol, deux bandes de brique au-dessus des fenêtres, le débord blanc du toit. Pas de porte de ce bord-là. La façade sur
+  // Parc-Garneau sud : pas d'image récente (photo à demander à Éric).
+  547330051: { n: 2, H: 6.0, mur: "#93452f", mat: "brique", t: "#e8e6e1", p: "plat", el: [
+    ["fen", .03, .11, 1.36, 2.69, "guil", "#f4f3ef", "noir"], ["fen", .40, .54, 1.36, 2.69, "guil", "#f4f3ef", "noir"], ["fen", .77, .86, 1.36, 2.69, "guil", "#f4f3ef", "noir+voile"],
+    ["fen", .03, .11, 3.78, 5.08, "guil", "#f4f3ef", "noir+voile"], ["fen", .40, .54, 3.78, 5.08, "guil", "#f4f3ef", "noir"], ["fen", .77, .86, 3.78, 5.08, "guil", "#f4f3ef", "noir+voile"],
+    ["fen", .03, .105, .17, .48, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .33, .40, .17, .48, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .43, .505, .17, .48, "fixe", "#f4f3ef", "noir", { appui: false }],
+    ["bande", 0, 1, 2.75, 2.88, "#7a3626", .03, "brique"], ["bande", 0, 1, 5.2, 5.33, "#7a3626", .03, "brique"],
+  ] },
   // ---- Côté nord, refait de face sur Street View (juin 2019, les plus récentes de la rue : trois photos prises dans la rue, chaque maison
   // placée par sa position mesurée). Les rez sont montés d'à peu près un mètre : chaque maison a sa GALERIE d'en bas avec ses marches pis son
   // garde-corps, le balcon du 2e, pis l'escalier extérieur qui monte au 2e (en tournant, ou tout droit pour la grise).

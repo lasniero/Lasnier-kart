@@ -168,7 +168,7 @@ class Forge {
   }
   // Boîte aux arêtes adoucies, centrée : parfaite pour les jouets.
   bombe(cx, cy, cz, sx, sy, sz, r, col, o = {}) {
-    const n = o.n || 3, hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const n = Forge.detail !== 1 ? Math.max(1, Math.round((o.n || 3) * Forge.detail)) : o.n || 3, hx = sx / 2, hy = sy / 2, hz = sz / 2;
     r = Math.min(r, hx, hy, hz);
     const lat = [], lon = [];
     for (let i = 0; i <= n; i++) lat.push([-Math.PI / 2 + (Math.PI / 2) * (i / n), -1]);
@@ -188,7 +188,7 @@ class Forge {
   }
   // Solide tourné autour de Y. profil = [[rayon, y, couleur?], ...] de bas en haut.
   tour(cx, cy, cz, profil, n, col, o = {}) {
-    const m = profil.length;
+    n = Forge.peu(n); const m = profil.length;
     for (let k = 0; k < m - 1; k++) {
       const [r0, y0, c0] = profil[k], [r1, y1, c1] = profil[k + 1];
       const dy = y1 - y0, dr = r1 - r0, L = Math.hypot(dy, dr) || 1;
@@ -215,12 +215,13 @@ class Forge {
     if (o.bas && r0 > 0) this.disque(cx, y0, cz, r0, n, col, -1);
   }
   disque(cx, y, cz, r, n, col, sens = 1) {
-    const i0 = this.s(cx, y, cz, 0, sens, 0, col, .5, .5);
+    n = Forge.peu(n); const i0 = this.s(cx, y, cz, 0, sens, 0, col, .5, .5);
     for (let i = 0; i <= n; i++) { const a = (i / n) * TAU; this.s(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, 0, sens, 0, col, .5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5); }
     for (let i = 1; i <= n; i++) sens > 0 ? this.I.push(i0, i0 + i + 1, i0 + i) : this.I.push(i0, i0 + i, i0 + i + 1);
   }
   // Boule (ou oeuf) avec dégradé bas -> haut.
   boule(cx, cy, cz, rx, ry, rz, col, haut = col, n = 10, m = 7) {
+    if (Forge.detail !== 1) { n = Math.max(4, Math.round(n * Forge.detail)); m = Math.max(3, Math.round(m * Forge.detail)); }
     const i0 = this.P.length / 3;
     for (let j = 0; j <= m; j++) {
       const a = -Math.PI / 2 + (Math.PI * j) / m, y = Math.sin(a), k = Math.cos(a), c = mele(col, haut, adouci((y + 1) / 2));
@@ -303,6 +304,9 @@ class Forge {
 }
 
 // Range les morceaux par matériau et par tranche de rue, pour que l'iPhone dessine juste ce qu'il voit.
+// La version légère d'un modèle (de loin, on voit pas les détails) : on le rebâtit avec moins de côtés à chaque rond (Forge.detail < 1).
+Forge.detail = 1;
+Forge.peu = (n) => (Forge.detail !== 1 ? Math.max(3, Math.round(n * Forge.detail)) : n);
 class Chantier {
   constructor() { this.forges = new Map(); }
   f(mat, s) {
@@ -312,14 +316,18 @@ class Chantier {
     return f;
   }
   livre(scene, mats, ombres, profondeurs = {}) { // profondeurs : le matériau d'ombre de ceux qui sont troués (les feuilles des arbres)
+    this.mailles = this.mailles || [];
     for (const [k, f] of this.forges) {
       if (!f.I.length) continue;
-      const nom = k.split("|")[0], m = new THREE.Mesh(f.geometrie(), mats[nom]);
+      const nom = k.split("|")[0], g = f.geometrie(), m = new THREE.Mesh(g, mats[nom]);
       m.castShadow = ombres.includes(nom); if (profondeurs[nom]) m.customDepthMaterial = profondeurs[nom];
       m.receiveShadow = true;
       m.matrixAutoUpdate = false;
-      scene.add(m);
+      scene.add(m); this.mailles.push({ m, c: g.boundingSphere.center.clone(), r: g.boundingSphere.radius }); // (pour cacher ce qui est passé le brouillard)
+      Chantier.lache(g);
     }
     this.forges.clear();
   }
 }
+// Une fois dans la carte graphique, la copie du téléphone sert plus : on la lâche (la mémoire de l'iPhone).
+Chantier.lache = (g) => { const libere = function () { this.array = null; }; for (const a of Object.values(g.attributes || {}).concat(g.index ? [g.index] : [])) if (a && a.onUpload) a.onUpload(libere); };

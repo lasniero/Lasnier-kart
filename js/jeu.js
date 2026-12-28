@@ -92,6 +92,8 @@ const Jeu = (() => {
     while (cran < ratios.length - 1 && ratios[cran] > (window.devicePixelRatio || 1) + .05) cran++;
     rendu.setPixelRatio(Math.min(ratios[cran], window.devicePixelRatio || 1)); rendu.setSize(L, H, false); camera.aspect = L / H; camera.updateProjectionMatrix(); placeBoutons();
   }
+  // Les karts des autres, loin de la caméra : la version légère (40 m, 36 m pour revenir).
+  function detailMontures() { const c = camera.position; for (const k in MODS) { const M = MODS[k]; if (!M.detail) continue; const d = Math.hypot(M.racine.position.x - c.x, M.racine.position.z - c.z); M.detail(M.proche ? d < 40 : d < 36); } }
   const verifieTaille = () => { const e = $("scene"); if (e.clientWidth !== L || e.clientHeight !== H) taille(); };
   // Plein écran, là où le navigateur le permet (iPad, Android, ordi). Sur iPhone, voir « Ajouter à l'écran d'accueil ».
   const pleinPossible = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -275,6 +277,7 @@ const Jeu = (() => {
     }
     bus.maj(dt, kart, etat !== "compte" || compte < .6, evenement, pompier); pompier.maj(dt, kart, bus, etat === "course" || etat === "libre", evenement, bus.voisins);
     const enCoursePieton = etat === "course" || etat === "fini" ? { prog: progK, coureurs } : null; // le monde frappé reste à terre jusqu'au dernier passage
+    { const e = camera.matrixWorld.elements, q = Trajet.projette(camera.position.x, camera.position.z), c = Trajet.point(q.s).cap; pietons.sensVue = -e[8] * Math.sin(c) - e[10] * Math.cos(c) < 0 ? -1 : 1; } // vers où la caméra regarde, le long de Monk
     pietons.maj(dt, kart, etat === "fini", parle, etat === "titre" || etat === "survol" ? Trajet.projette(camera.position.x, camera.position.z).s : kart.s, feux, etat === "titre" || etat === "survol" ? null : evenement, coureurs, enCoursePieton);
     circulation(dt); cones.maj(dt, kart, evenement); confettis.maj(dt, kart.x, kart.z);
     // poussière : gazon, dérapage, grosse accélération
@@ -400,7 +403,7 @@ const Jeu = (() => {
   }
 
   function dessine(dt) {
-    kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); camera.updateMatrixWorld(); echappement.oriente(); ville.arbresVus(camera.position); rendu.render(scene, camera);
+    kart.dessine(temps); bus.dessine(temps); pompier.dessine(temps); dessineBulles(dt); camera.updateMatrixWorld(); echappement.oriente(); ville.vus(camera); detailMontures(); rendu.render(scene, camera);
     Son.sirene(pompier.volume(kart.x, kart.z), temps); Son.sirenePolice(police.volume(kart.x, kart.z), temps);
     if (etat === "course") ecrisChrono();
     const v = Math.round(kart.kmh); if (v !== vitesseVue) { vitesseVue = v; $("vitesse").textContent = v; }
