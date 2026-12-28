@@ -520,6 +520,7 @@ const Ville = (() => {
     u.quad([x0, -.05, 0], [x0, -.05, -r], [x0, y1, -r], [x0, y1, 0], [m1, m2, m2, m1]);
     u.quad([x1, -.05, -r], [x1, -.05, 0], [x1, y1, 0], [x1, y1, -r], [m2, m1, m1, m2]);
     u.quad([x0, y1, 0], [x0, y1, -r], [x1, y1, -r], [x1, y1, 0], fonce(cMur, .55));
+    u.quad([x0, -.05, -r - .03], [x1, -.05, -r - .03], [x1, y1, -r - .03], [x0, y1, -r - .03], fonce(cMur, .7)); // le fond : jamais de trou au travers de la bâtisse (déc. 2026, la biblio)
     u.quad([x0, yf + .01, 0], [x1, yf + .01, 0], [x1, yf + .01, -r], [x0, yf + .01, -r], teinte(sol || "#c9c3b8"));
     if (yf > HT + .02) u.quad([x0, -.05, .002], [x1, -.05, .002], [x1, yf + .01, .002], [x0, yf + .01, .002], fonce(teinte(sol || "#c9c3b8"), .86)); // la contremarche du devant
   }
@@ -2536,8 +2537,9 @@ const Ville = (() => {
     poteau(s, 7.1, .65); poteau(s, -7.1, .65);
   }
   function nomsDeRue() { // plaques aux coins
-    const pl = (s, lat, txt) => { const uv = Enseignes.unique("rue" + txt, 300, 60, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = "#e8322c"; g.fillRect(4, 4, w - 8, 8); texteAjuste(g, txt, w / 2, 35, w - 24, 36, { col: ENCRE }); }); const p = Trajet.point(s, lat), A = atelier(s); dans(A, p.x, HT, p.z, p.cap + Math.PI, () => { A.uni.cyl(0, 0, 0, .05, .05, 3.3, 6, N); A.ens.panneau(-.05, 2.95, .06, 1.9, .38, BLANC, uv); A.ens.empile(0, 0, 0, Math.PI); A.ens.panneau(-1.85, 2.95, .06, 1.9, .38, BLANC, uv); A.ens.depile(); }); poteau(s, lat, .14); };
-    pl(-8, -8.3, "JACQUES-HERTEL"); pl(9.4, 8.4, "JACQUES-HERTEL"); pl(113, -8.6, "DE BIENCOURT"); pl(322, 8.5, "JOLICOEUR"); pl(342, -8.6, "JOLICOEUR"); pl(456, -8.4, "DU PARC-GARNEAU"); pl(471.7, -81.1, "BRIAND");
+    // tourne : une rue parallèle à Monk (Briand) a sa plaque dans son sens à elle
+    const pl = (s, lat, txt, tourne = 0) => { const uv = Enseignes.unique("rue" + txt, 300, 60, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(4, 4, w - 8, h - 8); g.fillStyle = "#e8322c"; g.fillRect(4, 4, w - 8, 8); texteAjuste(g, txt, w / 2, 35, w - 24, 36, { col: ENCRE }); }); const p = Trajet.point(s, lat), A = atelier(s); dans(A, p.x, HT, p.z, p.cap + Math.PI + tourne, () => { A.uni.cyl(0, 0, 0, .05, .05, 3.3, 6, N); A.ens.panneau(-.05, 2.95, .06, 1.9, .38, BLANC, uv); A.ens.empile(0, 0, 0, Math.PI); A.ens.panneau(-1.85, 2.95, .06, 1.9, .38, BLANC, uv); A.ens.depile(); }); poteau(s, lat, .14); };
+    pl(-8, -8.3, "JACQUES-HERTEL"); pl(9.4, 8.4, "JACQUES-HERTEL"); pl(113, -8.6, "DE BIENCOURT"); pl(322, 8.5, "JOLICOEUR"); pl(342, -8.6, "JOLICOEUR"); pl(456, -8.4, "DU PARC-GARNEAU"); pl(471.7, -81.1, "BRIAND", Math.PI / 2); // Briand est parallèle à Monk (déc. 2026, Éric)
 
   }
 
@@ -2604,12 +2606,12 @@ const Ville = (() => {
       cellules.clear();
     }
     // De proche (à moins de 58 m du milieu du carré, 64 m pour revenir), l'arbre au complet; plus loin, la version légère.
-    // Tous les arbres, au milieu du parc Garneau aussi : la version complète à moins de 58 m (64 m pour revenir). Déc. 2026, Éric :
-    // « pas couper sur la qualité du visuel qu'on voit » (la version légère plus proche au milieu du parc, ça paraissait).
+    // Très belle qualité partout : la version complète à moins de 85 m (92 m pour revenir), sauf au milieu du parc Garneau, loin des rues
+    // (36 m, 40 m pour revenir). Déc. 2026, Éric : « remets tous les arbres en très belle qualité à part le milieu du parc Garneau ».
     // vue : { x, y, z, fx, fy, fz } (la caméra pis où elle regarde) : ce qui est au complet passé le brouillard (500 m de profondeur) se
     // dessine pas, ni de proche ni de loin (on le voit pas : c'est juste la couleur de la brume).
     const arbresVus = (p, vue) => { for (const c of arbresLod) {
-      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.pres ? 64 : 58, pres = d < cut;
+      const d = Math.hypot(p.x - c.x, p.z - c.z), cut = c.parc ? (c.pres ? 40 : 36) : c.pres ? 92 : 85, pres = d < cut;
       const brume = vue ? (c.x - vue.x) * vue.fx + (c.z - vue.z) * vue.fz - 45 > BRUME : false, etat = brume ? null : pres;
       if (etat !== c.pres || c.brume !== brume) { c.pres = etat; c.brume = brume; for (const m of c.proche) m.visible = etat === true; for (const m of c.loin) m.visible = etat === false; } } };
     ARBRES_VUS = arbresVus; livreGarees(scene);

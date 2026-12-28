@@ -485,13 +485,14 @@ const Arbres3D = (() => {
     }
   }
   // les touffes : une carte par touffe, le rameau de la tuile collé sur la branche, la face vers le dehors pis vers le haut.
-  // De loin : une touffe sur trois (pis toutes celles du cœur), 1,6 fois plus grande : la même silhouette, la même couleur.
+  // De loin : deux touffes sur trois (pis toutes celles du cœur), 1,22 fois plus grandes : la même silhouette, la même couleur, presque
+  // aussi pleine que de proche (déc. 2026, Éric : « tous les arbres en très belle qualité »).
   function touffes(ff, A, S, P, D, cartes, nuance, loin) {
     const t0 = S.f * 4, sz = A.s;
     cartes.forEach(({ c, r }, i) => {
-      if (loin && !c.gros && i % 3) return;
+      if (loin && !c.gros && i % 3 === 2) return;
       const k = t0 + ((r[0] * 4) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS, e = 1 / COLS;
-      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.6 : 1);
+      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
       const b0 = ad(c.p, haut, -s * .12), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
       // la lumière : comme un volume (le dehors de la couronne au soleil, le dedans pis le dessous dans l'ombre)
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
