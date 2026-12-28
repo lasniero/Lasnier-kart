@@ -125,6 +125,7 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 6. **Les bolides :** sur la grille, en rangées droites, chacun tourné dans le sens où il roule; vérifié d’en haut pis de face avant de publier.
 7. **Le code :** jamais de commentaire « // » au milieu d’une ligne (ça cache le code qui suit); vérifié automatiquement avant chaque publication.
 8. **Avant de dire « c’est fait » :** chaque maison passée côte à côte avec l’image, avec les contours par-dessus : largeur, hauteur, étages, fenêtres, escaliers, cour, couleur. Ce qui marche pas, on le dit à Éric.
+9. **Avant chaque nouvelle rue :** lire [ERREURS.md](https://github.com/lasniero/Lasnier-kart/blob/main/ERREURS.md) pis suivre [METHODE_NOUVELLE_RUE.md](https://github.com/lasniero/Lasnier-kart/blob/main/METHODE_NOUVELLE_RUE.md).
 
 ## Les enseignes pis les lettres
 
