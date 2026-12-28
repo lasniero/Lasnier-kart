@@ -2415,12 +2415,12 @@ const Ville = (() => {
   // Les recettes : un arbuste (vert foncé), une vivace à grandes feuilles (hosta), une graminée, des fleurs annuelles, du feuillage
   // pourpre, pis la patate douce vert lime qui retombe des pots (comme dans les gros pots noirs de Monk sur Street View).
   const PLANTES = {
-    arbuste: (w = .5, h = .45) => ({ f: "lilas", forme: "dome", rx: w, ry: h, n: 16 + ((w * 14) | 0), taille: .36 }),
-    hosta: (w = .4) => ({ f: "tilleul", forme: "dome", rx: w, ry: w * .55, n: 12, taille: .34, teinte: [.85, 1.05, .9] }),
+    arbuste: (w = .5, h = .45) => ({ f: "lilas", forme: "dome", rx: w, ry: h, n: 44 + ((w * 50) | 0), taille: .3 }), // touffu comme un vrai (déc. 2026, Éric : « tous les buissons de qualité »)
+    hosta: (w = .4) => ({ f: "tilleul", forme: "dome", rx: w, ry: w * .55, n: 26, taille: .3, teinte: [.85, 1.05, .9] }),
     graminee: (h = 1) => ({ f: "jardin", tuiles: [2, 3], forme: "fontaine", rx: .3, ry: h, n: 7, taille: h }),
-    fleurs: (w = .35) => ({ f: "jardin", tuiles: [0, 1], forme: "dome", rx: w, ry: w * .55, n: 12, taille: .3 }),
-    pourpre: (w = .3) => ({ f: "pommetierPourpre", forme: "dome", rx: w, ry: w * .6, n: 9, taille: .3 }),
-    patate: (w = .4) => ({ f: "tilleul", forme: "retombe", rx: w, rz: w, n: 10, taille: .34, teinte: [1.35, 1.5, .62] }),
+    fleurs: (w = .35) => ({ f: "jardin", tuiles: [0, 1], forme: "dome", rx: w, ry: w * .55, n: 30, taille: .26 }),
+    pourpre: (w = .3) => ({ f: "pommetierPourpre", forme: "dome", rx: w, ry: w * .6, n: 20, taille: .27 }),
+    patate: (w = .4) => ({ f: "tilleul", forme: "retombe", rx: w, rz: w, n: 20, taille: .3, teinte: [1.35, 1.5, .62] }),
   };
   function jeuneArbre(x, z, R) {
     if (ARBRES_REALISTES) { arbre3D(x, HT + .06, z, "freeman", 4.6 + R() * .5, 2.4, 7, .55, R); ronds.push({ x, z, r: .12 }); return; }
@@ -2491,6 +2491,12 @@ const Ville = (() => {
     const ici = []; // les arbres placés, pour pas en mettre deux à la même place
     for (const [x0, z0, h, cd, d, sorte, jeune] of ARBRES) {
       let x = x0, z = z0, q = Trajet.projette(x, z); const c = Math.sign(q.lat || 1), monk = Math.abs(q.lat) < 11 && jeune !== 2;
+      // rue du Parc-Garneau (nord pis sud) : côté maisons, les arbres sont dans la bande de gazon entre la bordure pis le trottoir,
+      // jamais sur le trottoir (déc. 2026, Éric : « l'arbre est sur le trottoir, arrange ça »)
+      if (!monk && q.lat < -10 && q.lat > -70) {
+        if (q.s > PG.nord - PG.route - 3.6 && q.s < PG.nord - PG.route - 1.1) { const p = P(PG.nord - PG.route - .6, q.lat); x = p[0]; z = p[2]; q = Trajet.projette(x, z); }
+        else if (q.s > PG.sud + PG.route + 1.4 && q.s < PG.sud + PG.route + 3.9) { const p = P(PG.sud + PG.route + .75, q.lat); x = p[0]; z = p[2]; q = Trajet.projette(x, z); }
+      }
       if (monk) {
         const o = D(q.s, c); if (o) { const s2 = q.s < o[0] ? o[0] - o[2] - .8 : o[0] + o[2] + .8; log.deplaces.push([+q.s.toFixed(1), +s2.toFixed(1), "entrée"]); q = { s: s2, lat: q.lat }; } // jamais devant une porte ou une entrée de garage
         const bl = bordure(c, q.s); if (Math.abs(q.lat) < bl + .95) q = { s: q.s, lat: c * (bl + .95) }; // le carré d'arbre dépasse jamais dans la rue : 20 cm de trottoir entre les deux
