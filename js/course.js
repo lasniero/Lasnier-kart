@@ -108,9 +108,10 @@ const MONTURES = {
   hipster: { nom: "Le bikexi électrique", qui: "un hipster en bikexi", court: "Le hipster", couleur: BLEU_BIKEXI, visage: [1.74, -.1], e: 1.3, fumee: [[0, -.66]], cam: { h: 2.75, hp: 3.0, d: 1.0, vise: 1.25 } },
   vieux: { nom: "Le quadriporteur", qui: "un vieux en quadriporteur", court: "Le vieux", couleur: "#ff7a1e", visage: [1.42, -.22], e: .3, fumee: [[-.56, -.48], [.56, -.48]], cam: { h: 2.2, hp: 2.5, d: .55, vise: .95 } },
   eve: { nom: "Le kart d'Eve", qui: "Eve dans son kart rose", court: "Eve", couleur: "#ff2f96", visage: [.87, -.25], e: -.75, fumee: [[-.64, -.62], [.64, -.62]], echaps: [{ p: [-.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [.36, 1.3, -.5], debit: .15, taille: .55 }, { p: [-.1, .15, -1.1], dir: "arriere", debit: .5 }, { p: [.1, .15, -1.1], dir: "arriere", debit: .5 }], cam: { h: 1.75, hp: 2.05, d: 0, vise: .62 } },
+  raton: { nom: "Le bac du raton", qui: "un raton laveur dans son bac de recyclage", court: "Le raton", couleur: "#1f63c9", visage: [1.32, -.05], e: 1.0, fumee: [[-.66, -.58], [.66, -.58]], echaps: [{ p: [-.635, .74, -.94], dir: "arriere", debit: .45, taille: .7 }, { p: [.635, .74, -.94], dir: "arriere", debit: .45, taille: .7 }], cam: { h: 2.05, hp: 2.35, d: .25, vise: .8 } }, // le raton dans son bac (déc. 2026, les images d'Éric)
 };
-const ORDRE_MONTURES = ["kart", "eve", "hipster", "vieux"];
-const RIVAUX = ["kart", "eve", "hipster", "vieux"]; // tout le monde court (déc. 2026) : les trois montures qu'on prend pas sont nos adversaires
+const ORDRE_MONTURES = ["kart", "eve", "raton", "hipster", "vieux"];
+const RIVAUX = ["kart", "eve", "raton", "hipster", "vieux"]; // tout le monde court (déc. 2026) : les quatre montures qu'on prend pas sont nos adversaires
 const IA = { vmax: 16.9, accel: 6.8, rayon: .7 }; // les adversaires : pareil pour les trois montures
 
 function fabriqueVieux() {
@@ -189,8 +190,8 @@ function fabriqueHipster() {
 // Les deux gros karts (celui d'Eve pis le kart) ont aussi une version légère : le même modèle rebâti avec moins de côtés à chaque rond,
 // sans les traits noirs. Passé 40 m de la caméra (36 m pour revenir), on voit pas les détails : c'est elle qu'on dessine (detail()).
 function fabriqueMonture(sorte, matEns) {
-  if (sorte === "eve" || sorte === "kart") {
-    const fab = sorte === "eve" ? fabriqueKartEve : fabriqueKart, m = fab(matEns); let ml;
+  if (sorte === "eve" || sorte === "kart" || sorte === "raton") {
+    const fab = sorte === "eve" ? fabriqueKartEve : sorte === "raton" ? fabriqueKartRaton : fabriqueKart, m = fab(matEns); let ml;
     Forge.detail = .4; try { ml = fab(matEns); } finally { Forge.detail = 1; }
     const traits = []; ml.racine.traverse((o) => { if (o.isMesh && o.material && o.material.side === THREE.BackSide) traits.push(o); }); for (const o of traits) o.parent.remove(o);
     const plein = new THREE.Group(); while (m.racine.children.length) plein.add(m.racine.children[0]); m.racine.add(plein);

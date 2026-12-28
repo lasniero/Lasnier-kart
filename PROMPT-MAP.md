@@ -75,6 +75,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Pour chaque bâtisse, tu prends ses images Street View (ou les photos d’Éric quand y en a) pis tu la codes : tu places chaque morceau en mètres le long de la façade (portes, fenêtres, vitrines, enseignes, balcons, auvents, escaliers, marches, rampes). La vraie largeur de la bâtisse (OpenStreetMap) te sert de règle pour mesurer où va chaque affaire.
 - Les portes pis les fenêtres ont la bonne grandeur, la bonne place, le bon nombre, le bon type (guillotine, coulissante, fixe, porte vitrée, porte pleine) pis la bonne couleur de cadre.
 - Une entrée reculée, tu la recules, de la vraie profondeur. Tu regardes l’image en biais pour voir la profondeur. Attention : une porte juste ouverte sur une image peut avoir l’air reculée.
+- **Pas de trou dans les bâtisses :** une entrée reculée a toujours un fond (mur ou porte); on voit jamais au travers d’une bâtisse.
 - **Entrées reculées :** creusées dans le mur, à la profondeur des photos.
 - Les marches ont le vrai nombre pis la vraie hauteur, avec les perrons, les paliers, les rampes d’accès, les mains courantes pis les garde-corps.
 - Une entrée qui descend sous le trottoir, tu fais la descente.
@@ -87,6 +88,25 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Un graffiti, tu demandes à Éric avant de le mettre. S’il dit oui, c’est la même règle que les murales.
 - **Portes pis commerces :** jamais inventés. On vérifie chaque côté de chaque bâtisse dans la photo la plus récente. Une affiche collée dans une vitrine change pas le commerce.
 - **Maisons :** portes, escaliers pis balcons placés maison par maison, jamais décalés d’un lot.
+
+## Les maisons : les standards
+
+Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis sa vraie hauteur, d’après une image prise en face.
+
+1. **Le plus important, c’est la façade représentative :** vue de la piste, chaque maison ressemble à la vraie : sa façade, sa largeur pis sa hauteur à la bonne échelle. Le reste passe après.
+2. **Juste ce qu’on voit de la piste :** on bâtit seulement les maisons qu’on voit de la piste de course : de face, de biais, entre deux bâtisses, par une ruelle, un parc ou un stationnement. Une maison cachée en arrière d’une autre (comme celles en arrière de la bibliothèque sur Monk), on la bâtit pas. Les murs qu’on voit pas de la piste restent unis.
+3. **Une maison, une image d’en face :** chaque façade se bâtit d’après au moins une image prise bien en face : le Street View le plus proche pis le plus récent, le SIRR de la Ville, une autre date ou les photos d’Éric. On ajoute une image en biais pour la profondeur (balcons, escaliers, entrées reculées). Une image qui montre 2-3 maisons bien en face sert pour les 2-3, pour sauver des données. Jamais une description d’une ligne mise dans un moule de duplex.
+4. **La bonne échelle :** la largeur vient de la carte. La hauteur se mesure sur l’image avec des repères connus : une porte fait environ 2,1 m, une marche 18 cm, un étage de plex 3 m. On vérifie avec les maisons d’à côté, pis avec le kart pis les piétons du jeu, qui sont à la grandeur réelle.
+5. **Tout se mesure sur l’image :** en proportion, la hauteur du rez (marches, sous-sol) pis de chaque étage, la place pis la grandeur de chaque porte pis fenêtre, les balcons (largeur, profondeur, hauteur), les corniches, parapets, frontons, linteaux, chaînes d’angle, auvents, clôtures pis perrons.
+6. **Les escaliers pis les balcons à la montréalaise :** la vraie forme de l’escalier (droit, en L, en colimaçon, avec ou sans palier), d’où il part pis de quel bord il monte, les poteaux, le garde-corps (fer forgé, aluminium, bois), le toit du balcon d’en haut. Aucun escalier ni balcon inventé ou oublié.
+7. **Les vraies couleurs :** chaque morceau a sa couleur, prise au soleil sur l’image, pas dans l’ombre : la brique (rouge, brune, orange, beige, grise ou peinte), les balcons pis garde-corps, les escaliers, les portes, les cadres de fenêtres, les corniches, les auvents, le toit. Une couleur qui représente la vraie, jamais au hasard ni celle du voisin. Dans le jeu, elle a l’air de la même couleur que sur l’image avec l’éclairage du jeu : on compare côte à côte.
+8. **Le bon matériau :** brique, pierre, clin de vinyle ou de bois, crépi, métal : comme sur l’image, avec la texture qui va avec.
+9. **Les détails qui se voient de la piste :** si l’image les montre, le numéro civique (en texte simple, jamais à l’envers), les fenêtres du sous-sol, les lumières de porte, les climatiseurs dans les fenêtres, la haie, le gazon ou l’asphalte en avant. Jamais d’affiche, de pancarte d’agent ni de pancarte électorale, même si l’image en montre.
+10. **La bonne maison :** avant de bâtir une rangée, on compte les maisons entre deux repères (un coin, une ruelle, une maison spéciale) pis on compare avec la carte. Chaque façade va sur la bonne bâtisse, sans glisser d’une maison. Le numéro civique confirme quand on le voit.
+11. **Pas d’image claire, pas de façade inventée :** une maison qu’on voit de la piste mais qu’aucune image montre assez bien, c’est un mur uni de sa couleur en attendant. On le note pis on le dit à Éric.
+12. **Pas de modèle copié :** deux maisons ont la même façade seulement si l’image montre le même modèle, pis on vérifie quand même les couleurs pis les détails qui changent.
+13. **L’âge des images :** une image de 3 ans ou moins, c’est correct. Si la seule image a plus de 3 ans, on cherche d’autres dates ou d’autres sources (SIRR, photos d’Éric), pis on dit à Éric la date de l’image prise. Une image d’été passe avant une image d’hiver : pas de neige sur les escaliers, pis le jeu est en été.
+14. **La vérification :** avant de dire qu’une rue est finie, pour chaque groupe de 3-4 maisons, une capture du jeu à côté de l’image, prise de la même place. On corrige ce qui est différent (place, largeur, hauteur, couleur) avant d’aller plus loin.
 
 ## Les enseignes pis les lettres
 
@@ -105,7 +125,9 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - La vraie grandeur : la grosseur du tronc mesurée par la Ville, plus la pousse depuis la mesure. Ensuite, la hauteur pis la largeur du feuillage sont calculées avec des courbes de croissance d’arbres de ville. Si une photo dit autre chose, c’est la photo qui gagne.
 - Chaque sorte a son allure : la forme, la couleur pis le genre de feuilles. Un modèle par sorte, que tu changes un peu pour chaque arbre, pour pas alourdir le jeu.
 - Les arbres sont réalistes, reconnaissables pour vrai : la vraie forme de la sorte, ses vraies feuilles pis son écorce. Pas le style cartoon du reste du jeu. De proche, l’arbre au complet; de loin, une version allégée qui garde la même silhouette.
-- **Arbres loin de la rue :** ceux qu’on voit juste de loin pendant la course (au milieu d’un parc, dans les cours) sont faits en version plus légère, tant que ça paraît pas. Ceux sur le bord de la rue restent au complet. On vérifie avec des captures du jeu avant pis après, à la même place.
+- **Qualité des arbres :** tous les arbres en très belle qualité (la version complète jusqu’à 85 m); seulement le milieu du parc Garneau peut être plus léger. On vérifie avec des captures du jeu avant pis après, à la même place.
+- **Arbres de rue :** dans la bande de gazon entre la bordure pis le trottoir, ou dans leur carré d’arbre, jamais au milieu du trottoir. Si la carte en met un sur le trottoir, on le tasse dans la bande de gazon la plus proche.
+- **Buissons pis plantes :** toujours réalistes pis touffus comme les feuilles d’arbres, jamais des boules vertes de cartoon (jardinières, bacs pis haies itou).
 - Les arbres plantés récemment sont là, jeunes sur leurs tuteurs, même si Street View les a pas encore.
 - Un arbre qu’on voit sur les images mais qui est pas dans l’inventaire (un arbre privé, par exemple), tu le mets à peu près comme sur la photo.
 - Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
@@ -123,6 +145,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Les bornes-fontaines sont à leur vraie place, comme sur les images, avec leur tige de plastique jaune.
 - **Mobilier urbain :** bornes-fontaines, lampadaires, bancs, poteaux pis bacs vont juste sur du vrai trottoir, jamais dans la rue ni en travers d’une rue qui croise. On vérifie la surface sous chaque objet. Les images passent avant OSM. Un objet d’OSM proche du même objet dans les images, c’est le même : on le met une fois.
 - Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Tu les fais comme tu les vois, en français (ARRÊT, pas STOP). Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
+- **Plaques de nom de rue :** chaque plaque est parallèle à sa rue.
 - Une pancarte que tu peux pas lire sur les images, tu mets l’image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d’avoir sa réponse.
 - Les affaires temporaires : pas de pancartes électorales, pas de ventes de garage, pis jamais de pancarte d’agent immobilier ou de courtier (sur un mur, sur un terrain ou dans une vitre). Les bacs de vidanges, oui, à leur place comme sur les images.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.

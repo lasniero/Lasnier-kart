@@ -40,14 +40,14 @@ const Jeu = (() => {
     // on prépare tout de suite les matériaux (l'auto de police est cachée au départ) pour pas que ça accroche quand elle arrive
     try { ville.arbresVus(camera.position); if (rendu.compile) rendu.compile(scene, camera); } catch (e) { /* tant pis, ça se fera au premier affichage */ }
   }
-  // Ta monture, pis les trois autres comme adversaires (déc. 2026 : les 4 dans la course). La grille : en avant, un à ta gauche pis
+  // Ta monture, pis les quatre autres comme adversaires (déc. 2026 : les 5 dans la course, avec le raton). La grille : en avant, un à ta gauche pis
   // un à ta droite; le troisième en deuxième rangée, en arrière de celui de gauche (pas en arrière de toi : la caméra est là).
   function equipe(m) {
     choix = m; kart.prend(MODS[m]); MODS.kart.pilote(m === "kart" ? "eric" : "gars"); // Éric conduit le kart quand c'est lui qui joue avec
     for (const c of coureurs) if (c.pastille) c.pastille.remove();
     coureurs = RIVAUX.filter((x) => x !== m).map((x) => new Coureur(scene, x, MODS[x]));
     for (const k of ORDRE_MONTURES) MODS[k].racine.visible = true;
-    coureurs[0].remets(-1.85, 0); coureurs[1].remets(2.0, 0); coureurs[2].remets(-1.85, -4.4);
+    coureurs[0].remets(-1.85, 0); coureurs[1].remets(2.0, 0); coureurs[2].remets(-1.85, -4.4); coureurs[3].remets(2.0, -4.4); // (le quatrième : en deuxième rangée, à droite)
     const piste = $("trajet"); for (const c of coureurs) { const e = document.createElement("i"); e.className = "rival"; e.style.background = c.p.couleur; piste.appendChild(e); c.pastille = e; }
     for (const b of document.querySelectorAll("#choix button")) b.setAttribute("aria-checked", String(b.dataset.m === m));
     if (kart.x !== undefined) kart.dessine(temps);
@@ -366,7 +366,7 @@ const Jeu = (() => {
   // ------------------------------------------------------------------ caméra
   const oeil = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 };
   const PLANS = [ // écran titre : p'tit tour du quartier [s, lat, h] -> [s, lat, h] en regardant [s, lat, h], durée
-    [[7.2, -.3, 1.05], [6.1, 2.9, .95], [2.6, 1.6, .5], 6.5], [[64, -3.6, 3], [80, -5.4, 4.6], [105, 17, 12.5], 7], [[278, 2.4, 2.5], [287, -.6, 2.6], [303, -11.2, 3.6], 6], [[349, -6.5, 2.6], [337, -4, 4], [314, 12, 6.4], 6], [[452, 5.2, 3.2], [470, 3.6, 3.8], [500, -3, 3.6], 6]];
+    [[-47.6, -236.4, 1.05], [-46.4, -233.6, .95], [-39.7, -238.2, .5], 6.5], /* déc. 2026 : les bolides sur la ligne de départ, dans le parc Émery-Sauvé */ [[64, -3.6, 3], [80, -5.4, 4.6], [105, 17, 12.5], 7], [[278, 2.4, 2.5], [287, -.6, 2.6], [303, -11.2, 3.6], 6], [[349, -6.5, 2.6], [337, -4, 4], [314, 12, 6.4], 6], [[452, 5.2, 3.2], [470, 3.6, 3.8], [500, -3, 3.6], 6]];
   function cameraSuit(dt) {
     const port = L / H < 1, cz = camera.position;
     let fov;

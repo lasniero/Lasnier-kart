@@ -2,7 +2,7 @@
 
 Course de kart en 3D (Three.js) sur le vrai boulevard Monk, à Ville-Émard : départ à la ligne d'arrêt juste avant Jacques-Hertel, descente jusqu'au parc Garneau, un tour du parc, pis retour à la même ligne. Environ 1,2 km.
 
-Avant la course, tu choisis ta monture : **le kart**, **le bikexi électrique** (avec le gros hipster dessus) ou **le quadriporteur** (avec le vieux). Les trois ont la même vitesse pis la même largeur; les deux que t'as pas choisis courent contre toi.
+Avant la course, tu choisis ta monture : **le kart**, **le kart rose d'Ève**, **le bac du raton** (un raton laveur dans son bac de recyclage), **le bikexi électrique** (avec le gros hipster dessus) ou **le quadriporteur** (avec le vieux). Les cinq ont la même vitesse pis la même largeur; les quatre que t'as pas choisis courent contre toi.
 
 ## Jouer
 
@@ -59,7 +59,8 @@ Le jeu a besoin d'internet : Three.js r128 vient de cdnjs (avec deux autres adre
 | `js/autobus.js` | L'autobus électrique de la 36 (pis la 37 sur Jolicoeur) |
 | `js/pompiers.js` | Le camion échelle de la caserne 33 : la porte, la sortie, la sirène, le bloc avec l'autobus |
 | `js/pietons.js` | Le monde sur les trottoirs pis aux traverses |
-| `js/course.js` | Le tracé aller-retour, les trois montures (kart, bikexi, quadriporteur), l'écriture « bikexi » pis les deux adversaires |
+| `js/course.js` | Le tracé (départ au parc Émery-Sauvé, arrivée au coin Denonville/Monk), les cinq montures (kart, kart d'Ève, bac du raton, bikexi, quadriporteur), l'écriture « bikexi » pis les quatre adversaires |
+| `js/raton.js` | Le bac du raton : le bac bleu de recyclage, le raton laveur au volant avec ses lunettes, les pneus à crampons pis les flammes aux tuyaux |
 | `js/police.js` | L'auto de police du SPVM en style réaliste : la forme de la Charger, la peinture, les vitres, les roues, les feux pis la livrée |
 | `js/trafic.js` | Les feux de Jolicoeur, les chars (pis les dépassements sur Monk), les vélos, le char de ruelle, la police pis les deux policiers aux beignes, les BIXI |
 | `js/effets.js` | Cônes orange, poussière, boucane des pneus, confettis |
