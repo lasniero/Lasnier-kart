@@ -157,7 +157,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 
 ## La vérification avant de dire que c’est fini
 
-- Chaque bâtisse, une par une, à côté de ses images : la forme, les étages, les portes, les fenêtres, les entrées, les marches, les vitrines pis les enseignes.
+- Chaque bâtisse touchée dans le lot, une par une, à côté de ses images : la forme, les étages, les portes, les fenêtres, les entrées, les marches, les vitrines pis les enseignes.
 - Les trottoirs : la largeur pis la position revérifiées sur la carte.
 - Les arbres, le mobilier, les pancartes, les parcomètres pis les lignes de peinture sont à leur place, avec le bon texte.
 - Aucune lettre à l’envers, de tous les bords.
@@ -173,7 +173,11 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Si tu sais pas, tu demandes avant de bâtir.
 - Un nouveau texte (prompt, règles, doc) : tu l’écris dans la conversation, Éric l’approuve, pis après seulement tu le mets dans le doc pis sur GitHub.
 - Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
-- **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est une fois à la fin du lot. Pas d’images ni de lectures de gros fichiers pour rien.
+- **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est juste quand Éric le demande. Pas d’images ni de lectures de gros fichiers pour rien.
+- **À mesure :** chaque fois que tu ouvres une image pour quelque chose, tu relèves tout ce qu’elle montre pendant que t’es là : les craques, les couvercles, les plaques de fonte, la peinture à terre, les T de stationnement, les pancartes, le mobilier, les carrés d’arbre, les vitrines pis la bâtisse au complet (portes, marches, fenêtres). Pas de tournée spéciale pour un seul genre d’affaire : tout se fait au fur pis à mesure, pour sauver les données d’Éric.
+- **Notes :** chaque image qui sert va dans les notes de relevé sur GitHub (laquelle, sa date, de combien son GPS est décalé), pour pas la rouvrir pour rien.
+- **Images légères :** tu coupes l’image au bout qui sert pis tu la réduis avant de la regarder. Un avant-après, c’est une seule image côte à côte.
+- **Calage :** rien dans le jeu est décalé, même pas de 3 m. Le GPS de Street View, lui, peut se tromper de quelques mètres sur la place de la caméra (3,5 m à De Biencourt). Avant de mesurer avec une image, tu la compares avec une capture du jeu prise de la même place, pis tu corriges la place de la caméra, jamais le jeu au hasard.
 - Tu réponds en joual, direct, pis court quand c’est simple.
 
 ## Exemples du boulevard Monk
