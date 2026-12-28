@@ -382,7 +382,7 @@ Avant de modifier, explique-moi les gains de performance attendus et les risques
 - **La saison :** c'est l'été dans le jeu. Gazon vert, arbres pleins de feuilles, pas de neige ni de feuilles mortes, même si une image en montre.
 - **Les couleurs :** le sol pis tout le reste dans leurs vraies couleurs, jamais cartoon.
 - **La résolution :** on baisse jamais la résolution ni la qualité au complet pour aller plus vite. On enlève jamais un détail qu'on voit.
-- **Les anciennes versions :** à chaque changement de qualité, la version d'avant reste dans GitHub avec une étiquette (tag). La première : `avant-vraies-couleurs-2026-12-28`, la version d'avant les vraies couleurs pis les chars stationnés de Denonville.
+- **Les anciennes versions :** à chaque changement de qualité, la version d'avant reste dans GitHub, dans sa propre branche `ancienne-version/…` (les étiquettes passent pas d'ici). La première : `ancienne-version/avant-vraies-couleurs-2026-12-28`, la version d'avant les vraies couleurs pis les chars stationnés de Denonville.
 
 ### 3.3 Où en est la technique (mesuré le 28 décembre 2026)
 
