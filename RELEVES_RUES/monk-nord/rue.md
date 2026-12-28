@@ -21,3 +21,23 @@ Arbres de la Ville : 115 sur « Monk » (releve/monk.csv, lu le 23 déc. 2026) �
 | 1046889138 |  |  |  | relevée |  | 2 | estimé (source pas notée) |  | profondeur : inconnu; aucune source datée; pas d'adresse |
 | 1046866439 |  |  |  | relevée |  | 2 | estimé (source pas notée) |  | profondeur : inconnu; aucune source datée; pas d'adresse |
 <!-- AUTO:FIN rue -->
+
+<!-- AUTO:DEBUT profondeur -->
+_Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
+
+**9 bâtisses** mesurées avec 2364 places de la caméra de la course pis 205 du survol. 0 trop courtes vues de la piste, 0 dont le bout se voit du survol, 6 dont le fond se voit jamais (il peut rester simple), 0 jamais vues, 0 avec un côté marqué collé sans voisin.
+
+« Vue de la piste » : jusqu'où, à partir de la façade, la caméra de la course voit les côtés (pour une boîte de 12 m, en la prolongeant jusqu'à 30 m). « Profondeur minimale » : ce qu'il faut pour jamais voir le bout de la piste. Rien a changé dans le jeu.
+
+| Numéro OSM | Adresse | Profondeur dans le jeu (m) | Vue de la piste (m) | Profondeur minimale (m) | Du survol | Ce que ça donne |
+|---|---|---|---|---|---|---|
+| 1046889142 |  | 3.3 | 3.3 | 4.0 | le toit, les côtés, l'arrière | toute sa profondeur se voit de la piste |
+| 1046889138 |  | 13.0 | 0.0 | 0.0 | le toit | ses côtés pis son fond se voient jamais de la piste : ils peuvent rester simples |
+| 1046889144 |  | 16.4 | 15.9 | 16.5 | le toit, les côtés | sa profondeur se voit en partie : correcte |
+| 1046889145 |  | 16.6 | 3.1 | 4.0 | le toit, les côtés | le fond, passé 3 m, se voit jamais : il peut rester simple |
+| 1046889143 |  | 16.8 | 5.2 | 6.0 | le toit, les côtés | le fond, passé 5 m, se voit jamais : il peut rester simple |
+| 1046889140 |  | 17.6 | 10.3 | 11.0 | le toit, les côtés | le fond, passé 10 m, se voit jamais : il peut rester simple |
+| 1046889141 |  | 18.0 | 11.1 | 12.0 | le toit, les côtés | le fond, passé 11 m, se voit jamais : il peut rester simple |
+| 1046889139 |  | 25.4 | 3.0 | 3.5 | le toit, les côtés | le fond, passé 3 m, se voit jamais : il peut rester simple |
+| 1046866439 |  | 37.2 | 37.2 | 38.0 | le toit, les côtés, l'arrière | toute sa profondeur se voit de la piste |
+<!-- AUTO:FIN profondeur -->

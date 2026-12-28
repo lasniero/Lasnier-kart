@@ -36,3 +36,18 @@ _Généré par `outils/registre/genere.py` : on l'écrit pas à la main._
 - Les 5 triplex pas mesurés : 1248459701, 1248459702, 1248459866, 1248459868, 1248473283.
 - Les maisons autour du parc Garneau (tâche 47, encore ouverte).
 - Ce qui bloque : les images. Ça prend les photos d'Éric, ou qu'il permette streetviewpixels-pa.clients6.google.com, api.openstreetmap.org pis donnees.montreal.ca dans Settings > Capabilities sur claude.ai (ça marche juste dans un nouveau chat).
+
+<!-- AUTO:DEBUT profondeur -->
+_Généré par `outils/controles/profondeur.py` : on l'écrit pas à la main._
+
+**La profondeur des bâtisses** (le détail dans chaque rue.md) :
+
+| Rue | Bâtisses | Trop courtes (piste) | Bout vu du survol | Fond jamais vu | Jamais vues | Côté collé sans voisin |
+|---|---|---|---|---|---|---|
+| [briand](briand/rue.md) | 10 | 0 | 0 | 2 | 0 | 1 |
+| [briand-sud-springland](briand-sud-springland/rue.md) | 18 | 0 | 0 | 7 | 0 | 0 |
+| [cardinal](cardinal/rue.md) | 11 | 1 | 10 | 0 | 0 | 5 |
+| [denonville](denonville/rue.md) | 53 | 33 | 18 | 0 | 0 | 17 |
+| [monk](monk/rue.md) | 247 | 0 | 0 | 78 | 13 | 3 |
+| [monk-nord](monk-nord/rue.md) | 9 | 0 | 0 | 6 | 0 | 0 |
+<!-- AUTO:FIN profondeur -->
