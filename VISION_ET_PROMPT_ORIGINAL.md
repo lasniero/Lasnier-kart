@@ -2,7 +2,7 @@
 
 > **Ce fichier-ci est la référence centrale** pour les priorités pis les décisions d'Éric : si un autre document les contredit, c'est lui qui gagne. Pour les règles, c'est le prompt de la map qui est en vigueur ([PROMPT-MAP.md](PROMPT-MAP.md)); la copie de la section 2.1 est la révision 66, gardée telle quelle. La carte des documents est juste en dessous.
 
-Ce fichier garde à la même place d'où vient Lasnier Kart pis ce qu'Éric veut : son prompt de départ mot pour mot, toutes ses exigences visuelles, les contraintes de qualité pis de performances, pis les décisions déjà prises. À jour au 28 décembre 2026 (le prompt de la map en est à la révision 67).
+Ce fichier garde à la même place d'où vient Lasnier Kart pis ce qu'Éric veut : son prompt de départ mot pour mot, toutes ses exigences visuelles, les contraintes de qualité pis de performances, pis les décisions déjà prises. À jour au 28 décembre 2026 (le prompt de la map en est à la révision 74).
 
 - Le jeu : https://claude.ai/artifact/D1K2xNyoGykE58UfGsurne
 - Le dépôt : https://github.com/lasniero/Lasnier-kart (branche `main`)
@@ -66,7 +66,7 @@ Depuis le prompt de départ, Éric a donné ses exigences en chemin. Elles ont �
 
 ### 2.1 Le prompt de la map, au complet (révision 66)
 
-> Copie de la révision 66, gardée telle quelle. Les règles en vigueur sont dans [PROMPT-MAP.md](PROMPT-MAP.md) : la révision 67 a ajouté la règle 9 de « Du premier coup » (avant chaque nouvelle rue, lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md).
+> Copie de la révision 66, gardée telle quelle. Les règles en vigueur sont dans [PROMPT-MAP.md](PROMPT-MAP.md) : la révision 67 a ajouté la règle 9 de « Du premier coup » (avant chaque nouvelle rue, lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md); les révisions 68 à 74, les 7 changements approuvés le 28 déc. 2026 au soir (la profondeur selon ce qu'on voit, les murs de côté, optimiser sans rien perdre, les niveaux de vérification, demander avant de mettre une image dans le chat, vérifier chaque maison du même modèle, les notes dans la fiche).
 
 #### Prompt Lasnier · La map : rues pis bâtisses
 
@@ -735,6 +735,7 @@ Je veux des solutions concrètes, pas seulement des suggestions.
 - **Une question d'Éric ou une demande d'opinion :** on répond, pis on change rien tant qu'il le demande pas.
 - **Les nouvelles règles :** écrites dans le chat d'abord. Elles vont dans le prompt de la map seulement après l'OK d'Éric.
 - **Avant chaque nouvelle rue :** lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md (la règle 9 de « Du premier coup », approuvée le 28 déc. 2026).
+- **Les 7 changements du prompt du 28 déc. 2026 au soir :** approuvés par Éric pis mis dans le prompt (révisions 68 à 74). Pour la profondeur, les bâtisses du jeu changent pas avant qu'Éric ait vu les résultats de l'outil.
 - **Sauver les données d'Éric :**
   - on teste juste ce qui vient de changer; pas de course complète à moins qu'il la demande, juste un essai rapide que le jeu part sans erreur;
   - jamais d'image en direct (le navigateur de nuage, on s'en sert pas pantoute);

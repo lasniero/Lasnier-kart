@@ -27,7 +27,7 @@ Les autres champs, pis la ligne de code exacte qui lit chacun : le tableau gén�
 Les deux écrivent une fiche complète à partir de mesures : le nombre d'étages (`n`), la hauteur du rez au-dessus du trottoir (`y0`), la hauteur d'un étage (`hE`), la hauteur relevée (`Hr`, qui met la façade à l'échelle), les couleurs (`mur`, `fc` pour les cadres, `t`), les rangées d'ouvertures par étage (`e`), les balcons (`g`), les escaliers (`s`), les perrons (`pe`), les soupiraux (`ss`), les auvents (`aw`), la corniche (`cor`), le toit (`m`, `toit`). La liste au complet est dans les tableaux plus bas.
 
 ## La profondeur, bâtisse par bâtisse
-> **En attente de l'OK d'Éric pour le prompt.** La règle en vigueur dit encore 12 m pour toutes les bâtisses des nouvelles rues (le prompt, « Nouvelles rues : la façade d'abord »). D'ici son OK, la méthode ici sert à vérifier pis à proposer, pas à changer le jeu.
+> **Approuvée par Éric le 28 déc. 2026** (le prompt, « Nouvelles rues : la façade d'abord », révision 74). Les rues déjà bâties gardent leurs 12 m tant qu'Éric a pas vu les résultats de l'outil de profondeur pis donné son OK pour changer les bâtisses du jeu.
 
 Le but : jamais une façade en carton, d'aucune caméra, pis rien de bâti que personne voit.
 
@@ -48,7 +48,7 @@ Le but : jamais une façade en carton, d'aucune caméra, pis rien de bâti que p
 
 ## Les règles
 - **Rien d'inventé, rien de générique** (REGLES.md, 1 pis 2). Les valeurs par défaut de `maisonFace` pis `plex` (2 étages, rez à 1 m, étages de 3 m, cadres blancs) sont là pour que le code plante pas, pas pour remplacer un relevé : chaque valeur s'écrit d'après l'image, pis ce qu'on sait pas reste « inconnu » dans la fiche.
-- **La profondeur :** voir plus haut. Elle remplace la règle des 12 m juste quand Éric l'approuve dans le prompt.
+- **La profondeur :** voir plus haut (elle remplace la règle des 12 m depuis la révision 74 du prompt).
 - **La même description seulement si c'est pareil :** deux maisons partagent une fiche juste si elles sont pareilles sur les images, pis on vérifie quand même la couleur pis les détails de chacune (les standards, 12).
 - **Toujours le même résultat :** la même fiche donne la même façade, chaque fois. Le hasard du jeu (`hasard(graine)`, `js/outils.js`) est pris à la suite dans les grosses fonctions : ajouter ou enlever une affaire peut changer les voisines. Pour du neuf, une graine par bâtisse (son numéro OSM), jamais la suite partagée.
 - **Changer une maison sans toucher aux autres :** on modifie juste sa fiche, pis on vérifie avec une image avant-après de cette bâtisse-là (règle « Avant-après »).

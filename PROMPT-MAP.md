@@ -69,7 +69,7 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 - Chaque bâtisse a la vraie largeur, le vrai nombre d’étages pis la vraie hauteur, d’après les images. Les toits qui sont pas plats ont leur vraie forme.
 - Les matériaux pis les couleurs sont les vrais : brique, pierre ou revêtement.
 - Les corniches, les balcons, les escaliers extérieurs, les galeries pis les auvents sont à leur vraie place.
-- Les murs de côté (mitoyens) restent pleins, sans fenêtres inventées.
+- Un mur de côté qu’on voit se fait comme sur les images, sans fenêtre inventée; entre deux maisons collées, pas de mur.
 - Ce qu’on voit pas en faisant la course, comme l’arrière des maisons pis les cours, tu le fais pas, point. Alourdis pas le jeu pour rien. La boîte de la bâtisse reste fermée, sans détails en arrière. Les toits plats sont génériques.
 - Tu fais une bâtisse à la fois, pis tu la compares avec ses images avant de passer à la suivante.
 
@@ -132,7 +132,7 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - Chaque enseigne a le vrai nom du commerce, au complet, avec les vraies couleurs, la vraie forme pis la vraie place.
 - Le lettrage : quand l’enseigne est écrite dans une police ordinaire, tu prends une police qui ressemble (grasse ou mince, avec ou sans empattements), avec les mêmes couleurs pis la même disposition. Un logo ou le lettrage dessiné d’une marque, tu le mets seulement à partir d’un fichier qu’Éric fournit : le fichier du commerce, ou une photo de l’enseigne prise de face. Tu les redessines jamais toi-même. En attendant, c’est le vrai nom dans une police ordinaire.
 - Chaque logo ou lettrage qui te manque, tu le dis à Éric dans ta réponse, à chaque fois, pis tu l’ajoutes à la liste des photos qu’il doit aller prendre lui-même.
-- Une enseigne que tu peux pas lire sur les images, tu cherches d’abord d’autres images où elle se lit (Street View d’un autre angle ou d’une autre année). Si tu trouves pas, tu mets l’image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette enseigne-là avant d’avoir sa réponse.
+- Une enseigne que tu peux pas lire sur les images, tu cherches d’abord d’autres images où elle se lit (Street View d’un autre angle ou d’une autre année). Si tu trouves pas, tu demandes à Éric si tu peux mettre l’image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette enseigne-là avant d’avoir sa réponse.
 - Une enseigne enlevée dont il reste juste la trace, tu fais la trace.
 - Les lettres sont toujours du bon sens, jamais à l’envers. Tu vérifies les deux faces, les reflets pis les textures vues de l’autre côté.
 - **Enseignes :** le texte est écrit tel quel, jamais reformulé.
@@ -166,7 +166,7 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - **Mobilier urbain :** bornes-fontaines, lampadaires, bancs, poteaux pis bacs vont juste sur du vrai trottoir, jamais dans la rue ni en travers d’une rue qui croise. On vérifie la surface sous chaque objet. Les images passent avant OSM. Un objet d’OSM proche du même objet dans les images, c’est le même : on le met une fois.
 - Toutes les pancartes de signalisation, comme sur les images : arrêt, vitesse, cédez le passage, passage pour piétons, sens unique, virages interdits, zone scolaire, stationnement (interdit ou permis, avec les heures pis les flèches), noms de rue. Tu les fais comme tu les vois, en français (ARRÊT, pas STOP). Chaque pancarte a le bon texte, la bonne forme, les bonnes couleurs, la bonne grandeur pis la bonne hauteur sur son poteau, tournée du bon bord.
 - **Plaques de nom de rue :** chaque plaque est parallèle à sa rue.
-- Une pancarte que tu peux pas lire sur les images, tu mets l’image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d’avoir sa réponse.
+- Une pancarte que tu peux pas lire sur les images, tu demandes à Éric si tu peux mettre l’image dans le chat, pis Éric te dit quoi faire. Tu fais rien avec cette pancarte-là avant d’avoir sa réponse.
 - Les affaires temporaires : pas de pancartes électorales, pas de ventes de garage, pis jamais de pancarte d’agent immobilier ou de courtier (sur un mur, sur un terrain ou dans une vitre). Les bacs de vidanges, oui, à leur place comme sur les images.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
@@ -191,6 +191,7 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - **Mesure :** après chaque lot, on compte ce que la caméra dessine le long de la course, ombres comprises, pis on compare avec avant. Si ça monte, on le dit à Éric.
 - **Mémoire :** une fois rendu dans la carte graphique, on garde pas de copie dans le téléphone.
 - **Écran :** le jeu rentre au complet dans l’écran de l’iPhone, en portrait comme en paysage; rien de coupé.
+- **Optimiser sans rien perdre :** on allège juste ce qu’aucune caméra voit, ce qui se répète pis les calculs en double. Jamais moins de résolution, de textures, de détails de façade, d’arbres, de végétation, de véhicules ou de rue. Chaque optimisation se prouve avec des images avant/après pareilles, prises aux mêmes places.
 
 ## Le légal (pour vendre)
 
@@ -210,8 +211,9 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - Aucune lettre à l’envers, de tous les bords.
 - Des captures du jeu à côté des images, pour comparer.
 - Dans ta réponse, la liste de ce que t’as pas pu vérifier.
+- Chaque affaire vérifiée est marquée confirmée, estimée ou impossible à vérifier. Une rue est jamais finie tant qu’un élément important est pas vérifié.
 - Dans ta réponse, la liste des photos qu’Éric doit aller prendre : chaque logo, chaque lettrage pis chaque murale qui manque, chaque enseigne illisible pis chaque affaire qu’on voit mal sur les images, avec le nom du commerce, l’adresse pis quoi photographier (bien de face, au complet, de jour). La même liste est gardée à jour sur GitHub avec le jeu.
-- Pour chaque bâtisse, tu gardes tes notes de relevé sur GitHub avec le jeu : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
+- Pour chaque bâtisse, tu gardes tes notes de relevé dans sa fiche, sur GitHub avec le jeu (RELEVES_RUES) : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
 - **Essais :** une course au complet à la fin du lot seulement quand Éric le demande (tout le monde arrive, personne pris, personne dans une barrière, aucun véhicule sur le trottoir), sinon une vérif rapide que le jeu part sans erreur.
 
 ## La façon de travailler avec Éric
@@ -223,12 +225,12 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu, lasniero/Lasnier-kart (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
 - **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est juste quand Éric le demande. Pas d’images ni de lectures de gros fichiers pour rien.
 - **Pas de photos dans la conversation :** jamais d’image en direct : le navigateur de nuage, on s’en sert pas pantoute (Éric, déc. 2026). Les photos (les images de Street View, les captures du jeu qu’on ouvre), seulement avec l’OK d’Éric, pour économiser ses données. Si une job a besoin d’images (les façades, les comparaisons), on le dit à Éric pis on attend son OK avant.
-- **Nouvelles rues : la façade d’abord.** Sur une nouvelle rue, toutes les bâtisses ont la même profondeur (12 m). D’OpenStreetMap, on prend juste la ligne de la façade pis la largeur de chaque bâtisse, pas la forme au complet. Les images pis le travail vont sur la façade : la couleur, les étages, les fenêtres, les portes, les balcons pis les escaliers. Une bâtisse de coin a aussi son côté sur la rue traité comme une façade. L’arrière pis les côtés qu’on voit pas, on les relève pas.
+- **Nouvelles rues : la façade d’abord.** La forme au sol de chaque bâtisse vient d’OpenStreetMap au complet, pas la même profondeur pour toutes. L’arrière pis les côtés qu’on voit pas restent une boîte fermée unie. On raccourcit une bâtisse juste si la vérification montre que le bout se voit jamais, de la piste comme du survol. Les images pis le travail vont sur la façade : la couleur, les étages, les fenêtres, les portes, les balcons pis les escaliers. Une bâtisse de coin a aussi son côté sur la rue traité comme une façade. L’arrière pis les côtés qu’on voit pas, on les relève pas.
 - **Nouvelle rue : le registre des arbres.** À chaque nouvelle rue, on prend les arbres de l’inventaire des arbres publics de la Ville de Montréal (la place, la sorte pis la grosseur du tronc), comme sur Monk.
 - **Cabanons pis garages de cour :** on les prend pas pantoute, ni dans les données ni dans le jeu. Ils sont cachés derrière les maisons.
-- **Maisons du même modèle :** quand des maisons collées sont pareilles, on décrit la façade une fois pis on la réutilise. Juste la couleur change si elle change. Si c’est pas le même modèle, chaque maison a sa propre façade.
+- **Maisons du même modèle :** quand des maisons collées sont pareilles, on décrit la façade une fois pis on la réutilise. On vérifie quand même la couleur pis les détails de chaque maison. Si c’est pas le même modèle, chaque maison a sa propre façade.
 - **À mesure :** chaque fois que tu ouvres une image pour quelque chose, tu relèves tout ce qu’elle montre pendant que t’es là : les craques, les couvercles, les plaques de fonte, la peinture à terre, les T de stationnement, les pancartes, le mobilier, les carrés d’arbre, les vitrines pis la bâtisse au complet (portes, marches, fenêtres). Pas de tournée spéciale pour un seul genre d’affaire : tout se fait au fur pis à mesure, pour sauver les données d’Éric. Les images d’en face pour les façades des maisons (voir Les bâtisses : les standards), c’est pas une tournée spéciale : c’est le travail de base.
-- **Notes :** chaque image qui sert va dans les notes de relevé sur GitHub (laquelle, sa date, de combien son GPS est décalé), pour pas la rouvrir pour rien.
+- **Notes :** chaque image qui sert va dans la fiche de chaque bâtisse qu’elle montre, sur GitHub (laquelle, sa date, de combien son GPS est décalé), pour pas la rouvrir pour rien.
 - **Avant-après :** une seule image côte à côte, avec les images au complet (pas coupées ni rapetissées).
 - **Calage :** rien dans le jeu est décalé, même pas de 3 m. Le GPS de Street View, lui, peut se tromper de quelques mètres sur la place de la caméra (3,5 m à De Biencourt). Avant de mesurer avec une image, tu la compares avec une capture du jeu prise de la même place, pis tu corriges la place de la caméra, jamais le jeu au hasard.
 - Tu réponds en joual, direct, pis court quand c’est simple.
