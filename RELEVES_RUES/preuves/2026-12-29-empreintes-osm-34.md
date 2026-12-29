@@ -4,7 +4,8 @@ Collecte automatique effectuée le 29 décembre 2026 par `outils/controles/empre
 
 - Source : API OpenStreetMap 0.6, rectangle Denonville–Cardinal.
 - Attribution : © les contributeurs d'OpenStreetMap, données sous ODbL.
-- Résultat : **34 empreintes reçues sur 34; 34 polygones fermés; aucune empreinte manquante.**
+- Résultat : **34 empreintes reçues sur 34; 34 polygones fermés et valides; aucune empreinte manquante.**
+- Contrôle géométrique indépendant avec Shapely 2.1.2 : 0 polygone invalide, 0 empreinte de moins de 20 m² et 0 chevauchement entre ces 34 empreintes.
 - Correspondance entre la façade relevée dans le jeu et un côté OSM : 21 empreintes passent le contrôle préliminaire; **13 restent à vérifier visuellement** parce que la somme des écarts aux deux extrémités dépasse 4 m.
 - La collecte n'a modifié aucun bâtiment dans le jeu. Les empreintes sont des preuves de travail, pas une autorisation de remplacer les profondeurs actuelles.
 
