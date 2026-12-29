@@ -14,7 +14,7 @@ sys.path.insert(0, str(ICI.parent / "controles"))
 
 from course_avant_apres import course
 
-MONTURES = ("kart", "bikexi", "quadriporteur")
+MONTURES = ("kart", "hipster", "vieux")
 
 
 def main():
