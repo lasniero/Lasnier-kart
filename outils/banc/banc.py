@@ -19,9 +19,18 @@ class Banc:
         s.pg.route("**/fonts.g*/**",lambda r: r.abort())
         if init: s.pg.add_init_script(init)
         if fige: s.pg.add_init_script("window.__fige=true; const _raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=(f)=>window.__fige?0:_raf(f);")
-        s.pg.goto("file://"+RACINE+"/index.html")
-        try: s.pg.wait_for_function("()=>{const t=document.getElementById('titre'),c=document.getElementById('chargement');return !t.classList.contains('cache')||c.classList.contains('panne')}",timeout=60000,polling=150)
-        except Exception as e: print("PAS PRET",str(e)[:150])
+        s.pg.goto("file://" + os.path.abspath(os.path.join(RACINE, "index.html")))
+        try:
+            s.pg.wait_for_function(
+                "() => typeof Jeu !== 'undefined' && !!Jeu.essai && "
+                "typeof Jeu.essai.fige === 'function' && "
+                "typeof Trajet !== 'undefined' && typeof Parcours !== 'undefined'",
+                timeout=60000,
+                polling=150,
+            )
+        except Exception as e:
+            s.fin()
+            raise RuntimeError("Le jeu ne s'est pas initialisé dans le banc : " + str(e)[:250]) from e
         s.dit()
     def dit(s):
         if s.err: print("\n".join(s.err[:8])); s.tous += s.err; s.err.clear()
