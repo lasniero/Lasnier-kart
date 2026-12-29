@@ -343,10 +343,11 @@ class Coureur {
     const a = Parcours.point(this.d, this.e), b = Parcours.point(this.d + 1, this.e), c = Parcours.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
     this.d += (nx * (pb.x - pa.x) + nz * (pb.z - pa.z)) * prof; this.e += (nx * (pc.x - pa.x) + nz * (pc.z - pa.z)) * prof;
   }
-  pousse(nx, nz, prof, bx, bz) {
+  pousse(nx, nz, prof, bx, bz, source = "inconnue") {
     this.decale(nx, nz, prof);
-    // (juste notre vitesse à nous qui rentre dedans : un char qui nous pousse de côté nous empêche pas de repartir en avant)
-    const vn = Math.sin(this.cap) * this.v * nx + Math.cos(this.cap) * this.v * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
+    // Diagnostic : garder les dernières poussées qui retirent de la vitesse.
+    const vn = Math.sin(this.cap) * this.v * nx + Math.cos(this.cap) * this.v * nz;
+    if (vn < -.05) { this.dbgPousse = this.dbgPousse || []; this.dbgPousse.push({ source, vn: +vn.toFixed(2), nx: +nx.toFixed(2), nz: +nz.toFixed(2), prof: +prof.toFixed(2), d: +this.d.toFixed(2), e: +this.e.toFixed(2), v: +this.v.toFixed(2) }); if (this.dbgPousse.length > 12) this.dbgPousse.shift(); this.v = Math.max(0, this.v + vn * .9); }
     this.place(1e-6);
   }
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
