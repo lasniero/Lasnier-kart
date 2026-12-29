@@ -6,6 +6,7 @@ qu'aucun coureur ne tombe dans le recours fantôme et qu'aucune erreur JS
 n'apparaît. Ce test ne remplace pas une vérification visuelle sur iPhone.
 """
 import sys
+import json
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
