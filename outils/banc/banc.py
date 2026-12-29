@@ -22,9 +22,9 @@ class Banc:
         s.pg.goto("file://" + os.path.abspath(os.path.join(RACINE, "index.html")))
         try:
             s.pg.wait_for_function(
-                "() => typeof Jeu !== 'undefined' && !!Jeu.essai && "
-                "typeof Jeu.essai.fige === 'function' && !!Jeu.essai.kart && "
-                "typeof Jeu.essai.kart.dessine === 'function'",
+                "() => !!window.Jeu && !!window.Jeu.essai && "
+                "typeof window.Jeu.essai.fige === 'function' && !!window.Jeu.essai.kart && "
+                "typeof window.Jeu.essai.kart.dessine === 'function'",
                 timeout=60000,
                 polling=150,
             )
