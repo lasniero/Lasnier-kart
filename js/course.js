@@ -306,6 +306,7 @@ class Coureur {
       }
       return m;
     };
+    this.dbgVoies = choix.map((e) => [e, +libre(e).toFixed(2)]);
     if (this.d < 55) { this.eVoulu = this.eGrille; if (surMonk && Ville.libreCote(seg === Parcours.ALLER ? 1 : -1, s, 6) < 6) this.eVoulu = Math.min(this.eVoulu, 0); } // au départ, chacun garde sa ligne (sauf à l'avancée du coin sud-ouest de Jacques-Hertel)
     else {
       if (!choix.includes(this.eVoulu)) this.eVoulu = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a));
@@ -326,6 +327,7 @@ class Coureur {
         if ((gene && o === gene.o && this.v < 1.2 && av - le > -.3) || (force && forcable(o))) continue; // Le véhicule qui nous freine est devant, ou qu'on contourne en forçant : il ne bloque pas le changement de voie.
         if (Math.abs(av) < le + this.rayon + .2 && dr * dE > 0 && Math.abs(dr) < tr + this.rayon + .45) { coteBloque = true; break; }
       } }
+    this.dbgCoteBloque = coteBloque;
     this.eCap = coteBloque ? this.e : this.eVoulu;
     const vl = Math.max(.9, Math.min(3.2, this.v * .36)); if (!coteBloque) this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl);
     this.dbgV = [+vmax.toFixed(2), +this.v.toFixed(2), +(this.vrille || 0).toFixed(2), +(this.fantome || 0).toFixed(2), +(this.arrete || 0).toFixed(2), +(this.cvx || 0).toFixed(2), +(this.cvz || 0).toFixed(2), +this.d.toFixed(2)]; // (pour les essais)
