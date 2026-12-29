@@ -24,18 +24,29 @@ def course(dossier, monture="kart", limite_s=300):
     b = jeu.ouvre(w=200, h=150, capture=False, racine=dossier)
     try:
         b.js(f"""()=>{{ const J = Jeu.essai; if (J.choix !== '{monture}') J.equipe('{monture}'); J.depart(); window.__n = 0;
-          window.__t = J.coureurs.map(() => []); window.__st = J.coureurs.map(() => ({{ arret: 0, d: 0, s: 0, recours: [], avant: false }})); }}""")
+          window.__t = J.coureurs.map(() => []); window.__st = J.coureurs.map(() => ({{ arret: 0, d: 0, s: 0, recours: [], avant: false, hist: [], details: [] }})); }}""")
         for _ in range(int(limite_s * 60 / 240) + 1):
             r = b.js("""()=>{ const J = Jeu.essai; for (let i = 0; i < 240; i++) { J.pas(1); __n++;
                 J.coureurs.forEach((c, k) => { const t = __st[k];
                   if ((c.arrete || 0) > t.arret) { t.arret = c.arrete; t.d = Math.round(c.d); t.s = Math.round(Parcours.point(c.d).s); }
-                  const f = (c.fantome || 0) > 0; if (f && !t.avant) t.recours.push([Math.round(c.d), Math.round(Parcours.point(c.d).s)]); t.avant = f;
-                  if (__n % 30 === 0) __t[k].push([+c.d.toFixed(2), +c.e.toFixed(2)]); }); }
+                  const f = (c.fantome || 0) > 0;
+                  if (__n % 30 === 0) {
+                    __t[k].push([+c.d.toFixed(2), +c.e.toFixed(2)]);
+                    t.hist.push({ d: +c.d.toFixed(1), s: +Parcours.point(c.d).s.toFixed(1), e: +c.e.toFixed(2),
+                      eVoulu: +(c.eVoulu ?? c.e).toFixed(2), eCap: +(c.eCap ?? c.e).toFixed(2),
+                      v: +c.v.toFixed(2), arrete: +(c.arrete || 0).toFixed(1), gene: c.dbgGene, dbg: c.dbgV });
+                    if (t.hist.length > 16) t.hist.shift();
+                  }
+                  if (f && !t.avant) {
+                    t.recours.push([Math.round(c.d), Math.round(Parcours.point(c.d).s)]);
+                    t.details.push(t.hist.slice());
+                  }
+                  t.avant = f; }); }
               return J.coureurs.every((c) => c.fini); }""")
             if r:
                 break
         out = b.js("""()=>({ sortes: Jeu.essai.coureurs.map((c) => c.sorte), fini: Jeu.essai.coureurs.map((c) => !!c.fini),
-          temps: Jeu.essai.coureurs.map((c) => +(c.temps || 0).toFixed(2)), st: __st.map((t) => ({ arret: +t.arret.toFixed(1), d: t.d, s: t.s, recours: t.recours })), t: __t })""")
+          temps: Jeu.essai.coureurs.map((c) => +(c.temps || 0).toFixed(2)), st: __st.map((t) => ({ arret: +t.arret.toFixed(1), d: t.d, s: t.s, recours: t.recours, details: t.details })), t: __t })""")
         b.dit()
         out["erreurs"] = list(b.tous)
     finally:
