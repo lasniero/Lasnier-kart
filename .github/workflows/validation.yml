@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: validation-lasnier-kart-${{ github.ref }}
+  group: validation-lasnier-kart-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
