@@ -23,7 +23,9 @@ class Banc:
         try:
             s.pg.wait_for_function(
                 "() => typeof Jeu !== 'undefined' && !!Jeu.essai && "
-                "typeof Jeu.essai.fige === 'function' && "
+                "typeof Jeu.essai.fige === 'function' && !!Jeu.essai.kart && "
+                "!!Jeu.essai.MODS && !!Jeu.essai.MODS.kart && "
+                "typeof Jeu.essai.kart.prend === 'function' && "
                 "typeof Trajet !== 'undefined' && typeof Parcours !== 'undefined'",
                 timeout=60000,
                 polling=150,
