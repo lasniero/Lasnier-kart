@@ -33,7 +33,7 @@ def course(dossier, monture="kart", limite_s=300):
                   if (__n % 30 === 0) {
                     __t[k].push([fmt(c.d, 2), fmt(c.e, 2)]);
                     t.hist.push({ d: fmt(c.d, 1), s: fmt(Parcours.point(c.d).s, 1), e: fmt(c.e, 2),
-                      eVoulu: fmt(c.eVoulu ?? c.e, 2), eCap: fmt(c.eCap ?? c.e, 2),
+                      eVoulu: fmt(c.eVoulu ?? c.e, 2), eCap: fmt(c.eCap ?? c.e, 2), voies: c.dbgVoies || null, coteBloque: !!c.dbgCoteBloque,
                       v: fmt(c.v, 2), arrete: fmt(c.arrete || 0, 1), gene: c.dbgGene, dbg: c.dbgV,
                       joueur: J.kart ? { d: fmt(J.kart.d, 1), s: fmt(Parcours.point(J.kart.d).s, 1),
                         lat: fmt(J.kart.lat, 2), v: fmt(J.kart.v, 2), sorte: J.kart.sorte } : null,
