@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 import os
 ICI=os.path.dirname(os.path.abspath(__file__))
 RACINE=os.environ.get("RACINE",os.path.abspath(os.path.join(ICI,"..","..")))  # le dépôt : index.html pis js/
+THREE=os.environ.get("THREE_JS",os.path.join(ICI,"three-maquette.js"))  # la maquette de Three.js r128; THREE_JS=un vrai three.min.js r128 pour dessiner avec le vrai
 SORTIE=os.environ.get("SORTIE","/tmp/lasnier-essai"); os.makedirs(SORTIE,exist_ok=True)  # les captures, jamais dans le dépôt
 class Banc:
     def __init__(s, w=844, h=390, dpr=1, mobile=True, fige=True, init=None):
@@ -14,7 +15,7 @@ class Banc:
         s.pg=s.c.new_page(); s.err=[]; s.tous=[]  # tous : toutes les erreurs depuis l'ouverture (dit() vide juste err)
         s.pg.on("console",lambda m: s.err.append(m.type+": "+m.text[:300]) if m.type in("error","warning") and "GL Driver" not in m.text and "ERR_" not in m.text else None)
         s.pg.on("pageerror",lambda e: s.err.append("PAGE "+str(e)+"\n"+(e.stack or "")[:900]))
-        s.pg.route("**/three.min.js",lambda r: r.fulfill(path=os.path.join(ICI,"three-maquette.js"),content_type="text/javascript"))
+        s.pg.route("**/three.min.js",lambda r: r.fulfill(path=THREE,content_type="text/javascript"))
         s.pg.route("**/fonts.g*/**",lambda r: r.abort())
         if init: s.pg.add_init_script(init)
         if fige: s.pg.add_init_script("window.__fige=true; const _raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=(f)=>window.__fige?0:_raf(f);")
