@@ -35,7 +35,9 @@ INIT_ORIGINE = """(() => { const p = Array.prototype.push, W = new WeakMap(); wi
 def ouvre(w=320, h=240, fixe=True, capture=True, mobile=False, racine=None, origine=False):
     """Le banc, prêt : le jeu chargé, figé, avec le hasard fixe pis la liste des bâtisses gardée."""
     if racine:
-        os.environ["RACINE"] = racine
+        # Le banc construit une URL file:// : il lui faut un chemin absolu,
+        # sinon racine="." devient file://./index.html (URL invalide dans Chrome).
+        os.environ["RACINE"] = os.path.abspath(racine)
     import importlib, banc as _banc
     importlib.reload(_banc)
     init = (INIT_FIXE if fixe else "") + (INIT_CAPTURE if capture else "") + (INIT_ORIGINE if origine else "")
