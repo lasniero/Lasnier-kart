@@ -80,3 +80,26 @@ def banc_detection():
     assert im["parvis"]["pixels"] > 500, im["parvis"]
     loin = [n for n in im if n.startswith("piste-0000")]
     assert loin and all(im[n]["pixels"] == 0 for n in loin), [im[n] for n in loin]
+
+
+def test_place_libre_monde():
+    import avant_apres as aa
+
+    class Banc:
+        pass
+
+    p = aa.place_libre(Banc(), "parvis=-1,2,-3>4,5,6")
+    assert p == {"nom": "place-parvis", "pos": [-1.0, 2.0, -3.0], "cible": [4.0, 5.0, 6.0]}
+
+
+def test_place_libre_monk():
+    import avant_apres as aa
+
+    class Banc:
+        def js(self, expression):
+            if "Trajet.point(10.0, 2.0)" in expression:
+                return [1.0, 3.0, 5.0]
+            return [7.0, 9.0, 11.0]
+
+    p = aa.place_libre(Banc(), "feu=monk:10,2,1>20,3,4")
+    assert p == {"nom": "place-feu", "pos": [1.0, 1.0, 5.0], "cible": [7.0, 4.0, 11.0]}
