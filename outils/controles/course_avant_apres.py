@@ -23,7 +23,7 @@ def course(dossier, monture="kart", limite_s=300):
     """La course au complet dans ce dossier du jeu : le trajet de chaque adversaire aux 30 images (une demi-seconde)."""
     b = jeu.ouvre(w=200, h=150, capture=False, racine=dossier)
     try:
-        b.js(f"""()=>{{ const J = Jeu.essai; J.equipe('{monture}'); J.depart(); window.__n = 0;
+        b.js(f"""()=>{{ const J = Jeu.essai; if (J.choix !== '{monture}') J.equipe('{monture}'); J.depart(); window.__n = 0;
           window.__t = J.coureurs.map(() => []); window.__st = J.coureurs.map(() => ({{ arret: 0, d: 0, s: 0, recours: [], avant: false }})); }}""")
         for _ in range(int(limite_s * 60 / 240) + 1):
             r = b.js("""()=>{ const J = Jeu.essai; for (let i = 0; i < 240; i++) { J.pas(1); __n++;
