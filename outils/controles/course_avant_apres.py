@@ -26,22 +26,22 @@ def course(dossier, monture="kart", limite_s=300):
         b.js(f"""()=>{{ const J = Jeu.essai; if (J.choix !== '{monture}') J.equipe('{monture}'); J.depart(); window.__n = 0;
           window.__t = J.coureurs.map(() => []); window.__st = J.coureurs.map(() => ({{ arret: 0, d: 0, s: 0, recours: [], avant: false, hist: [], details: [] }})); }}""")
         for _ in range(int(limite_s * 60 / 240) + 1):
-            r = b.js("""()=>{ const J = Jeu.essai; for (let i = 0; i < 240; i++) { J.pas(1); __n++;
+            r = b.js("""()=>{ const J = Jeu.essai, f = (v, n) => Number.isFinite(v) ? +v.toFixed(n) : null; for (let i = 0; i < 240; i++) { J.pas(1); __n++;
                 J.coureurs.forEach((c, k) => { const t = __st[k];
                   if ((c.arrete || 0) > t.arret) { t.arret = c.arrete; t.d = Math.round(c.d); t.s = Math.round(Parcours.point(c.d).s); }
                   const f = (c.fantome || 0) > 0;
                   if (__n % 30 === 0) {
-                    __t[k].push([+c.d.toFixed(2), +c.e.toFixed(2)]);
-                    t.hist.push({ d: +c.d.toFixed(1), s: +Parcours.point(c.d).s.toFixed(1), e: +c.e.toFixed(2),
-                      eVoulu: +(c.eVoulu ?? c.e).toFixed(2), eCap: +(c.eCap ?? c.e).toFixed(2),
-                      v: +c.v.toFixed(2), arrete: +(c.arrete || 0).toFixed(1), gene: c.dbgGene, dbg: c.dbgV,
-                      joueur: J.kart ? { d: +J.kart.d.toFixed(1), s: +Parcours.point(J.kart.d).s.toFixed(1),
-                        lat: +J.kart.lat.toFixed(2), v: +J.kart.v.toFixed(2), sorte: J.kart.sorte } : null,
+                    __t[k].push([f(c.d, 2), f(c.e, 2)]);
+                    t.hist.push({ d: +c.d.toFixed(1), s: f(Parcours.point(c.d).s, 1), e: f(c.e, 2),
+                      eVoulu: f(c.eVoulu ?? c.e, 2), eCap: f(c.eCap ?? c.e, 2),
+                      v: f(c.v, 2), arrete: f(c.arrete || 0, 1), gene: c.dbgGene, dbg: c.dbgV,
+                      joueur: J.kart ? { d: f(J.kart.d, 1), s: f(Parcours.point(J.kart.d).s, 1),
+                        lat: f(J.kart.lat, 2), v: f(J.kart.v, 2), sorte: J.kart.sorte } : null,
                       proches: J.coureurs.filter(o => o !== c && Math.abs(o.d - c.d) < 35).map(o => ({
-                        sorte: o.sorte, d: +o.d.toFixed(1), s: +Parcours.point(o.d).s.toFixed(1),
-                        lat: +o.lat.toFixed(2), v: +o.v.toFixed(2), fantome: +(o.fantome || 0).toFixed(1) })),
+                        sorte: o.sorte, d: f(o.d, 1), s: f(Parcours.point(o.d).s, 1),
+                        lat: f(o.lat, 2), v: f(o.v, 2), fantome: f(o.fantome || 0, 1) })),
                       trafic: Array.isArray(J.trafic) ? J.trafic.filter(o => Math.abs(o.d - c.d) < 35).map(o => ({
-                        sorte: o.sorte || o.type || "trafic", d: +o.d.toFixed(1), lat: +o.lat.toFixed(2), v: +o.v.toFixed(2) })) : null });
+                        sorte: o.sorte || o.type || "trafic", d: f(o.d, 1), lat: f(o.lat, 2), v: f(o.v, 2) })) : null });
                     if (t.hist.length > 16) t.hist.shift();
                   }
                   if (f && !t.avant) {
