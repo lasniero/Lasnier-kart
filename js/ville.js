@@ -2490,7 +2490,9 @@ const Ville = (() => {
     // autos
     const cols = COULEURS_CHARS;
     for (const [s, c, t] of [[26.5, 1, 0], [32.8, 1, 1], [52, 1, 0], [58.4, 1, 1], [64.8, 1, 0], [84, 1, 1], [52, -1, 0], [64.8, -1, 1], [90.4, -1, 0], [96.8, -1, 0], [148, 1, 1], [154.4, 1, 0], [167.2, 1, 0], [180, 1, 1], [160.8, -1, 0], [173.6, -1, 1], [186.4, -1, 0], [199.2, -1, 0], [263.2, 1, 0], [269.6, 1, 0], [263.2, -1, 1], [352.8, -1, 0], [359.2, -1, 1], [378.4, 1, 0], [384.8, 1, 1], [397.6, 1, 0], [410.4, 1, 0], [384.8, -1, 0], [391.2, -1, 0], [404, -1, 1], [416.8, -1, 0], [423.2, 1, 1], [480.8, 1, 0], [487.2, 1, 1], [571, 1, 0], [577, -1, 1], [603, 1, 1], [609, -1, 0]]) if (libreIci(s, c * 5.28, 2.3) && [-2.6, -1.3, 0, 1.3, 2.6].every((d) => bordure(c, s + d) > 6.3)) auto(s, c * 5.28, cols[(R() * cols.length) | 0], t, c < 0); // (la bordure sur toute la longueur du char : jamais sur le bout d'une avancée)
-    for (const [s, l, t] of [[268, -20, 1], [272, -20.2, 0], [276, -20, 0], [284, -20.1, 1], [288, -20, 0]]) auto(s, l, cols[(R() * cols.length) | 0], t, true); // le stationnement
+    // Le stationnement (son asphalte va de s 263 à 292,3) : les cinq mêmes chars (mêmes modèles, mêmes couleurs, même bord), à 1,2 m
+    // l'un de l'autre pis à 0,6 m des bouts. (Avant le 29 déc. 2026, ils étaient aux 4 m pour des chars de 4,5 à 5,2 m : ils se rentraient dedans.)
+    for (const [s, l, t] of [[265.83, -20, "hatch"], [271.49, -20.2, "hatch"], [277.24, -20, "berline"], [283.33, -20.1, "fourgonnette"], [289.4, -20, "vus"]]) auto(s, l, cols[(R() * cols.length) | 0], t, true);
   }
 
   // ================================================================= ARBRES
