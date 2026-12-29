@@ -13,6 +13,7 @@ sys.path.insert(0, str(ICI.parent / "commun"))
 sys.path.insert(0, str(ICI.parent / "controles"))
 
 from course_avant_apres import course
+import jeu
 
 MONTURES = ("kart", "hipster", "vieux")
 
@@ -20,7 +21,7 @@ MONTURES = ("kart", "hipster", "vieux")
 def main():
     echecs = []
     for monture in MONTURES:
-        r = course(".", monture=monture)
+        r = course(jeu.RACINE, monture=monture)
         pas_finis = [s for s, fini in zip(r["sortes"], r["fini"]) if not fini]
         recours = [(s, t["recours"]) for s, t in zip(r["sortes"], r["st"]) if t["recours"]]
         print(f"\n[{monture}]")
