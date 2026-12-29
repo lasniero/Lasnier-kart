@@ -49,6 +49,10 @@ jobs:
       - name: Contrôle complet des rues et de la course
         run: python3 outils/controles/controle_rue.py --course
 
+      - name: Récupérer les empreintes OSM des 34 bâtisses (sans modifier le jeu)
+        continue-on-error: true
+        run: python3 outils/controles/empreintes_osm.py
+
       - name: Conserver les rapports et captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,5 +61,6 @@ jobs:
           path: |
             /tmp/lasnier-essai/
             RELEVES_RUES/CONTROLE.md
+            RELEVES_RUES/preuves/empreintes-osm-34.json
           if-no-files-found: ignore
           retention-days: 14
