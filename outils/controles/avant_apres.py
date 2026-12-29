@@ -121,7 +121,7 @@ def place_libre(b, texte):
 
 # ---- les images
 
-def photographie(dossier, places, survol, dest, taille):
+def photographie(dossier, places, survol, dest, taille, limite_survol=60):
     """Ouvre le jeu de ce dossier (même hasard, figé), prend chaque place pis, si survol, une image aux `survol` pas du survol."""
     os.makedirs(dest, exist_ok=True)
     w, h = taille
@@ -139,7 +139,7 @@ def photographie(dossier, places, survol, dest, taille):
             faits.append(p["nom"])
         if survol:
             b.js("()=>{ const J = Jeu.essai; J.equipe('kart'); J.survol(); }")
-            for i in range(60):
+            for i in range(limite_survol):
                 etat = b.js(f"()=>{{ const J = Jeu.essai; for (let k = 0; k < {survol} && J.etat === 'survol'; k++) J.pas(1); return J.etat; }}")
                 if etat != "survol":
                     break
@@ -184,7 +184,7 @@ def cote_a_cote(a, b, masque, dest):
     out.save(dest, quality=88)
 
 
-def lance(avant, apres, places_de, survol, taille, tolerance, sortie=SORTIE):
+def lance(avant, apres, places_de, survol, taille, tolerance, sortie=SORTIE, limite_survol=60):
     """Le tout : les deux versions, les mêmes places (calculées dans la version d'avant), les comparaisons. Donne le résultat."""
     shutil.rmtree(sortie, ignore_errors=True)
     os.makedirs(os.path.join(sortie, "cote_a_cote"), exist_ok=True)
@@ -197,8 +197,8 @@ def lance(avant, apres, places_de, survol, taille, tolerance, sortie=SORTIE):
             places = places_de(b)
         finally:
             b.fin()
-        fa, ea = photographie(da, places, survol, os.path.join(sortie, "avant"), taille)
-        fb, eb = photographie(db, places, survol, os.path.join(sortie, "apres"), taille)
+        fa, ea = photographie(da, places, survol, os.path.join(sortie, "avant"), taille, limite_survol)
+        fb, eb = photographie(db, places, survol, os.path.join(sortie, "apres"), taille, limite_survol)
     finally:
         na(); nb_()
         if env is None:
