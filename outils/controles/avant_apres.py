@@ -14,6 +14,8 @@ pareilles, prises aux mêmes places »), pis pour voir tout de suite ce qu'un ch
     --taille 640x400 la grandeur des images
     --rapport F      garde aussi le rapport dans F (la preuve d'une optimisation : RELEVES_RUES/preuves/<date>-<sujet>.md)
     --three F        dessiner avec ce three.min.js (un vrai Three.js r128) au lieu de la maquette du banc
+    --place N=x,y,z>cx,cy,cz   une place de plus, en mètres du monde (x est, y haut, z sud) : la caméra, pis ce qu'elle regarde;
+                     ou N=monk:s,lat,h>s,lat,h en mètres de Monk (le long de la rue, à côté, de haut). Avec --place seul : juste ces places-là.
 
 Ce que « pareil au pixel » prouve : le banc dessine avec la maquette de Three.js (outils/banc/three-maquette.js : mêmes noms,
 mêmes maths, l'éclairage Lambert), pas avec le vrai Three.js du jeu publié. Pareil dans le banc veut dire : la même géométrie, les
@@ -105,6 +107,16 @@ def places_batisses(b, ids=None, dossier=None, coins=True):
             vx, vz = nx * c - nz * s, nx * s + nz * c
             out.append({"nom": f"batisse-{bt['id']}-{nom}", "pos": [mx + vx * 10, 1.7, mz + vz * 10], "cible": [mx, min(H * .45, 5), mz]})
     return out
+
+
+def place_libre(b, texte):
+    """« nom=x,y,z>cx,cy,cz » (le monde) ou « nom=monk:s,lat,h>s,lat,h » (le long de Monk) : une place à la main."""
+    nom, reste = texte.split("=", 1)
+    monk = reste.startswith("monk:")
+    a, c = [[float(v) for v in m.split(",")] for m in reste.replace("monk:", "").split(">")]
+    if monk:
+        a, c = [b.js(f"()=>{{ const q = Trajet.point({v[0]}, {v[1]}); return [q.x, {v[2]}, q.z]; }}") for v in (a, c)]
+    return {"nom": "place-" + nom, "pos": a, "cible": c}
 
 
 # ---- les images
@@ -247,13 +259,14 @@ def main():
     ap.add_argument("--taille", default="640x400")
     ap.add_argument("--rapport")
     ap.add_argument("--three")
+    ap.add_argument("--place", action="append")
     a = ap.parse_args()
     if a.three:
         if not os.path.exists(a.three):
             sys.exit(f"pas de fichier {a.three}")
         os.environ["THREE_JS"] = os.path.abspath(a.three)
     taille = tuple(int(v) for v in a.taille.lower().split("x"))
-    seul = bool(a.batisse or a.rue)
+    seul = bool(a.batisse or a.rue or a.place)
 
     def places_de(b):
         p = []
@@ -263,6 +276,8 @@ def main():
             p += places_batisses(b, ids=set(a.batisse))
         if a.rue:
             p += places_batisses(b, dossier=a.rue, coins=False)
+        for t in a.place or []:
+            p.append(place_libre(b, t))
         return p
     survol = 0 if (a.sans_survol or (seul and not a.tout)) else 200
     r = lance(a.avant, a.apres, places_de, survol, taille, a.tolerance)
