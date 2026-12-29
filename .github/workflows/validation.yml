@@ -33,9 +33,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy pillow playwright
-          python -m playwright install-deps chromium
           command -v google-chrome
           google-chrome --version
+          python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--headless=new','--no-sandbox','--use-angle=swiftshader']); print('Chrome + Playwright OK'); b.close(); p.stop()"
 
       - name: Récupérer les empreintes OSM des 34 bâtisses (sans modifier le jeu)
         run: python3 outils/controles/empreintes_osm.py
