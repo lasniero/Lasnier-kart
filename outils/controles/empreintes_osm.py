@@ -96,10 +96,13 @@ def main():
             a, b = poly[i], poly[i + 1]
             direct = distance(a, fac["W"]) + distance(b, fac["E"])
             inverse = distance(a, fac["E"]) + distance(b, fac["W"])
-            score, sens = (direct, "W vers E") if direct <= inverse else (inverse, "E vers W")
+            if direct <= inverse:
+                score, sens, ecarts = direct, "W vers E", (distance(a, fac["W"]), distance(b, fac["E"]))
+            else:
+                score, sens, ecarts = inverse, "E vers W", (distance(a, fac["E"]), distance(b, fac["W"]))
             if best is None or score < best["somme_ecarts_m"]:
                 best = {"arete": i, "sens": sens, "somme_ecarts_m": round(score, 3),
-                        "ecart_max_m": round(max(direct if sens == "W vers E" else inverse for _ in [0]) / 2, 3)}
+                        "ecart_max_m": round(max(ecarts), 3)}
         tags = {t.attrib["k"]: t.attrib["v"] for t in way.findall("tag")}
         ways[ident] = {
             "fermee": len(refs) >= 4 and refs[0] == refs[-1],
