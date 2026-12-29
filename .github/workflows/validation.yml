@@ -1,0 +1,72 @@
+name: Validation Lasnier Kart
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [correction/chars-hipster-validation]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation-lasnier-kart-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le dépôt et toutes les références Git
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Installer les dépendances du banc
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pillow playwright
+          command -v google-chrome
+          google-chrome --version
+          python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--headless=new','--no-sandbox','--use-angle=swiftshader']); print('Chrome + Playwright OK'); b.close(); p.stop()"
+
+      - name: Récupérer les empreintes OSM des 34 bâtisses (sans modifier le jeu)
+        run: python3 outils/controles/empreintes_osm.py
+
+      - name: Essais unitaires rapides
+        run: python3 outils/tests/lance.py
+
+      - name: Essais du banc avec navigateur
+        timeout-minutes: 12
+        run: python3 outils/tests/lance.py --banc-seulement
+
+      - name: Comparer la course standard à main
+        run: python3 outils/controles/course_avant_apres.py --avant main --apres .
+
+      - name: Vérifier les trois montures jouables
+        run: python3 outils/tests/verification_montures.py
+
+      - name: Contrôle complet des rues et de la course
+        run: python3 outils/controles/controle_rue.py --course
+
+      - name: Conserver les rapports et captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-lasnier-kart
+          path: |
+            /tmp/lasnier-essai/
+            RELEVES_RUES/CONTROLE.md
+            RELEVES_RUES/preuves/empreintes-osm-34.json
+          if-no-files-found: ignore
+          retention-days: 14

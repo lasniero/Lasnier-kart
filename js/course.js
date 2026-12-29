@@ -274,7 +274,9 @@ class Coureur {
     }
     if (gene) vmax = Math.min(vmax, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, gene.g)) + Math.max(0, gene.va * .9)));
     this.dbgGene = gene ? [gene.o.coureur ? 'coureur:' + gene.o.sorte : gene.o.joueur ? 'kart' : gene.o.pieton ? 'pieton' : gene.o.vieux ? 'vieux' : gene.o.cyclo ? 'velo' : gene.o.camion ? 'camion' : gene.o.travers ? 'travers' : gene.o.sirene !== undefined ? 'police' : gene.o.L > 9 ? 'bus' : 'char', +(gene.o.s ?? 0).toFixed(1), +(gene.o.lat ?? 0).toFixed(1), +(gene.o.v ?? 0).toFixed(1), +gene.g.toFixed(1)] : null; // (pour les essais)
-    this.pogne = gene && forcable(gene.o) && this.v < 1.2 && this.vrille <= 0 ? (this.pogne || 0) + dt : Math.max(0, (this.pogne || 0) - dt * 2);
+    // Un coureur arrêté sans obstacle directement dans son corridor peut être coincé latéralement (ex. circulation tassée pour la police à Jolicoeur).
+    // Après 2 s immobile, on active aussi la recherche forcée d'un passage; les piétons, vélos, autres coureurs et le joueur restent non franchissables.
+    this.pogne = this.v < 1.2 && this.vrille <= 0 && (gene ? forcable(gene.o) : this.arrete > 2) ? (this.pogne || 0) + dt : Math.max(0, (this.pogne || 0) - dt * 2);
     if (this.pogne > 2) { this.force = 2.5; this.pogne = 0; }
     if (force) vmax = Math.min(vmax, 7); // (on force à petite vitesse : on glisse dessus, on fait pas de tête-à-queue)
     this.arrete = ctx.course && this.v < .6 && this.vrille <= 0 && !fantome ? (this.arrete || 0) + dt : 0;
@@ -304,6 +306,7 @@ class Coureur {
       }
       return m;
     };
+    this.dbgVoies = choix.map((e) => [e, +libre(e).toFixed(2)]);
     if (this.d < 55) { this.eVoulu = this.eGrille; if (surMonk && Ville.libreCote(seg === Parcours.ALLER ? 1 : -1, s, 6) < 6) this.eVoulu = Math.min(this.eVoulu, 0); } // au départ, chacun garde sa ligne (sauf à l'avancée du coin sud-ouest de Jacques-Hertel)
     else {
       if (!choix.includes(this.eVoulu)) this.eVoulu = choix.reduce((a, b) => (Math.abs(b - this.p.e) < Math.abs(a - this.p.e) ? b : a));
@@ -321,8 +324,11 @@ class Coureur {
         if (o === this || o.pieton || o.futur || o.x == null) continue; const dx = o.x - this.x, dz = o.z - this.z; if (dx * dx + dz * dz > 100) continue;
         const av = dx * fx + dz * fz, dr = dz * fx - dx * fz, L2 = o.L ? o.L / 2 : o.long || 1, W = o.demi || o.rayon || .9, k = o.camion ? o.camion.cap : o.cap;
         const cs = k == null ? 1 : Math.abs(Math.cos(k - cR)), sn = k == null ? 0 : Math.abs(Math.sin(k - cR)), le = cs * L2 + sn * W, tr = sn * L2 + cs * W;
+        if ((gene && o === gene.o && this.v < 1.2 && av - le > -.3) || (force && forcable(o))) continue; // Le véhicule qui nous freine est devant, ou qu'on contourne en forçant : il ne bloque pas le changement de voie.
         if (Math.abs(av) < le + this.rayon + .2 && dr * dE > 0 && Math.abs(dr) < tr + this.rayon + .45) { coteBloque = true; break; }
       } }
+    this.dbgCoteBloque = coteBloque;
+    this.dbgCoteBloque = coteBloque;
     this.eCap = coteBloque ? this.e : this.eVoulu;
     const vl = Math.max(.9, Math.min(3.2, this.v * .36)); if (!coteBloque) this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl);
     this.dbgV = [+vmax.toFixed(2), +this.v.toFixed(2), +(this.vrille || 0).toFixed(2), +(this.fantome || 0).toFixed(2), +(this.arrete || 0).toFixed(2), +(this.cvx || 0).toFixed(2), +(this.cvz || 0).toFixed(2), +this.d.toFixed(2)]; // (pour les essais)
@@ -337,10 +343,11 @@ class Coureur {
     const a = Parcours.point(this.d, this.e), b = Parcours.point(this.d + 1, this.e), c = Parcours.point(this.d, this.e + 1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), pc = Trajet.point(c.s, c.lat);
     this.d += (nx * (pb.x - pa.x) + nz * (pb.z - pa.z)) * prof; this.e += (nx * (pc.x - pa.x) + nz * (pc.z - pa.z)) * prof;
   }
-  pousse(nx, nz, prof, bx, bz) {
+  pousse(nx, nz, prof, bx, bz, source = "inconnue") {
     this.decale(nx, nz, prof);
-    // (juste notre vitesse à nous qui rentre dedans : un char qui nous pousse de côté nous empêche pas de repartir en avant)
-    const vn = Math.sin(this.cap) * this.v * nx + Math.cos(this.cap) * this.v * nz; if (vn < 0) this.v = Math.max(0, this.v + vn * .9);
+    // Diagnostic : garder les dernières poussées qui retirent de la vitesse.
+    const vn = Math.sin(this.cap) * this.v * nx + Math.cos(this.cap) * this.v * nz;
+    if (vn < -.05) { this.dbgPousse = this.dbgPousse || []; this.dbgPousse.push({ source, vn: +vn.toFixed(2), nx: +nx.toFixed(2), nz: +nz.toFixed(2), prof: +prof.toFixed(2), d: +this.d.toFixed(2), e: +this.e.toFixed(2), v: +this.v.toFixed(2) }); if (this.dbgPousse.length > 12) this.dbgPousse.shift(); this.v = Math.max(0, this.v + vn * .9); }
     this.place(1e-6);
   }
   // Se fait frapper (par la police, le kart...) : il tourne sur lui-même pis arrête.
