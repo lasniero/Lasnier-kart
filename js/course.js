@@ -323,7 +323,7 @@ class Coureur {
         if (o === this || o.pieton || o.futur || o.x == null) continue; const dx = o.x - this.x, dz = o.z - this.z; if (dx * dx + dz * dz > 100) continue;
         const av = dx * fx + dz * fz, dr = dz * fx - dx * fz, L2 = o.L ? o.L / 2 : o.long || 1, W = o.demi || o.rayon || .9, k = o.camion ? o.camion.cap : o.cap;
         const cs = k == null ? 1 : Math.abs(Math.cos(k - cR)), sn = k == null ? 0 : Math.abs(Math.sin(k - cR)), le = cs * L2 + sn * W, tr = sn * L2 + cs * W;
-        if (gene && o === gene.o && this.v < 1.2 && av - le > -.3) continue; // Le véhicule qui nous freine est devant : on peut choisir la voie libre.
+        if ((gene && o === gene.o && this.v < 1.2 && av - le > -.3) || (force && forcable(o))) continue; // Le véhicule qui nous freine est devant, ou qu'on contourne en forçant : il ne bloque pas le changement de voie.
         if (Math.abs(av) < le + this.rayon + .2 && dr * dE > 0 && Math.abs(dr) < tr + this.rayon + .45) { coteBloque = true; break; }
       } }
     this.eCap = coteBloque ? this.e : this.eVoulu;
