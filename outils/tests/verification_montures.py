@@ -27,6 +27,11 @@ def main():
         print(f"\n[{monture}]")
         for s, fini, temps, st in zip(r["sortes"], r["fini"], r["temps"], r["st"]):
             print(f"  {s}: {'fini' if fini else 'PAS FINI'} en {temps:.2f}s; arrêt max {st['arret']:.1f}s; recours {len(st['recours'])}")
+        for s, st in zip(r["sortes"], r["st"]):
+            for numero, historique in enumerate(st.get("details", []), 1):
+                print(f"  diagnostic recours {s} #{numero}:")
+                for q in historique:
+                    print("    " + json.dumps(q, ensure_ascii=False))
         if pas_finis:
             echecs.append(f"{monture}: coureurs pas finis: {', '.join(pas_finis)}")
         if recours:
