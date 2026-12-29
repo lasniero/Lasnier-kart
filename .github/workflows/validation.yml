@@ -40,8 +40,12 @@ jobs:
       - name: Récupérer les empreintes OSM des 34 bâtisses (sans modifier le jeu)
         run: python3 outils/controles/empreintes_osm.py
 
-      - name: Essais automatiques des outils et du banc
-        run: python3 outils/tests/lance.py --banc
+      - name: Essais unitaires rapides
+        run: python3 outils/tests/lance.py
+
+      - name: Essais du banc avec navigateur
+        timeout-minutes: 12
+        run: python3 outils/tests/lance.py --banc-seulement
 
       - name: Comparer la course standard à main
         run: python3 outils/controles/course_avant_apres.py --avant main --apres .
