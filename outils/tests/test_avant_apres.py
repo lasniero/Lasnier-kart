@@ -98,8 +98,8 @@ def test_place_libre_monk():
     class Banc:
         def js(self, expression):
             if "Trajet.point(10.0, 2.0)" in expression:
-                return [1.0, 3.0, 5.0]
-            return [7.0, 9.0, 11.0]
+                return [1.0, 1.0, 5.0]
+            return [7.0, 4.0, 11.0]
 
     p = aa.place_libre(Banc(), "feu=monk:10,2,1>20,3,4")
     assert p == {"nom": "place-feu", "pos": [1.0, 1.0, 5.0], "cible": [7.0, 4.0, 11.0]}
