@@ -39,6 +39,14 @@ class Banc:
                   scripts: Array.from(document.scripts, x => x.src || '[inline]'),
                   three: window.THREE?.REVISION || null,
                   jeu: typeof window.Jeu,
+                  essai: typeof window.Jeu?.essai,
+                  fige: typeof window.Jeu?.essai?.fige,
+                  kart: typeof window.Jeu?.essai?.kart,
+                  dessineKart: typeof window.Jeu?.essai?.kart?.dessine,
+                  rendu: typeof window.Jeu?.essai?.rendu,
+                  scene: typeof window.Jeu?.essai?.scene,
+                  canvas: !!document.querySelector('#scene canvas'),
+                  etat: window.Jeu?.essai?.etat ?? null,
                   pret: document.readyState
                 })""")
             except Exception as de:
