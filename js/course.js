@@ -328,6 +328,7 @@ class Coureur {
         if (Math.abs(av) < le + this.rayon + .2 && dr * dE > 0 && Math.abs(dr) < tr + this.rayon + .45) { coteBloque = true; break; }
       } }
     this.dbgCoteBloque = coteBloque;
+    this.dbgCoteBloque = coteBloque;
     this.eCap = coteBloque ? this.e : this.eVoulu;
     const vl = Math.max(.9, Math.min(3.2, this.v * .36)); if (!coteBloque) this.e += borne(this.eVoulu - this.e, -dt * vl, dt * vl);
     this.dbgV = [+vmax.toFixed(2), +this.v.toFixed(2), +(this.vrille || 0).toFixed(2), +(this.fantome || 0).toFixed(2), +(this.arrete || 0).toFixed(2), +(this.cvx || 0).toFixed(2), +(this.cvz || 0).toFixed(2), +this.d.toFixed(2)]; // (pour les essais)
