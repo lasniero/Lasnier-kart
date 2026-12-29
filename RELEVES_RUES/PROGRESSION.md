@@ -7,10 +7,10 @@ _Généré par `outils/registre/genere.py` : on l'écrit pas à la main._
 
 | Rue | Bâtisses | Relevées | Spéciales | FEN | Simples | Sans fiche | Statut décidé | Source datée | Photo d'Éric | Avec un manque | Arbres de la Ville |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [Boulevard Monk (pis les bâtisses de coin)](monk/rue.md) | 247 | 92 | 16 | 0 | 3 | 136 | 0 | 70 | 0 | 209 | 115 |
-| [Monk au nord, près de Denonville pis du passage (NOUV.MN)](monk-nord/rue.md) | 9 | 4 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 9 | 115 |
-| [Briand, en face du parc Garneau](briand/rue.md) | 10 | 3 | 0 | 0 | 7 | 0 | 0 | 2 | 0 | 10 | 34 |
-| [Briand au sud du parc Garneau, pis Springland](briand-sud-springland/rue.md) | 18 | 11 | 0 | 0 | 7 | 0 | 18 | 0 | 0 | 18 | 34 |
+| [Boulevard Monk (pis les bâtisses de coin)](monk/rue.md) | 247 | 92 | 16 | 0 | 3 | 136 | 0 | 70 | 0 | 209 | 179 |
+| [Monk au nord, près de Denonville pis du passage (NOUV.MN)](monk-nord/rue.md) | 9 | 4 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 9 | 9 |
+| [Briand, en face du parc Garneau](briand/rue.md) | 10 | 3 | 0 | 0 | 7 | 0 | 0 | 2 | 0 | 10 | 24 |
+| [Briand au sud du parc Garneau, pis Springland](briand-sud-springland/rue.md) | 18 | 11 | 0 | 0 | 7 | 0 | 18 | 0 | 0 | 18 | 10 |
 | [Rue Denonville](denonville/rue.md) | 53 | 53 | 0 | 0 | 0 | 0 | 5 | 28 | 0 | 53 | — |
 | [Rue Cardinal](cardinal/rue.md) | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 11 | — |
 

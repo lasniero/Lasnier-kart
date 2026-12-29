@@ -1,6 +1,6 @@
 # Le contrôle des rues
 
-_Généré par `outils/controles/controle_rue.py` le 2026-12-28 (14 s) : on l'écrit pas à la main._
+_Généré par `outils/controles/controle_rue.py` le 2026-12-28 (13 s) : on l'écrit pas à la main._
 
 **1 à corriger, 7 à vérifier, 3 confirmés.** Le contrôle change rien dans le jeu.
 

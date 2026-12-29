@@ -65,29 +65,6 @@ def nb(n, signe=False):
     return (f"{n:+,}" if signe else f"{n:,}").replace(",", " ")
 
 
-def arbres_inventaire():
-    """Les arbres des inventaires de la Ville déjà lus (releve/*.csv) : (fichier, rue, code, DHP, lat, lon)."""
-    out = []
-    for p in sorted(glob.glob(os.path.join(jeu.RACINE, "releve", "*.csv"))):
-        rel, tete = os.path.relpath(p, jeu.RACINE), None
-        for l in open(p, encoding="utf-8"):
-            l = l.strip()
-            if not l:
-                continue
-            if l.startswith("#"):
-                if "latitude" in l and "longitude" in l:
-                    tete = [c.strip() for c in l.lstrip("# ").split(",")]
-                continue
-            if not tete:
-                continue
-            v = dict(zip(tete, [c.strip() for c in l.split(",")]))
-            try:
-                out.append((rel, v.get("rue", ""), v.get("code", ""), v.get("DHP(cm)", ""), float(v["latitude"]), float(v["longitude"])))
-            except (KeyError, ValueError):
-                continue
-    return out
-
-
 def simule(b, monture="kart", limite_s=300):
     """Une course au complet avec les adversaires. Pour chacun : fini ou pas, son temps, son plus long arrêt (le compteur du jeu,
     c.arrete, qui compte pas quand il vrille après un coup), pis chaque fois que le dernier recours du jeu (7 s arrêté) a servi."""
@@ -340,7 +317,7 @@ def main():
     b = jeu.ouvre(origine=True)
     try:
         d = b.js(COLLECTE)
-        inv = arbres_inventaire()
+        inv = jeu.arbres_inventaire()
         d["inv_xz"] = b.js(f"()=>{json.dumps([[a[4], a[5]] for a in inv])}.map(([la, lo]) => NOUV.G(la, lo))") if inv else []
         mesure = b.js(MESURE)
         b.dit()

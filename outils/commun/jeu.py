@@ -5,7 +5,7 @@ Rien ici touche aux fichiers du jeu : tout se passe dans le banc, en mémoire.
 Fait pour durer après la refonte visuelle : ça lit des données (les empreintes, les hauteurs, les caméras, les listes d'objets),
 pas les modèles 3D. Si la refonte change les noms (Parcours, Trajet, CARTE, NOUV, FACADES, Ville), c'est ici seulement qu'on ajuste.
 """
-import os, sys, json, glob
+import os, glob, sys, json
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(ICI, "..", ".."))
@@ -95,4 +95,27 @@ def origine(pile):
     out = []
     for m in re.finditer(r"at (?:(?:new )?([\w$.<>]+) \()?[^\s()]*?([\w.-]+\.js):(\d+):\d+", pile or ""):
         out.append(((m.group(1) or "?").split(".")[-1], m.group(2), int(m.group(3))))
+    return out
+
+
+def arbres_inventaire():
+    """Les arbres des inventaires de la Ville déjà lus (releve/*.csv) : (fichier, rue, code, DHP, lat, lon)."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(RACINE, "releve", "*.csv"))):
+        rel, tete = os.path.relpath(p, RACINE), None
+        for l in open(p, encoding="utf-8"):
+            l = l.strip()
+            if not l:
+                continue
+            if l.startswith("#"):
+                if "latitude" in l and "longitude" in l:
+                    tete = [c.strip() for c in l.lstrip("# ").split(",")]
+                continue
+            if not tete:
+                continue
+            v = dict(zip(tete, [c.strip() for c in l.split(",")]))
+            try:
+                out.append((rel, v.get("rue", ""), v.get("code", ""), v.get("DHP(cm)", ""), float(v["latitude"]), float(v["longitude"])))
+            except (KeyError, ValueError):
+                continue
     return out

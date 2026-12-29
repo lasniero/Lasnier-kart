@@ -7,7 +7,7 @@ _Généré par `outils/registre/genere.py` : on l'écrit pas à la main._
 
 **18 bâtisses** : 11 relevées, 0 spéciales, 0 en FEN, 7 simples, 0 sans fiche. 0 ont une source datée, 0 une photo d'Éric, 0 une adresse connue, 18 avec quelque chose qui manque (la dernière colonne).
 
-Arbres de la Ville : 34 sur « Briand » (releve/rues.csv, lu le 23 déc. 2026) — le fichier sépare pas les bouts de la rue.
+Arbres de la Ville : 10 sur « Briand » (releve/rues.csv, lu le 23 déc. 2026) (comptés par la place : chaque arbre va à la rue de la bâtisse la plus proche)
 
 | Numéro OSM | Adresse | Nom | Côté | État | Statut décidé | Étages | Façade | Sources datées | Ce qui manque |
 |---|---|---|---|---|---|---|---|---|---|

@@ -22,12 +22,14 @@ La procédure de production d'une rue, dans l'ordre, avec les outils. Les règle
 - Ce qu'aucune image montre reste « inconnu » ou « impossible à vérifier ». On l'invente pas.
 
 ## 3. Bâtir
-1. **Les volumes :** la forme au sol, la hauteur mesurée sur l'image (`releve/contours.py`), la profondeur (GENERATEUR, « La profondeur »).
+1. **Les volumes :** la forme au sol, la hauteur mesurée sur l'image (`releve/contours.py`), la profondeur (GENERATEUR, « La profondeur ») : `python3 outils/controles/profondeur.py <rue>` dit, pour chaque bâtisse, jusqu'où on voit ses côtés pis son fond, pis la profondeur qu'il lui faut.
 2. **Les façades :** une fiche `FACADES[id]` par bâtisse, avec les pièces de la [bibliothèque](BIBLIOTHEQUE_ARCHITECTURALE.md) (« Avant de créer une pièce »). Une maison reprend la description d'une autre juste si elle est pareille sur les images, pis on vérifie quand même ses couleurs pis ses détails.
 3. **Le reste de la rue :** les cours d'en avant, les arbres de l'inventaire, le mobilier, la peinture, les pancartes, les chars stationnés.
 4. **Grouper :** toutes les maisons qu'une même image montre se bâtissent dans le même passage. Une graine de hasard par bâtisse (son numéro OSM).
 
 ## 4. Contrôler, avant de dire que c'est fini
+Tout ce qui se vérifie tout seul, d'une commande : `python3 outils/controles/controle_rue.py <rue>` (pis `--course` à la fin : une course au complet). Le rapport va dans `RELEVES_RUES/<rue>/controle.md`, chaque point marqué confirmé, à vérifier, à corriger ou impossible à vérifier tout seul; la commande sort en erreur s'il y a quelque chose à corriger.
+
 | À vérifier | Comment | Automatique |
 |---|---|---|
 | Le jeu part sans erreur | `python3 outils/banc/rapide.py` | oui |
@@ -35,10 +37,12 @@ La procédure de production d'une rue, dans l'ordre, avec les outils. Les règle
 | Les façades fidèles : portes, fenêtres, escaliers, balcons, couleurs, matériaux | `releve/contours.py` pis `releve/compare.py` : l'image pis le jeu pris de la même place, les contours par-dessus | non : ça prend les images, pis chaque maison se regarde une par une |
 | Les proportions pis les dimensions | la largeur de la carte; les hauteurs avec les marques aux 0,5 m de `contours.py` | à moitié |
 | Les intersections | 2-3 Street View par coin (règle « Coins de rue ») | non |
-| Les chars stationnés pis les collisions des bolides | `releve/den_garees.py`, `releve/lignes_jaunes.py` | oui, pour ces deux cas |
-| Les trous, les affaires qui flottent, mal placées ou qui manquent | à l'œil sur les captures; les manques des fiches | pas encore (voir plus bas) |
+| Les chars stationnés (bornes à 5 m, dos d'âne, trottoir, bâtisses, entre eux) pis les bolides jamais pognés | `controle_rue.py`, `controle_rue.py --course`; `releve/lignes_jaunes.py` | oui |
+| Rien dans la rue, les bâtisses qui se chevauchent, les arbres de l'inventaire (données pis dessinés), les manques des fiches | `controle_rue.py` | oui |
+| La profondeur de chaque bâtisse | `outils/controles/profondeur.py` | oui |
+| Les trous, les affaires qui flottent, le sol plus loin que le trottoir | à l'œil sur les captures (`avant_apres.py` les prend aux mêmes places) | non |
 | Les lettres à l'envers | les deux faces, à l'œil | non |
-| Ce que la caméra dessine | `outils/mesures/`, avant pis après (règle « Mesure ») | oui |
+| Ce que la caméra dessine | `outils/mesures/`, avant pis après (règle « Mesure »); `controle_rue.py` compare à `outils/controles/reference_mesure.json` | oui |
 
 - Une capture peut montrer 3-4 maisons (les standards, 14), mais chaque maison y passe avec ses contours par-dessus (« Du premier coup », 8).
 - Les captures restent dans l'espace de travail : dans le chat, seulement avec l'OK d'Éric.
@@ -48,7 +52,7 @@ La procédure de production d'une rue, dans l'ordre, avec les outils. Les règle
 - Seulement une fois la rue juste.
 - **Ce qu'on allège :** ce qu'aucune caméra voit (ni la piste ni le survol), ce qui se répète (une même forme ou une même matière, partagée), les calculs faits en double.
 - **Ce qu'on touche jamais :** la résolution, les textures qu'on voit, les détails des façades, les arbres pis la végétation, les véhicules, ce qu'on voit dans la rue (VISION, 3.2).
-- **La preuve :** des images avant/après aux mêmes places, identiques, pis les mesures avant/après. Un changement de qualité garde l'ancienne version dans une branche `ancienne-version/…`.
+- **La preuve :** `python3 outils/controles/avant_apres.py` (la dernière version sauvée contre les fichiers d'astheure, ou `--avant ancienne-version/…`) : les mêmes places de la piste, du survol pis des bâtisses, avec le même hasard, comparées au pixel. Une seule image changée, pis l'optimisation est refusée ou montrée à Éric. Le banc dessine avec la maquette de Three.js : pareil au pixel là prouve la même géométrie, les mêmes couleurs pis textures pis la même chose montrée ou cachée, pas le rendu exact du vrai Three.js (les ombres) : ça, avec `--three` et un vrai `three.min.js` r128, ou sur l'iPhone. Le rapport se garde avec `--rapport RELEVES_RUES/preuves/<date>-<sujet>.md`, avec les mesures avant/après. Un changement de qualité garde l'ancienne version dans une branche `ancienne-version/…`.
 
 ## 6. Livrer
 - Le jeu publié pis GitHub, à chaque fois; une seule poussée à la fin, confirmée.
@@ -62,7 +66,13 @@ La procédure de production d'une rue, dans l'ordre, avec les outils. Les règle
 - Grouper les opérations pareilles; vérifier à mesure, une bâtisse à la fois.
 - Relire « Pour la prochaine rue » dans ERREURS.md. Une correction qu'on aurait pu prévoir s'ajoute à ERREURS.md.
 
-## Les outils à bâtir (proposés à Éric, pas encore faits)
-1. **La profondeur bâtisse par bâtisse :** dans le banc, pour chaque bâtisse, jusqu'où les caméras de la piste pis du survol voient ses côtés pis son arrière, pis la profondeur minimale qui en sort, écrite dans sa fiche.
-2. **Le contrôle de rue :** une commande qui roule tous les contrôles automatiques du tableau, plus les affaires qui flottent, le mobilier pis les arbres dans la rue, les chars trop proches d'une borne ou d'un coin, les arbres de l'inventaire qui manquent, pis qui écrit un rapport confirmé / à vérifier / impossible à vérifier.
-3. **L'avant/après au pixel :** les mêmes 20 places rendues avant pis après une optimisation; une seule différence, pis l'optimisation est refusée.
+## Les trois outils de contrôle (bâtis le 28 déc. 2026, avec l'OK d'Éric)
+Tous dans `outils/controles/`, avec leurs essais dans `outils/tests/` (`python3 outils/tests/lance.py`, pis `--banc` pour ceux qui ouvrent le jeu). Aucun change le jeu. Ils lisent ce que le jeu place pis dessine (les positions, le sol, les caméras, les images), pas la façon dont les modèles sont faits : ils marchent pareil pour une rue neuve, pis après la refonte visuelle.
+
+| Outil | Ce qu'il donne | Où |
+|---|---|---|
+| `profondeur.py [rue]` | Pour chaque bâtisse : sa façade vue ou pas de la piste, jusqu'où ses côtés se voient (la piste pis le survol), son fond, la profondeur qu'il lui faut. Les bâtisses du jeu changent juste avec l'OK d'Éric. | `RELEVES_RUES/<rue>/profondeur.json`, le tableau de `rue.md`, `PROGRESSION.md` |
+| `controle_rue.py [rue] [--course]` | Tous les contrôles automatiques ci-dessus, en une commande. | `RELEVES_RUES/CONTROLE.md` ou `RELEVES_RUES/<rue>/controle.md` |
+| `avant_apres.py [--avant X] [--apres Y] [--batisse id] [--rue r]` | Les mêmes places dans deux versions, au pixel, avec les images côte à côte de ce qui a changé. | `/tmp/lasnier-essai/avant_apres/`; la preuve gardée avec `--rapport` |
+
+Une rue neuve : rien à changer dans les outils, tant que le jeu la dessine avec ses fonctions. Une liste d'arbres neuve s'ajoute dans `COLLECTE` de `controle_rue.py` (une ligne); une affaire faite pour être dans la rue (une balise, un potelet...) s'ajoute à `PERMIS_DANS_LA_RUE`, avec sa raison.

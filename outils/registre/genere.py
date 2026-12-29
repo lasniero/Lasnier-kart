@@ -15,6 +15,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.abspath(os.path.join(ICI, "..", ".."))
 REG = os.path.join(RACINE, "RELEVES_RUES")
 sys.path.insert(0, os.path.join(ICI, "..", "banc"))
+sys.path.insert(0, os.path.join(ICI, "..", "commun"))
+import jeu as jeu_commun  # (genere.py a sa propre fonction jeu())
 
 ORDRE_RUES = ["monk", "monk-nord", "briand", "briand-sud-springland", "denonville", "cardinal", "autres"]
 TITRES = {"monk": "Boulevard Monk (pis les bâtisses de coin)", "monk-nord": "Monk au nord, près de Denonville pis du passage (NOUV.MN)", "briand": "Briand, en face du parc Garneau",
@@ -90,7 +92,7 @@ def remplace_auto(chemin, nom, contenu, tete):
     return ecrit(chemin, t)
 
 
-def jeu():
+def jeu(inv=None):
     """Ce que le jeu a pour vrai, lu dans le banc : les listes de bâtisses pis le résumé de chaque fiche FACADES."""
     from banc import Banc
     b = Banc(w=200, h=150, mobile=False)
@@ -111,7 +113,8 @@ def jeu():
     const ids = Object.keys(v); if (!ids.length || !ids.every((i) => i.length >= 6 && !isNaN(+i) && Array.isArray(v[i]) && typeof v[i][0] === "number")) continue;
     out.listes[k] = {}; for (const i of ids) { const p = paires(v[i], NOUV.G); out.listes[k][i] = { centre: centre(p), coins: p.length }; } }
   for (const [id, f] of Object.entries(FACADES)) out.fiches[id] = resume(f);
-  return out; }""")
+  out.inv = INV.map(([a, b]) => NOUV.G(a, b));
+  return out; }""".replace("INV.map", json.dumps(inv or []) + ".map"))
     finally:
         b.fin()
 
@@ -234,9 +237,18 @@ def arbres_ville():
     return res
 
 
-def arbres_de(dos, arbres):
-    parties = [p for p in dos.split("-") if p not in ("sud", "nord", "est", "ouest")]
-    return [(src, rue, n, d) for (src, rue), (n, d) in arbres.items() if dossier_de(rue) in parties]
+def arbres_par_dossier(inv, xz, bats, arbres, rayon=40):
+    """Les arbres de l'inventaire de la Ville comptés par la place : chacun va au dossier de la bâtisse la plus proche (à 40 m ou
+    moins). {dossier: [(fichier, rue ou parc, nombre, lu le)]}"""
+    centres = [(dos, x["centre"]) for dos, x in bats.values() if x.get("centre")]
+    compte = {}
+    for (src, rue, *_), (x, z) in zip(inv, xz):
+        dd, dos = min(((x - c[0]) ** 2 + (z - c[1]) ** 2, dos) for dos, c in centres)
+        if dd <= rayon * rayon:
+            k = (src, rue or ("Monk" if "monk" in src else "parc Garneau" if "parc" in src else ""))
+            compte.setdefault(dos, {}); compte[dos][k] = compte[dos].get(k, 0) + 1
+    lu = {src: d for (src, _), (_, d) in arbres.items()}
+    return {dos: [(src, rue, n, lu.get(src)) for (src, rue), n in sorted(v.items())] for dos, v in compte.items()}
 
 
 def panos_denonville():
@@ -251,7 +263,8 @@ def panos_denonville():
 
 
 def main():
-    r = jeu()
+    inv = jeu_commun.arbres_inventaire()
+    r = jeu([[a[4], a[5]] for a in inv])
     T = {f: open(os.path.join(RACINE, f), encoding="utf-8").read() for f in ("js/facades.js", "js/nouvelles.js", "js/ville.js")}
     coms, sp = commentaires(T["js/facades.js"]), speciaux_ids(T["js/ville.js"])
     sp.update({x["id"]: x["sp"] for x in r["carte"] if x.get("sp")})  # Speciaux[b.x] dans js/ville.js
@@ -288,6 +301,7 @@ def main():
                 bats[i] = ("monk-nord" if nom_liste == "MN" else dossier_de("nouv-" + nom_liste), dict(x, id=i, liste=f"NOUV.{nom_liste} (js/nouvelles.js)"))
     for i in fiches:
         bats.setdefault(i, ("autres", {"id": i, "liste": "FACADES seulement"}))
+    arb_dos = arbres_par_dossier(inv, r.get("inv") or [], bats, arbres)
 
     def cle(kv):
         dos, x = kv[1]
@@ -408,9 +422,9 @@ def main():
     ordre = sorted(rangs, key=lambda d: ORDRE_RUES.index(d) if d in ORDRE_RUES else 99)
     for dos in ordre:
         c, rs = compte[dos], rangs[dos]
-        arb = arbres_de(dos, arbres)
+        arb = arb_dos.get(dos, [])
         arb_txt = ("; ".join(f"{n} sur « {rue} » ({src}, lu le {d})" for src, rue, n, d in arb)
-                   + (" — le fichier sépare pas les bouts de la rue." if arb and "-" in dos else "")) if arb else "pas encore lus pour cette rue (tâche 139)."
+                   + " (comptés par la place : chaque arbre va à la rue de la bâtisse la plus proche)") if arb else "pas encore lus pour cette rue (tâche 139)."
         tete = (f"# {TITRES.get(dos, dos)}\n\nUne fiche par bâtisse dans `maisons/` (le modèle : [MODELE_FICHE.md](../MODELE_FICHE.md)). "
                 "Ce qui est écrit à la main en dehors du tableau généré reste quand le script repasse.\n")
         resume = (f"**{len(rs)} bâtisses** : {c['relevée']} relevées, {c['spéciale']} spéciales, {c['FEN']} en FEN, {c['simple']} simples, "
@@ -424,7 +438,7 @@ def main():
     for dos in ordre:
         c = compte[dos]
         lignes.append(f"| [{TITRES.get(dos, dos)}]({dos}/rue.md) | {len(rangs[dos])} | {c['relevée']} | {c['spéciale']} | {c['FEN']} | {c['simple']} | "
-                      f"{c['sans fiche']} | {c['statut']} | {c['datee']} | {c['eric']} | {c['manque']} | {sum(a[2] for a in arbres_de(dos, arbres)) or '—'} |")
+                      f"{c['sans fiche']} | {c['statut']} | {c['datee']} | {c['eric']} | {c['manque']} | {sum(a[2] for a in arb_dos.get(dos, [])) or '—'} |")
     lignes += ["", "**Les arbres de la Ville déjà lus**", "", "| Fichier | Rue ou parc | Arbres | Lu le |", "|---|---|---|---|"]
     lignes += [f"| {src} | {rue} | {n} | {d or ''} |" for (src, rue), (n, d) in sorted(arbres.items())]
     if vieux:

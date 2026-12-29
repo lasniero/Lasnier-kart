@@ -7,7 +7,7 @@ _Généré par `outils/registre/genere.py` : on l'écrit pas à la main._
 
 **247 bâtisses** : 92 relevées, 16 spéciales, 0 en FEN, 3 simples, 136 sans fiche. 70 ont une source datée, 0 une photo d'Éric, 39 une adresse connue, 209 avec quelque chose qui manque (la dernière colonne).
 
-Arbres de la Ville : 115 sur « Monk » (releve/monk.csv, lu le 23 déc. 2026)
+Arbres de la Ville : 93 sur « Monk » (releve/monk.csv, lu le 23 déc. 2026); 36 sur « parc Garneau » (releve/parc.csv, lu le 23 déc. 2026); 13 sur « Briand » (releve/rues.csv, lu le 23 déc. 2026); 10 sur « De Biencourt » (releve/rues.csv, lu le 23 déc. 2026); 12 sur « Jacques-Hertel » (releve/rues.csv, lu le 23 déc. 2026); 2 sur « Jolicoeur » (releve/rues.csv, lu le 23 déc. 2026); 10 sur « Parc-Garneau » (releve/rues.csv, lu le 23 déc. 2026); 3 sur « Parvis De Biencourt » (releve/rues.csv, lu le 23 déc. 2026) (comptés par la place : chaque arbre va à la rue de la bâtisse la plus proche)
 
 | Numéro OSM | Adresse | Nom | Côté | État | Statut décidé | Étages | Façade | Sources datées | Ce qui manque |
 |---|---|---|---|---|---|---|---|---|---|

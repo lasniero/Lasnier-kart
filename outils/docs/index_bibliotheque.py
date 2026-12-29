@@ -182,18 +182,35 @@ def champs():
             + table(["Champ", "Où", "La première ligne qui le lit"], list(vus.values())))
 
 
+def premiere_phrase(lignes):
+    """Le début d'une docstring jusqu'à la fin de sa première phrase (pas coupé au bout de la ligne)."""
+    t = []
+    for l in lignes:
+        s = l.strip()
+        fin = '"""' in s or "'''" in s
+        s = s.replace('"""', "").replace("'''", "").strip()
+        if s:
+            t.append(s)
+        if fin or not s or re.search(r"[.!?»)]$", s):
+            break
+    t = " ".join(t)
+    m = re.search(r"^(.+?[.!?])(\s|$)", t)
+    return (m.group(1) if m else t).strip()
+
+
 def description(p):
     doc = False
-    for l in list(open(p, encoding="utf-8", errors="replace"))[:25]:
+    lignes = list(open(p, encoding="utf-8", errors="replace"))[:25]
+    for k, l in enumerate(lignes):
         s = l.strip()
         if not s or s.startswith("#!") or "les chemins partent du dépôt" in s:
             continue
         if doc:
-            return s.strip("\"' ")
+            return premiere_phrase(lignes[k:])
         if s.startswith(('"""', "'''")):
-            t = s[3:].strip().rstrip("\"'").strip()
+            t = s[3:].strip()
             if t:
-                return t
+                return premiere_phrase([t] + lignes[k + 1:])
             doc = True
             continue
         if s.startswith(("#", "//")):
@@ -212,7 +229,7 @@ def outils():
     for motif in ("outils/*.py", "outils/*.sh", "outils/*/*.py", "outils/*/*.js", "releve/*.py", "releve/*.js"):
         for p in sorted(glob.glob(os.path.join(RACINE, motif))):
             rangs.append([f"`{os.path.relpath(p, RACINE)}`", cellule(description(p), 170)])
-    return table(["Outil", "Ce qu'il fait (sa première ligne)"], rangs)
+    return table(["Outil", "Ce qu'il fait (sa première phrase)"], rangs)
 
 
 def exemples():

@@ -736,6 +736,7 @@ Je veux des solutions concrètes, pas seulement des suggestions.
 - **Les nouvelles règles :** écrites dans le chat d'abord. Elles vont dans le prompt de la map seulement après l'OK d'Éric.
 - **Avant chaque nouvelle rue :** lire ERREURS.md pis suivre METHODE_NOUVELLE_RUE.md (la règle 9 de « Du premier coup », approuvée le 28 déc. 2026).
 - **Les 7 changements du prompt du 28 déc. 2026 au soir :** approuvés par Éric pis mis dans le prompt (révisions 68 à 74). Pour la profondeur, les bâtisses du jeu changent pas avant qu'Éric ait vu les résultats de l'outil.
+- **Les trois outils de contrôle (28 déc. 2026, avec l'OK d'Éric) :** la profondeur automatique, le contrôle complet des rues pis l'avant/après au pixel, dans `outils/controles/` ([METHODE_NOUVELLE_RUE.md](METHODE_NOUVELLE_RUE.md), « Les trois outils de contrôle »), avec leurs essais. Ils lisent ce que le jeu place pis dessine (les positions, le sol, les caméras, les images), pas la façon dont les modèles sont faits : ils restent bons pour les rues à venir pis pour la refonte visuelle complète prévue plus tard. On perd pas de temps à embellir les modèles d'astheure, qui vont être remplacés; la qualité maximale reste sur les rues, les façades pis ce qu'on voit, l'économie sur ce qu'on voit pas.
 - **Sauver les données d'Éric :**
   - on teste juste ce qui vient de changer; pas de course complète à moins qu'il la demande, juste un essai rapide que le jeu part sans erreur;
   - jamais d'image en direct (le navigateur de nuage, on s'en sert pas pantoute);

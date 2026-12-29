@@ -16,7 +16,7 @@ Le banc (`outils/banc/banc.py`) ouvre le jeu dans un Chromium sans écran, avec 
 <!-- AUTO:DEBUT outils -->
 _Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écrit pas à la main._
 
-| Outil | Ce qu'il fait (sa première ligne) |
+| Outil | Ce qu'il fait (sa première phrase) |
 |---|---|
 | `outils/commentaires.py` | Règle 7 du prompt : jamais de commentaire « // » au milieu d'une ligne qui cache du code. Sort avec 1 si on en trouve. |
 | `outils/livre.sh` | Rebâtit le dossier de livraison à partir du dépôt (ou de $M), pis le zip. |
@@ -27,7 +27,12 @@ _Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écr
 | `outils/carte/gps.py` | GPS -> (s, lat) du repère de Monk : python3 gps.py lat,lon [lat,lon ...] |
 | `outils/carte/sgps.py` | (s, lat) du repère de Monk -> GPS : python3 sgps.py s,lat [s,lat ...] |
 | `outils/carte/verifie.py` | Verifie les donnees OSM transcrites : dessine le plan et sort des stats. |
-| `outils/docs/index_bibliotheque.py` | Refait les tableaux générés de BIBLIOTHEQUE_ARCHITECTURALE.md, GENERATEUR_FACADES.md pis outils/LISEZMOI.md |
+| `outils/commun/geometrie.py` | La géométrie de base des outils de contrôle, sans le banc pis sans le jeu : les empreintes, la grille des hauteurs pis les rayons de vue. |
+| `outils/commun/jeu.py` | Ce que les outils de contrôle partagent pour lire le jeu : l'ouvrir dans le banc toujours de la même façon (hasard pis horloge fixes), lire toutes les bâtisses avec leur… |
+| `outils/controles/avant_apres.py` | La comparaison avant/après au pixel : la même scène, aux mêmes places, avec le même hasard, dans deux versions du jeu. |
+| `outils/controles/controle_rue.py` | Le contrôle automatique des rues : tout ce qui se vérifie sans les yeux, avant de montrer une rue à Éric. |
+| `outils/controles/profondeur.py` | La profondeur bâtisse par bâtisse : jusqu'où les caméras du jeu (la piste pis le survol) voient les côtés, l'arrière pis le toit de chaque bâtisse, pis la profondeur qu'… |
+| `outils/docs/index_bibliotheque.py` | Refait les tableaux générés de BIBLIOTHEQUE_ARCHITECTURALE.md, GENERATEUR_FACADES.md pis outils/LISEZMOI.md en lisant le code du jeu pis des outils (pas besoin du banc). |
 | `outils/mesures/banc_mesure.py` | Banc d'essai : ouvre le vrai index.html, remplace juste Three.js par la maquette locale. |
 | `outils/mesures/mesure1.py` | Mesures pour la proposition d'optimisation (rien de changé dans le jeu) : l'inventaire de la scène, pis ce que coûte chaque image le |
 | `outils/mesures/mesure2.py` | Par sorte d'affaire (arbres, chars stationnés, ville, ce qui bouge, ciel) : ce que chaque image dessine, avec pis sans les ombres. |
@@ -35,6 +40,10 @@ _Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écr
 | `outils/mesures/mesure4.py` | Ce qui bouge : combien de morceaux (appels de dessin) par objet; pis la grandeur des textures. |
 | `outils/mesures/mesure5.py` | (pas de description dans le script) |
 | `outils/registre/genere.py` | Remplit le registre des rues (RELEVES_RUES/) avec ce que le jeu pis le dépôt savent déjà. |
+| `outils/tests/lance.py` | Lance les essais des outils de contrôle. |
+| `outils/tests/test_avant_apres.py` | Les essais de la comparaison avant/après au pixel. |
+| `outils/tests/test_controle.py` | Les essais du contrôle des rues, sur des cas inventés (pas besoin du banc ni du jeu). |
+| `outils/tests/test_profondeur.py` | Les essais de l'outil de profondeur, sur des rues inventées pour l'essai (pas besoin du banc ni du jeu). |
 | `outils/banc/three-maquette.js` | Maquette locale de Three.js r128 : SEULEMENT pour tester sans internet. |
 | `releve/compare.py` | Côte à côte : l'image Street View (à g.) pis le jeu vu de la même place (à dr.). |
 | `releve/contours.py` | Les contours des maisons du jeu dessinés PAR-DESSUS l'image Street View (pour lire les hauteurs pis les places). |

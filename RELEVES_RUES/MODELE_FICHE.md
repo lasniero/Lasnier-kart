@@ -79,5 +79,11 @@ Au-dessus du tableau généré, à la main, une section par sorte d'affaire. Cha
 - Les détails particuliers
 - Ce qui manque avant de bâtir, pis les photos à demander à Éric
 
+## Les fichiers générés de la rue
+Dans le dossier de chaque rue, à côté de `rue.md` pis de `maisons/`, écrits par les outils (on les écrit pas à la main; ils se refont quand l'outil repasse) :
+
+- `profondeur.json` : `python3 outils/controles/profondeur.py <rue>`. Une ligne par bâtisse : ses côtés (M, R, P, A), sa profondeur dans le jeu, si sa façade se voit de la piste, jusqu'où ses côtés pis son fond se voient (de la piste pis du survol), la profondeur minimale qu'il lui faut, pis le verdict. Le tableau « profondeur » de `rue.md` en est le résumé.
+- `controle.md` : `python3 outils/controles/controle_rue.py <rue>`. Tous les contrôles automatiques de la rue, chacun confirmé, à vérifier, à corriger ou impossible à vérifier tout seul.
+
 ## Le statut (dans `manuel`)
 Court : `fait`, `à refaire (pourquoi)`, `à mesurer`, `à vérifier`. Le script en met un juste à la création, quand c'est déjà décidé (les 5 triplex à mesurer, Springland pis Briand sud à refaire). Après, c'est à la main.
