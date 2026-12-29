@@ -35,10 +35,10 @@ def course(dossier, monture="kart", limite_s=300):
                     t.hist.push({ d: fmt(c.d, 1), s: fmt(Parcours.point(c.d).s, 1), e: fmt(c.e, 2),
                       eVoulu: fmt(c.eVoulu ?? c.e, 2), eCap: fmt(c.eCap ?? c.e, 2),
                       v: fmt(c.v, 2), arrete: fmt(c.arrete || 0, 1), gene: c.dbgGene, dbg: c.dbgV,
-                      joueur: J.kart ? { d: fmt(J.kart.d, 1), s: f(Parcours.point(J.kart.d).s, 1),
+                      joueur: J.kart ? { d: fmt(J.kart.d, 1), s: fmt(Parcours.point(J.kart.d).s, 1),
                         lat: fmt(J.kart.lat, 2), v: fmt(J.kart.v, 2), sorte: J.kart.sorte } : null,
                       proches: J.coureurs.filter(o => o !== c && Math.abs(o.d - c.d) < 35).map(o => ({
-                        sorte: o.sorte, d: fmt(o.d, 1), s: f(Parcours.point(o.d).s, 1),
+                        sorte: o.sorte, d: fmt(o.d, 1), s: fmt(Parcours.point(o.d).s, 1),
                         lat: fmt(o.lat, 2), v: fmt(o.v, 2), fantome: fmt(o.fantome || 0, 1) })),
                       trafic: Array.isArray(J.trafic) ? J.trafic.filter(o => Math.abs(o.d - c.d) < 35).map(o => ({
                         sorte: o.sorte || o.type || "trafic", d: fmt(o.d, 1), lat: fmt(o.lat, 2), v: fmt(o.v, 2) })) : null });
