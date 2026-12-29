@@ -20,9 +20,10 @@ const Jeu = (() => {
     $("scene").appendChild(rendu.domElement);
     envPolice(rendu); // ce qui se reflète dans la peinture des chars pis de la police (fait une fois)
     rendu.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); erreur("L'affichage 3D a planté. Recharge la page, ça va r'partir."); });
-    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd3f0ff, 130, 500); camera = new THREE.PerspectiveCamera(60, 1, .12, 1400);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74)); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(soleil, soleil.target);
+    scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(60, 1, .12, 1400);
+    const ambiante = new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(ambiante, soleil, soleil.target);
     Object.assign(soleil.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 300 }); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .05;
+    IdentiteVisuelle.applique({ scene, renderer: rendu, ambiante, soleil });
     ville = Ville.batir(scene, (p) => progres(.1 + p * .7));
     Obstacles.charge(Ville.murs, Ville.ronds);
     for (const m of ORDRE_MONTURES) { MODS[m] = fabriqueMonture(m, ville.mats.ens); scene.add(MODS[m].racine); }
