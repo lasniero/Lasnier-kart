@@ -347,15 +347,15 @@ const Jeu = (() => {
     // deux coureurs sont jamais un dans l'autre : y se tassent chacun de la moitié (sinon y s'attendent l'un l'autre pour toujours)
     for (let i = 0; i < coureurs.length; i++) for (let j = i + 1; j < coureurs.length; j++) { const a = coureurs[i], b = coureurs[j]; if (a.fini || b.fini || a.fantome > 0 || b.fantome > 0) continue;
       const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = a.rayon + b.rayon; if (d >= m) continue; const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, k = (m - d) / 2;
-      b.pousse(nx, nz, k, a.vx || 0, a.vz || 0); a.pousse(-nx, -nz, k, b.vx || 0, b.vz || 0); }
-    for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz));
+      b.pousse(nx, nz, k, a.vx || 0, a.vz || 0, "coureur:" + a.sorte); a.pousse(-nx, -nz, k, b.vx || 0, b.vz || 0, "coureur:" + b.sorte); }
+    for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const o of boitesC) degageBoite(o, o.L / 2, o.demi, c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => c.pousse(nx, nz, prof, bx, bz, o.coureur ? "coureur:" + o.sorte : o.camion ? "camion" : o.pieton ? "pieton" : o.vieux ? "vieux" : o.cyclo ? "velo" : o.joueur ? "joueur" : o.L > 9 ? "bus" : "char"));
     // Le camion de pompier pis l'autobus (déc. 2026 : « y peuvent rentrer dedans, faire le tour, ralentir, mais laisse-les pas pogner
     // là ») : un coureur passe jamais au travers. Y se fait tasser; s'il rentre dedans fort (ou si le camion lui rentre dedans), y fait
     // un tour sur lui-même, pis y repart.
     for (const c of coureurs) if (!c.fini && !(c.fantome > 0)) for (const vh of [pompier, bus]) if (vh.racine.visible && vh.actif !== false) vh.degage(c.x, c.z, c.rayon, (nx, nz, prof, bx, bz) => {
       const choc = (bx - Math.sin(c.cap) * c.v) * nx + (bz - Math.cos(c.cap) * c.v) * nz;
       if (choc > 4.5 && c.vrille <= 0 && (etat === "course" || etat === "fini") && !(temps - ((c.chocs || (c.chocs = new Map())).get(vh) ?? -9) < 3.5)) { c.chocs.set(vh, temps); c.frappe(choc); if (Math.hypot(c.x - kart.x, c.z - kart.z) < 45) evenement(vh === pompier ? "corne" : "klaxon"); }
-      c.pousse(nx, nz, prof, bx, bz);
+      c.pousse(nx, nz, prof, bx, bz, vh === pompier ? "pompier" : "autobus");
     });
     // Jolicoeur : les coureurs passent sur la rouge, pis ce qui traverse (un char, la 37) leur rentre dedans pour vrai
     const croisent = travers.chars.filter((o) => o.actif && o.m.visible && !o.cyclo).concat(travers.bus.actif ? [travers.bus] : []);
@@ -363,7 +363,7 @@ const Jeu = (() => {
       const choc = (bx - Math.sin(c.cap) * c.v) * nx + (bz - Math.cos(c.cap) * c.v) * nz; // le char lui rentre dedans, ou lui dans le côté du char
       // (un coup par char aux 3,5 s : collé dessus, y se fait tasser, y refait pas un accident à chaque fois qu'y le touche)
       if (choc > 3 && c.vrille <= 0 && (etat === "course" || etat === "fini") && !(temps - ((c.chocs || (c.chocs = new Map())).get(o) ?? -9) < 3.5)) { c.chocs.set(o, temps); c.heurte(bx, bz, nx, nz, choc); o.fige = 2.4; accident(c, o); }
-      c.pousse(nx, nz, prof, bx, bz);
+      c.pousse(nx, nz, prof, bx, bz, "travers:" + (o.sorte || o.type || "char"));
     });
     vieux.pousse(coureurs);
     if (etat !== "titre") { velos.maj(dt, kart, evenement); trafic.frappeVelos(kart, evenement); travers.frappeVelos(kart, evenement); }
