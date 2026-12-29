@@ -3,7 +3,8 @@
 
 Le banc est déterministe. On vérifie que les trois configurations terminent,
 qu'aucun coureur ne tombe dans le recours fantôme et qu'aucune erreur JS
-n'apparaît. Ce test ne remplace pas une vérification visuelle sur iPhone.
+n'apparaît. En cas d'échec, le journal conserve aussi les voies candidates et les blocages latéraux.
+Ce test ne remplace pas une vérification visuelle sur iPhone.
 """
 import sys
 import json
