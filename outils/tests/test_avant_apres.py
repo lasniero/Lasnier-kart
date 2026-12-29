@@ -56,7 +56,7 @@ def _places_parvis(b):
 def banc_constance():
     """Deux sessions du banc avec la même version (HEAD) : chaque image pareille au pixel, survol compris."""
     import avant_apres as aa
-    r = aa.lance("HEAD", "HEAD", _places_parvis, 400, (320, 200), 0, sortie=tempfile.mkdtemp(prefix="aa-constance-"))
+    r = aa.lance("HEAD", "HEAD", _places_parvis, 1000, (320, 200), 0, sortie=tempfile.mkdtemp(prefix="aa-constance-"))
     assert len(r["images"]) >= 5, r["images"]
     ch = [i for i in r["images"] if i.get("pixels") or i.get("manque")]
     assert not ch, ch
