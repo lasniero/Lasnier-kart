@@ -274,7 +274,9 @@ class Coureur {
     }
     if (gene) vmax = Math.min(vmax, Math.max(0, Math.sqrt(2 * 7 * Math.max(0, gene.g)) + Math.max(0, gene.va * .9)));
     this.dbgGene = gene ? [gene.o.coureur ? 'coureur:' + gene.o.sorte : gene.o.joueur ? 'kart' : gene.o.pieton ? 'pieton' : gene.o.vieux ? 'vieux' : gene.o.cyclo ? 'velo' : gene.o.camion ? 'camion' : gene.o.travers ? 'travers' : gene.o.sirene !== undefined ? 'police' : gene.o.L > 9 ? 'bus' : 'char', +(gene.o.s ?? 0).toFixed(1), +(gene.o.lat ?? 0).toFixed(1), +(gene.o.v ?? 0).toFixed(1), +gene.g.toFixed(1)] : null; // (pour les essais)
-    this.pogne = gene && forcable(gene.o) && this.v < 1.2 && this.vrille <= 0 ? (this.pogne || 0) + dt : Math.max(0, (this.pogne || 0) - dt * 2);
+    // Un coureur arrêté sans obstacle directement dans son corridor peut être coincé latéralement (ex. circulation tassée pour la police à Jolicoeur).
+    // Après 2 s immobile, on active aussi la recherche forcée d'un passage; les piétons, vélos, autres coureurs et le joueur restent non franchissables.
+    this.pogne = this.v < 1.2 && this.vrille <= 0 && (gene ? forcable(gene.o) : this.arrete > 2) ? (this.pogne || 0) + dt : Math.max(0, (this.pogne || 0) - dt * 2);
     if (this.pogne > 2) { this.force = 2.5; this.pogne = 0; }
     if (force) vmax = Math.min(vmax, 7); // (on force à petite vitesse : on glisse dessus, on fait pas de tête-à-queue)
     this.arrete = ctx.course && this.v < .6 && this.vrille <= 0 && !fantome ? (this.arrete || 0) + dt : 0;
