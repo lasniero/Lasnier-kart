@@ -800,9 +800,9 @@ const Ville = (() => {
   const finDe = (A) => A.fin || (A.fin = Object.assign({}, A, { uni: A["uni~"], deco: A["deco~"], grille: A["grille~"] }));
   // Trajet en mètres depuis le palier, dans le repère de la façade. La volée
   // longe le mur, tourne vers la rue, puis descend jusqu'au bord de la cour.
-  function trajetQuart(x, sens, h, prof, L, recul) {
+  function trajetQuart(x, sens, h, prof, L, recul, degagement = .12) {
     const largeur = .9, r = .66, z = prof - largeur / 2 - .04;
-    const fin = Math.max(0, recul - .12 - z - r), arc = Math.PI * r / 2;
+    const fin = Math.max(0, recul - degagement - z - r), arc = Math.PI * r / 2;
     const place = (sens > 0 ? L - x : x) - r - largeur / 2 - .04;
     const debut = Math.max(0, Math.min(place, (h - HT) * 1.14 - arc - fin));
     const longueur = debut + arc + fin;
@@ -859,10 +859,10 @@ const Ville = (() => {
             const centre = borne(s[1] * L, a * L + .5, b * L - .5);
             acces.face = [centre - .5, centre + .5];
             pieces.push(["boiteZ", (centre-.5)/L, (centre+.5)/L, h-.16, h, prof, prof+1, g[5]]);
-            trajets.push(trajetQuart(centre + sens*.5, sens, h, prof+1, L, recul));
+            trajets.push(trajetQuart(centre + sens*.5, sens, h, prof+1, L, recul, s[8]));
           } else {
             acces.sens = sens;
-            trajets.push(trajetQuart(x, sens, h, prof, L, recul));
+            trajets.push(trajetQuart(x, sens, h, prof, L, recul, s[8]));
           }
           s[0] = "quart";
           s[1] = trajets[trajets.length-1];

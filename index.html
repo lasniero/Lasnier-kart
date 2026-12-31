@@ -134,6 +134,26 @@
   }
   @media (orientation: landscape) and (max-height: 480px) { #fin { padding: 12px 20px 10px; } #fin h2 { font-size: 22px; } #f-temps { font-size: 48px; margin: 5px 0 2px; } #f-mot { font-size: 15px; margin: 4px 0 10px; } #fin .rang { gap: 6px; } #bas p { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { #legende, #fin, #compte.saute { animation: none; } }
+  #maj { display: flex; flex-direction: column; gap: 6px; align-items: center; z-index: 2; }
+  #b-maj { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+    padding: 8px 15px; border: 3px solid var(--encre); border-radius: 24px; background: var(--creme);
+    box-shadow: 0 4px var(--encre); font: 400 17px/1.1 var(--titre); }
+  #b-maj svg { flex: none; color: var(--bleu); }
+  #b-maj:active { transform: translateY(3px); box-shadow: 0 1px var(--encre); }
+  #b-maj:disabled { opacity: .8; }
+  #etat-maj { font: 700 12px/1.3 var(--texte); color: white; background: #242539e8; border-radius: 12px; padding: 3px 10px; text-align: center; }
+  @media (orientation: landscape) {
+    #maj { position: absolute; right: var(--hd); top: var(--hh); max-width: 37vw; align-items: flex-end; }
+  }
+  @media (orientation: portrait) and (max-height: 770px) {
+    #titre { padding-top: calc(var(--hh) + 10px); }
+    #logo h1 { font-size: 16vmin; }
+    #bas p { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 480px) {
+    #bas p { display: none; }
+    #b-maj { font-size: 14px; padding: 6px 10px; }
+  }
   /* Survol plein écran. Les légendes et le bouton occupent des espaces distincts. */
   #survol { position: absolute; inset: 0; pointer-events: none; z-index: 4;
     display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
@@ -192,6 +212,13 @@
 
 <main id="titre" class="cache">
   <div id="logo"><h1 class="contour">LASNIER</h1><div><h1 class="contour"><em>KART</em></h1><span id="plaque"><small>BOUL.</small>MONK</span></div></div>
+  <div id="maj" class="cache">
+    <button id="b-maj" type="button">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      Télécharger la mise à jour
+    </button>
+    <span id="etat-maj" role="status" aria-live="polite"></span>
+  </div>
   <div id="bas">
     <p>Du parc Émery-Sauvé par Denonville pis le passage Albert-Millaire, Monk jusqu'au parc Garneau, Briand, Springland, pis retour sur Monk jusqu'à Denonville : 2&nbsp;km de vraies rues. Choisis ton bolide : les quatre autres courent contre toi. <span id="t-record"></span></p>
     <div id="choix" role="radiogroup" aria-label="Ton véhicule">
@@ -246,6 +273,61 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) actualise(); });
       window.visualViewport?.addEventListener("resize", actualise);
     }
+    // Le raccourci conserve le chemin /main/. Une révision identifie tout le lot
+    // de scripts, même si le navigateur a conservé une ancienne copie de main.
+    const depot = "lasniero/Lasnier-kart";
+    const empreinte = /^[a-f0-9]{40}$/;
+    const lien = window.location;
+    const officiel = lien?.hostname === "raw.githack.com" && lien.pathname.startsWith("/" + depot + "/");
+    const ref = officiel ? lien.pathname.split("/")[3] : "";
+    const demande = ref === "main" ? new URLSearchParams(lien.search).get("revision") : "";
+    const revision = empreinte.test(ref) ? ref : empreinte.test(demande) ? demande : "";
+    if (ref === "main" || empreinte.test(ref)) {
+      const el = id => document.getElementById(id);
+      const bouton = el("b-maj"), info = el("etat-maj");
+      const version = revision ? revision.slice(0,7) : "main";
+      el("maj").classList.remove("cache");
+      info.textContent = "Version " + version;
+      let enCours = false, redirection = false;
+      const verifier = async (manuel = false) => {
+        if (enCours || redirection) return;
+        enCours = bouton.disabled = true;
+        info.textContent = "Vérification…";
+        const controle = new AbortController();
+        const delai = setTimeout(() => controle.abort(), manuel ? 8000 : 2500);
+        try {
+          const rep = await fetch("https://api.github.com/repos/" + depot + "/git/ref/heads/main", {
+            cache: "no-store", credentials: "omit", signal: controle.signal
+          });
+          const sha = rep.ok && (await rep.json()).object?.sha;
+          if (!empreinte.test(sha)) throw new Error("Révision indisponible");
+          if (sha === revision) { info.textContent = "À jour · " + version; return; }
+          // Ne jamais relancer le jeu pendant une course, même après une réponse tardive.
+          if (document.body.classList.contains("course") || document.hidden) {
+            info.textContent = "Mise à jour disponible";
+            return;
+          }
+          info.textContent = "Chargement · " + sha.slice(0,7);
+          lien.replace("/" + depot + "/main/index.html?revision=" + sha);
+          redirection = true;
+        } catch {
+          info.textContent = "Vérification impossible · Réessayer";
+        } finally {
+          clearTimeout(delai);
+          enCours = false;
+          bouton.disabled = redirection;
+        }
+      };
+      bouton.addEventListener("click", () => verifier(true));
+      if (ref === "main" && installe) {
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && !el("titre").classList.contains("cache")) verifier();
+        });
+        // Vérifier aussi une page restaurée par iOS avec une ancienne révision.
+        await verifier();
+        if (redirection) return;
+      }
+    }
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
     const JEU = ["carte", "nouvelles", "arbres", "outils", "textures", "arbres3d", "facades", "ville", "eric", "kart", "eve", "raton", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
     const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
@@ -255,8 +337,8 @@
     if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
     jauge(.05);
     // Les scripts des bâtiments et de la carte doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
-    const versionRue = "denonville-20261231-4";
-    const scriptJeu = f => "js/" + f + ".js" + (f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
+    const versionRue = "denonville-20261231-5";
+    const scriptJeu = f => revision ? "/" + depot + "/" + revision + "/js/" + f + ".js" : "js/" + f + ".js" + (f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
     try { for (const f of JEU) await charge(scriptJeu(f)); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
     catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }
   })();

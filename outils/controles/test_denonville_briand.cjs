@@ -126,8 +126,47 @@ NOUV.BAT = den;
 NOUV.BS = {};
 NOUV.MN = {};
 Enseignes.dessine = Enseignes.unique = Enseignes.ajoute = () => [0,0,1,1];
+// Contrôle de la scène complète au panneau de dos d’âne. Prendre les sommets
+// effectivement dessinés et les triangles du trottoir, après transformation.
+const marches = new Map();
+for (const type of ["perron","quart"]) {
+  const tracer = Ville.ELEMENTS[type];
+  Ville.ELEMENTS[type] = (A,L,e,...args) => {
+    const debut = [A.uni.P.length,A.grille.P.length];
+    tracer(A,L,e,...args);
+    for (const [k,f] of [A.uni,A.grille].entries()) for (let i=debut[k];i<f.P.length;i+=3) {
+      const x = f.P[i], z = f.P[i+2];
+      if (x < 61 || x > 77 || z < -375 || z > -359) continue;
+      if (!marches.has(type)) marches.set(type, []);
+      marches.get(type).push([x,z]);
+    }
+  };
+}
 Ville.batiments();
 Ville.nouvellesRues();
+const trianglesTrottoir = [];
+for (const [nom, f] of Ville.ch.forges) if (nom.startsWith("trottoir|")) {
+  for (let i=0;i<f.I.length;i+=3) {
+    const points = f.I.slice(i,i+3).map(j => [f.P[3*j], f.P[3*j+2]]);
+    if (points.every(([x,z]) => x < 59 || x > 79 || z < -375 || z > -360)) continue;
+    trianglesTrottoir.push(points);
+  }
+}
+assert.ok(trianglesTrottoir.length);
+for (const type of ["perron","quart"]) {
+  assert.ok(marches.get(type)?.length, type);
+  let distance = Infinity;
+  for (const [x,z] of marches.get(type)) for (const tri of trianglesTrottoir) {
+    const signes = tri.map(([a,b],i) => {
+      const [c,d] = tri[(i+1)%3];
+      return (c-a)*(z-b)-(d-b)*(x-a);
+    });
+    assert.ok(Math.min(...signes)<0 && Math.max(...signes)>0, type+" dans le trottoir");
+    distance = Math.min(distance,Ville.dPl([...tri,tri[0]],x,z));
+  }
+  console.log(type, "distance au trottoir rendu en mètres", distance.toFixed(3));
+  assert.ok(distance >= .60, type+" trop près du trottoir au dos d’âne");
+}
 let triangles = 0;
 for (const f of Ville.ch.forges.values()) {
   for (const valeurs of [f.P,f.C,f.N,f.U]) assert.ok(valeurs.every(Number.isFinite));

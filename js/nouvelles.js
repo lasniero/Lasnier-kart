@@ -71,7 +71,7 @@ const NOUV = (() => {
   // du bout nord-est empiétaient déjà sur le trottoir avant la pose des accès.
   // Au 2219–2213, laisser la place pour la galerie de bois et ses marches (k6S).
   // Garder les coordonnées sources, la largeur et les limites arrière intactes.
-  const retraitFacade = new Map([[1248351239, 1.14], [1248473283, 2.05], [1248459866, 1.19]]);
+  const retraitFacade = new Map([[1248351239, 1.14], [1248473283, 2.05], [1248459866, 1.98]]);
   const BAT = F.map(([id, cote, la0, lo0, la1, lo1]) => {
     const c = cote === -2 ? -1 : cote;
     const pts = boite(G(la0, lo0), G(la1, lo1), c);
