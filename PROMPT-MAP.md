@@ -125,6 +125,15 @@ Le 2255–2259, rue Denonville, sert de référence pour la méthode. Chaque mai
 - **Réutiliser.** Consulte la bibliothèque avant de créer une pièce. Adapte ses paramètres à la maison et ajoute toute nouvelle pièce réutilisable à la bibliothèque. Conserve les matériaux, couleurs, motifs de brique, corniches, parapets, ornements, colonnes, auvents, clôtures et aménagements permanents observés.
 - **Valider.** Compare le rendu 3D aux photos sous les mêmes angles, de face et de biais. Corrige les écarts avant de valider la fiche. Pour l’iPhone, mutualise les matériaux et réduis la géométrie invisible depuis la piste et le survol sans dégrader la façade visible. Le temps et les jetons économisés viennent de la réutilisation des relevés et des composants.
 
+### Escaliers — interdiction d’inventer
+
+Cette règle s’applique à chaque bâtiment, sur toutes les rues.
+
+- **Confirmer chaque escalier avant de le modéliser.** Ne déduis jamais sa présence d’un balcon, d’une porte ou de la maison voisine. Note dans la fiche la référence visuelle qui confirme chaque volée à cette adresse. Distingue les marches du rez-de-chaussée des escaliers qui desservent les étages.
+- **Respecter le tracé réel.** Reproduis la forme, le sens de montée, les courbes, les paliers et les rampes observés. Si la présence ou le tracé reste incertain, marque la partie concernée « À VÉRIFIER » et laisse-la en attente sans rien inventer.
+- **Vérifier toute l’emprise en 3D.** Compare les marches, les limons, les paliers, les rampes et leurs supports aux limites de la propriété et au bord du trottoir côté maison. Contrôle aussi les extrémités et les virages. Vérifier seulement le pied de l’escalier ou le recul au centre de la façade ne suffit pas.
+- **Bloquer la validation en cas d’empiètement.** Aucun élément ne doit déborder sur le trottoir ou sur la propriété voisine. Si la place manque, revérifie les proportions, le recul du bâtiment et la profondeur de la galerie à partir des références. Corrige la géométrie et refais le contrôle avant de valider la maison.
+
 ## Du premier coup : la méthode
 
 Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue pis chaque affaire du jeu, avant de dire que c’est fini.
