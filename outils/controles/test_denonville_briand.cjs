@@ -1,0 +1,75 @@
+// Depuis la racine : node outils/controles/test_denonville_briand.cjs
+// Contrôle hors écran avec les vraies fonctions de construction, sans télécharger Three.js.
+const fs = require("node:fs"), vm = require("node:vm"), assert = require("node:assert/strict");
+const ctx = vm.createContext({ console, window: {}, performance, assert });
+function charger(fichier, adapter = s => s) {
+  vm.runInContext(adapter(fs.readFileSync(fichier, "utf8")), ctx, { filename: fichier });
+}
+charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
+for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
+// Exposer les fonctions internes dans le banc seulement.
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+vm.runInContext(`
+const den = NOUV.BAT.filter(b => b.rue === "Denonville");
+const parc = CARTE.batiments.filter(b => b.id >= 1228337756 && b.id <= 1228337792);
+const sud = Object.keys(NOUV.BS).map(Number).filter(id => id >= 1226656368 && id <= 1226656372 || id >= 1228337764 && id <= 1228337772);
+assert.equal(den.length, 53);
+assert.equal(parc.length, 10);
+assert.equal(sud.length, 13);
+const ids = new Set([...den, ...parc].map(b => b.id).concat(sud));
+const liste = CARTE.batiments.concat(Ville.nouvellesBatisses()).filter(b => ids.has(b.id));
+assert.equal(liste.length, 76);
+const compter = (el, type) => el.filter(e => e[0] === type).length;
+let fenetres = 0, quarts = 0;
+for (const b of liste) {
+  const F = FACADES[b.id], faces = [F.R, ...Object.values(F.seg || {}), ...(F.Rsegs || [])].filter(Boolean);
+  assert.ok(faces.length, String(b.id));
+  for (const {el} of faces) {
+    for (const e of el) if (e[0] === "fen") {
+      assert.ok(e[1] < e[2] && e[3] < e[4] && e[4] <= F.H, b.id + " fenêtre " + e.slice(1,5));
+      fenetres++;
+    }
+  }
+  if (!F.R) continue;
+  const i = b.f.indexOf("R") * 2, p = b.pt.concat(b.pt);
+  assert.ok(i >= 0);
+  const L = Math.hypot(p[i]-p[i+2],p[i+1]-p[i+3]), recul = Ville.reculCour(b.id);
+  const {pieces, trajets} = Ville.accesGaleries(F.R.el, L, recul);
+  assert.equal(trajets.length, compter(F.R.el, "escalier"));
+  for (const e of pieces.filter(e => e[0] === "quart")) {
+    const t = e[1], g = pieces.find(x => x[0] === "balcon" && x[3] === e[3]);
+    assert.equal(g[7].sens, e[2]);
+    const debut = t.point(0,0,0), fin = t.point(t.longueur,0,0);
+    assert.ok(Math.abs(debut[0] - L*g[e[2] > 0 ? 2 : 1]) < .001);
+    assert.ok((fin[0]-debut[0])*e[2] > 0 && fin[2] > debut[2] && fin[2] <= recul);
+    assert.ok(fin[0] >= t.largeur/2 && fin[0] <= L-t.largeur/2);
+    quarts++;
+  }
+  if (b.id === 1332108225) {
+    assert.equal(compter(pieces, "fen"), 4);
+    assert.equal(pieces.filter(e => e[0] === "porte").map(e => e[5].numero).join(","), "2259,2257,2255");
+    assert.ok(pieces.some(e => e[0] === "balcon" && e[7]?.face));
+    assert.equal(pieces.find(e => e[0] === "quart")[2], 1);
+  }
+}
+for (const id of [1228337760,1228337761,1228337762,1228337763]) assert.ok(FACADES[id].seg);
+for (const id of [1228337766,1228337768,1228337770]) assert.equal(compter(FACADES[id].R.el, "escalier"), 1);
+assert.equal(FACADES[1228337764].n, 3);
+assert.equal(FACADES[1228337765].n, 1);
+assert.equal(FACADES[1228337771].n, 2);
+CARTE.batiments = liste;
+NOUV.BAT = den;
+NOUV.BS = {};
+NOUV.MN = {};
+Enseignes.unique = Enseignes.ajoute = () => [0,0,1,1];
+Ville.batiments();
+let triangles = 0;
+for (const f of Ville.ch.forges.values()) {
+  for (const valeurs of [f.P,f.C,f.N,f.U]) assert.ok(valeurs.every(Number.isFinite));
+  assert.ok(f.I.every(i => Number.isInteger(i) && i >= 0 && 3*i < f.P.length));
+  assert.equal(f.I.length % 3, 0);
+  triangles += f.I.length/3;
+}
+assert.ok(triangles > 0);
+console.log(liste.length, "bâtisses,", fenetres, "fenêtres,", quarts, "quarts tournants sur les faces R,", triangles, "triangles");
+`, ctx);

@@ -390,12 +390,16 @@ const Ville = (() => {
     A.uni.boite(x - .12, y - .17, 0, x + w + .12, y - .01, .2, t, { haut: mele(t, BLANC, .3) });
     A.uni.boite(x - .1, y + h + .01, 0, x + w + .1, y + h + .2, .13, t);
   }
-  function balcon(A, x, y, w, prof, col, fer) {
+  function balcon(A, x, y, w, prof, col, fer, acces = {}) {
     A.uni.boite(x, y - .2, 0, x + w, y, prof, col, { haut: mele(col, BLANC, .25) });
     const g = A.grille;
-    g.quad([x, y, prof - .05], [x + w, y, prof - .05], [x + w, y + 1, prof - .05], [x, y + 1, prof - .05], fer, [0, 0, w, 1]);
-    g.quad([x + w - .04, y, prof], [x + w - .04, y, 0], [x + w - .04, y + 1, 0], [x + w - .04, y + 1, prof], fer, [0, 0, prof, 1]);
-    g.quad([x + .04, y, 0], [x + .04, y, prof], [x + .04, y + 1, prof], [x + .04, y + 1, 0], fer, [0, 0, prof, 1]);
+    const face = (a, b) => {
+      if (b - a > .01) g.quad([a, y, prof - .05], [b, y, prof - .05], [b, y + 1, prof - .05], [a, y + 1, prof - .05], fer, [0, 0, b-a, 1]);
+    };
+    if (acces.face) { face(x, acces.face[0]); face(acces.face[1], x+w); }
+    else face(x, x+w);
+    if (acces.sens !== 1) g.quad([x + w - .04, y, prof], [x + w - .04, y, 0], [x + w - .04, y + 1, 0], [x + w - .04, y + 1, prof], fer, [0, 0, prof, 1]);
+    if (acces.sens !== -1) g.quad([x + .04, y, 0], [x + .04, y, prof], [x + .04, y + 1, prof], [x + .04, y + 1, 0], fer, [0, 0, prof, 1]);
   }
   function auvent(A, x, w, y0, y1, prof, c1, c2) {
     const n = Math.max(3, Math.round(w / .62)), p = w / n, f = A.uni;
@@ -625,6 +629,7 @@ const Ville = (() => {
         if (o.boiteLettres != null) { const xi = o.boiteLettres * L; u.boite(xi - .17, yb + 1.25, zz + .02, xi + .17, yb + 1.6, zz + .12, teinte("#eceae6")); }
         for (const [D0, D1] of portes) { feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad); }
       } else if (o.double) { feuille(X0, (X0 + X1) / 2, 0); feuille((X0 + X1) / 2, X1, 1); } else feuille(X0, X1);
+      if (o.numero) A.ens.panneau(X0 + w/2 - .21, yb + h + .05, zz + .16, .42, .15, BLANC, uvNumero(o.numero));
       if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
       if (o.main != null) { // la main courante noire : un poteau sur la marche du devant, la barre qui rentre jusqu'au cadre de la porte
@@ -643,7 +648,12 @@ const Ville = (() => {
       const pr = o.boite ? o.prof || .16 : o.z || .07; if (o.boite) A.uni.boite(X0 - .04, y0 - .04, 0, X1 + .04, y1 + .04, pr, teinte(o.bord || "#25272b"));
       A.ens.panneau(X0, y0, pr + .006, w, h, BLANC, uv);
     },
-    balcon(A, L, [, a, z, y, pr, col, fer]) { balcon(A, a * L, y, (z - a) * L, pr, teinte(col), teinte(fer || "#2b2d33")); },
+    losange(A, L, [, a, y, r, col]) {
+      const x = a * L;
+      A.uni.quad([x-r,y,.035], [x,y-r,.035], [x+r,y,.035], [x,y+r,.035], teinte(col));
+    },
+    quart(A, L, [, trajet, , h, col, , bois, main]) { quartTournant(A, trajet, h, col, bois, main); },
+    balcon(A, L, [, a, z, y, pr, col, fer, acces]) { balcon(A, a * L, y, (z - a) * L, pr, teinte(col), teinte(fer || "#2b2d33"), acces); },
     auvent(A, L, [, a, z, y0, y1, pr, c1, c2]) { auvent(A, a * L, (z - a) * L, y0, y1, pr, teinte(c1), teinte(c2 || c1)); },
     auventT(A, L, [, a, z, y0, y1, pr, col, dessin]) { // un auvent de toile avec son lettrage peint sur la pente
       const w = (z - a) * L, W = borne(Math.round(w * 90), 64, 1400), Hh = borne(Math.round(Math.hypot(y1 - y0, pr) * 90), 24, 320);
@@ -773,8 +783,96 @@ const Ville = (() => {
     boiteZ(A, L, [, a, z, y0, y1, z0, z1, col]) { A.uni.boite(a * L, y0, z0, z * L, y1, z1, teinte(col)); },
   };
   // Les petits morceaux de façade (les seaux « ~ ») : avant, cachés passé 150 m; déc. 2026, Éric a enlevé la règle : on les voit de partout.
-  const DETAILS = new Set(["garde", "escalier", "perron", "volee", "rampe", "lampe", "dents", "chaine", "colonne", "droit", "colimacon", "clin"]);
+  const DETAILS = new Set(["garde", "quart", "escalier", "perron", "volee", "rampe", "lampe", "dents", "chaine", "colonne", "droit", "colimacon", "clin"]);
   const finDe = (A) => A.fin || (A.fin = Object.assign({}, A, { uni: A["uni~"], deco: A["deco~"], grille: A["grille~"] }));
+  // Trajet en mètres depuis le palier, dans le repère de la façade. La volée
+  // longe le mur, tourne vers la rue, puis descend jusqu'au bord de la cour.
+  function trajetQuart(x, sens, h, prof, L, recul) {
+    const largeur = .9, r = .66, z = prof - largeur / 2 - .04;
+    const fin = Math.max(0, recul - .12 - z - r), arc = Math.PI * r / 2;
+    const place = (sens > 0 ? L - x : x) - r - largeur / 2 - .04;
+    const debut = Math.max(0, Math.min(place, (h - HT) * 1.14 - arc - fin));
+    const longueur = debut + arc + fin;
+    function point(s, d, y) {
+      const angle = borne((s - debut) / r, 0, Math.PI / 2);
+      return [x + sens * (Math.min(s, debut) + (r - d) * Math.sin(angle)), y,
+        z + r - (r - d) * Math.cos(angle) + Math.max(0, s - debut - arc)];
+    }
+    return { point, longueur, largeur, debut, arc };
+  }
+  function quartTournant(A, trajet, h, couleur, bois, main) {
+    const { point, longueur, largeur, debut, arc } = trajet;
+    const u = A.uni, fer = teinte(couleur), marche = bois ? teinte(bois) : mele(fer, BLANC, .13);
+    const n = Math.round((h - HT) / .185), hauteur = s => h - (h - HT) * s / longueur;
+    const demi = largeur / 2, sens = point(longueur, 0, 0)[0] > point(0, 0, 0)[0] ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+      const a = longueur * i / n, b = longueur * (i + 1) / n, y = hauteur(a), d = sens * demi;
+      const p = point(a, -d, y), q = point(a, d, y), v = point(b, d, y), w = point(b, -d, y);
+      u.quad(p, q, v, w, marche);
+      u.quad(w, v, point(b, d, y - .05), point(b, -d, y - .05), fer);
+      u.quad(point(a, -d, y - .05), point(b, -d, y - .05), point(b, d, y - .05), point(a, d, y - .05), fer);
+    }
+    // Deux limons et mains courantes continus. La grille est celle du jeu.
+    const coupes = [0, debut, ...[1,2,3,4,5,6].map(i => debut + arc * i / 6), longueur];
+    for (const d of [-demi, demi]) for (let i = 1; i < coupes.length; i++) {
+      const a = coupes[i-1], b = coupes[i];
+      if (b - a < .001) continue;
+      const p = point(a, d, hauteur(a)), q = point(b, d, hauteur(b));
+      const v = point(b, d, hauteur(b) + .97), w = point(a, d, hauteur(a) + .97);
+      u.tige(p, q, .052, 4, fer);
+      u.tige(v, w, .025, 4, main ? teinte(main) : fer);
+      A.grille.quad(p, q, v, w, fer, [0, 0, Math.hypot(p[0]-q[0], p[2]-q[2]), 1]);
+    }
+  }
+  // Garder le relevé intact. Les ouvertures du garde-corps et l'escalier
+  // partagent le même bord de dalle, même quand la largeur de la maison change.
+  function accesGaleries(el, L, recul) {
+    const pieces = el.map(e => e.slice()), trajets = [];
+    for (const g of pieces.filter(e => e[0] === "balcon")) {
+      const [, a, b, h, prof] = g, acces = {};
+      const perron = pieces.find(e => e[0] === "perron" && Math.abs(e[3]-h) < .04 && e[1] < b && e[2] > a);
+      if (perron) {
+        perron[4] = prof;
+        acces.face = [Math.max(a, perron[1]) * L, Math.min(b, perron[2]) * L];
+      }
+      const s = pieces.find(e => (e[0] === "escalier" || e[0] === "droit") && Math.abs(e[3]-h) < .04);
+      if (s) {
+        const tour = s[0] === "escalier", sens = tour ? s[2] : Math.sign(s[2]-s[1]);
+        const bord = sens > 0 ? b : a;
+        if (tour) {
+          const x = borne(bord * L, 1.16, L - 1.16);
+          const frontal = Math.abs(x - bord * L) > .01;
+          if (frontal) {
+            const centre = borne(s[1] * L, a * L + .5, b * L - .5);
+            acces.face = [centre - .5, centre + .5];
+            pieces.push(["boiteZ", (centre-.5)/L, (centre+.5)/L, h-.16, h, prof, prof+1, g[5]]);
+            trajets.push(trajetQuart(centre + sens*.5, sens, h, prof+1, L, recul));
+          } else {
+            acces.sens = sens;
+            trajets.push(trajetQuart(x, sens, h, prof, L, recul));
+          }
+          s[0] = "quart";
+          s[1] = trajets[trajets.length-1];
+        } else {
+          const w = s[5];
+          if ((bord - s[1]) * sens * L > .65) {
+            // Palier en saillie quand la volée passe devant la galerie.
+            const x = borne(s[1]*L, a*L+w/2, b*L-w/2);
+            acces.face = [x-w/2, x+w/2];
+            pieces.push(["boiteZ", (x-w/2)/L, (x+w/2)/L, h-.16, h, prof, prof+w, g[5]]);
+            s[1] = (x + sens*w/2)/L;
+            s[4] = prof;
+          } else {
+            acces.sens = sens;
+            s[1] = bord;
+            s[4] = Math.max(.04, prof - w - .04);
+          }
+        }
+      }
+      if (acces.face || acces.sens) g[7] = acces;
+    }
+    return { pieces, trajets };
+  }
   function facadeReelle(A, b, L, H, F, c) {
     const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
     const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, (e[5].y != null ? e[5].y : HT + (e[5].marches || 0) * .17) + e[3] + (e[5].imposte || 0)])
@@ -783,7 +881,13 @@ const Ville = (() => {
     const t = teinte(F.t || b.t || "#e2ddd4");
     const ouv = F.el.filter((e) => (e[0] === "vit" && !(e[7] && e[7].recul)) || e[0] === "fen" || (e[0] === "porte" && !(e[5] && e[5].recul))).map((e) => e[0] === "porte" // [x0, x1, bas, haut] de chaque ouverture (pour les bandes trouées)
       ? [e[1] * L, e[2] * L, -1, (e[5] && e[5].y != null ? e[5].y : HT + ((e[5] && e[5].marches) || 0) * .17) + e[3] + ((e[5] && e[5].imposte) || 0)] : [e[1] * L, e[2] * L, e[3], e[4]]);
-    for (const e of F.el) { const f = ELEMENTS[e[0]]; if (f) f(DETAILS.has(e[0]) ? finDe(A) : A, L, e, c, t, trous, ouv); else console.warn("élément inconnu", e[0], b.id); }
+    let pieces = F.el;
+    if (galeriesRelevees.has(b.id)) {
+      const recul = A.recul ?? 3.8;
+      pieces = accesGaleries(F.el, L, recul).pieces;
+      finDe(A).recul = recul;
+    }
+    for (const e of pieces) { const f = ELEMENTS[e[0]]; if (f) f(DETAILS.has(e[0]) ? finDe(A) : A, L, e, c, t, trous, ouv); else console.warn("élément inconnu", e[0], b.id); }
     if (F.p !== "aucune") couronne(A, { t: F.t || b.t, p: F.p || b.p }, L, H, c);
   }
   // L'escalier extérieur qui monte au deuxième, marque de commerce de Montréal.
@@ -2785,6 +2889,9 @@ const Ville = (() => {
   // Coupe de Denonville (Street View oct. 2020) : trottoirs collés sur la bordure, petites cours de gazon, les arbres dans les cours.
   const NV = typeof NOUV !== "undefined" ? NOUV : null, TR = .9;
   // la profondeur de la cour d'une maison de Denonville ou de Cardinal : de sa façade à la ligne du trottoir (pour les escaliers)
+  const galeriesRelevees = new Set((NV?.BAT || []).filter(b => b.rue === "Denonville").map(b => b.id));
+  for (const id of [1228337756,1228337757,1228337761,1228337763,1228337764,1228337765,1228337766,1228337768,1228337769,
+    1228337770,1228337771,1228337772,1226656368,1226656369,1226656370,1226656371,1226656372]) galeriesRelevees.add(id);
   const RECULS = new Map(); function reculCour(id) {
     if (RECULS.has(id)) return RECULS.get(id); let r = 3; const B = NV && NV.BAT.find((x) => x.id === id);
     if (B) { const mx = (B.pts[0][0] + B.pts[1][0]) / 2, mz = (B.pts[0][1] + B.pts[1][1]) / 2;
@@ -2993,7 +3100,12 @@ const Ville = (() => {
         let fp = .5; const els = F && F.R ? F.R.el : []; const dr = els.find((e) => e[0] === "droit"), po = els.find((e) => e[0] === "porte" && (e[5]?.y ?? 1) < 1.6), pe = els.find((e) => e[0] === "perron");
         if (dr) fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (po) fp = (po[1] + po[2]) / 2;
         const xa = ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => ligne(B, x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
-        const morceaux = [[xa, xg - .6], [xg + .6, xb]];
+        let morceaux = [[xa, xg - .6], [xg + .6, xb]];
+        const largeur = Math.hypot(Q[0]-P[0], Q[1]-P[1]);
+        for (const t of accesGaleries(els, largeur, reculCour(+id)).trajets) {
+          const pied = xf(t.point(t.longueur, 0, HT)[0] / largeur);
+          morceaux = morceaux.flatMap(([a,b]) => [[a, Math.min(b,pied-.57)], [Math.max(a,pied+.57), b]]).filter(([a,b]) => b-a > .2);
+        }
         for (const s of sorte.split("+")) {
           if (s === "fer" || s === "blanche") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => fer(u, l, s === "fer" ? "#1e2023" : "#efefeb", s === "fer" ? .9 : .85, s === "fer" ? .12 : .1));
           else if (s === "frost") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => { const g = teinte("#9da2a6"); for (let x = 0; x <= l + .01; x += Math.max(.6, l / Math.ceil(l / 2.4))) u.cyl(x, 0, 0, .03, .03, 1.2, 6, g); u.tige([0, 1.18, 0], [l, 1.18, 0], .022, 5, g); ch.f("grille", sDe(a, z(a))).quad([a, HT, z(a)], [b, HT, z(b)], [b, HT + 1.15, z(b)], [a, HT + 1.15, z(a)], teinte("#b9bdc1"), [0, 0, l * 2, 2.3]); });

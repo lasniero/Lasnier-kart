@@ -28,6 +28,16 @@ Réutiliser une pièce, c'est pas copier une maison : chaque bâtisse garde ses 
 
 La bibliothèque grandit à chaque rue : une pièce neuve entre dans les tableaux au prochain passage des scripts, pis les bâtisses de la rue s'ajoutent dans « Où voir chaque pièce ».
 
+## Galeries et quarts tournants de Denonville et Briand
+
+Dans `js/facades.js`, le modèle `maisonFace(o, true)` met les cotes en mètres à l’échelle du mur. Pour le 2255–2259, la galerie de l’étage finit à 75,5 % de la largeur. L’entrée `["tour", .755, 1, 1, "b"]` fait descendre la volée blanche à droite en regardant la maison. Le 2261–2265 utilise `["tour", .3, -1, 1, "b"]` à gauche. Les deux paramètres facultatifs suivants règlent la couleur des marches et de la main courante.
+
+Pour une autre adresse, vérifier le sens et le palier sur photo, puis inclure son identifiant dans `galeriesRelevees` de `js/ville.js`. À hauteur égale, `accesGaleries` ouvre le garde-corps à la jonction du perron ou de la volée avec la dalle. La pièce interne `quart` suit le parcours calculé par `trajetQuart` selon la largeur disponible et le recul de la cour. Les marches tournent avec la courbe. Garder `droit` ou `coli` pour les autres formes.
+
+Le motif `["losange", fractionHorizontale, hauteurCentre, demiDiagonale, couleur]` sert aux incrustations du parapet. Voir la fiche 1332108225. Le centre vertical et la demi-diagonale sont en mètres.
+
+Contrôle hors écran avec `node outils/controles/test_denonville_briand.cjs`.
+
 ## Les pièces de façade (ELEMENTS)
 <!-- AUTO:DEBUT elements -->
 _Généré par `outils/docs/index_bibliotheque.py` à partir du code : on l'écrit pas à la main._

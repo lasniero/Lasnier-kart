@@ -1229,8 +1229,7 @@ const FACADES = {
       ["fen", .17, .27, .45, .85, "fixe", "#f4f3ef", "noir", { appui: false }], ["fen", .73, .83, .45, .85, "fixe", "#f4f3ef", "noir", { appui: false }],
       ["boite", .33, .68, 1.0, 1.2, 1.6, "#c9c5bd"], ["perron", .42, .59, 1.2, 1.6, "#8f8d88", "#1e2023"],
       ["porte", .42, .58, 2.15, "vitree", { couleur: "#8a5a3a", y: 1.2, imposte: .35, cadre: "#f4f3ef" }], ["lampe", .62, 3.1],
-      ["boite", .33, .68, 3.95, 4.15, 1.6, "#f2f0eb"], ["porte", .4, .6, 2.1, "vitree", { couleur: "#5b3a2a", y: 4.15, imposte: .35, cadre: "#f4f3ef", double: true }],
-      ["garde", .35, .66, 4.15, 1.5, "d", "#f4f3ef"],
+      ["balcon", .33, .68, 4.15, 1.6, "#f2f0eb", "#f4f3ef"], ["porte", .4, .6, 2.1, "vitree", { couleur: "#5b3a2a", y: 4.15, imposte: .35, cadre: "#f4f3ef", double: true }],
       ["colonne", .345, 1.2, 3.95, 1.48, .22, "#f4f3ef"], ["colonne", .665, 1.2, 3.95, 1.48, .22, "#f4f3ef"], ["colonne", .345, 4.15, 6.95, 1.48, .2, "#f4f3ef"], ["colonne", .665, 4.15, 6.95, 1.48, .2, "#f4f3ef"],
       ["fronton", .32, .69, 6.95, .75, 1.6, "#ecebe7"], ["escalier", .335, -1, 4.15, "#1e2023", -.6],
       ["bande", 0, 1, 6.95, 7.12, "#a86f57", .06, "brique"], ["corniche", 7.12, 7.3, "#d4cfc6", .14]] },
@@ -1297,7 +1296,7 @@ const FACADES = {
     6: { el: [["bande", 0, 1, 0, .5, "#aaa498", .03, "pierre"],
       ["fen", .08, .26, 1.2, 2.75, "guil", "#f4f3ef", "noir+voile"], ["fen", .08, .26, 4.25, 5.8, "guil", "#f4f3ef", "noir+voile"], ["fen", .08, .26, 7.25, 8.8, "guil", "#f4f3ef", "noir+voile"],
       ["boite", .36, .72, 0, .5, 1.2, "#d9d6cf"], ["garde", .36, .72, .5, 1.15, "g", "#f4f3ef"], ["porte", .44, .54, 2.15, "pleine", { couleur: "#f4f3ef", y: .5, hublot: true, cadre: "#f2efe8" }],
-      ["balcon", .36, .98, 3.6, 1.3, "#f2f1ee", "#f4f3ef"], ["balcon", .36, .98, 6.6, 1.3, "#f2f1ee", "#f4f3ef"],
+      ["balcon", .36, .77, 3.6, 1.3, "#f2f1ee", "#f4f3ef"], ["balcon", .36, .98, 6.6, 1.3, "#f2f1ee", "#f4f3ef"],
       ...[3.62, 6.62].flatMap((y) => [[.42, .53], [.6, .71]].map(([a, z]) => ["porte", a, z, 2.15, "vitree", { couleur: "#f4f3ef", y, cadre: "#f2efe8" }])),
       ["colonne", .37, 0, 9.35, 1.22, .14, "#f4f3ef"], ["colonne", .97, 0, 9.35, 1.22, .14, "#f4f3ef"], ["auvent", .36, .98, 9.3, 9.75, 1.3, "#f2f1ee", "#e6e3dc"],
       ["escalier", .74, 1, 3.6, "#f2f1ee"], ["corniche", 9.9, 10.2, "#d8c6a8", .12]] },
@@ -1334,16 +1333,8 @@ const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, ma
   const R1 = "#a5482f", BR = "#8a4a36", OR = "#b5553a", BN = "#7a4b3a", f3 = (a, b, c) => [["f", ...a], ["p", ...b], ["f", ...c]];
   const duplexBlanc = (mur) => plex({ mur, e: [[["p", .15, .27], ["f", .45, .6], ["p", .72, .84]], [["p", .15, .27], ["f", .45, .6], ["p", .72, .84]]], g: [[0, .05, .95, "b"], [1, .05, .95, "b", true]], s: [[.4, 1, "b"]] });
   const duplexNoir = (mur, x = .8) => plex({ mur, e: [[["f", .1, .3], ["p", .45, .56], ["f", .7, .9]], [["p", .3, .42], ["f", .6, .8]]], g: [[1, .1, .7, "n"]], s: [[x, 1, "n"]] });
-  const tanBriand = plex({ mur: "#c4a06a", e: [[["f", .1, .28], ["p", .45, .57], ["f", .72, .9]], [["f", .1, .28], ["p", .45, .57], ["f", .72, .9]]], g: [[1, .3, .75, "b", true]], s: [[.25, -1, "b"]], pe: [[.42, .6, "n"]] });
   Object.assign(FACADES, {
-    // ---- Briand au sud du parc Garneau (août 2024) : côté ouest la rangée de duplex de brique beige, côté est un mélange
-    1226656368: tanBriand, 1226656369: tanBriand, 1226656370: tanBriand, 1226656371: tanBriand, 1226656372: tanBriand,
     1226656366: murSeul("#9a9a96"), 1226656367: murSeul("#9a9a96"),
-    1228337772: plex({ mur: "#c9b089", n: 2, e: [[["p", .2, .32], ["f", .5, .7]], [["f", .2, .35], ["f", .5, .7]]], s: [[.08, 1, "#a77a4c"]] }), // l'escalier de bois
-    1228337771: plex({ mur: "#eceae4", mat: "uni", n: 1, y0: .5, e: [[["f", .12, .32], ["p", .45, .56], ["f", .68, .88]]], pe: [[.42, .6, "n"]] }), // le chalet de vinyle blanc
-    1228337770: plex({ mur: "#9a5a40", e: [f3([.1, .3], [.45, .56], [.7, .9]), f3([.1, .3], [.45, .56], [.7, .9])], g: [[1, .55, .95, "b", true]], s: [[.2, 1, "n"], [.45, 1, "n"]] }),
-    1228337769: murSeul(R1, 3), 1228337768: murSeul(BR), 1228337766: murSeul(R1), 1228337765: murSeul(OR), 1228337764: murSeul(BR, 3),
-    1228337760: murSeul(R1), 1228337761: murSeul(BR), 1228337762: murSeul(R1), 1228337763: murSeul(OR),
     1108042964: murSeul("#a9aaa5"), 1108042965: murSeul("#a9aaa5"), 1108042966: murSeul("#a9aaa5"),
   });
 }
@@ -1375,19 +1366,50 @@ const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, ma
     1420297761: { n: 6, H: 19.5, mur: "#5e3428", t: "#d9d4cc", tour: { n: 6, bal: "#3a3c40", fer: "#2a2b2f" } },
   });
 }
-// ---- Briand au sud du parc Garneau (Street View août 2024 « 6427 Briand », s 613; SIRR sept. 2025, s 573) : ce qui a été revu
-Object.assign(FACADES, {
-  1228337763: plex({ mur: "#8a4a36", n: 3, e: [[["f", .12, .32], ["p", .55, .66]], [["f", .12, .32], ["p", .55, .66], ["f", .75, .9]], [["f", .12, .32], ["f", .55, .66], ["f", .75, .9]]], g: [[0, .05, .95, "b", true], [1, .05, .95, "b", true]], s: [[.5, 1, "b"]] }), // les galeries blanches
-  1228337772: plex({ mur: "#6e3b2e", n: 2, e: [[["f", .1, .3], ["p", .42, .54], ["f", .66, .86]], [["f", .1, .3], ["p", .42, .54], ["f", .66, .86]]], g: [[1, .05, .7, "n", "#2a2b2f"]], s: [[.85, 1, "n"]] }), // SIRR 2025
-  1228337769: plex({ mur: "#eeede8", mat: "uni", n: 1, y0: .6, e: [[["f", .1, .28], ["p", .44, .56], ["f", .72, .9]]], g: [[0, .3, .7, "n", true]], toit: "#5a5c63" }), // la petite maison de clin blanc
-  1228337768: Object.assign(plex({ mur: "#b5553a", t: "#9a9a96", n: 2, bd: true, e: [[["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .25, .75, "n", "#2a2b2f"]], s: [[.18, 1, "n"], [.82, -1, "n"]] }), {}),
-  1228337766: plex({ mur: "#a5482f", n: 2, e: [[["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .05, .95, "b", true]], s: [[.3, 1, "b"], [.7, -1, "b"]] }),
-  1226656368: plex({ mur: "#c8a467", e: [[["f", .1, .26], ["p", .32, .42], ["f", .5, .62], ["p", .72, .82]], [["f", .1, .26], ["p", .3, .38], ["f", .5, .62], ["f", .74, .88]]], g: [[1, .02, .42, "b", true]], s: [[.06, 1, "b"]] }),
-  1226656369: plex({ mur: "#c09060", e: [[["f", .1, .3], ["p", .46, .56], ["f", .7, .9]], [["f", .1, .3], ["p", .46, .56], ["f", .7, .9]]], g: [[1, .38, .62, "n", true]], s: [[.62, -1, "n"]] }),
-  1226656370: plex({ mur: "#b06a40", e: [[["f", .1, .3], ["p", .4, .5], ["f", .62, .8]], [["f", .1, .3], ["f", .4, .55], ["p", .78, .88]]], g: [[1, .62, .98, "b", true]], s: [[.55, 1, "b"]] }),
-});
-FACADES[1228337768].R.el.push(["chaine", 0, 0, 7, "#9a9a96"], ["chaine", 1, 0, 7, "#9a9a96"]); // les chaînes d'angle de pierre grise
-FACADES[1228337766].R.el.push(["fronton", .3, .7, 7.4, 1.0, .12, "#efe6d0"]); // le fronton crème par-dessus la galerie
+// Briand, vers Springland. Vues vers l'est et l'ouest à 45.454809,-73.593642 (août 2024),
+// puis vers l'est à 45.454523,-73.593532 et 45.454348,-73.593465 (SIRR, sept. 2025).
+// Les fractions et hauteurs de galerie sont estimées. Les ouvertures sont données de gauche à droite.
+{
+  const blanc = "#eeeee9", noir = "#222326", seuil = "#cbc5ba";
+  function duplex(mur, a, z, sens, fer, toit, opt = {}) {
+    const { centre = .5, largeur = .14, fen = [.11, .26, .74, .89], poteau = fer } = opt;
+    const rang = (haut) => {
+      const q = { h0: .62, h1: 2.37, c: haut ? blanc : opt.cadre || blanc };
+      const baie = (x, y) => opt.paire ? [["f", x, (x + y) / 2 - .007, q], ["f", (x + y) / 2 + .007, y, q]] : [["f", x, y, q]];
+      const portes = haut && opt.deux ? [["p", .35, .47], ["p", .52, .64]]
+        : [["p", centre - largeur / 2, centre + largeur / 2, haut ? {} : opt.porte]];
+      return [...baie(fen[0], fen[1]), ...portes, ...baie(fen[2], fen[3])];
+    };
+    return maisonFace({ mur, y0: opt.base || .95, hE: opt.etage || 3.05, lin: opt.lin || seuil,
+      e: [rang(false), rang(true)], g: [[0, a, z, fer, { pot: poteau }], [1, a, z, fer, { pot: toit && poteau, toit }]],
+      s: [["tour", sens < 0 ? a : z, sens, 1, opt.escalier || fer, opt.bois]],
+      pe: [[centre - .085, centre + .085, fer, 1.3]], plus: opt.plus }, true);
+  }
+  Object.assign(FACADES, {
+    1226656368: duplex("#c69f65", .32, .72, -1, "#d9cdb7", false, { largeur: .2, fen: [.12,.25,.75,.88], plus: [["dents", 7, 7.24, "#ae8656"]] }),
+    1226656369: duplex("#bb9566", .34, .7, -1, noir, blanc, { cadre: noir, porte: { c: noir, cadre: noir }, bois: "#946948" }),
+    1226656370: duplex("#b88551", .31, .69, -1, blanc, blanc, { fen: [.09,.255,.73,.895], base: 1.06 }),
+    1226656371: duplex("#8f715c", .31, .73, -1, noir, "#694937", { largeur: .21, centre: .52 }),
+    1226656372: duplex("#765544", .34, .87, -1, "#39414c", blanc, { centre: .565, largeur: .2, fen: [.14,.28,.76,.91],
+      porte: { double: true, recul: .38, c: "#79503c" } }),
+    1228337772: duplex("#b45939", .27, .7, 1, noir, "#483932", { deux: true, bois: "#9c6849" }),
+    1228337771: duplex("#81503d", .32, .68, 1, noir, "#423836", { fen: [.14,.26,.74,.86], plus: [["dents", 7, 7.3, "#70412f"]] }),
+    1228337770: duplex("#75645d", .29, .69, 1, blanc, blanc, { escalier: noir, fen: [.1,.265,.73,.9] }),
+    1228337769: maisonFace({ mur: "#eeede8", mat: "uni", n: 1, y0: .6, clin: [.55, 3.6, "#eeede8"],
+      e: [[["f", .1, .28], ["p", .44, .56], ["f", .72, .9]]], g: [[0, .3, .7, "n", { toit: blanc }]], pe: [[.41,.59,"n",1.3]], toit: "#5a5c63" }, true),
+    1228337768: duplex("#b5553a", .25, .64, 1, noir, "#323335", { paire: true, fen: [.045,.25,.7,.955],
+      plus: [["chaine", 0, 0, 7, "#9a9a96"], ["chaine", 1, 0, 7, "#9a9a96"], ["fronton", .32, .68, 7.45, .52, .13, seuil]] }),
+    1228337766: duplex("#a5482f", .32, .68, -1, blanc, blanc, { paire: true, fen: [.06,.285,.715,.94],
+      plus: [["fronton", .3, .7, 6.82, .94, 1.45, blanc]] }),
+    1228337765: maisonFace({ mur: "#e8e5dc", n: 1, y0: .64, e: [[["f", .13,.29, { h0: .49 }], ["p", .44,.56], ["f", .75,.91, { h0: .49 }]]],
+      pe: [[.4,.6,"b",.12]], aw: [[0,.36,.64,"#224838"]] }, true),
+    1228337764: maisonFace({ mur: "#634036", n: 3, y0: .8, hE: 3.05,
+      e: [[["f", .45, .74, { s: "fixe", h0: .02, h1: 2.4 }], ["p", .8, .95, { recul: .46, s: "verre", cadre: "#4e282d" }]],
+        ...[1,2].map(() => [["f", .08,.22], ["p", .36,.47], ["p", .56,.67], ["f", .81,.94]])],
+      g: [1,2].map(i => [i,.27,.79,"b",{ dalle: "#963e35" }]), s: [["tour", .27,-1,1,"n"]],
+      aw: [[0,.76,.99,"#58212d"]], pe: [[.79,.96,"n",.08]] }, true)
+  });
+}
 // ---- Monk entre le parc Garneau pis Springland (Street View août 2024 : « 6379 », « 6393 », « 6423 », « 6445 Monk ») : la course remonte
 // asteure par là. Les noms des commerces en lettres simples; les logos, les affiches pis les pancartes d'agent d'immeubles : pas reproduits.
 {
@@ -1444,7 +1466,10 @@ FACADES[1228337766].R.el.push(["fronton", .3, .7, 7.4, 1.0, .12, "#efe6d0"]); //
 // o.aw auvents de tôle [[k, a, z, couleur]]; o.pe perrons [[a, z, fer, prof]]; o.pierre [y0, y1, couleur]; o.clin [y0, y1, couleur,
 // pas, vert]; o.ch chaînes d'angle; o.cor corniche; o.dents corbeaux; o.m fausse mansarde; o.toit toit en pente; o.plus : d'autres
 // morceaux tels quels.
-function maisonFace(o) {
+// Les cotes de Denonville et de Briand sont en mètres avant mise à l’échelle.
+// Cardinal conserve son ancien calcul jusqu’à la révision de ses propres relevés.
+const denonville = o => maisonFace(o, true);
+function maisonFace(o, metres = false) {
   const el = [], n = o.n ?? 2, fc = o.fc ?? "#f4f3ef", t = o.t ?? "#e2ddd4"; let y0 = o.y0 ?? 1, hE = o.hE ?? 3, par = o.par ?? .5, k = 1;
   // Hr : la hauteur du haut du mur (avec le parapet) mesurée sur l'image (déc. 2026, règle « rien par défaut ») : plus bas, le parapet
   // devient mince (15 cm) pis les étages rapetissent; plus haut, tout grandit pareil
@@ -1454,21 +1479,21 @@ function maisonFace(o) {
   if (o.pierre) el.push(["bande", 0, 1, o.pierre[0], o.pierre[1], o.pierre[2] || "#9a9690", .02, "pierre"]);
   if (o.clin) el.push(["clin", 0, 1, o.clin[0], o.clin[1], o.clin[2] || o.mur, o.clin[3], o.clin[4]]);
   for (const v of o.v || []) el.push(["bande", v[0], v[1], v[2] ?? 0, v[3] ?? H, v[4], .03]);
-  (o.e || []).forEach((r, k) => { const b = y0 + k * hE; for (const [s, a, z, q = {}] of r) {
-    if (s === "p") el.push(["porte", a, z, (q.h || 2.05) * kp, q.s || "vitree", { couleur: q.c || "#f4f3ef", y: b, hublot: q.hublot, double: q.double, cadre: q.cadre, chambranle: q.cadre, recul: q.recul }]);
-    else { el.push(["fen", a, z, b + (q.h0 ?? .85) * k, b + (q.h1 ?? 2.25) * k, q.s || "guil", q.c || fc, k ? "noir+voile" : "noir", { linteau: s === "fa" ? undefined : q.lin ?? o.lin, clim: q.clim, appui: q.appui }]);
-      if (s === "fa") el.push(["arc", a, z, b + (q.h1 ?? 2.25) * k + .04, -.5, q.dedans || "#3a4048", q.arc || o.mur, .16]); } } }); // la fenêtre en arc : le demi-cercle vitré pis l'anneau de brique
+  (o.e || []).forEach((r, etage) => { const b = y0 + etage * hE, echelle = metres ? k : etage; for (const [s, a, z, q = {}] of r) {
+    if (s === "p") el.push(["porte", a, z, (q.h || 2.05) * kp, q.s || "vitree", { couleur: q.c || "#f4f3ef", y: b, hublot: q.hublot, double: q.double, cadre: q.cadre, chambranle: q.cadre, recul: q.recul, numero: q.numero }]);
+    else { el.push(["fen", a, z, b + (q.h0 ?? .85) * echelle, b + (q.h1 ?? 2.25) * echelle, q.s || "guil", q.c || fc, etage ? "noir+voile" : "noir", { linteau: s === "fa" ? undefined : q.lin ?? o.lin, clim: q.clim, appui: q.appui }]);
+      if (s === "fa") el.push(["arc", a, z, b + (q.h1 ?? 2.25) * echelle + .04, -.5, q.dedans || "#3a4048", q.arc || o.mur, .16]); } } }); // la fenêtre en arc : le demi-cercle vitré pis l'anneau de brique
   for (const [a, z] of o.ss || []) el.push(["fen", a, z, .12, Math.max(.3, y0 - .25), "fixe", fc, "noir", { appui: false }]);
-  for (const [k, a, z, f, q = {}] of o.g || []) { const y = y0 + k * hE, pr = q.prof ?? 1.3;
-    el.push(["balcon", a, z, y, pr, q.dalle || (k ? "#c9c6bf" : "#b9b4ab"), fer(f)]);
+  for (const [etage, a, z, f, q = {}] of o.g || []) { const y = y0 + etage * hE, facteur = metres ? k : etage, pr = q.prof ?? 1.3;
+    el.push(["balcon", a, z, y, pr, q.dalle || (etage ? "#c9c6bf" : "#b9b4ab"), fer(f)]);
     if (q.plein) el.push(["boiteZ", a, z, y, y + .95, pr - .05, pr, q.plein]);
-    if (q.pot) for (const x of [a + .012, z - .012]) el.push(["colonne", x, y, y + 2.7 * k, pr - .08, .1, q.pot]);
-    if (q.toit) el.push(["boite", a - .01, z + .01, y + 2.72 * k, y + 2.84 * k, pr + .15, q.toit === true ? "#eceae4" : q.toit]); }
+    if (q.pot) for (const x of [a + .012, z - .012]) el.push(["colonne", x, y, y + (metres ? (q.toit ? 2.72 * k : hE - .2) : 2.7 * facteur), pr - .08, .1, q.pot]);
+    if (q.toit) el.push(["boite", a - .01, z + .01, y + 2.72 * facteur, y + 2.84 * facteur, pr + .15, q.toit === true ? "#eceae4" : q.toit]); }
   for (const s of o.s || []) {
     if (s[0] === "droit") el.push(["droit", s[1], s[2], y0 + s[3] * hE, s[5] ?? 1.4, s[6] ?? .95, fer(s[4])]);
-    else if (s[0] === "tour") el.push(["escalier", s[1], s[2], y0 + s[3] * hE, fer(s[4])]);
+    else if (s[0] === "tour") el.push(["escalier", s[1], s[2], y0 + s[3] * hE, fer(s[4]), 0, s[5], s[6]]);
     else if (s[0] === "coli") el.push(["colimacon", s[1], s[4] ?? 1.05, s[5] ?? .8, y0 + s[2] * hE, fer(s[3]), s[6] ?? 1]); }
-  for (const [k, a, z, c] of o.aw || []) { const b = y0 + k * hE; el.push(["auvent", a, z, b + 2.35 * k, b + 2.7 * k, .55, c || "#eceae4", c || "#eceae4"]); }
+  for (const [etage, a, z, c] of o.aw || []) { const b = y0 + etage * hE, facteur = metres ? k : etage; el.push(["auvent", a, z, b + 2.35 * facteur, b + 2.7 * facteur, .55, c || "#eceae4", c || "#eceae4"]); }
   for (const [a, z, f, pr] of o.pe || []) el.push(["perron", a, z, y0, pr ?? .25, "#b7b2aa", f ? fer(f) : undefined]);
   if (o.ch) { el.push(["chaine", 0, .1, H, o.ch]); el.push(["chaine", 1, .1, H, o.ch]); }
   if (o.cor) el.push(["corniche", H + .1, H + .45, o.cor, .14]);
@@ -1486,65 +1511,83 @@ function maisonFace(o) {
   const deux = (a) => [["f", .1, .24], ["p", .42, .54], ["f", .68, .82]].map((x) => x.slice()), duplex = (o) => maisonFace(Object.assign({ e: [deux(), deux()] }, o));
   Object.assign(FACADES, {
     // ================= Denonville, côté nord (de l'ouest, au coin de Briand, vers l'est)
-    1332108217: maisonFace({ Hr: 6.5, mur: RO, e: [[["f", .1, .22], ["p", .35, .46]], [["f", .13, .26], ["p", .36, .47], ["f", .58, .7]]], g: [[1, .08, .5, "n", { dalle: "#e8e6e1", toit: "#eceae4" }]], s: [["droit", .5, .98, 1, "n"]], pe: [[.32, .49, "n"]] }), // k00NO
-    1332108218: maisonFace({ Hr: 6.5, mur: RF, e: [[["f", .24, .36], ["p", .47, .58], ["f", .66, .8]], [["f", .2, .34], ["p", .46, .58], ["f", .68, .81]]], g: [[1, .19, .68, "n", { dalle: "#e8e6e1", toit: "#d9d7d0" }]], s: [["droit", .19, -.02, 1, "n"]], pe: [[.44, .61, "n"]] }), // « 2303/2305 », k00N
-    1332108219: maisonFace({ Hr: 6.5, mur: RO, e: [[["f", .19, .3], ["p", .4, .5], ["f", .57, .67]], [["f", .19, .3], ["p", .41, .52], ["f", .57, .67]]], g: [[0, .29, .7, "b", ALU], [1, .29, .7, "b", ALUT]], s: [["droit", .7, 1, 1, "b"]] }), // k00N, k01N
-    1332108220: maisonFace({ Hr: 6.5, mur: "#a44a33", e: [[["p", .43, .55], ["f", .68, .8]], [["f", .04, .16], ["p", .43, .55], ["f", .7, .82]]], g: [[1, .14, .71, "b", TOIT]], s: [["droit", .28, 0, 1, "b"]], pe: [[.41, .57, "b"]] }), // k01N
-    1332108221: maisonFace({ Hr: 6.5, mur: "#b24f38", e: [[["f", .12, .26], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]], [["f", .21, .33], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]]], g: [[1, .36, .95, "n", TOIT], [0, .4, .7, "n", { prof: .9 }]], s: [["droit", .95, 1.22, 1, "n"]] }), // k01N, k02N
-    1332108222: maisonFace({ Hr: 6.3, mur: RR, fc: "#2a2b2e", e: [[["f", .15, .27], ["p", .4, .52, { c: NOIRP }], ["f", .66, .79]], [["f", .15, .28], ["p", .4, .52, { c: NOIRP }], ["f", .66, .8]]], g: [[1, .3, .65, "n", { toit: "#dcdad4" }]], s: [["droit", .62, .96, 1, "n"]], pe: [[.38, .54, "n"]] }), // k02N, cadres noirs
-    1332108223: maisonFace({ Hr: 6.4, mur: "#7e4636", e: [[["f", .2, .35], ["p", .52, .64]], [["f", .2, .35], ["p", .52, .64], ["f", .74, .88]]], g: [[1, .45, .95, "n"]], pe: [[.5, .66, "n"]] }), // k02N (le haut caché par l'arbre)
+    1332108217: denonville({ Hr: 6.5, mur: RO, e: [[["f", .1, .22], ["p", .35, .46]], [["f", .13, .26], ["p", .36, .47], ["f", .58, .7]]], g: [[1, .08, .5, "n", { dalle: "#e8e6e1", toit: "#eceae4" }]], s: [["droit", .5, .98, 1, "n"]], pe: [[.32, .49, "n"]] }), // k00NO
+    1332108218: denonville({ Hr: 6.5, mur: RF, e: [[["f", .24, .36], ["p", .47, .58, { numero: "2303" }], ["f", .66, .8]], [["f", .2, .34], ["p", .46, .58, { numero: "2305" }], ["f", .68, .81]]], g: [[1, .19, .68, "n", { dalle: "#e8e6e1", toit: "#d9d7d0" }]], s: [["droit", .19, -.02, 1, "n"]], pe: [[.44, .61, "n"]] }), // « 2303/2305 », k00N
+    1332108219: denonville({ Hr: 6.5, mur: RO, e: [[["f", .19, .3], ["p", .4, .5], ["f", .57, .67]], [["f", .19, .3], ["p", .41, .52], ["f", .57, .67]]], g: [[0, .29, .7, "b", ALU], [1, .29, .7, "b", ALUT]], s: [["droit", .7, 1, 1, "b"]] }), // k00N, k01N
+    1332108220: denonville({ Hr: 6.5, mur: "#a44a33", e: [[["p", .43, .55], ["f", .68, .8]], [["f", .04, .16], ["p", .43, .55], ["f", .7, .82]]], g: [[1, .14, .71, "b", TOIT]], s: [["droit", .28, 0, 1, "b"]], pe: [[.41, .57, "b"]] }), // k01N
+    1332108221: denonville({ Hr: 6.5, mur: "#b24f38", e: [[["f", .12, .26], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]], [["f", .21, .33], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]]], g: [[1, .36, .95, "n", TOIT], [0, .4, .7, "n", { prof: .9 }]], s: [["droit", .95, 1.22, 1, "n"]] }), // k01N, k02N
+    1332108222: denonville({ Hr: 6.3, mur: RR, fc: "#2a2b2e", e: [[["f", .15, .27], ["p", .4, .52, { c: NOIRP }], ["f", .66, .79]], [["f", .15, .28], ["p", .4, .52, { c: NOIRP }], ["f", .66, .8]]], g: [[1, .3, .65, "n", { toit: "#dcdad4" }]], s: [["droit", .62, .96, 1, "n"]], pe: [[.38, .54, "n"]] }), // k02N, cadres noirs
+    1332108223: denonville({ Hr: 6.4, mur: "#7e4636", e: [[["f", .2, .35], ["p", .52, .64]], [["f", .2, .35], ["p", .52, .64], ["f", .74, .88]]], g: [[1, .45, .95, "n"]], pe: [[.5, .66, "n"]] }), // k02N (le haut caché par l'arbre)
     // la rangée au parapet décoré (corbeaux de brique pis losanges de pierre), k03N
-    1332108224: maisonFace({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .08, .22], ["p", .62, .74]], [["f", .08, .22], ["p", .62, .74], ["f", .8, .94]]], g: [[0, .22, .98, "b", ALU], [1, .22, .98, "b", ALUT]], s: [["droit", .2, -.12, 1, "b"]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["boite", .46, .54, 6.8, 7.2, .06, "#ddd6c8"]] }),
-    1332108225: maisonFace({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .03, .14], ["f", .36, .47], ["p", .6, .69]], [["f", .36, .47], ["p", .52, .62], ["p", .66, .75]]], g: [[0, .5, .9, "b", ALU], [1, .5, .9, "b", ALUT]], s: [["droit", .9, 1.2, 1, "b"]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["boite", .1, .18, 6.8, 7.2, .06, "#ddd6c8"], ["boite", .42, .5, 6.8, 7.2, .06, "#ddd6c8"]] }), // « 2255, 2257, 2259 »
-    1332108226: maisonFace({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], s: [["droit", .38, .1, 1, "b"]], plus: [["dents", 7.0, 7.45, "#7c4232"]] }),
-    1332108227: maisonFace({ mur: RR, e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[1, .04, .5, "b", ALUT]], s: [["droit", .5, .8, 1, "b"]], plus: [["bande", 0, 1, 3.1, 3.25, "#d6d0c4", .02]] }), // k04NO
+    // 2261–2265, vu depuis 4GTFi35GD1Rsq_qRUcinzQ. Escalier à gauche en regardant la façade.
+    1332108224: denonville({ Hr: 8.5, mur: RB, lin: "#dedbd4",
+      e: [[["f", .135, .27], ["p", .47, .59, { numero: "2261" }], ["f", .76, .9]],
+          [["f", .135, .27], ["p", .37, .49], ["p", .54, .66], ["f", .76, .9]]],
+      g: [[0, .3, .79, "b", ALU], [1, .3, .79, "b", ALUT]], pe: [[.5, .67, "b", 1.3]],
+      s: [["tour", .3, -1, 1, "b"]], plus: [["bande", 0, 1, 0, .85, "#b7b4ae", .02], ["boite", .29, .71, 7.5, 7.72, .14, "#82503b"]] }),
+    // Street View, oct. 2020, Z6CFlXACTmZt0BJWcVWFdw. Proportions estimées sur la vue frontale.
+    1332108225: denonville({
+      Hr: 8.5, mur: "#794734", lin: "#d9d3c6", y0: 1.18, hE: 3.25, par: .82,
+      e: [
+        [["f", .105, .245, { h0: .61, h1: 2.45 }], ["p", .435, .565, { numero: "2259" }], ["f", .75, .89, { h0: .61, h1: 2.45 }]],
+        [["f", .105, .245, { h0: .4, h1: 2.26 }], ["p", .35, .475, { s: "pleine", hublot: true, numero: "2257" }],
+         ["p", .53, .655, { s: "pleine", hublot: true, numero: "2255" }], ["f", .75, .89, { h0: .4, h1: 2.26 }]]
+      ],
+      g: [[0, .255, .755, "b", ALU], [1, .255, .755, "b", ALUT]],
+      pe: [[.43, .59, "b", 1.3]], s: [["tour", .755, 1, 1, "b"]],
+      plus: [["bande", 0, 1, 0, .95, "#aca59a", .02], ["colonne", .503, 4.43, 7.17, 1.22, .075, BLA],
+             ["losange", .175, 7.91, .21, "#d9d3c6"], ["losange", .82, 7.91, .21, "#d9d3c6"],
+             ["boite", .28, .7, 8.5, 8.76, .14, "#82503b"], ["boite", .27, .71, 8.76, 8.84, .16, "#bab5ac"]]
+    }),
+    1332108226: denonville({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], s: [["droit", .38, .1, 1, "b"]], plus: [["dents", 7.0, 7.45, "#7c4232"]] }),
+    1332108227: denonville({ mur: RR, e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[1, .04, .5, "b", ALUT]], s: [["droit", .5, .8, 1, "b"]], plus: [["bande", 0, 1, 3.1, 3.25, "#d6d0c4", .02]] }), // k04NO
     // les deux jumelles de brique rouge des années 60 (bandeaux de brique en soldat), k04N pis juin 2019
-    1332108228: maisonFace({ mur: "#a24a33", fc: BLA, e: [[["f", .14, .24, { s: "coul" }], ["p", .32, .4], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]], [["f", .14, .24, { s: "coul" }], ["p", .33, .41], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]]], g: [[1, .23, .45, "b"]], pe: [[.3, .43, "b"]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["auvent", .22, .46, 6.4, 6.75, .7, "#eceae4", "#c84a3a"]] }),
-    1332108229: maisonFace({ mur: "#a24a33", fc: BLA, e: [[["f", .13, .21, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]], [["f", .12, .19, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]]], g: [[1, .6, .78, "b", { plein: "#e6e4df", pot: BLA, toit: "#eceae4" }], [0, .6, .78, "b", { prof: .8 }]], pe: [[.62, .76, "b", .8]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["bande", 0, 1, 0, .3, "#e8e6e1", .02]] }),
-    1332108230: maisonFace({ mur: RB, pierre: [0, 3.9, "#c3b69c"], e: [[["f", .1, .4, { s: "coul" }], ["p", .62, .72, { c: "#d8c8a8" }]], [["f", .1, .4, { s: "coul" }], ["f", .62, .9, { s: "coul" }]]], plus: [["bande", 0, 1, 3.9, 4.05, "#ddd6c8", .03]] }), // pierre beige au rez
-    1332108231: maisonFace({ Hr: 5.1, mur: "#eeede8", mat: "uni", n: 1, y0: .7, clin: [1.5, 3.4, "#eeede8"], pierre: [0, 1.5, "#bcb4a4"], e: [[["f", .14, .3, { s: "coul" }], ["p", .43, .55], ["f", .62, .78, { s: "coul" }]]], pe: [[.4, .58, "n", .3]], plus: [["boite", .38, .6, 2.9, 3.0, .7, "#f2f1ee"]] }), // la maison d'un étage « 2217 »
-    1332108232: maisonFace({ Hr: 6.8, mur: RR, e: [[["p", .1, .22], ["f", .55, .7, { s: "coul" }], ["f", .78, .93, { s: "coul" }]], [["f", .1, .24, { s: "coul" }], ["p", .55, .66], ["f", .78, .93, { s: "coul" }]]], g: [[0, .46, .98, "b", ALU], [1, .46, .98, "b", ALUT]], plus: [["bande", 0, 1, 0, .6, "#ecebe6", .02]] }),
-    1332108233: Object.assign(maisonFace({ Hr: 7.25, mur: JB, e: [[["p", .12, .24], ["f", .5, .68]], [["f", .4, .56], ["p", .14, .26]]], g: [[1, .1, .3, "n"]], aw: [[0, .08, .3]], cor: "#8a6a40", dents: "#8a6a40" }), { seg: { 3: { el: [["bande", 0, 1, 0, 7.25, "#a3462f", .012, "brique"], ["fen", .08, .15, 4.3, 5.2, "guil", "#f4f3ef", "noir+voile"], ["fen", .08, .15, 1.6, 2.5, "guil", "#f4f3ef", "noir"]] } } }), // brique jaune-brun; son mur de côté est (brique rouge, 2 petites fenêtres) se voit par l'entrée de gravier
-    1248459748: Object.assign(maisonFace({ Hr: 6.35, mur: "#bdbdb8", mat: "uni", e: [[["p", .62, .74], ["f", .2, .38]], [["f", .2, .38], ["p", .62, .74]]], g: [[1, .5, .95, "n"]], s: [["tour", .45, -1, 1, "n"]] }), { seg: { 1: { el: [["bande", 0, 1, 0, 6.3, "#eeede8", .012], ["clin", 0, 1, .2, 6.25, "#eeede8"]] } } }), // crépi gris pâle; son côté ouest en clin blanc se voit par l'entrée
-    1248459717: maisonFace({ Hr: 7.1, mur: ROSE, e: [[["p", .3, .48, { double: true }], ["f", .7, .84]], [["f", .06, .2], ["p", .43, .55], ["f", .7, .84]]], g: [[0, .05, .65, "b", ALU], [1, .05, .65, "b", ALUT]], s: [["droit", .05, -.25, 1, "n"]], plus: [["boite", .4, .5, 7.0, 7.4, .04, "#a66f5c"]] }),
-    1248459718: maisonFace({ Hr: 6.95, mur: RB, e: [[["f", .1, .3], ["p", .45, .56], ["f", .68, .88]], [["f", .1, .3], ["p", .45, .56], ["f", .68, .88]]], g: [[1, .36, .66, "n"], [0, .3, .66, "n", { prof: .9 }]], s: [["droit", .36, .05, 1, "n"]], aw: [[1, .08, .32], [1, .32, .68], [0, .66, .9]] }),
-    1248459723: maisonFace({ Hr: 6.9, mur: "#a8462f", e: [deux(), deux()], g: [[1, .6, .98, "b", ALUT]], s: [["droit", .6, .3, 1, "b"]] }), // k09N à g. (de côté)
-    1248459726: maisonFace({ Hr: 7.1, mur: RB, e: [[["f", .08, .25], ["p", .5, .62]], [["f", .08, .25], ["p", .52, .64], ["f", .7, .88]]], g: [[1, .24, .62, "n"], [0, .26, .62, "n", { prof: .9 }]], s: [["droit", .62, .96, 1, "n"]], plus: [["boite", .05, .92, 6.7, 6.82, 1.45, "#eceae4"]] }),
-    1248459727: maisonFace({ Hr: 6.5, mur: RR, pierre: [0, 3.9, "#b9b1a2"], e: [[["f", .18, .34, { s: "coul" }], ["p", .38, .48], ["f", .62, .9, { s: "coul" }]], [["f", .06, .27, { s: "coul" }], ["p", .38, .48], ["f", .62, .9, { s: "coul" }]]], g: [[1, .34, .62, "n"]], aw: [[1, .02, .3], [1, .3, .98]], pe: [[.36, .5, "b"]] }), // « 2163 »
-    1248459730: maisonFace({ Hr: 8.15, mur: "#cdb88c", hE: 3.2, e: [[["f", .18, .3], ["p", .45, .56], ["f", .72, .84]], [["f", .18, .3], ["p", .45, .56], ["f", .72, .84]]], ss: [[.18, .3], [.72, .84]], g: [[0, .14, .78, "b", ALU], [1, .3, .75, "b", { pot: BLA, toit: "#e4e2dc" }]], s: [["droit", .3, -.05, 1, "b"]] }), // brique jaune-beige
-    1248459733: maisonFace({ Hr: 7.45, mur: "#8f998e", e: [[["f", .1, .24], ["p", .45, .56], ["f", .76, .88]], [["f", .1, .24], ["p", .37, .47], ["p", .52, .62], ["f", .76, .88]]], g: [[1, .36, .75, "v", { toit: "#d8ccb0" }], [0, .36, .72, "v", { prof: .9 }]], s: [["droit", .36, .02, 1, "v"]] }), // brique peinte gris-vert, fer vert
-    1248459736: maisonFace({ Hr: 7.2, mur: RR, m: "#55575c", e: [[["p", .5, .62], ["f", .75, .9]], [["f", .06, .22], ["p", .5, .62], ["f", .75, .9]]], g: [[1, .18, .72, "n", TOIT], [0, .4, .7, "n", { prof: .9 }]], s: [["tour", .1, -1, 1, "n"]] }),
-    1248459697: maisonFace({ Hr: 7.35, mur: RR, m: "#55575c", e: [[["f", .06, .26], ["p", .43, .55]], [["f", .06, .26], ["p", .43, .55], ["f", .7, .88]]], g: [[1, .26, .66, "n", TOIT], [0, .26, .66, "n", { prof: .9 }]], s: [["droit", .66, .98, 1, "n"]] }),
-    1248459698: maisonFace({ Hr: 6.5, mur: "#d8cba2", e: [[["p", .45, .57], ["f", .65, .8]], [["f", .15, .3], ["p", .45, .57], ["f", .7, .85]]], g: [[1, .55, .98, "n", TOIT]], s: [["tour", .45, -1, 1, "n"]] }), // brique crème
+    1332108228: denonville({ mur: "#a24a33", fc: BLA, e: [[["f", .14, .24, { s: "coul" }], ["p", .32, .4], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]], [["f", .14, .24, { s: "coul" }], ["p", .33, .41], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]]], g: [[1, .23, .45, "b"]], pe: [[.3, .43, "b"]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["auvent", .22, .46, 6.4, 6.75, .7, "#eceae4", "#c84a3a"]] }),
+    1332108229: denonville({ mur: "#a24a33", fc: BLA, e: [[["f", .13, .21, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]], [["f", .12, .19, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]]], g: [[1, .6, .78, "b", { plein: "#e6e4df", pot: BLA, toit: "#eceae4" }], [0, .6, .78, "b", { prof: .8 }]], pe: [[.62, .76, "b", .8]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["bande", 0, 1, 0, .3, "#e8e6e1", .02]] }),
+    1332108230: denonville({ mur: RB, pierre: [0, 3.9, "#c3b69c"], e: [[["f", .1, .4, { s: "coul" }], ["p", .62, .72, { c: "#d8c8a8" }]], [["f", .1, .4, { s: "coul" }], ["f", .62, .9, { s: "coul" }]]], plus: [["bande", 0, 1, 3.9, 4.05, "#ddd6c8", .03]] }), // pierre beige au rez
+    1332108231: denonville({ Hr: 5.1, mur: "#eeede8", mat: "uni", n: 1, y0: .7, clin: [1.5, 3.4, "#eeede8"], pierre: [0, 1.5, "#bcb4a4"], e: [[["f", .14, .3, { s: "coul" }], ["p", .43, .55], ["f", .62, .78, { s: "coul" }]]], pe: [[.4, .58, "n", .3]], plus: [["boite", .38, .6, 2.9, 3.0, .7, "#f2f1ee"]] }), // la maison d'un étage « 2217 »
+    1332108232: denonville({ Hr: 6.8, mur: RR, e: [[["p", .1, .22], ["f", .55, .7, { s: "coul" }], ["f", .78, .93, { s: "coul" }]], [["f", .1, .24, { s: "coul" }], ["p", .55, .66], ["f", .78, .93, { s: "coul" }]]], g: [[0, .46, .98, "b", ALU], [1, .46, .98, "b", ALUT]], plus: [["bande", 0, 1, 0, .6, "#ecebe6", .02]] }),
+    1332108233: Object.assign(denonville({ Hr: 7.25, mur: JB, e: [[["p", .12, .24], ["f", .5, .68]], [["f", .4, .56], ["p", .14, .26]]], g: [[1, .1, .3, "n"]], aw: [[0, .08, .3]], cor: "#8a6a40", dents: "#8a6a40" }), { seg: { 3: { el: [["bande", 0, 1, 0, 7.25, "#a3462f", .012, "brique"], ["fen", .08, .15, 4.3, 5.2, "guil", "#f4f3ef", "noir+voile"], ["fen", .08, .15, 1.6, 2.5, "guil", "#f4f3ef", "noir"]] } } }), // brique jaune-brun; son mur de côté est (brique rouge, 2 petites fenêtres) se voit par l'entrée de gravier
+    1248459748: Object.assign(denonville({ Hr: 6.35, mur: "#bdbdb8", mat: "uni", e: [[["p", .62, .74], ["f", .2, .38]], [["f", .2, .38], ["p", .62, .74]]], g: [[1, .5, .95, "n"]], s: [["tour", .45, -1, 1, "n"]] }), { seg: { 1: { el: [["bande", 0, 1, 0, 6.3, "#eeede8", .012], ["clin", 0, 1, .2, 6.25, "#eeede8"]] } } }), // crépi gris pâle; son côté ouest en clin blanc se voit par l'entrée
+    1248459717: denonville({ Hr: 7.1, mur: ROSE, e: [[["p", .3, .48, { double: true }], ["f", .7, .84]], [["f", .06, .2], ["p", .43, .55], ["f", .7, .84]]], g: [[0, .05, .65, "b", ALU], [1, .05, .65, "b", ALUT]], s: [["droit", .05, -.25, 1, "n"]], plus: [["boite", .4, .5, 7.0, 7.4, .04, "#a66f5c"]] }),
+    1248459718: denonville({ Hr: 6.95, mur: RB, e: [[["f", .1, .3], ["p", .45, .56], ["f", .68, .88]], [["f", .1, .3], ["p", .45, .56], ["f", .68, .88]]], g: [[1, .36, .66, "n"], [0, .3, .66, "n", { prof: .9 }]], pe: [[.43, .59, "n"]], s: [["tour", .36, -1, 1, "n"]], aw: [[1, .08, .32], [1, .32, .68], [0, .66, .9]] }),
+    1248459723: denonville({ Hr: 6.9, mur: "#a8462f", e: [deux(), deux()], g: [[1, .6, .98, "b", ALUT]], s: [["droit", .6, .3, 1, "b"]] }), // k09N à g. (de côté)
+    1248459726: denonville({ Hr: 7.1, mur: RB, e: [[["f", .08, .25], ["p", .5, .62]], [["f", .08, .25], ["p", .52, .64], ["f", .7, .88]]], g: [[1, .24, .62, "n"], [0, .26, .62, "n", { prof: .9 }]], s: [["droit", .62, .96, 1, "n"]], plus: [["boite", .05, .92, 6.7, 6.82, 1.45, "#eceae4"]] }),
+    1248459727: denonville({ Hr: 6.5, mur: RR, pierre: [0, 3.9, "#b9b1a2"], e: [[["f", .18, .34, { s: "coul" }], ["p", .38, .48], ["f", .62, .9, { s: "coul" }]], [["f", .06, .27, { s: "coul" }], ["p", .38, .48], ["f", .62, .9, { s: "coul" }]]], g: [[1, .34, .62, "n"]], aw: [[1, .02, .3], [1, .3, .98]], pe: [[.36, .5, "b"]] }), // « 2163 »
+    1248459730: denonville({ Hr: 8.15, mur: "#cdb88c", hE: 3.2, e: [[["f", .18, .3], ["p", .45, .56], ["f", .72, .84]], [["f", .18, .3], ["p", .45, .56], ["f", .72, .84]]], ss: [[.18, .3], [.72, .84]], g: [[0, .14, .78, "b", ALU], [1, .3, .75, "b", { pot: BLA, toit: "#e4e2dc" }]], pe: [[.6, .76, "b"]], s: [["tour", .3, -1, 1, "b"]] }), // brique jaune-beige
+    1248459733: denonville({ Hr: 7.45, mur: "#8f998e", e: [[["f", .1, .24], ["p", .45, .56], ["f", .76, .88]], [["f", .1, .24], ["p", .37, .47], ["p", .52, .62], ["f", .76, .88]]], g: [[1, .36, .75, "v", { toit: "#d8ccb0" }], [0, .36, .72, "v", { prof: .9 }]], pe: [[.46, .62, "v"]], s: [["tour", .36, -1, 1, "v"]] }), // brique peinte gris-vert, fer vert
+    1248459736: denonville({ Hr: 7.2, mur: RR, m: "#55575c", e: [[["p", .5, .62], ["f", .75, .9]], [["f", .06, .22], ["p", .5, .62], ["f", .75, .9]]], g: [[1, .18, .72, "n", TOIT], [0, .4, .7, "n", { prof: .9 }]], pe: [[.5, .66, "n"]], s: [["tour", .1, -1, 1, "n"]] }),
+    1248459697: denonville({ Hr: 7.35, mur: RR, m: "#55575c", e: [[["f", .06, .26], ["p", .43, .55]], [["f", .06, .26], ["p", .43, .55], ["f", .7, .88]]], g: [[1, .26, .66, "n", TOIT], [0, .26, .66, "n", { prof: .9 }]], pe: [[.27, .43, "n"]], s: [["tour", .66, 1, 1, "n"]] }),
+    1248459698: denonville({ Hr: 6.5, mur: "#d8cba2", e: [[["p", .45, .57], ["f", .65, .8]], [["f", .15, .3], ["p", .45, .57], ["f", .7, .85]]], g: [[1, .55, .98, "n", TOIT]], s: [["tour", .45, -1, 1, "n"]] }), // brique crème
     // le triplex de 3 étages (k12N)
-    1248459701: maisonFace({ mur: RB, n: 3, lin: "#ddd6c8", e: [[["f", .25, .42], ["p", .6, .7], ["f", .78, .95]], [["f", .25, .42], ["p", .6, .7], ["f", .78, .95]], [["f", .25, .42], ["p", .6, .7], ["f", .78, .95]]], g: [[1, .02, .38, "n", TOIT], [2, .02, .38, "n", TOIT]], s: [["coli", .3, 2, "n", 1.1, .85]] }),
-    1248459702: maisonFace({ mur: RB, n: 3, lin: "#ddd6c8", e: [[["f", .05, .2], ["f", .38, .55], ["p", .7, .8]], [["f", .05, .2], ["f", .38, .55], ["p", .74, .84]], [["f", .05, .2], ["f", .38, .55], ["p", .74, .84]]], g: [[1, .62, .98, "n", { dalle: "#e4e2dc" }], [2, .62, .98, "b", { dalle: "#e4e2dc", plein: "#f0efea" }]], pe: [[.68, .82, "n"]] }),
-    1248473283: maisonFace({ mur: RB, e: [[["f", .3, .45], ["p", .7, .82]], [["f", .3, .45], ["f", .68, .82]]], g: [[1, .02, .2, "n"]], s: [["droit", .02, -.25, 1, "n"]], plus: [["bande", .0, .2, 3.9, 7.4, "#eeede8", .03]] }), // le bout est
+    1248459701: denonville({ mur: RB, n: 3, lin: "#ddd6c8", e: [[["f", .25, .42], ["p", .6, .7], ["f", .78, .95]], [["f", .25, .42], ["p", .6, .7], ["f", .78, .95]], [["f", .25, .42], ["p", .6, .7], ["f", .78, .95]]], g: [[1, .02, .38, "n", TOIT], [2, .02, .38, "n", TOIT]], s: [["coli", .3, 2, "n", 1.1, .85]] }),
+    1248459702: denonville({ mur: RB, n: 3, lin: "#ddd6c8", e: [[["f", .05, .2], ["f", .38, .55], ["p", .7, .8]], [["f", .05, .2], ["f", .38, .55], ["p", .74, .84]], [["f", .05, .2], ["f", .38, .55], ["p", .74, .84]]], g: [[1, .62, .98, "n", { dalle: "#e4e2dc" }], [2, .62, .98, "b", { dalle: "#e4e2dc", plein: "#f0efea" }]], pe: [[.68, .82, "n"]] }),
+    1248473283: denonville({ mur: RB, e: [[["f", .3, .45], ["p", .7, .82]], [["f", .3, .45], ["f", .68, .82]]], g: [[1, .02, .2, "n"]], s: [["droit", .02, -.25, 1, "n"]], plus: [["bande", .0, .2, 3.9, 7.4, "#eeede8", .03]] }), // le bout est
 
     // ================= Denonville, côté sud (de l'est, au parc, vers l'ouest à Briand : a = est)
-    1248459622: maisonFace({ Hr: 9.0, mur: BF, e: [[["f", .1, .22], ["p", .38, .55, { s: "pleine", hublot: true }], ["f", .78, .9]], [["f", .06, .17], ["p", .27, .37, { s: "pleine", hublot: true }], ["p", .44, .54, { s: "pleine", hublot: true }], ["f", .65, .76]]], ss: [[.82, .9]], g: [[1, .2, .62, "n", { dalle: "#ecebe6" }], [0, .2, .62, "n", { dalle: "#ecebe6", prof: 1.0 }]], s: [["droit", .2, -.12, 1, "n"]], pe: [[.4, .56, "n", 1.0]] }), // à côté du parc, k08S
-    1248459859: maisonFace({ Hr: 8.8, mur: ROSE, ch: "#e6e1d8", e: [[["f", .1, .27], ["p", .48, .6], ["f", .75, .9]], [["f", .1, .27], ["p", .48, .6], ["f", .75, .9]]], g: [[0, .3, .9, "b", ALU], [1, .3, .9, "b", ALUT]], s: [["droit", .82, .1, 1, "b"]] }), // saumon-rose, chaînes d'angle
-    1248459860: maisonFace({ Hr: 8.6, mur: "#8a3328", e: [[["p", .12, .24], ["f", .45, .62]], [["p", .1, .22], ["f", .45, .62], ["f", .75, .9]]], g: [[1, .02, .3, "n"], [0, .02, .5, "n", { prof: .9 }]], s: [["tour", .55, 1, 1, "n"]] }), // rouge foncé, escalier tournant
-    1248459861: maisonFace({ Hr: 8.6, mur: "#b4a08a", e: [[["f", .12, .26], ["p", .46, .58], ["f", .72, .86]], [["f", .12, .26], ["p", .46, .58], ["f", .72, .86]]], g: [[1, .33, .64, "b", ALUT], [0, .3, .64, "b", ALU]], s: [["droit", .64, .98, 1, "b"]] }), // beige-taupe
-    1248459862: maisonFace({ mur: "#cdb1a0", e: [[["f", .14, .3], ["p", .45, .56], ["f", .7, .82]], [["f", .14, .3], ["p", .52, .64], ["f", .7, .82]]], g: [[1, .38, .95, "n", TOIT], [0, .38, .9, "n", { prof: .9 }]], s: [["droit", .95, 1.2, 1, "n"]] }), // beige-rose pâle
-    1248459863: maisonFace({ mur: RB, e: [[["p", .5, .62], ["f", .2, .35]], [["f", .1, .26], ["p", .5, .62], ["f", .72, .88]]], g: [[1, .3, .7, "n"], [0, .4, .7, "n", { prof: .9 }]], s: [["tour", .88, 1, 1, "n"]] }),
-    1248459866: maisonFace({ mur: "#eeede8", mat: "uni", clin: [0, 7.4, "#eeede8"], v: [[.0, .04, 0, 7.4, "#7a5434"], [.27, .33, 0, 7.4, "#7a5434"], [.74, .8, 0, 7.4, "#7a5434"], [.96, 1, 0, 7.4, "#7a5434"]], e: [[["p", .06, .16, { cadre: "#7a5434" }], ["f", .34, .44], ["p", .54, .64, { cadre: "#7a5434" }], ["f", .82, .92]], [["f", .34, .44], ["f", .82, .92]]], g: [[0, .02, .98, "br", { dalle: "#7d5a3c", prof: 1.1 }]], pe: [[.9, 1.0, "br", 1.1]] }), // clin blanc pis planches brunes
-    1248459867: maisonFace({ mur: "#9a3e2e", n: 3, pierre: [0, 6.9, "#9b9890"], e: [[["f", .1, .3], ["p", .55, .68], ["f", .8, .95]], [["f", .1, .3], ["p", .55, .68], ["f", .8, .95]], [["f", .1, .3], ["p", .55, .68], ["f", .8, .95]]], g: [[1, .45, .98, "n"], [2, .45, .98, "n"]] }), // la paire de 3 étages, moitié est (fer noir)
-    1248459868: maisonFace({ mur: "#9a3e2e", n: 3, pierre: [0, 6.9, "#9b9890"], e: [[["f", .05, .2], ["p", .42, .55], ["f", .7, .85]], [["f", .05, .2], ["p", .32, .44], ["f", .7, .85]], [["f", .05, .2], ["p", .32, .44], ["f", .7, .85]]], g: [[1, .02, .5, "b", ALU], [2, .02, .5, "b", ALUT]], pe: [[.4, .57, "b"]], plus: [["pignon", .4, .57, 3.3, .5, .25, "#a7a49c"], ["boite", .0, .1, 9.4, 9.9, .05, "#c9c3b5"]] }), // moitié ouest (alu blanc), porte à fronton de pierre
-    1248384007: maisonFace({ mur: "#a4432f", e: [[["p", .58, .66, { c: "#d8c8a8" }], ["p", .7, .78, { c: "#d8c8a8" }]], [["f", .55, .78]]], g: [[1, .52, .98, "n"], [0, .45, .98, "n", { prof: 1.6, dalle: "#a4432f" }]], plus: [["boiteZ", .06, .42, .3, 6.9, 0, .55, "#d6c6a4"], ["fen", .1, .38, 1.4, 2.8, "coul", BLA, "noir", { z: .56, appui: false }], ["fen", .1, .38, 4.3, 5.9, "coul", BLA, "noir+voile", { z: .56, appui: false }], ["pente", 6.9, 7.5, .5, "#8b8d90"], ["perron", .42, .52, 1.0, .1, "#a4432f", "#1e2023"]] }), // la paire moderne à baies, moitié est
-    1248384006: maisonFace({ mur: "#a4432f", e: [[["p", .2, .3, { c: NOIRP }], ["p", .34, .44, { c: NOIRP }]], [["f", .2, .45]]], g: [[1, .02, .5, "n"], [0, .02, .58, "n", { prof: 1.6, dalle: "#a4432f" }]], plus: [["boiteZ", .58, .94, .3, 6.9, 0, .55, "#d6c6a4"], ["fen", .62, .9, 1.4, 2.8, "coul", BLA, "noir", { z: .56, appui: false }], ["fen", .62, .9, 4.3, 5.9, "coul", BLA, "noir+voile", { z: .56, appui: false }], ["pente", 6.9, 7.5, .5, "#8b8d90"], ["perron", .5, .58, 1.0, .1, "#a4432f", "#1e2023"]] }), // moitié ouest (le drapeau)
-    1248459850: maisonFace({ mur: "#a3462f", e: [[["f", .1, .3], ["f", .4, .6], ["p", .72, .86]], [["f", .12, .3], ["f", .4, .58], ["f", .7, .88]]], pe: [[.68, .9, undefined, .1]] }), // la petite (6,3 m), k04SO
-    1248459853: maisonFace({ mur: RB, e: [[["f", .1, .26], ["f", .36, .52], ["p", .7, .82]], [["f", .1, .26], ["f", .38, .54], ["f", .68, .84]]], pe: [[.05, .9, undefined, .1]] }), // très simple, long perron bas, k03SE
-    1248459854: maisonFace({ mur: RB, lin: "#a8a59e", e: [[["p", .42, .52], ["f", .74, .86]], [["p", .37, .45], ["p", .48, .56], ["f", .74, .86]]], g: [[1, .32, .72, "b", ALUT], [0, .34, .86, "b", ALU]], s: [["tour", .3, -1, 1, "b"]], pe: [[.74, .87, "b", 1.3]] }), // galeries blanches, k03S; l'escalier blanc en courbe descend vers l'est
-    1248459855: maisonFace({ mur: "#b45a3a", m: "#4d4f54", e: [[["f", .14, .26], ["p", .45, .56], ["f", .72, .84]], [["f", .14, .26], ["p", .45, .56], ["f", .72, .84]]], g: [[1, .32, .92, "n", { dalle: "#d9d7d0" }], [0, .4, .86, "n", { prof: 1.0 }]], s: [["droit", .9, .66, 1, "n"]], plus: [["boite", .38, .88, .14, .95, .95, "#f2f1ee"]] }), // jupe en treillis blanc, « 2263 »; l'escalier monte vers l'ouest
-    1248459856: maisonFace({ mur: TAN, m: "#4d4f54", e: [[["p", .45, .57], ["f", .65, .85]], [["f", .2, .36], ["p", .48, .6], ["f", .7, .86]]], g: [[1, .38, .98, "n", { toit: "#f2f1ee" }], [0, .4, .9, "n", { dalle: "#8a6440" }]], s: [["droit", .36, 0, 1, "n"]] }), // beige-tan, mansarde, galerie de bois; l'escalier part du bout est pis monte vers l'ouest
-    1248459857: maisonFace({ mur: BORD, fc: "#2a2b2e", e: [[["f", .1, .22], ["p", .45, .56], ["f", .76, .88]], [["f", .08, .2, { h1: 2.4 }], ["p", .43, .58, { c: NOIRP }], ["f", .78, .9, { h1: 2.4 }]]], g: [[1, .3, .82, "n"]], s: [["droit", .28, .0, 1, "n"]], plus: [["arc", .38, .63, 6.3, .6, "#3e1a1b", BORD, .25]] }), // bordeaux, la loggia en arc
-    1248459858: maisonFace({ Hr: 6.3, mur: ROSE, e: [[["p", .1, .22], ["f", .38, .56], ["f", .7, .86]], [["f", .1, .26]]], g: [[0, .02, .45, "b", ALU]], pe: [[.08, .26, "b", 1.3]], plus: [["boiteZ", .38, .9, 4.0, 6.6, 0, .55, "#f2f1ee"], ["fen", .42, .86, 4.4, 6.2, "fixe", BLA, "noir+voile", { z: .56, appui: false }]] }), // la baie blanche
-    1248459841: maisonFace({ Hr: 8.4, mur: RR, ch: "#ddd6c8", e: [[["f", .12, .3], ["p", .44, .56], ["f", .7, .88]], [["f", .12, .3], ["f", .46, .54, { c: "#ddd6c8" }], ["f", .7, .88]]], ss: [[.12, .3], [.7, .88]], pe: [[.42, .58, "n"]], plus: [["boite", .42, .58, 3.15, 3.35, .3, "#d6cfc0"], ["boite", .3, .7, 7.2, 7.8, .04, RR], ["boite", .28, .72, 7.8, 7.95, .1, "#ddd6c8"]] }), // pierre pâle, parapet à gradins
-    1248459840: maisonFace({ mur: RR, n: 1, hE: 4.6, y0: 1.0, e: [[["f", .1, .16, { h0: 2.25, h1: 3.6 }], ["fa", .25, .32, { h0: 1.8, h1: 3.0 }], ["fa", .4, .47, { h0: 1.8, h1: 3.0 }], ["fa", .62, .69, { h0: 1.8, h1: 3.0 }], ["p", .83, .9, { s: "pleine" }]]], ss: [[.12, .18], [.4, .47], [.62, .68]], toit: "#4d4f55", toitH: 1.2, toitR: 3.2, plus: [["bande", 0, .8, 0, 1.3, "#2f6f73", .03], ["fronton", .8, 1, 3.4, 1.0, .7, "#4d4f55"], ["boiteZ", .58, .64, 6.9, 8.6, -4.4, -3.8, "#6e4a2e"]] }), // la chapelle au coin de Briand (toit en croupe gris foncé, clocheton de bois)
+    1248459622: denonville({ Hr: 9.0, mur: BF, e: [[["f", .1, .22], ["p", .38, .55, { s: "pleine", hublot: true }], ["f", .78, .9]], [["f", .06, .17], ["p", .27, .37, { s: "pleine", hublot: true }], ["p", .44, .54, { s: "pleine", hublot: true }], ["f", .65, .76]]], ss: [[.82, .9]], g: [[1, .2, .62, "n", { dalle: "#ecebe6" }], [0, .2, .62, "n", { dalle: "#ecebe6", prof: 1.0 }]], s: [["droit", .2, -.12, 1, "n"]], pe: [[.4, .56, "n", 1.0]] }), // à côté du parc, k08S
+    1248459859: denonville({ Hr: 8.8, mur: ROSE, ch: "#e6e1d8", e: [[["f", .1, .27], ["p", .48, .6], ["f", .75, .9]], [["f", .1, .27], ["p", .48, .6], ["f", .75, .9]]], g: [[0, .3, .9, "b", ALU], [1, .3, .9, "b", ALUT]], s: [["droit", .82, .1, 1, "b"]] }), // saumon-rose, chaînes d'angle
+    1248459860: denonville({ Hr: 8.6, mur: "#8a3328", e: [[["p", .12, .24], ["f", .45, .62]], [["p", .1, .22], ["f", .45, .62], ["f", .75, .9]]], g: [[1, .02, .3, "n"], [0, .02, .5, "n", { prof: .9 }]], pe: [[.1, .26, "n"]], s: [["tour", .55, 1, 1, "n"]] }), // rouge foncé, escalier tournant
+    1248459861: denonville({ Hr: 8.6, mur: "#b4a08a", e: [[["f", .12, .26], ["p", .46, .58], ["f", .72, .86]], [["f", .12, .26], ["p", .46, .58], ["f", .72, .86]]], g: [[1, .33, .64, "b", ALUT], [0, .3, .64, "b", ALU]], pe: [[.42, .58, "b"]], s: [["tour", .64, 1, 1, "b", null, "#815437"]] }), // beige-taupe
+    1248459862: denonville({ mur: "#cdb1a0", e: [[["f", .14, .3], ["p", .45, .56], ["f", .7, .82]], [["f", .14, .3], ["p", .52, .64], ["f", .7, .82]]], g: [[1, .38, .95, "n", TOIT], [0, .38, .9, "n", { prof: .9 }]], s: [["droit", .95, 1.2, 1, "n"]] }), // beige-rose pâle
+    1248459863: denonville({ mur: RB, e: [[["p", .5, .62], ["f", .2, .35]], [["f", .1, .26], ["p", .5, .62], ["f", .72, .88]]], g: [[1, .3, .7, "n"], [0, .4, .7, "n", { prof: .9 }]], s: [["tour", .88, 1, 1, "n"]] }),
+    1248459866: denonville({ mur: "#eeede8", mat: "uni", clin: [0, 7.4, "#eeede8"], v: [[.0, .04, 0, 7.4, "#7a5434"], [.27, .33, 0, 7.4, "#7a5434"], [.74, .8, 0, 7.4, "#7a5434"], [.96, 1, 0, 7.4, "#7a5434"]], e: [[["p", .06, .16, { cadre: "#7a5434" }], ["f", .34, .44], ["p", .54, .64, { cadre: "#7a5434" }], ["f", .82, .92]], [["f", .34, .44], ["f", .82, .92]]], g: [[0, .02, .98, "br", { dalle: "#7d5a3c", prof: 1.1 }]], pe: [[.9, 1.0, "br", 1.1]] }), // clin blanc pis planches brunes
+    1248459867: denonville({ mur: "#9a3e2e", n: 3, pierre: [0, 6.9, "#9b9890"], e: [[["f", .1, .3], ["p", .55, .68], ["f", .8, .95]], [["f", .1, .3], ["p", .55, .68], ["f", .8, .95]], [["f", .1, .3], ["p", .55, .68], ["f", .8, .95]]], g: [[1, .45, .98, "n"], [2, .45, .98, "n"]] }), // la paire de 3 étages, moitié est (fer noir)
+    1248459868: denonville({ mur: "#9a3e2e", n: 3, pierre: [0, 6.9, "#9b9890"], e: [[["f", .05, .2], ["p", .42, .55], ["f", .7, .85]], [["f", .05, .2], ["p", .32, .44], ["f", .7, .85]], [["f", .05, .2], ["p", .32, .44], ["f", .7, .85]]], g: [[1, .02, .5, "b", ALU], [2, .02, .5, "b", ALUT]], pe: [[.4, .57, "b"]], plus: [["pignon", .4, .57, 3.3, .5, .25, "#a7a49c"], ["boite", .0, .1, 9.4, 9.9, .05, "#c9c3b5"]] }), // moitié ouest (alu blanc), porte à fronton de pierre
+    1248384007: denonville({ mur: "#a4432f", e: [[["p", .58, .66, { c: "#d8c8a8" }], ["p", .7, .78, { c: "#d8c8a8" }]], [["f", .55, .78]]], g: [[1, .52, .98, "n"], [0, .45, .98, "n", { prof: 1.6, dalle: "#a4432f" }]], plus: [["boiteZ", .06, .42, .3, 6.9, 0, .55, "#d6c6a4"], ["fen", .1, .38, 1.4, 2.8, "coul", BLA, "noir", { z: .56, appui: false }], ["fen", .1, .38, 4.3, 5.9, "coul", BLA, "noir+voile", { z: .56, appui: false }], ["pente", 6.9, 7.5, .5, "#8b8d90"], ["perron", .42, .52, 1.0, .1, "#a4432f", "#1e2023"]] }), // la paire moderne à baies, moitié est
+    1248384006: denonville({ mur: "#a4432f", e: [[["p", .2, .3, { c: NOIRP }], ["p", .34, .44, { c: NOIRP }]], [["f", .2, .45]]], g: [[1, .02, .5, "n"], [0, .02, .58, "n", { prof: 1.6, dalle: "#a4432f" }]], plus: [["boiteZ", .58, .94, .3, 6.9, 0, .55, "#d6c6a4"], ["fen", .62, .9, 1.4, 2.8, "coul", BLA, "noir", { z: .56, appui: false }], ["fen", .62, .9, 4.3, 5.9, "coul", BLA, "noir+voile", { z: .56, appui: false }], ["pente", 6.9, 7.5, .5, "#8b8d90"], ["perron", .5, .58, 1.0, .1, "#a4432f", "#1e2023"]] }), // moitié ouest (le drapeau)
+    1248459850: denonville({ mur: "#a3462f", e: [[["f", .1, .3], ["f", .4, .6], ["p", .72, .86]], [["f", .12, .3], ["f", .4, .58], ["f", .7, .88]]], pe: [[.68, .9, undefined, .1]] }), // la petite (6,3 m), k04SO
+    1248459853: denonville({ mur: RB, e: [[["f", .1, .26], ["f", .36, .52], ["p", .7, .82]], [["f", .1, .26], ["f", .38, .54], ["f", .68, .84]]], pe: [[.05, .9, undefined, .1]] }), // très simple, long perron bas, k03SE
+    1248459854: denonville({ mur: RB, lin: "#a8a59e", e: [[["p", .42, .52], ["f", .74, .86]], [["p", .37, .45], ["p", .48, .56], ["f", .74, .86]]], g: [[1, .32, .72, "b", ALUT], [0, .34, .86, "b", ALU]], s: [["tour", .3, -1, 1, "b"]], pe: [[.74, .87, "b", 1.3]] }), // galeries blanches, k03S; l'escalier blanc en courbe descend vers l'est
+    1248459855: denonville({ mur: "#b45a3a", m: "#4d4f54", e: [[["f", .14, .26], ["p", .45, .56], ["f", .72, .84]], [["f", .14, .26], ["p", .45, .56], ["f", .72, .84]]], g: [[1, .32, .7, "n", { dalle: "#d9d7d0" }], [0, .4, .7, "n", { prof: 1.0 }]], pe: [[.44, .6, "n"]], s: [["tour", .7, 1, 1, "n"]], plus: [["boite", .38, .88, .14, .95, .95, "#f2f1ee"]] }), // jupe en treillis blanc, « 2263 »; l'escalier monte vers l'ouest
+    1248459856: denonville({ mur: TAN, m: "#4d4f54", e: [[["p", .45, .57], ["f", .65, .85]], [["f", .2, .36], ["p", .48, .6], ["f", .7, .86]]], g: [[1, .38, .98, "n", { toit: "#f2f1ee" }], [0, .4, .9, "n", { dalle: "#8a6440" }]], s: [["droit", .36, 0, 1, "n"]] }), // beige-tan, mansarde, galerie de bois; l'escalier part du bout est pis monte vers l'ouest
+    1248459857: denonville({ mur: BORD, fc: "#2a2b2e", e: [[["f", .1, .22], ["p", .45, .56], ["f", .76, .88]], [["f", .08, .2, { h1: 2.4 }], ["p", .43, .58, { c: NOIRP }], ["f", .78, .9, { h1: 2.4 }]]], g: [[1, .3, .82, "n"]], s: [["droit", .28, .0, 1, "n"]], plus: [["arc", .38, .63, 6.3, .6, "#3e1a1b", BORD, .25]] }), // bordeaux, la loggia en arc
+    1248459858: denonville({ Hr: 6.3, mur: ROSE, e: [[["p", .1, .22], ["f", .38, .56], ["f", .7, .86]], [["f", .1, .26]]], g: [[0, .02, .45, "b", ALU]], pe: [[.08, .26, "b", 1.3]], plus: [["boiteZ", .38, .9, 4.0, 6.6, 0, .55, "#f2f1ee"], ["fen", .42, .86, 4.4, 6.2, "fixe", BLA, "noir+voile", { z: .56, appui: false }]] }), // la baie blanche
+    1248459841: denonville({ Hr: 8.4, mur: RR, ch: "#ddd6c8", e: [[["f", .12, .3], ["p", .44, .56], ["f", .7, .88]], [["f", .12, .3], ["f", .46, .54, { c: "#ddd6c8" }], ["f", .7, .88]]], ss: [[.12, .3], [.7, .88]], pe: [[.42, .58, "n"]], plus: [["boite", .42, .58, 3.15, 3.35, .3, "#d6cfc0"], ["boite", .3, .7, 7.2, 7.8, .04, RR], ["boite", .28, .72, 7.8, 7.95, .1, "#ddd6c8"]] }), // pierre pâle, parapet à gradins
+    1248459840: denonville({ mur: RR, n: 1, hE: 4.6, y0: 1.0, e: [[["f", .1, .16, { h0: 2.25, h1: 3.6 }], ["fa", .25, .32, { h0: 1.8, h1: 3.0 }], ["fa", .4, .47, { h0: 1.8, h1: 3.0 }], ["fa", .62, .69, { h0: 1.8, h1: 3.0 }], ["p", .83, .9, { s: "pleine" }]]], ss: [[.12, .18], [.4, .47], [.62, .68]], toit: "#4d4f55", toitH: 1.2, toitR: 3.2, plus: [["bande", 0, .8, 0, 1.3, "#2f6f73", .03], ["fronton", .8, 1, 3.4, 1.0, .7, "#4d4f55"], ["boiteZ", .58, .64, 6.9, 8.6, -4.4, -3.8, "#6e4a2e"]] }), // la chapelle au coin de Briand (toit en croupe gris foncé, clocheton de bois)
 
-    1248600602: maisonFace({ mur: "#5e2f28", n: 3, lin: "#ddd6c8", e: [[["f", .11, .2], ["p", .3, .37], ["f", .84, .9]], [["f", .11, .2], ["p", .3, .37], ["p", .4, .47], ["p", .53, .6], ["p", .67, .74], ["f", .84, .9]], [["f", .11, .2], ["p", .3, .37], ["p", .4, .47], ["p", .53, .6], ["p", .67, .74], ["f", .84, .9]]], g: [[1, .19, .44, "n", { dalle: "#e8e6e1" }], [1, .53, .79, "n", { dalle: "#e8e6e1" }], [2, .19, .44, "n", { dalle: "#e8e6e1" }], [2, .53, .79, "n", { dalle: "#e8e6e1" }]], s: [["coli", .49, 1, "r", 1.15, .85]] }), // juste à l'est du parc : le colimaçon peint rouge-orange, k12S
-    1248351239: maisonFace({ mur: "#9c3f2e", n: 3, y0: .9, pierre: [0, 2.45, "#aaa59c"], fc: "#2a2b2e", e: [[["f", .3, .4, { s: "fixe" }], ["p", .51, .59, { c: "#2a2b2e", s: "verre", recul: .8 }], ["f", .78, .88, { s: "fixe" }]], [["f", .3, .4, { s: "fixe" }], ["p", .46, .56, { c: "#2a2b2e", s: "verre" }], ["f", .78, .88, { s: "fixe" }]], [["f", .3, .4, { s: "fixe" }], ["f", .5, .6, { s: "fixe" }], ["f", .78, .88, { s: "fixe" }]]], ss: [[.3, .4], [.78, .88]], g: [[1, .41, .62, "n", { dalle: "#3a3b3e", prof: .9 }]] }), // le condo du coin est « 2110 » (le bout est pas vu en face), k13S
+    1248600602: denonville({ mur: "#5e2f28", n: 3, lin: "#ddd6c8", e: [[["f", .11, .2], ["p", .3, .37], ["f", .84, .9]], [["f", .11, .2], ["p", .3, .37], ["p", .4, .47], ["p", .53, .6], ["p", .67, .74], ["f", .84, .9]], [["f", .11, .2], ["p", .3, .37], ["p", .4, .47], ["p", .53, .6], ["p", .67, .74], ["f", .84, .9]]], g: [[1, .19, .44, "n", { dalle: "#e8e6e1" }], [1, .53, .79, "n", { dalle: "#e8e6e1" }], [2, .19, .44, "n", { dalle: "#e8e6e1" }], [2, .53, .79, "n", { dalle: "#e8e6e1" }]], s: [["coli", .49, 1, "r", 1.15, .85]] }), // juste à l'est du parc : le colimaçon peint rouge-orange, k12S
+    1248351239: denonville({ mur: "#9c3f2e", n: 3, y0: .9, pierre: [0, 2.45, "#aaa59c"], fc: "#2a2b2e", e: [[["f", .3, .4, { s: "fixe" }], ["p", .51, .59, { c: "#2a2b2e", s: "verre", recul: .8 }], ["f", .78, .88, { s: "fixe" }]], [["f", .3, .4, { s: "fixe" }], ["p", .46, .56, { c: "#2a2b2e", s: "verre" }], ["f", .78, .88, { s: "fixe" }]], [["f", .3, .4, { s: "fixe" }], ["f", .5, .6, { s: "fixe" }], ["f", .78, .88, { s: "fixe" }]]], ss: [[.3, .4], [.78, .88]], g: [[1, .41, .62, "n", { dalle: "#3a3b3e", prof: .9 }]] }), // le condo du coin est « 2110 » (le bout est pas vu en face), k13S
     // ================= Cardinal, côté sud, face au parc (sept. 2023; a = est)
     1248459902: maisonFace({ mur: RB, lin: "#9a9690", e: [[["f", .12, .3], ["p", .4, .52, { c: NOIRP }]], [["f", .12, .3], ["p", .4, .52, { c: NOIRP }], ["f", .62, .78]]], g: [[1, .38, .62, "b"], [0, .35, .62, "b", ALU]], s: [["droit", .62, .9, 1, "b"]], plus: [["boite", .36, .64, 6.75, 6.9, 1.6, "#7a5a3e"]] }), // à côté de la ruelle, auvent de bois
     1248459907: maisonFace({ mur: RB, lin: "#8c8a86", e: [[["f", .64, .8], ["p", .45, .56]], [["f", .08, .26], ["p", .48, .58], ["p", .62, .72], ["f", .76, .92]]], g: [[1, .45, .82, "n", { toit: "#3a3b3e" }], [0, .6, .82, "n", { prof: .9 }]], s: [["droit", .45, .05, 1, "n"]], pe: [[.42, .6, "n", .9]] }), // « 2130 »
