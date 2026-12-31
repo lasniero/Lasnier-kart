@@ -254,9 +254,9 @@
     for (const u of TROIS) { try { await charge(u); } catch (e) { /* on essaye la suivante */ } if (window.THREE) break; }
     if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
     jauge(.05);
-    // Les deux scripts de façade doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
-    const versionRue = "denonville-20261231-2";
-    const scriptJeu = f => "js/" + f + ".js" + (f === "facades" || f === "ville" ? "?v=" + versionRue : "");
+    // Les scripts des bâtiments et de la carte doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
+    const versionRue = "denonville-20261231-3";
+    const scriptJeu = f => "js/" + f + ".js" + (f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
     try { for (const f of JEU) await charge(scriptJeu(f)); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
     catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }
   })();

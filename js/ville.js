@@ -738,10 +738,10 @@ const Ville = (() => {
       for (const x of [x0 + .03, x1 - .03]) { A.grille.quad([x, y, z0], [x, HT, z1], [x, HT + .95, z1], [x, y + .95, z0], f, [0, 0, z1 - z0, .95]); u.boite(x - .03, HT, z1 - .06, x + .03, HT + .97, z1, f); }
     },
     // un perron : les marches qui descendent du palier (à y) vers le trottoir, de a à z, à partir de « prof » du mur; fer : les rampes
-    perron(A, L, [, a, z, y, prof, col, fer]) {
+    perron(A, L, [, a, z, y, prof, col, fer, profondeurMarche = .28]) {
       const u = A.uni, x0 = a * L, x1 = z * L, n = Math.max(1, Math.round((y - HT) / .19)), dh = (y - HT) / n, k = teinte(col || "#bdb8b0"), p = prof || 0;
-      for (let i = 0; i < n; i++) u.boite(x0, 0, p, x1, y - i * dh, p + (i + 1) * .28, k, { haut: mele(k, BLANC, .2) });
-      if (fer) { const g = A.grille, f = teinte(fer), d = n * .28; for (const x of [x0 + .04, x1 - .04]) g.quad([x, y, p], [x, HT + dh, p + d], [x, HT + dh + .95, p + d], [x, y + .95, p], f, [0, 0, d, .95]); }
+      for (let i = 0; i < n; i++) u.boite(x0, 0, p, x1, y - i * dh, p + (i + 1) * profondeurMarche, k, { haut: mele(k, BLANC, .2) });
+      if (fer) { const g = A.grille, f = teinte(fer), d = n * profondeurMarche; for (const x of [x0 + .04, x1 - .04]) g.quad([x, y, p], [x, HT + dh, p + d], [x, HT + dh + .95, p + d], [x, y + .95, p], f, [0, 0, d, .95]); }
     },
     // un toit en pente au-dessus de la façade (toit à versants, fausse mansarde) : du bord à y0 (qui dépasse de « deb ») jusqu'à y1, « recul » en arrière
     pente(A, L, [, y0, y1, recul, col, deb = .3]) {
@@ -883,6 +883,12 @@ const Ville = (() => {
         }
       }
       if (acces.face || acces.sens) g[7] = acces;
+    }
+    // La profondeur disponible commence au bord de la dalle. Les deux rampes
+    // utilisent le même pas que les marches. Une cour trop courte est signalée au contrôle.
+    for (const e of pieces) if (e[0] === "perron") {
+      const n = Math.max(1, Math.round((e[3] - HT) / .19));
+      e[7] = borne((recul - .10 - e[4]) / n, .21, .28);
     }
     return { pieces, trajets };
   }
@@ -2907,8 +2913,20 @@ const Ville = (() => {
     1228337770,1228337771,1228337772,1226656368,1226656369,1226656370,1226656371,1226656372]) galeriesRelevees.add(id);
   const RECULS = new Map(); function reculCour(id) {
     if (RECULS.has(id)) return RECULS.get(id); let r = 3; const B = NV && NV.BAT.find((x) => x.id === id);
+    if (B && B.rue === "Denonville") {
+      // Le recul au milieu surestime la place du côté le plus serré.
+      // Le minimum entre les deux polylignes est à une extrémité ou à un changement de pente.
+      const [a, b] = B.pts, trot = B.cote > 0 ? NV.trotN : NV.trotS;
+      const pente = (b[1] - a[1]) / (b[0] - a[0]);
+      const ecart = x => B.cote * (zDe(trot, x) - a[1] - (x-a[0])*pente) - TR;
+      r = Math.min(ecart(a[0]), ecart(b[0]));
+      for (const [x] of trot) if ((x-a[0])*(x-b[0]) < 0) r = Math.min(r, ecart(x));
+      r /= Math.hypot(1, pente);
+      RECULS.set(id, r);
+      return r;
+    }
     if (B) { const mx = (B.pts[0][0] + B.pts[1][0]) / 2, mz = (B.pts[0][1] + B.pts[1][1]) / 2;
-      r = B.rue === "Cardinal" ? mz - (zDe(NV.trotCS, mx) + TR) : B.cote > 0 ? zDe(NV.trotN, mx) - TR - mz : mz - (zDe(NV.trotS, mx) + TR); }
+      r = mz - (zDe(NV.trotCS, mx) + TR); }
     r = borne(r, .8, 12); RECULS.set(id, r); return r; }
   const zDe = (pl, x) => { if (x <= pl[0][0]) return pl[0][1]; for (let i = 0; i < pl.length - 1; i++) if (x <= pl[i + 1][0]) { const a = pl[i], b = pl[i + 1]; return a[1] + ((x - a[0]) * (b[1] - a[1])) / (b[0] - a[0]); } return pl[pl.length - 1][1]; };
   const dPl = (pl, x, z) => { let m = 1e9; for (let i = 0; i < pl.length - 1; i++) { const a = pl[i], b = pl[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = borne(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; };

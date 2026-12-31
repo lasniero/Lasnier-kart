@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { dPl, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -23,6 +23,48 @@ const liste = CARTE.batiments.concat(Ville.nouvellesBatisses()).filter(b => ids.
 assert.equal(liste.length, 76);
 const compter = (el, type) => el.filter(e => e[0] === type).length;
 let fenetres = 0, quarts = 0;
+// Inventaire de travail distinct des données du jeu. Un ajout exige une
+// vérification de la vue de cette adresse avant de faire évoluer la liste.
+const inventaire = {
+  droit: [1248459622,1248459717,1248459723,1248459726,1248459856,1248459857,1248459859,1248459862,1248473283,
+    1332108217,1332108218,1332108219,1332108220,1332108222,1332108226],
+  quart: [1248459697,1248459698,1248459718,1248459730,1248459733,1248459736,1248459748,1248459854,
+    1248459855,1248459860,1248459861,1248459863,1332108224,1332108225],
+  colimacon: [1248459701,1248600602],
+  perron: [1248384006,1248384007,1248459622,1248459697,1248459702,1248459727,1248459730,1248459736,
+    1248459840,1248459841,1248459850,1248459853,1248459854,1248459858,1248459866,1248459868,
+    1332108217,1332108218,1332108220,1332108222,1332108223,1332108224,1332108225,1332108228,1332108229,1332108231]
+};
+const observes = { droit: [], quart: [], colimacon: [], perron: [] };
+let margeMin = Infinity;
+// Contrôle en coordonnées du monde, indépendant de la formule de recul des galeries.
+// Vérifier aussi les extrémités des rampes et des limons, au-delà du pied des marches.
+function verifierCour(b, pieces, recul) {
+  const axeRue = b.cote > 0 ? NOUV.trotN : NOUV.trotS;
+  const ligne = [[-60,axeRue[0][1]],...axeRue];
+  const A = Ville.atelier(0);
+  A.recul = recul;
+  Ville.FACE(A,b.pts[0],b.pts[1], L => {
+    for (const e of pieces) {
+      if (observes[e[0]]) observes[e[0]].push(b.id);
+      else if (!["balcon","boiteZ","escalier","volee","rampe"].includes(e[0])) continue;
+      assert.ok(!["escalier","volee"].includes(e[0]), b.id+" volée non répertoriée");
+      const debut = [A.uni.P.length,A.grille.P.length];
+      Ville.ELEMENTS[e[0]](A,L,e);
+      for (const [k,f] of [A.uni,A.grille].entries()) for (let j=debut[k]; j<f.P.length; j+=3) {
+        const x=f.P[j], z=f.P[j+2];
+        const i = ligne.findIndex((p,n) => n > 0 && x <= p[0]);
+        const a=ligne[i-1], c=ligne[i];
+        assert.ok(a && x >= a[0], b.id+" hors du tronçon "+x);
+        const axe = a[1]+(x-a[0])*(c[1]-a[1])/(c[0]-a[0]);
+        const marge = Math.min(b.cote*(axe-z),Ville.dPl(NOUV.trotBriandE,x,z),Ville.dPl(NOUV.trotBriandE2,x,z)) - .9;
+        assert.ok(marge >= .03, b.id+" "+e[0]+" marge "+marge+" m");
+        margeMin = Math.min(margeMin,marge);
+      }
+    }
+  });
+  Ville.ch.forges.clear();
+}
 for (const b of liste) {
   const F = FACADES[b.id], faces = [F.R, ...Object.values(F.seg || {}), ...(F.Rsegs || [])].filter(Boolean);
   assert.ok(faces.length, String(b.id));
@@ -47,11 +89,13 @@ for (const b of liste) {
     assert.ok(fin[0] >= t.largeur/2 && fin[0] <= L-t.largeur/2);
     quarts++;
   }
-  if (den.some(d => d.id === b.id)) {
+  const maison = den.find(d => d.id === b.id);
+  if (maison) {
+    verifierCour(maison,pieces,recul);
     for (const g of pieces.filter(e => e[0] === "balcon" && e[3] < 2)) {
-      const porte = pieces.find(e => e[0] === "porte" && e[5]?.y === g[3] &&
-        (e[1]+e[2])/2 >= g[1] && (e[1]+e[2])/2 <= g[2]);
-      if (porte) assert.ok(g[7]?.face, b.id + " garde-corps fermé");
+      // Seul un accès attesté ouvre la rampe. Une porte seule ne prouve pas un escalier.
+      const perron = pieces.find(e => e[0] === "perron" && Math.abs(e[3]-g[3]) < .04 && e[1]<g[2] && e[2]>g[1]);
+      if (perron) assert.ok(g[7]?.face, b.id + " garde-corps fermé");
     }
     for (const d of pieces.filter(e => e[0] === "droit")) {
       // Au 1248473283, la volée longe l’aile ouest en retrait côté stationnement.
@@ -66,6 +110,8 @@ for (const b of liste) {
     assert.equal(pieces.find(e => e[0] === "quart")[2], 1);
   }
 }
+for (const [type,attendus] of Object.entries(inventaire)) assert.deepEqual(observes[type].sort(),attendus,type);
+console.log("Denonville, marge minimale au trottoir en mètres",margeMin.toFixed(3));
 for (const id of [1228337760,1228337761,1228337762,1228337763]) assert.ok(FACADES[id].seg);
 for (const id of [1228337766,1228337768,1228337770]) assert.equal(compter(FACADES[id].R.el, "escalier"), 1);
 assert.equal(FACADES[1228337764].n, 3);

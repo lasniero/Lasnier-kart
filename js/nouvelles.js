@@ -67,7 +67,18 @@ const NOUV = (() => {
     const Wb = [W[0] + nx * PROF, W[1] + nz * PROF], Eb = [E[0] + nx * PROF, E[1] + nz * PROF];
     return cote > 0 ? [E, W, Wb, Eb] : [W, E, Eb, Wb];
   };
-  const BAT = F.map(([id, cote, la0, lo0, la1, lo1]) => { const c = cote === -2 ? -1 : cote; return { id, rue: cote === -2 ? "Cardinal" : "Denonville", cote: c, pts: boite(G(la0, lo0), G(la1, lo1), c) }; });
+  // Corrections locales estimées en mètres. Les points cadastraux du 2110 et
+  // du bout nord-est empiétaient déjà sur le trottoir avant la pose des accès.
+  // Au 2219–2213, laisser la place pour la galerie de bois et ses marches (k6S).
+  // Garder les coordonnées sources, la largeur et les limites arrière intactes.
+  const retraitFacade = new Map([[1248351239, 1.14], [1248473283, 2.05], [1248459866, 1.19]]);
+  const BAT = F.map(([id, cote, la0, lo0, la1, lo1]) => {
+    const c = cote === -2 ? -1 : cote;
+    const pts = boite(G(la0, lo0), G(la1, lo1), c);
+    const retrait = retraitFacade.get(id);
+    if (retrait) for (const p of [pts[0], pts[1]]) p[1] -= c * retrait;
+    return { id, rue: cote === -2 ? "Cardinal" : "Denonville", cote: c, pts };
+  });
 
   // Le parc Émery-Sauvé (OSM 543890019) : le gazon, le rond du milieu pis ses quatre allées, l'aire de jeux (refaite en 2024).
   const parc = L([45.4607814, -73.5938880, 45.4606176, -73.5939047, 45.4606131, -73.5938151, 45.4603377, -73.5938432, 45.4603348, -73.5937855, 45.4603042, -73.5931758, 45.4602996, -73.5930830, 45.4605474, -73.5930577, 45.4605533, -73.5931755, 45.4607446, -73.5931560, 45.4607477, -73.5932172, 45.4607766, -73.5937919]);
