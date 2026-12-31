@@ -24,7 +24,11 @@
     --hg: max(12px, env(safe-area-inset-left)); --hd: max(12px, env(safe-area-inset-right)); --hh: max(10px, env(safe-area-inset-top)); --hb: max(14px, env(safe-area-inset-bottom));
   }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #8fd6ff; color: var(--encre); font-family: var(--texte); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  html { width: 100%; height: 100%; }
+  body { position: absolute; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh; }
+  /* Le décor couvre aussi les zones sous la barre d’état et l’indicateur d’accueil. */
+  body.iphone-app { height: max(100%, var(--hauteur-app)); height: max(100dvh, var(--hauteur-app)); }
+  html, body { overflow: hidden; overscroll-behavior: none; background: #8fd6ff; color: var(--encre); font-family: var(--texte); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
   .cache { display: none !important; }
   #scene, #manettes, #bulles { position: absolute; inset: 0; }
   #scene canvas { display: block; width: 100%; height: 100%; }
@@ -115,7 +119,6 @@
     #choix button { flex: 1 1 0; min-width: 0; padding: 5px 3px 6px; font-size: 14px; line-height: 1.05; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
     #choix button svg { width: 42px; height: 28px; }
     #credit { width: auto; left: var(--hg); right: var(--hd); transform: none; text-align: center; font-size: 11px; line-height: 1.35; }
-    #survol .bande { display: none; } #s-titre, #s-lieu { bottom: calc(var(--hb) + 78px); } #b-passer { bottom: calc(var(--hb) + 14px); }
   }
   @media (orientation: landscape) {
     #titre { align-items: flex-start; justify-content: center; gap: 4vh; text-align: left; padding: max(0px, env(safe-area-inset-top)) 0 calc(env(safe-area-inset-bottom, 0px) + 18px) max(26px, 4vw, calc(env(safe-area-inset-left, 0px) + 12px)); }
@@ -126,18 +129,23 @@
   }
   @media (orientation: landscape) and (max-height: 480px) { #fin { padding: 12px 20px 10px; } #fin h2 { font-size: 22px; } #f-temps { font-size: 48px; margin: 5px 0 2px; } #f-mot { font-size: 15px; margin: 4px 0 10px; } #fin .rang { gap: 6px; } #bas p { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { #legende, #fin, #compte.saute { animation: none; } }
-  /* le survol de la piste avant la course : bandes noires de cinéma, le nom des places, pis un bouton pour passer */
-  #survol { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-  #survol .bande { position: absolute; left: 0; right: 0; height: 9vh; background: #07070b; }
-  #survol .bande.h { top: 0; } #survol .bande.b { bottom: 0; }
-  #s-titre, #s-lieu { position: absolute; left: calc(var(--hg) + 10px); bottom: calc(9vh + 16px); color: #fff; font-family: var(--titre); text-shadow: 0 3px 0 var(--encre), 0 0 18px rgba(0, 0, 0, .45); }
+  /* Survol plein écran. Les légendes et le bouton occupent des espaces distincts. */
+  #survol { position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding: var(--hh) calc(var(--hd) + 10px) calc(var(--hb) + 14px) calc(var(--hg) + 10px); }
+  #s-textes { min-width: 0; overflow-wrap: anywhere; }
+  @media (orientation: portrait), (max-width: 540px) {
+    #survol { flex-direction: column; justify-content: flex-end; align-items: stretch; }
+    #b-passer { align-self: flex-end; }
+  }
+  #s-titre, #s-lieu { color: #fff; font-family: var(--titre); text-shadow: 0 3px 0 var(--encre), 0 0 18px rgba(0, 0, 0, .45); }
   #s-titre { animation: glisse 1s ease-out both; }
   #s-titre b { display: block; font-size: clamp(34px, 9vmin, 64px); color: var(--jaune); font-weight: 400; line-height: 1; }
   #s-titre span { display: block; font-size: clamp(20px, 5vmin, 34px); }
   #s-lieu { font-size: clamp(24px, 6.2vmin, 44px); }
   #s-lieu.entre { animation: glisse .7s ease-out both; }
   @keyframes glisse { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
-  #b-passer { pointer-events: auto; position: absolute; right: calc(var(--hd) + 10px); bottom: calc(9vh + 14px); font-family: var(--titre); font-size: clamp(18px, 4.8vmin, 26px); color: var(--encre); background: var(--creme); border: 3px solid var(--encre); border-radius: 14px; padding: 8px 18px; box-shadow: 0 4px 0 var(--encre); }
+  #b-passer { pointer-events: auto; flex: none; min-height: 44px; font-family: var(--titre); font-size: clamp(18px, 4.8vmin, 26px); color: var(--encre); background: var(--creme); border: 3px solid var(--encre); border-radius: 14px; padding: 8px 18px; box-shadow: 0 4px 0 var(--encre); }
   #b-passer:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
   @media (prefers-reduced-motion: reduce) { #s-titre, #s-lieu.entre { animation: none; } }
 </style>
@@ -157,7 +165,7 @@
   </div>
 </div>
 
-<div id="survol" class="cache"><div class="bande h"></div><div class="bande b"></div><div id="s-titre"><b>Lasnier Kart</b><span>Boulevard Monk</span></div><div id="s-lieu" class="cache"></div><button id="b-passer" type="button">Passer ▸▸</button></div>
+<div id="survol" class="cache"><div id="s-textes"><div id="s-titre"><b>Lasnier Kart</b><span>Boulevard Monk</span></div><div id="s-lieu" class="cache"></div></div><button id="b-passer" type="button">Passer ▸▸</button></div>
 <div id="hud" class="cache">
   <div id="cadran"><div id="chrono" class="contour">0:00,0</div><div id="kmh" class="contour"><span id="vitesse">0</span> km/h</div><div id="place" class="contour premier">1er</div></div>
   <div id="trajet" aria-hidden="true">
@@ -204,6 +212,19 @@
 <script>
   // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
   (async () => {
+    // Sur iPhone lancé depuis l’icône, la hauteur initiale peut exclure la barre
+    // d’état. screen peut conserver les axes du portrait après une rotation.
+    if (/iPhone/.test(navigator.userAgent) && (navigator.standalone || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) {
+      const ajusteEcran = () => {
+        const petit = Math.min(screen.width, screen.height), grand = Math.max(screen.width, screen.height);
+        const hauteur = innerWidth > innerHeight ? petit : grand;
+        document.body.style.setProperty("--hauteur-app", hauteur + "px");
+        document.body.classList.add("iphone-app");
+      };
+      ajusteEcran();
+      for (const evt of ["pageshow", "resize", "orientationchange"]) window.addEventListener(evt, ajusteEcran);
+      window.visualViewport?.addEventListener("resize", ajusteEcran);
+    }
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
     const JEU = ["carte", "nouvelles", "arbres", "outils", "textures", "arbres3d", "facades", "ville", "eric", "kart", "eve", "raton", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
     const charge = (url) => new Promise((ok, non) => { const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { s.remove(); non(new Error(url)); }; document.head.append(s); });
