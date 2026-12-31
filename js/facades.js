@@ -1539,7 +1539,8 @@ function maisonFace(o, metres = false) {
              ["losange", .175, 7.91, .21, "#d9d3c6"], ["losange", .82, 7.91, .21, "#d9d3c6"],
              ["boite", .28, .7, 8.5, 8.76, .14, "#82503b"], ["boite", .27, .71, 8.76, 8.84, .16, "#bab5ac"]]
     }),
-    1332108226: denonville({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], s: [["droit", .38, .1, 1, "b"]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
+    // Correction de terrain, décembre 2026. Côté parc, la volée du 2255 ne se répète pas sur la façade voisine.
+    1332108226: denonville({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
     1332108227: denonville({ mur: RR, e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[1, .04, .69, "b", ALUT]], plus: [["bande", 0, 1, 3.1, 3.25, "#d6d0c4", .02]] }), // k04NO
     // les deux jumelles de brique rouge des années 60 (bandeaux de brique en soldat), k04N pis juin 2019
     1332108228: denonville({ y0: .52, hE: 3.24, mur: "#a24a33", fc: BLA, e: [[["f", .14, .24, { s: "coul" }], ["p", .32, .4, { s: "pleine", hublot: "arc" }], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]], [["f", .14, .24, { s: "coul" }], ["p", .33, .41], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]]], g: [[1, .23, .45, "b"]], pe: [[.3, .43, "b"]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["auvent", .22, .46, 6.4, 6.75, .7, "#eceae4", "#c84a3a"]] }),

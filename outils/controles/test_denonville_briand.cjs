@@ -27,7 +27,7 @@ let fenetres = 0, quarts = 0;
 // vérification de la vue de cette adresse avant de faire évoluer la liste.
 const inventaire = {
   droit: [1248459622,1248459717,1248459723,1248459726,1248459856,1248459857,1248459859,1248459862,1248473283,
-    1332108217,1332108218,1332108219,1332108220,1332108222,1332108226],
+    1332108217,1332108218,1332108219,1332108220,1332108222],
   quart: [1248459697,1248459698,1248459718,1248459730,1248459733,1248459736,1248459748,1248459854,
     1248459855,1248459860,1248459861,1248459863,1332108224,1332108225],
   colimacon: [1248459701,1248600602],
@@ -101,6 +101,10 @@ for (const b of liste) {
       // Au 1248473283, la volée longe l’aile ouest en retrait côté stationnement.
       if (b.id !== 1248473283) assert.ok(d[2] >= 0 && d[2] <= 1, String(b.id));
     }
+  }
+  if (b.id === 1332108226) {
+    assert.equal(compter(pieces, "balcon"), 2);
+    assert.ok(!pieces.some(e => ["droit","quart","escalier","perron","colimacon"].includes(e[0])));
   }
   if (b.id === 1332108225) {
     assert.equal(pieces.filter(e => e[0] === "porte" && e[5].hublot === "arc").length, 2);
