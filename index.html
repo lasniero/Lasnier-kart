@@ -27,11 +27,16 @@
   html { width: 100%; height: 100%; }
   body { position: absolute; top: 0; left: 0; width: 100%; height: 100%; height: 100dvh; }
   /* Le décor couvre aussi les zones sous la barre d’état et l’indicateur d’accueil. */
-  body.iphone-app { height: max(100%, var(--hauteur-app)); height: max(100dvh, var(--hauteur-app)); }
+  html.iphone-app, html.iphone-app body {
+    width: var(--largeur-app); height: var(--hauteur-app);
+  }
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    #scene { min-width: 100lvw; min-height: 100lvh; }
+  }
   html, body { overflow: hidden; overscroll-behavior: none; background: #8fd6ff; color: var(--encre); font-family: var(--texte); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
   .cache { display: none !important; }
   #scene, #manettes, #bulles { position: absolute; inset: 0; }
-  #scene canvas { display: block; width: 100%; height: 100%; }
+  #scene canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; touch-action: manipulation; cursor: pointer; }
   button:focus-visible, a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
   .contour { color: #fff; font-family: var(--titre); text-shadow: -2px -2px 0 var(--encre), 2px -2px 0 var(--encre), -2px 2px 0 var(--encre), 2px 2px 0 var(--encre), 0 -3px 0 var(--encre), 0 3px 0 var(--encre), -3px 0 0 var(--encre), 3px 0 0 var(--encre), 0 5px 0 var(--encre); }
@@ -212,18 +217,34 @@
 <script>
   // Charge Three.js (trois adresses, au cas où une est plantée), la police, pis le jeu.
   (async () => {
-    // Sur iPhone lancé depuis l’icône, la hauteur initiale peut exclure la barre
-    // d’état. screen peut conserver les axes du portrait après une rotation.
-    if (/iPhone/.test(navigator.userAgent) && (navigator.standalone || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches)) {
+    // Appliquer les dimensions au document et à la scène. Sur iPhone, screen
+    // peut rester en portrait après une rotation et WebKit redimensionne en plusieurs temps.
+    const installe = navigator.standalone || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches;
+    if (installe && (/iPhone/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600))) {
+      const racine = document.documentElement;
+      let attente, derniereTaille;
       const ajusteEcran = () => {
+        const vue = window.visualViewport;
+        const paysage = innerWidth > innerHeight;
         const petit = Math.min(screen.width, screen.height), grand = Math.max(screen.width, screen.height);
-        const hauteur = innerWidth > innerHeight ? petit : grand;
-        document.body.style.setProperty("--hauteur-app", hauteur + "px");
-        document.body.classList.add("iphone-app");
+        const largeur = Math.ceil(Math.max(innerWidth, vue?.width || 0, paysage ? grand : petit));
+        const hauteur = Math.ceil(Math.max(innerHeight, vue?.height || 0, paysage ? petit : grand));
+        const taille = largeur + "x" + hauteur;
+        if (taille === derniereTaille) return;
+        derniereTaille = taille;
+        racine.style.setProperty("--largeur-app", largeur + "px");
+        racine.style.setProperty("--hauteur-app", hauteur + "px");
+        racine.classList.add("iphone-app");
       };
-      ajusteEcran();
-      for (const evt of ["pageshow", "resize", "orientationchange"]) window.addEventListener(evt, ajusteEcran);
-      window.visualViewport?.addEventListener("resize", ajusteEcran);
+      const actualise = () => {
+        ajusteEcran();
+        clearTimeout(attente);
+        attente = setTimeout(ajusteEcran, 350);
+      };
+      actualise();
+      for (const evt of ["pageshow", "resize", "orientationchange"]) window.addEventListener(evt, actualise);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) actualise(); });
+      window.visualViewport?.addEventListener("resize", actualise);
     }
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];
     const JEU = ["carte", "nouvelles", "arbres", "outils", "textures", "arbres3d", "facades", "ville", "eric", "kart", "eve", "raton", "autobus", "pompiers", "pietons", "effets", "son", "course", "police", "autos", "trafic", "gens", "jeu"];
@@ -234,7 +255,7 @@
     if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
     jauge(.05);
     // Les deux scripts de façade doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
-    const versionRue = "58611f1";
+    const versionRue = "denonville-20261231-2";
     const scriptJeu = f => "js/" + f + ".js" + (f === "facades" || f === "ville" ? "?v=" + versionRue : "");
     try { for (const f of JEU) await charge(scriptJeu(f)); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
     catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }

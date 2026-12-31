@@ -8,7 +8,9 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/autos.js");
+charger("js/course.js");
 vm.runInContext(`
 const den = NOUV.BAT.filter(b => b.rue === "Denonville");
 const parc = CARTE.batiments.filter(b => b.id >= 1228337756 && b.id <= 1228337792);
@@ -45,7 +47,19 @@ for (const b of liste) {
     assert.ok(fin[0] >= t.largeur/2 && fin[0] <= L-t.largeur/2);
     quarts++;
   }
+  if (den.some(d => d.id === b.id)) {
+    for (const g of pieces.filter(e => e[0] === "balcon" && e[3] < 2)) {
+      const porte = pieces.find(e => e[0] === "porte" && e[5]?.y === g[3] &&
+        (e[1]+e[2])/2 >= g[1] && (e[1]+e[2])/2 <= g[2]);
+      if (porte) assert.ok(g[7]?.face, b.id + " garde-corps fermé");
+    }
+    for (const d of pieces.filter(e => e[0] === "droit")) {
+      // Au 1248473283, la volée longe l’aile ouest en retrait côté stationnement.
+      if (b.id !== 1248473283) assert.ok(d[2] >= 0 && d[2] <= 1, String(b.id));
+    }
+  }
   if (b.id === 1332108225) {
+    assert.equal(pieces.filter(e => e[0] === "porte" && e[5].hublot === "arc").length, 2);
     assert.equal(compter(pieces, "fen"), 4);
     assert.equal(pieces.filter(e => e[0] === "porte").map(e => e[5].numero).join(","), "2259,2257,2255");
     assert.ok(pieces.some(e => e[0] === "balcon" && e[7]?.face));
@@ -61,8 +75,9 @@ CARTE.batiments = liste;
 NOUV.BAT = den;
 NOUV.BS = {};
 NOUV.MN = {};
-Enseignes.unique = Enseignes.ajoute = () => [0,0,1,1];
+Enseignes.dessine = Enseignes.unique = Enseignes.ajoute = () => [0,0,1,1];
 Ville.batiments();
+Ville.nouvellesRues();
 let triangles = 0;
 for (const f of Ville.ch.forges.values()) {
   for (const valeurs of [f.P,f.C,f.N,f.U]) assert.ok(valeurs.every(Number.isFinite));

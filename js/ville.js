@@ -619,7 +619,20 @@ const Ville = (() => {
         if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(ct, ww - .14, h - .17)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
         else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(ct, ww - .2, h * .44)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
         else if (sorte === "garage") { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .02, col); for (let y = yb + .3; y < yb + h; y += .3) u.boite(x0, y - .02, zz + .02, x1, y, zz + .035, fonce(col, .8)); }
-        else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
+        else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot === "arc" || o.hublot === "ovale") {
+            const arc = o.hublot === "arc", cx = x0 + ww / 2, cy = yb + h * (arc ? .68 : .71);
+            const rx = ww * (arc ? .34 : .21), ry = arc ? rx : h * .17, n = arc ? 10 : 18;
+            const point = (j, bord) => {
+              const angle = (arc ? Math.PI : 2*Math.PI) * j / n;
+              return [cx + (rx+bord)*Math.cos(angle), cy + (ry+bord)*Math.sin(angle), zz+.065];
+            };
+            const verre = teinte("#354957");
+            for (let j = 0; j < n; j++) {
+              u.tri([cx,cy,zz+.065], point(j,0), point(j+1,0), verre);
+              u.quad(point(j,0), point(j,.035), point(j+1,.035), point(j+1,0), col);
+            }
+            if (arc) u.panneau(cx-rx-.035, cy-.035, zz+.066, 2*rx+.07, .035, col);
+          } else if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
         if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
       };
       if (o.dans) { // une entrée reculée plus large que la porte : la ou les portes à leur place dans le fond, le reste du fond en panneau (pis l'interphone)
@@ -3098,12 +3111,15 @@ const Ville = (() => {
         const B = NV.BAT.find((x) => x.id === +id); if (!B) continue; const F = FACADES[+id], P = B.pts[0], Q = B.pts[1], ouest = P[0] < Q[0] ? P : Q, est = P[0] < Q[0] ? Q : P;
         const xf = (f) => B.cote > 0 ? ouest[0] + (est[0] - ouest[0]) * f : est[0] + (ouest[0] - est[0]) * f; // les fractions des façades : de l'ouest au nord, de l'est au sud
         let fp = .5; const els = F && F.R ? F.R.el : []; const dr = els.find((e) => e[0] === "droit"), po = els.find((e) => e[0] === "porte" && (e[5]?.y ?? 1) < 1.6), pe = els.find((e) => e[0] === "perron");
-        if (dr) fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (po) fp = (po[1] + po[2]) / 2;
+        if (dr && B.rue !== "Denonville") fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (dr) fp = dr[2]; else if (po) fp = (po[1] + po[2]) / 2;
         const xa = ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => ligne(B, x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
         let morceaux = [[xa, xg - .6], [xg + .6, xb]];
         const largeur = Math.hypot(Q[0]-P[0], Q[1]-P[1]);
-        for (const t of accesGaleries(els, largeur, reculCour(+id)).trajets) {
-          const pied = xf(t.point(t.longueur, 0, HT)[0] / largeur);
+        const acces = accesGaleries(els, largeur, reculCour(+id));
+        const pieds = acces.trajets.map(t => t.point(t.longueur, 0, HT)[0] / largeur);
+        if (dr && pe && B.rue === "Denonville") pieds.push(dr[2]);
+        for (const fraction of pieds) {
+          const pied = xf(fraction);
           morceaux = morceaux.flatMap(([a,b]) => [[a, Math.min(b,pied-.57)], [Math.max(a,pied+.57), b]]).filter(([a,b]) => b-a > .2);
         }
         for (const s of sorte.split("+")) {
