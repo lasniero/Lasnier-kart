@@ -2,6 +2,8 @@
 
 22 déc. 2026 · @Eric Lasnier
 
+> L’objectif de Lasnier Kart est qu’un résident de Montréal puisse reconnaître immédiatement sa propre maison en passant devant dans le jeu, même sans voir son numéro civique.
+
 ## À quoi sert ce prompt
 
 Ce prompt sert à bâtir la map de chaque jeu Lasnier : les rues, les trottoirs, les bâtisses, les arbres, le mobilier pis les lignes de peinture. Il vaut pour Lasnier Kart (le boulevard Monk pis les prochaines courses) pis pour les jeux de bataille comme Ville-Émard Street Fight, qui se passent dans les mêmes décors.
@@ -113,6 +115,16 @@ Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis 
 13. **L’âge des images :** une image de 3 ans ou moins, c’est correct. Si la seule image a plus de 3 ans, on cherche d’autres dates ou d’autres sources (SIRR, photos d’Éric), pis on dit à Éric la date de l’image prise. Une image d’été passe avant une image d’hiver : pas de neige sur les escaliers, pis le jeu est en été.
 14. **La vérification :** avant de dire qu’une rue est finie, pour chaque groupe de 3-4 maisons, une capture du jeu à côté de l’image, prise de la même place. On corrige ce qui est différent (place, largeur, hauteur, couleur) avant d’aller plus loin.
 
+### Fidélité architecturale du relevé au rendu
+
+Le 2255–2259, rue Denonville, sert de référence pour la méthode. Chaque maison garde sa propre configuration.
+
+- **Observer.** Vérifie les numéros sur les portes. Examine la façade de face et des deux côtés en diagonale. Agrandis les détails et consulte les vues plus anciennes pour ce que cachent les arbres, les autos ou les galeries. Note la date et les écarts entre les vues.
+- **Mesurer.** Dans la fiche, distingue les mesures confirmées des estimations. Relève la largeur, les hauteurs des étages et des fondations, le recul du trottoir et la profondeur des galeries. Pour chaque ouverture, note ses limites en proportion de la façade, de gauche à droite vue de la rue, et ses hauteurs par rapport au sol. Compte les fenêtres et les portes étage par étage, y compris derrière les escaliers. Respecte leurs divisions, cadres, linteaux et appuis. Ne suppose aucune symétrie. Ne déplace, n’ajoute et ne supprime rien pour embellir. Marque « À VÉRIFIER » tout détail incertain.
+- **Tracer l’escalier en 3D.** Suis le parcours depuis le pied au sol jusqu’à l’ouverture du garde-corps au balcon. Relève pour chaque volée sa direction, sa largeur, sa pente, ses marches et son dénivelé. Situe chaque virage en hauteur et en profondeur, avec son sens, son angle et son rayon. Distingue un palier horizontal des marches balancées qui continuent de monter dans le virage. Conserve les formes en L, en U, courbes, en colimaçon ou asymétriques. Ne remplace jamais un virage par une volée droite. Les limons, rampes, barreaux et mains courantes suivent les marches et les paliers. Vérifie les appuis, les raccords et le passage libre aux portes.
+- **Réutiliser.** Consulte la bibliothèque avant de créer une pièce. Adapte ses paramètres à la maison et ajoute toute nouvelle pièce réutilisable à la bibliothèque. Conserve les matériaux, couleurs, motifs de brique, corniches, parapets, ornements, colonnes, auvents, clôtures et aménagements permanents observés.
+- **Valider.** Compare le rendu 3D aux photos sous les mêmes angles, de face et de biais. Corrige les écarts avant de valider la fiche. Pour l’iPhone, mutualise les matériaux et réduis la géométrie invisible depuis la piste et le survol sans dégrader la façade visible. Le temps et les jetons économisés viennent de la réutilisation des relevés et des composants.
+
 ## Du premier coup : la méthode
 
 Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue pis chaque affaire du jeu, avant de dire que c’est fini.
@@ -120,7 +132,7 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 1. **Rien par défaut :** la largeur vient de la carte; la hauteur, les étages, les fenêtres, les portes pis les escaliers se mesurent sur l’image. Pas de recette générique.
 2. **Le calage :** la caméra se cale sur un objet sûr (un arbre de l’inventaire de la Ville, un coin de rue, un bout de bâtisse de la carte), jamais sur le GPS de Street View. Même tangage pis même champ de vision que l’image.
 3. **Les contours :** on dessine les contours des bâtisses du jeu par-dessus l’image Street View, pis on corrige jusqu’à ce que les bords, le toit pis les étages tombent dessus.
-4. **Les escaliers :** la vraie pente (autour de 45°), la vraie direction (le long de la façade, vers la rue, ou en tournant), où ça part pis où ça arrive, les marches, les limons, les barreaux, la main courante pis la couleur (fer noir, alu blanc).
+4. **Les escaliers :** la pente observée de chaque volée, la vraie direction (le long de la façade, vers la rue, ou en tournant), où ça part pis où ça arrive, les marches, les limons, les barreaux, la main courante pis la couleur (fer noir, alu blanc).
 5. **Les cours d’en avant :** ce que l’image montre entre le trottoir pis la façade : haie, clôture, arbustes, bacs, allée, marches. Pas de gazon vide. Les cours d’en arrière, on les bâtit pas (sauf ce qu’on voit entre deux maisons).
 6. **Les bolides :** sur la grille, en rangées droites, chacun tourné dans le sens où il roule; vérifié d’en haut pis de face avant de publier.
 7. **Le code :** jamais de commentaire « // » au milieu d’une ligne (ça cache le code qui suit); vérifié automatiquement avant chaque publication.
