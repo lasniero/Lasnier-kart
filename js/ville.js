@@ -20,6 +20,20 @@ const Ville = (() => {
   const versMonde = (sc, lc, x, z) => { const sg = lc > 0 ? -1 : 1; return [sc + sg * x, lc + sg * z]; }; // (le repère d'auBord, sans tourne)
   const auBord = (s, lat, y, fn, tourne = 0) => { const p = Trajet.point(s, lat); dans(atelier(s), p.x, y, p.z, p.cap + (lat > 0 ? Math.PI / 2 : -Math.PI / 2) + tourne, () => fn(atelier(s))); };
   const solide = (s0, l0, s1, l1) => { const a = P(s0, l0), b = P(s1, l1); murs.push([a[0], a[2], b[0], b[2]]); };
+  // Empreintes au sol enregistrées une fois dans la grille existante du kart.
+  // Même repère que les sommets, même après rotation de la façade ou de la volée.
+  function contour(u, points, ferme = true) {
+    const m = u.M;
+    let precedent;
+    for (let i = 0; i < points.length + (ferme ? 1 : 0); i++) {
+      const [x,z] = points[i % points.length];
+      const X = m[9] + m[0]*x + m[6]*z, Z = m[11] + m[2]*x + m[8]*z;
+      if (precedent && Math.hypot(X-precedent[0], Z-precedent[1]) >= .02)
+        murs.push([precedent[0],precedent[1],X,Z]);
+      precedent = [X,Z];
+    }
+  }
+  const emprise = (u,x0,z0,x1,z1) => contour(u, [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]);
   const carre = (s0, s1, l0, l1) => { solide(s0, l0, s1, l0); solide(s1, l0, s1, l1); solide(s1, l1, s0, l1); solide(s0, l1, s0, l0); };
   const poteau = (s, lat, r) => { const p = P(s, lat); ronds.push({ x: p[0], z: p[2], r }); };
 
@@ -391,6 +405,7 @@ const Ville = (() => {
     A.uni.boite(x - .1, y + h + .01, 0, x + w + .1, y + h + .2, .13, t);
   }
   function balcon(A, x, y, w, prof, col, fer, acces = {}) {
+    if (y < 1.8) emprise(A.uni,x,0,x+w,prof);
     A.uni.boite(x, y - .2, 0, x + w, y, prof, col, { haut: mele(col, BLANC, .25) });
     const g = A.grille;
     const face = (a, b) => {
@@ -548,6 +563,12 @@ const Ville = (() => {
     // un garde-corps de fer (palier d'entrée) : le devant de a à z, à la hauteur y, à « prof » du mur; cotes : "g" (côté a), "d" (côté z)
     garde(A, L, [, a, z, y, prof, cotes = "", col]) {
       const g = A.grille, fer = teinte(col || "#1e2023"), x0 = a * L, x1 = z * L;
+      if (y < 1.8) {
+        const bord = [[x0,prof],[x1,prof]];
+        if (cotes.includes("g")) bord.unshift([x0,0]);
+        if (cotes.includes("d")) bord.push([x1,0]);
+        contour(g,bord,false);
+      }
       g.quad([x0, y, prof], [x1, y, prof], [x1, y + .95, prof], [x0, y + .95, prof], fer, [0, 0, x1 - x0, .95]);
       if (cotes.includes("g")) g.quad([x0 + .03, y, 0], [x0 + .03, y, prof], [x0 + .03, y + .95, prof], [x0 + .03, y + .95, 0], fer, [0, 0, prof, .95]);
       if (cotes.includes("d")) g.quad([x1 - .03, y, prof], [x1 - .03, y, 0], [x1 - .03, y + .95, 0], [x1 - .03, y + .95, prof], fer, [0, 0, prof, .95]);
@@ -613,6 +634,7 @@ const Ville = (() => {
     porte(A, L, [, a, z, h, sorte, o = {}], c) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, r = o.recul || 0, k = o.marches || 0, yb = o.y != null ? o.y : HT + k * .17, zz = r ? -r + .03 : .06, cad = teinte(o.cadre || "#2e3136"), col = teinte(o.couleur || "#6b4a34"), im = o.imposte || 0;
       if (r) niche(A, X0, X1, yb + h + im, r, o.murNiche ? teinte(o.murNiche) : c, o.sol, o.y != null ? o.y : HT);
+      if (k > 0) emprise(u,X0-.14,0,X1+.14,k*.3-.02);
       for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
       const feuille = (x0, x1, i = 0) => { // i : le battant (une porte double peut avoir un contenu différent dans chaque vitre)
         const ww = x1 - x0, ct = [].concat(o.contenu || "noir")[i] || "noir";
@@ -734,6 +756,7 @@ const Ville = (() => {
     // les marches ouvertes, les garde-corps des deux bords
     volee(A, L, [, a, z, y, z0, z1, col, fer]) {
       const u = A.uni, x0 = a * L, x1 = z * L, n = Math.max(2, Math.round((y - HT) / .2)), dh = (y - HT) / n, dz = (z1 - z0) / n, k = teinte(col), f = teinte(fer || col);
+      emprise(u,x0,z0,x1,z1);
       for (let i = 0; i < n; i++) u.boite(x0, y - i * dh - .06, z0 + i * dz, x1, y - i * dh, z0 + (i + 1) * dz, k, { haut: mele(k, BLANC, .2) });
       for (const x of [x0 + .03, x1 - .03]) { A.grille.quad([x, y, z0], [x, HT, z1], [x, HT + .95, z1], [x, y + .95, z0], f, [0, 0, z1 - z0, .95]); u.boite(x - .03, HT, z1 - .06, x + .03, HT + .97, z1, f); }
     },
@@ -749,6 +772,7 @@ const Ville = (() => {
         return;
       }
       const u = A.uni, x0 = a * L, x1 = z * L, n = Math.max(1, Math.round((y - HT) / .19)), dh = (y - HT) / n, k = teinte(col || "#bdb8b0"), p = prof || 0;
+      emprise(u,x0,p,x1,p+n*profondeurMarche);
       for (let i = 0; i < n; i++) u.boite(x0, 0, p, x1, y - i * dh, p + (i + 1) * profondeurMarche, k, { haut: mele(k, BLANC, .2) });
       if (fer) { const g = A.grille, f = teinte(fer), d = n * profondeurMarche; for (const x of [x0 + .04, x1 - .04]) g.quad([x, y, p], [x, HT + dh, p + d], [x, HT + dh + .95, p + d], [x, y + .95, p], f, [0, 0, d, .95]); }
     },
@@ -772,6 +796,7 @@ const Ville = (() => {
       const pe = avance ?? (Math.abs(le) < Rv * .75 ? Math.min(Math.sqrt(Rv * Rv - le * le), Math.max(0, (A.recul ?? 3) - z - w - .3)) : 0);
       const run = Math.hypot(le, pe), n = Math.max(3, Math.round(haut / .19)), ry = -Math.atan2(pe, le);
       u.empile(xa, 0, z + w / 2, ry); // le repère de l'escalier : x du haut (0) vers le bas (run), z en travers
+      emprise(u,-.03,-w/2,run+.03,w/2);
       for (let j = 1; j <= n; j++) { const y = y0 + (haut * j) / n, x0 = run * (1 - j / n), x1 = run * (1 - (j - 1) / n); u.boite(x0 - .02, y - .045, -w / 2 + .03, x1 + .01, y, w / 2 - .03, k, { haut: mele(k, BLANC, .22) }); }
       for (const zz of [-w / 2 + .015, w / 2 - .015]) {
         u.tige([0, h - .03, zz], [run, y0 - .03, zz], .045, 4, k); // le limon
@@ -785,6 +810,10 @@ const Ville = (() => {
     // arrive vers le mur (sens : 1 ou -1, de quel bord ça tourne)
     colimacon(A, L, [, a, z, r, h, col, sens = 1]) {
       const u = A.uni, cx = a * L, k = teinte(col || "#1e2023"), y0 = HT, n = Math.max(10, Math.round((h - y0) / .2)), da = (TAU * .95) / n, pt = (ang, rr, y) => [cx + Math.cos(ang) * rr, y, z - Math.sin(ang) * rr];
+      contour(u,Array.from({length:16}, (_,i) => {
+        const [x,,Z] = pt(i*TAU/16,Math.hypot(r,.16),0);
+        return [x,Z];
+      }));
       u.tige([cx, 0, z], [cx, h + 1, z], .055, 6, k);
       let avant = null;
       for (let i = 0; i < n; i++) {
@@ -836,6 +865,11 @@ const Ville = (() => {
     }
     // Deux limons et mains courantes continus. La grille est celle du jeu.
     const coupes = [0, debut, ...[1,2,3,4,5,6].map(i => debut + arc * i / 6), longueur];
+    const bord = d => coupes.map(s => {
+      const [x,,z] = point(s,d,0);
+      return [x,z];
+    });
+    contour(u,bord(-demi).concat(bord(demi).reverse()));
     for (const d of [-demi, demi]) for (let i = 1; i < coupes.length; i++) {
       const a = coupes[i-1], b = coupes[i];
       if (b - a < .001) continue;
@@ -925,12 +959,18 @@ const Ville = (() => {
   }
   // L'escalier extérieur qui monte au deuxième, marque de commerce de Montréal.
   function escalier(A, x, sens, h, col) {
+    const gauche = [], droite = [];
     const n = 13, u = A.uni, g = A.grille, fer = fonce(col, .94); // les garde-corps de la même couleur que l'escalier (blancs sur les escaliers blancs, comme sur les photos)
     for (let i = 0; i < n; i++) {
       const a = (i / (n - 1)) * 1.25, px = x + sens * Math.sin(a) * 2.6, pz = 1.05 + (Math.cos(a) - Math.cos(1.25)) * 1.9, y = h * (1 - i / n);
+      gauche.push([px - sens*.22,pz-.5]);
+      droite.push([px + sens*.22,pz+.5]);
       u.empile(px, 0, pz, 0); u.boite(-.22, y - .1, -.5, .22, y, .5, col); u.depile();
       if (i < n - 1) { const b = ((i + 1) / (n - 1)) * 1.25, qx = x + sens * Math.sin(b) * 2.6, qz = 1.05 + (Math.cos(b) - Math.cos(1.25)) * 1.9, y2 = h * (1 - (i + 1) / n); for (const d of [.5, -.5]) g.quad([px, y, pz + d], [qx, y2, qz + d], [qx, y2 + .95, qz + d], [px, y + .95, pz + d], fer, [0, 0, .25, 1]); }
     }
+    gauche.push([droite[n-1][0],gauche[n-1][1]]);
+    droite.unshift([gauche[0][0],droite[0][1]]);
+    contour(u,gauche.concat(droite.reverse()));
   }
 
   // ================================================================= BÂTIMENTS
@@ -1071,6 +1111,7 @@ const Ville = (() => {
         vitrine(A, X(21.8), .78, 3.23, 2.72, 4, blanc);
         auvent(A, X(22.03), 3.18, 3.09, 4.19, .95, rouge, charbon); u.boite(X(18.85), 3.69, 0, X(17.77), 4.21, .55, boite);
         const xR = X(22.7), xP = X(19.4), xE = X(16.6), pr = 1.3, yR = (x) => HT + .2 * borne((x - xR) / (xP - xR), 0, 1);
+        emprise(u,xP,0,xE,pr+.32);
         u.boite(xP, HT - .05, 0, xE, yP, pr, beton, { haut: mele(beton, BLANC, .2) });                       // le palier
         u.boite(xP, HT - .05, pr, xE, HT + .1, pr + .32, beton, { haut: mele(beton, BLANC, .2) });           // la marche du bas
         for (let i = 0; i < 8; i++) { const p = xR + ((xP - xR) * i) / 8, q = xR + ((xP - xR) * (i + 1)) / 8; u.boite(p, HT - .05, .02, q, yR(q), pr, beton); } // la rampe
@@ -1315,6 +1356,7 @@ const Ville = (() => {
       u.boite(xd - 2.05, yL + 2.75, 0, xd - 1.9, yL + 3.1, .18, noir);
       // le palier devant la porte, les marches du côté nord (4 marches plus le palier : on monte d'à peu près 85 cm), les mains courantes noires,
       // le garde-corps noir du devant du palier, pis l'allée de béton jusqu'au trou de la clôture
+      contour(u,[[xd-2.3,0],[xd-2.3,2.8],[xd-.2,2.8],[xd-.2,1.6],[xd+1.45,1.6],[xd+1.45,0]]);
       u.boite(xd - 2.3, HT - .05, 0, xd + 1.45, yL, 1.6, beton, { haut: mele(beton, BLANC, .2) });
       for (let i = 0; i < 4; i++) u.boite(xd - 2.3, HT - .05, 1.6, xd - .2, HT + (i + 1) * .17, 1.6 + (4 - i) * .3, beton, { haut: mele(beton, BLANC, .2) });
       for (const x of [xd - 2.27, xd - .23]) {
@@ -3136,7 +3178,7 @@ const Ville = (() => {
         1248459840: "frost", 1248459841: "fer", 1248459868: "blanche", 1248459862: "haie", 1248459861: "blanche", 1248459859: "bacs", 1248600602: "frost",
         1331764307: "fer", 1331764306: "fer", 1331764305: "fer", 1331764304: "fer", 1248459902: "bacs" };
       const ligne = (B, x) => B.rue === "Cardinal" ? zDe(NV.trotCS, x) + TR : B.cote > 0 ? zDe(NV.trotN, x) - TR : zDe(NV.trotS, x) + TR;
-      const segment = (u, x0, z0, x1, z1, f) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz); if (l < .2) return; u.empile(x0, HT, z0, -Math.atan2(dz, dx)); f(l); u.depile(); };
+      const segment = (u, x0, z0, x1, z1, f) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz); if (l < .2) return; murs.push([x0,z0,x1,z1]); u.empile(x0, HT, z0, -Math.atan2(dz, dx)); f(l); u.depile(); };
       const fer = (u, l, col, h = .95, pas = .12) => { const c = teinte(col); for (let x = 0; x <= l + .01; x += Math.max(.6, l / Math.ceil(l / 1.8))) u.boite(x - .025, 0, -.025, x + .025, h + .04, .025, c);
         u.boite(0, h - .04, -.015, l, h, .015, c); u.boite(0, .1, -.015, l, .14, .015, c); for (let x = pas; x < l - .02; x += pas) u.boite(x - .008, .1, -.008, x + .008, h, .008, c); };
       for (const [id, sorte] of Object.entries(COURS)) {
@@ -3170,6 +3212,7 @@ const Ville = (() => {
       if (B1 && B2) { const xa = B1.pts[0][0], xb = B2.pts[1][0], z0 = (x) => zN(x) - TR - .02, P = 14.5;
         q4("route", [xa, z0(xa)], [xb, z0(xb)], [xb, z0(xb) - P], [xa, z0(xa) - P], HT + .016, teinte("#6f6d6a"), 4);
         const fz = z0((xa + xb) / 2) - P, u = ch.f("uni", sDe(xa, fz)), joint = teinte("#5c4130");
+        murs.push([xa,fz,xb,fz]);
         u.boite(xa, HT, fz - .05, xb, 1.8, fz, teinte("#6b4c35")); for (let x = xa + .15; x < xb - .05; x += .15) u.boite(x - .012, HT, fz, x + .012, 1.8, fz + .02, joint); } }
   }
   // Une arche gonflable de départ/arrivée, en travers d'une rue qui va au cap donné (demi : de chaque bord du centre)
