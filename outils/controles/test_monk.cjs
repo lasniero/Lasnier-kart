@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { habitations5770, atlasMonk, stationnementMonk, placesMonk, bornesMonk, supportsMonk, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { murTrous, habitations5770, atlasMonk, stationnementMonk, placesMonk, bornesMonk, supportsMonk, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -29,10 +29,24 @@ assert.equal(ailes.filter(e=>e[0]==="balcon").length,12);
 for(const [,a,b,y] of ailes.filter(e=>e[0]==="balcon"))
   assert.ok(ailes.some(e=>e[0]==="porte" && e[1]>=a && e[2]<=b && e[5].y===y));
 const secteur=CARTE.batiments.concat(Ville.nouvellesBatisses()).filter(b=>b.s>=-134 && b.s<0 && Math.abs(b.l)<31 && FACADES[b.id]);
+assert.deepEqual(secteur.map(b=>b.id).sort(),[1027523968,1046866437,1046866438,1046889127,1046889128,1046889130,1046889131,1046889132,1046889133,1046889134,1046889135,1046889136,1046889137,1046889138,1046889139,1046889140,1420297761]);
+const bandes=[];
+Ville.murTrous({mur:{quad(a,b,c){bandes.push([a[0],b[0],a[1],c[1]])}}},8,7,teinte("#714136"),"mur",2.4,[[4,5,5.4,3.3],[4,5,2.68,-.05]]);
+assert.deepEqual(bandes.filter(([x,z])=>x<5&&z>4),[[4,5,2.68,3.3],[4,5,5.4,7]]);
+const nombre=(el,type)=>el.filter(e=>e[0]===type).length;
+assert.equal(nombre(FACADES[1046889134].el,"fen"),8);
+assert.equal(nombre(FACADES[1046889136].el,"plaqueMonk"),1);
+assert.equal(nombre(FACADES[1046889127].seg[2].el,"balcon"),2);
+assert.equal(nombre(FACADES[1046889127].R.el,"balcon"),2);
+assert.equal(nombre(FACADES[1046866437].R.el,"balcon"),1);
+for(const k of [0,8])assert.equal(nombre(FACADES[1420297761].seg[k].el,"balcon"),12);
 let portes=0;
 for(const b of secteur){
- const el=FACADES[b.id].el||[];
- for(const p of el.filter(e=>e[0]==="porte")){
+ const f=FACADES[b.id];
+ const faces=[f.el,f.R?.el,f.hall,...Object.values(f.seg||{}).map(x=>x.el)].filter(Boolean);
+ if(f.residence===5770) for(let k=17;k<=37;k++)faces.push(Ville.habitations5770(k,8.3));
+ assert.ok(faces.length && !f.tour);
+ for(const el of faces)for(const p of el.filter(e=>e[0]==="porte")){
    portes++;
    if(!(p[5]?.y>HT+.02)) continue;
    assert.ok(el.some(e=>["boite","perron","balcon"].includes(e[0]) && e[1]<=p[1] && e[2]>=p[2] && Math.abs((e[0]==="boite"?e[4]:e[3])-p[5].y)<.01),b.id+" porte sans support");
@@ -56,6 +70,11 @@ Ville.atlasMonk.dessine=function(w,h){
 };
 Ville.atlasMonk.init=()=>{};
 Ville.atlasMonk.unique("dentiste5733",640,96,()=>{});
+for(const b of secteur){
+ const f=FACADES[b.id];
+ for(const e of [f.el,f.R?.el,...Object.values(f.seg||{}).map(x=>x.el)].flat().filter(e=>e?.[0]==="plaqueMonk"))
+   Ville.atlasMonk.unique("monk-"+e[5],e[5]==="5845"?96:288,44,()=>{});
+}
 Ville.stationnementMonk();
 assert.ok(rectangles.length>=126);
 assert.equal(Ville.ronds.length,79+10+Ville.supportsMonk.length);
