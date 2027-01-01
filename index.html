@@ -178,6 +178,24 @@
     #maj { max-width: 34vw; }
     #credit { max-width: 50vw; font-size: 10px; }
   }
+  /* Le cadre du menu suit la fenêtre même quand les unités vw/vh restent agrandies. */
+  @media (orientation: portrait) {
+    #titre { padding-inline: max(var(--hg), var(--hd)); }
+    #logo, #bas, #maj { min-width: 0; max-width: 100%; }
+    #choix { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #choix button span { overflow-wrap: anywhere; }
+    #b-maj { font-size: min(17px, calc(4.3 * var(--unite, 1vmin))); padding-inline: 10px; }
+  }
+  @supports (container-type: size) {
+    #titre { container-type: size; }
+    @container (max-height: 650px) {
+      #bas p { display: none; }
+    }
+    @container (max-width: 460px) {
+      #logo h1 { font-size: min(16cqw, 13cqh); }
+      #plaque { font-size: min(5cqw, 4cqh); }
+    }
+  }
   /* Survol plein écran. Les légendes et le bouton occupent des espaces distincts. */
   #survol { position: absolute; inset: 0; pointer-events: none; z-index: 4;
     display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
@@ -296,15 +314,14 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) actualise(); });
       window.visualViewport?.addEventListener("resize", actualise);
     }
-    // Le raccourci conserve le chemin /main/. Une révision identifie tout le lot
-    // de scripts, même si le navigateur a conservé une ancienne copie de main.
+    // Seul un chemin de commit identifie le document ET ses scripts.
+    // Une requête ?revision= sur main peut encore servir un ancien menu.
     const depot = "lasniero/Lasnier-kart";
     const empreinte = /^[a-f0-9]{40}$/;
     const lien = window.location;
     const officiel = lien?.hostname === "raw.githack.com" && lien.pathname.startsWith("/" + depot + "/");
     const ref = officiel ? lien.pathname.split("/")[3] : "";
-    const demande = ref === "main" ? new URLSearchParams(lien.search).get("revision") : "";
-    const revision = empreinte.test(ref) ? ref : empreinte.test(demande) ? demande : "";
+    const revision = empreinte.test(ref) ? ref : "";
     if (ref === "main" || empreinte.test(ref)) {
       const el = id => document.getElementById(id);
       const bouton = el("b-maj"), info = el("etat-maj");
@@ -324,14 +341,17 @@
           });
           const sha = rep.ok && (await rep.json()).object?.sha;
           if (!empreinte.test(sha)) throw new Error("Révision indisponible");
-          if (sha === revision) { info.textContent = "À jour · " + version; return; }
+          if (sha === revision) {
+            info.textContent = (manuel ? "Version vérifiée · " : "À jour · ") + version;
+            return;
+          }
           // Ne jamais relancer le jeu pendant une course, même après une réponse tardive.
           if (document.body.classList.contains("course") || document.hidden) {
             info.textContent = "Mise à jour disponible";
             return;
           }
           info.textContent = "Chargement · " + sha.slice(0,7);
-          lien.replace("/" + depot + "/main/index.html?revision=" + sha);
+          lien.replace("/" + depot + "/" + sha + "/index.html");
           redirection = true;
         } catch {
           info.textContent = "Vérification impossible · Réessayer";
@@ -342,7 +362,7 @@
         }
       };
       bouton.addEventListener("click", () => verifier(true));
-      if (ref === "main" && installe) {
+      if (installe) {
         document.addEventListener("visibilitychange", () => {
           if (!document.hidden && !el("titre").classList.contains("cache")) verifier();
         });

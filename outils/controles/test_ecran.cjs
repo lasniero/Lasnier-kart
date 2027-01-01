@@ -7,6 +7,16 @@ assert.ok(html.includes("viewport-fit=cover"));
 assert.ok(!html.includes('class="bande '));
 assert.doesNotMatch(html, /#scene\s*\{[^}]*min-(width|height):\s*100lv/);
 assert.match(html, /#scene canvas\s*\{[^}]*width: 100%; height: 100%/);
+assert.match(html, /#choix\s*\{[^}]*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
+assert.equal((html.match(/role="radio"/g)||[]).length,5);
+const manifeste = JSON.parse(fs.readFileSync("manifest.json","utf8"));
+const racine = "https://raw.githack.com/lasniero/Lasnier-kart/";
+assert.equal(manifeste.orientation,"any");
+for (const ref of ["main","a".repeat(40)]) {
+  const url = racine+ref+"/manifest.json";
+  assert.equal(new URL(manifeste.scope,url).href,racine);
+  assert.equal(new URL(manifeste.start_url,url).href,racine+ref+"/index.html");
+}
 async function essai(w, h, installe, agent = "iPhone") {
   const events = {}, style = {}, urls = [];
   let classe, lance, retard;
