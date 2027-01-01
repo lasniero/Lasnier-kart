@@ -265,7 +265,31 @@ Tout élément solide accessible au joueur doit posséder une collision correspo
 - Pour chaque bâtisse, tu gardes tes notes de relevé dans sa fiche, sur GitHub avec le jeu (RELEVES_RUES) : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
 - **Essais :** une course au complet à la fin du lot seulement quand Éric le demande (tout le monde arrive, personne pris, personne dans une barrière, aucun véhicule sur le trottoir), sinon une vérif rapide que le jeu part sans erreur.
 
+## Performance et prévention des limitations FPS
+
+- Viser un minimum de 60 FPS et une cible de 120 FPS sur les appareils compatibles.
+- Interdire tout verrouillage permanent à 60 FPS en mode Auto.
+- Réévaluer continuellement les performances et remonter automatiquement à 120 FPS lorsque possible.
+- Respecter le choix manuel du joueur.
+- Mesurer séparément la cadence du navigateur et les FPS réellement rendus.
+- Tester chaque modification sur iPhone et Android, en priorité depuis l’icône de l’application.
+- Optimiser les performances sans sacrifier la fidélité des bâtiments, des arbres et du mobilier urbain.
+- Ne jamais déclarer les 120 FPS atteints sans mesure réelle sur appareil.
+
+## Contrôle obligatoire avant validation
+
+- **Maisons** — Comparer chaque façade aux photos réelles. Vérifier les hauteurs des fenêtres, particulièrement entre maisons jumelles.
+- **Escaliers et balcons** — Vérifier indépendamment leur présence, leurs dimensions, leur orientation et leur raccordement aux portes. Aucun escalier inventé ni empiètement sur le trottoir.
+- **Commerces** — Confirmer l’adresse, le côté de rue, l’enseigne, les vitrines et les bâtiments voisins.
+- **Résidences et immeubles** — Reproduire chaque section individuellement. Aucune façade générique.
+- **Arbres** — Consulter le dernier registre municipal. Vérifier plantation, essence, diamètre, emplacement et maturité.
+- **Trottoirs** — Respecter les dimensions réelles et les particularités des intersections.
+- **Collisions** — Tester tous les obstacles physiques, incluant clôtures, escaliers et mobilier.
+- **Performances** — Appliquer les règles de la section « Performance et prévention des limitations FPS ».
+
 ## À chaque problème, prévenir sa répétition
+
+Toute erreur signalée par Éric doit entraîner une recherche du même défaut sur l’ensemble du jeu, une correction des autres occurrences confirmées et l’ajout d’un test de non-régression. Une rue ne peut jamais être déclarée terminée tant que les contrôles obligatoires ne sont pas réussis.
 
 1. Reproduis le défaut et identifie sa cause. Distingue une erreur du modèle, une donnée manquante et une règle absente ou mal appliquée.
 2. Pour une correction demandée, corrige la cause et vérifie le résultat. Cherche les autres cas touchés sur la map, en commençant par les éléments qui utilisent le même code ou les mêmes données. Signale les cas incertains.
