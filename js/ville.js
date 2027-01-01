@@ -13,7 +13,7 @@ const Ville = (() => {
   const cones = [];        // cônes qu'on peut revirer : { x, z }
   const ch = new Chantier();
   const P = (s, lat, y = 0) => { const p = Trajet.point(s, lat); return [p.x, y, p.z]; };
-  const MATS = ["mur", "pierre", "uni", "deco", "ens", "grille", "photo", "murO", "uni~", "deco~", "grille~"]; // murO : sans ombre; les « ~ » : les petits détails, cachés passé 150 m
+  const MATS = ["mur", "pierre", "uni", "deco", "ens", "panneauxMonk", "grille", "photo", "murO", "uni~", "deco~", "grille~"]; // murO : sans ombre; les « ~ » : les petits détails, cachés passé 150 m
   const finitions = {mur:"briqueFine", murO:"briqueFineO", pierre:"pierreFine", grille:"ferFin", "grille~":"ferFin~"};
   const atelier = (s, detail = false) => {
     const a = {detail};
@@ -2460,7 +2460,10 @@ const Ville = (() => {
   const bornesMonk = [[-25.54,-6.76,"11838"],[-109.8,6.83,"11839"],[26.04,6.85,"11841"],[259,-6.71,"11842"],[196.27,7.02,"11843"],[396.38,-6.97,"11844"],[423.73,7.07,"11845"],[572.44,-6.6,"11846"],[564.19,6.99,"11847"],[126.59,-6.26,"11908"]];
   const supportsMonk = [[-40.2,-6.58,"82820",["SB-VX-A",0]],[125.69,7.17,"82842",["AD-TT",3]],[502.69,7.39,"82871",["SB-MU-A",0]],[80.89,-6.89,"150139",["SD-TT",2],["SB-VX",3],["PV-JC",3]],[22.41,6.83,"250140",["R-TD",2],["PX-PH",0]],[28.53,6.75,"250141",["SB-MU-A",0],["R-TD",3]],[570.89,-6.98,"250144",["R-TD",3]],[228.35,6.84,"150618",["AD-TU",0]],[471.77,-7.01,"82868",["AD-TT",0]],[596.52,-8.67,"82874",["SS-JS",2],["PX-PL",0]],[273.89,-7.04,"262625",["RD-TB",2],["PX-PH",0]],[546.6,6.96,"267573",["AD-TT",2]],[-129.04,-6.78,"82817",["AD-TT",2]],[65.33,-6.72,"82834",["SD-TT",3],["SB-VX-A",2]],[67.19,6.64,"82835",["SB-MU-A",0]],[113.37,7.22,"82841",["AD-TT",2],["SD-TT",3]],[372.29,7.53,"82863",["SB-MU-A",0]],[441.18,-6.96,"82867",["SB-VX-A",0]],[615.5,-6.55,"82880",["SB-VX-A",0]],[-25.56,-7.35,"82823",["R-TD",2],["PX-PH",0]],[537.19,-7.05,"148383",["AD-TT",0]],[253.57,7.15,"254147",["PD-DT",3],["PX-JD",0]],[185.98,-9.43,"298853",["PV-QG",3],["PX-PH",0]],[255.64,7.13,"82857",["SB-MU-A",0]],[563.86,6.93,"82878",["SB-MU-A",0]],[556.93,7.03,"267574",["AD-TT",3]],[201.17,-9.44,"298852",["PV-QG",2],["PX-PH",0]],[94.55,-7.64,"82837",["AD-TT",3],["PV-JC",2]],[241.75,6.6,"165319",["AD-TU",3],["PD-DT",2],["PX-JD",0]],[200.73,7.35,"165320",["AD-TU",2],["SB-MU-A",0]],[254.18,-6.85,"250142",["R-TD",3],["R-VA",2]],[300.27,-7.05,"254148",["PD-JJ",3]],[-97.07,-6.79,"82818",["BUS",2],["SB-VX-A",0]],[86.64,7.01,"82836",["SD-TT",2]],[261.9,-6.9,"250143",["R-TD",2],["PX-PH",0],["RD-TB",3]],[577.94,-7.13,"250145",["R-TD",2],["PX-PH",0]],[-31.84,-7.05,"250139",["R-TD",3]],[560.18,-6.92,"82875",["SB-VX-A",0]],[-93.41,7.13,"82816",["SB-MU-A",0]],[256.02,-6.85,"82852",["SB-VX-A",0]],[-45.83,-6.62,"166869",["SD-TT",3]],[306.45,-6.85,"254190",["PD-JJ",2],["PX-PH",0]],[458.87,7.01,"267571",["AD-TT",3]],[211.09,-6.56,"82846",["AD-TU",3]],[504.48,-6.78,"82869",["AD-TT",0]],[447.51,6.92,"82872",["AD-TT",2]],[-153.85,-6.86,"60097",["AD-TT",3],["SB-VX-A",0]],[245,-6.94,"316333",["AD-TU",2],["R-VA",3]],[-11.47,6.91,"82826",["BUS",0]],[300.09,7.53,"82855",["BUS",2]],[653.59,8.11,"82883",["BUS",0]],[339,10.39,"125252",["BUS",0]],[372.32,-6.94,"82864",["BUS",2]],[-39.94,7.16,"311396",["BUS",2]],[629.9,7.64,"82884",["BUS",2]]];
   const libellesMonk = {"SB-VX-A":"\\P 7h-8h MARDI VENDREDI 1 AVRIL AU 1 DEC","AD-TT":"\\A EN TOUT TEMPS","SB-MU-A":"\\P 7h-8h LUNDI JEUDI 1 AVRIL AU 1 DEC","SD-TT":"\\P EN TOUT TEMPS","PV-JC":"P 15 min 09h-18h LUN. AU VEN.","R-TD":"\\P EXCEPTE HANDICAPES (PICTO)","AD-TU":"\\A POMPIER URGENCE","SS-JS":"\\P 9h30-18h LUN A SAM","RD-TB":"\\P EXCEPTE PICTOGRAMME VOITURE ELECTRIQUE - EN RECHARGE","PD-DT":"P 15 min","PV-QG":"P 15 MIN   7h-9h30 ET 15h-18h  LUN A VEN  GARDERIE SEULEMENT","R-VA":"\\P EXCEPTE VEHICULES DE LA VILLE","PD-JJ":"P 15 min.  7h - 18h","SB-VX":"\\P 07h-08h MAR. VEN. 1 MARS AU 1 DEC.","BUS":"Arrêt d'autobus","PX-PH":"PANONCEAU EXCEPTE PERIODE INTERDITE","PX-PL":"PANONCEAU LIVRAISON SEULEMENT","PX-JD":"PANONCEAU 9h-19h"};
+  // Une feuille indépendante pour garder les numéros hors des vitrines et des commerces.
+  const atlasMonk = Object.assign(Object.create(Enseignes), { W:1024, H:1024, cache:new Map() });
   function stationnementMonk() {
+    atlasMonk.init();
     const gris=teinte("#868d93"), bleu=teinte("#174a94");
     function installer(s,lat,r,dessiner) {
       const cote=Math.sign(lat);
@@ -2470,12 +2473,13 @@ const Ville = (() => {
     }
     function plaque(A,x,y,w,h,uv) {
       A.uni.boite(x-w/2,y,.045,x+w/2,y+h,.07,gris);
-      A.ens.panneau(x-w/2,y,.075,w,h,BLANC,uv);
+      A.panneauxMonk.panneau(x-w/2,y,.075,w,h,BLANC,uv);
     }
     for(const [s,l,...ids] of placesMonk) installer(s,l,.065,A=>{
       A.uni.cyl(0,0,0,.052,.046,1.46,6,N);
       ids.forEach((id,i)=>{
-        const uv=Enseignes.unique("place-"+id,80,64,(g,w,h)=>{
+        const uv=atlasMonk.unique("place-"+id,50,40,(g)=>{
+          g.scale(.625,.625);const w=80,h=64;
           g.fillStyle="#164384";g.fillRect(0,0,w,h);
           texteAjuste(g,"P",40,19,64,34,{gras:"700",col:"#fff"});
           texteAjuste(g,id,40,49,73,23,{gras:"700",col:"#fff"});
@@ -2486,7 +2490,8 @@ const Ville = (() => {
     for(const [s,l,id] of bornesMonk) installer(s,l,.26,A=>{
       A.uni.boite(-.215,0,-.17,.215,1.66,.17,N);
       A.uni.boite(-.235,1.66,-.18,.235,1.81,.18,bleu);
-      const uv=Enseignes.unique("borne-"+id,96,216,(g,w,h)=>{
+      const uv=atlasMonk.unique("borne-"+id,64,144,(g)=>{
+        g.scale(2/3,2/3);const w=96,h=216;
         g.fillStyle="#313942";g.fillRect(0,0,w,h);
         g.fillStyle="#144998";g.fillRect(0,0,w,53);
         texteAjuste(g,"P",48,26,76,47,{gras:"700",col:"#fff"});
@@ -2495,12 +2500,13 @@ const Ville = (() => {
         g.fillStyle="#0e1720";g.fillRect(12,176,72,7);
         texteAjuste(g,id,48,199,78,17,{col:"#fff"});
       });
-      A.ens.panneau(-.2,.89,.185,.4,.9,BLANC,uv);
+      A.panneauxMonk.panneau(-.2,.89,.185,.4,.9,BLANC,uv);
     });
     for(const [s,l,id,...liste] of supportsMonk) installer(s,l,.055,A=>{
       A.uni.cyl(0,0,0,.041,.037,1.95+.5*liste.length,6,gris);
       liste.forEach(([code,fleche],i)=>{
-        const uv=Enseignes.unique("rpa-"+code+"-"+fleche,96,128,(g,w,h)=>{
+        const uv=atlasMonk.unique("rpa-"+code+"-"+fleche,72,96,(g)=>{
+          g.scale(.75,.75);const w=96,h=128;
           const t=libellesMonk[code],bus=code==="BUS",interdit=t.startsWith("\\"),supp=code.startsWith("PX-");
           const col=bus?"#145195":interdit?"#c71c2b":"#117047";
           g.fillStyle="#fff";g.fillRect(0,0,w,h);g.lineWidth=3;g.strokeStyle=col;g.strokeRect(3,3,w-6,h-6);
@@ -3006,6 +3012,7 @@ const Ville = (() => {
     mats.ferFin = mats["ferFin~"] = Matieres.ferronnerie();
     const etapes = [() => sol(scene, mats), marquage, batiments, () => terrain(scene, mats), mobilier, vegetation, () => { nouvellesRues(); monkNord(); briandSud(); arcDeRue(S_ARRIVEE, "ARRIVÉE", "#1f7fe0", "#ffffff"); nomsDeRue(); }];
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
+    mats.panneauxMonk = new THREE.MeshLambertMaterial({ map: atlasMonk.texture(), vertexColors:true });
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
     mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     Object.assign(mats, { murO: mats.mur, "uni~": mats.uni, "deco~": mats.deco, "grille~": mats.grille }); // (les mêmes matières, d'autres seaux)

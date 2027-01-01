@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { stationnementMonk, placesMonk, bornesMonk, supportsMonk, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { atlasMonk, stationnementMonk, placesMonk, bornesMonk, supportsMonk, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -34,8 +34,19 @@ assert.ok(pieces.some(e=>e[0]==="quart"));
 assert.equal(new Set(Ville.placesMonk.flatMap(a=>a.slice(2))).size,115);
 assert.equal(new Set(Ville.bornesMonk.map(a=>a[2])).size,10);
 assert.equal(new Set(Ville.supportsMonk.map(a=>a[2])).size,Ville.supportsMonk.length);
-Enseignes.dessine=Enseignes.unique=Enseignes.ajoute=()=>[0,0,1,1];
+// Même placement des textures que sur mobile, sans pixels dans le banc Node.
+Ville.atlasMonk.g=new Proxy({}, {get:()=>()=>{}});
+const rectangles=[];
+const reserve=Ville.atlasMonk.dessine;
+Ville.atlasMonk.dessine=function(w,h){
+  const uv=reserve.call(this,w,h,()=>{});
+  for(const r of rectangles) assert.ok(uv[2]<=r[0]||r[2]<=uv[0]||uv[3]<=r[1]||r[3]<=uv[1],"plaques superposées");
+  rectangles.push(uv);
+  return uv;
+};
+Ville.atlasMonk.init=()=>{};
 Ville.stationnementMonk();
+assert.ok(rectangles.length>=126);
 assert.equal(Ville.ronds.length,79+10+Ville.supportsMonk.length);
 for(const r of Ville.ronds){
  const q=Trajet.projette(r.x,r.z);
