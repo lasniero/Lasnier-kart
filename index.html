@@ -169,14 +169,17 @@
     #b-maj { font-size: 15px; }
   }
   @media (orientation: landscape) and (max-height: 480px) {
-    #titre { gap: 2vh; }
-    #logo h1 { font-size: min(13vmin, 54px); }
+    #titre { gap: 18px; padding-left: max(26px, var(--hg)); }
+    #logo { flex-shrink: 0; }
+    #logo h1 { font-size: min(11vmin, 48px); }
+    #logo div { gap: 8px; }
+    #plaque { font-size: min(5vmin, 20px); padding: 4px 6px; }
     #bas { gap: 10px; }
     #choix { gap: 5px; }
     #choix button { min-width: 0; width: min(14vw, 88px); padding-inline: 2px; font-size: 13px; }
     #b-partir { font-size: 22px; }
     #maj { max-width: 34vw; }
-    #credit { max-width: 50vw; font-size: 10px; }
+    #credit { max-width: 41vw; font-size: 10px; }
   }
   /* Le cadre du menu suit la fenêtre même quand les unités vw/vh restent agrandies. */
   @media (orientation: portrait) {
