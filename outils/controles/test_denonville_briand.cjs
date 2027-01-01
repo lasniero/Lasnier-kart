@@ -79,6 +79,16 @@ for (const b of liste) {
   assert.ok(i >= 0);
   const L = Math.hypot(p[i]-p[i+2],p[i+1]-p[i+3]), recul = Ville.reculCour(b.id);
   const {pieces, trajets} = Ville.accesGaleries(F.R.el, L, recul);
+  if (b.id === 1248459853) {
+    const dalle = pieces.find(e => e[0] === "boiteZ");
+    const marches = pieces.filter(e => e[0] === "perron");
+    assert.equal(marches.length, 1);
+    const m = marches[0], porte = pieces.find(e => e[0] === "porte");
+    assert.ok(dalle && dalle[1] === .05 && dalle[2] === .9, "Conserver le long perron de béton");
+    assert.ok(dalle[4] === m[3] && dalle[6] === m[4], "Raccorder les marches au bord de la dalle");
+    assert.ok(m[1] <= porte[1] && m[2] >= porte[2] && m[2]-m[1] < (dalle[2]-dalle[1])/2,
+      "Accès localisé devant la porte, indépendant de la largeur du balcon");
+  }
   assert.equal(trajets.length, compter(F.R.el, "escalier"));
   for (const e of pieces.filter(e => e[0] === "quart")) {
     const t = e[1], g = pieces.find(x => x[0] === "balcon" && x[3] === e[3]);

@@ -188,7 +188,9 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
 - 1332108227 (k04NO) : brique rouge 2 étages, balcon d'alu blanc au 2e à l'ouest (poteaux, petit toit), porte blanche au rez,
   fenêtres blanches, bandeau de pierre.
 - 1248459853 (k03SE) : brique brun-rouge 2 étages très simple, 3 fenêtres blanches au 2e, 2 fenêtres pis une porte blanche au rez,
-  long perron bas de béton avec des marches.
+  long perron bas de béton avec des marches. Correction de terrain du 1er janvier 2027, les marches ne couvrent pas la dalle.
+  À VÉRIFIER sur une vue de face et de biais — attribution du signalement à k03SE, accès estimé devant la porte
+  (largeur 1,29 m, profondeur de dalle 0,90 m et giron 0,23 m).
 - 1248459850 (k04SO, 6,3 m) : brique rouge 2 étages étroite, 3 petites fenêtres au 2e, 2 fenêtres pis une porte blanche au rez,
   perron bas de béton.
 - Nord, l'ouest de la rangée : 1332108217 (bout est dans k00N : escaliers de fer noirs), 218 (k00N : balcon de fer noir sous un
