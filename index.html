@@ -223,6 +223,8 @@
   @media (prefers-reduced-motion: reduce) { #s-titre, #s-lieu.entre { animation: none; } }
   .suivi {display:flex;align-items:center;gap:5px;max-width:100%}
   #b-fps,#fps {background:#242539ef;color:white;border-radius:13px;padding:5px 9px;font:700 12px/1.2 var(--texte);white-space:nowrap}
+  #cadence {pointer-events:auto;touch-action:manipulation;min-height:40px;padding:4px 8px;border:2px solid var(--encre);border-radius:14px;background:#ffcd18;color:#242539;font:700 16px var(--texte)}
+  @media (orientation:landscape) and (max-height:390px){#maj{gap:3px}#cadence{padding-inline:3px;font-size:14px}#etat-maj{font-size:10px}}
   #b-fps {min-height:38px;border:2px solid white}
   #b-fps[aria-pressed="true"] {color:#242539;background:#ffcd18;border-color:#242539}
   #fps:not([hidden]) {display:block;width:max-content;margin-top:10px;white-space:pre-line;font-variant-numeric:tabular-nums}
@@ -273,8 +275,12 @@
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
       Télécharger la mise à jour
     </button>
-    <div class="suivi"><span id="etat-maj" role="status" aria-live="polite"></span>
-    <button type="button" id="b-fps" aria-pressed="false">Test FPS</button></div>
+    <span id="etat-maj" role="status" aria-live="polite"></span>
+    <div class="suivi">
+    <select id="cadence" aria-label="Cadence cible en images par seconde">
+      <option value="auto">FPS · Auto</option><option value="60">60 FPS</option><option value="120">120 FPS</option>
+    </select>
+    <button type="button" id="b-fps" aria-pressed="true">FPS en direct ✓</button></div>
   </div>
   <div id="bas">
     <p>Du parc Émery-Sauvé par Denonville pis le passage Albert-Millaire, Monk jusqu'au parc Garneau, Briand, Springland, pis retour sur Monk jusqu'à Denonville : 2&nbsp;km de vraies rues. Choisis ton bolide : les quatre autres courent contre toi. <span id="t-record"></span></p>
@@ -453,7 +459,7 @@
     if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
     jauge(.05);
     // Les scripts des bâtiments et de la carte doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
-    const versionRue = "denonville-20270101-5";
+    const versionRue = "parcs-120-20270101-1";
     const scriptJeu = f => revision ? "/" + depot + "/" + revision + "/js/" + f + ".js" : "js/" + f + ".js" + (f === "arbres3d" || f === "jeu" || f === "textures" || f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
     try { for (const f of JEU) await charge(scriptJeu(f)); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
     catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }

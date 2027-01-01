@@ -303,3 +303,13 @@ Tout élément solide accessible au joueur doit posséder une collision correspo
 - **AirMax :** l’enseigne est enlevée, il reste juste sa trace pâle. Une porte qui avait l’air reculée sur Street View était juste ouverte.
 - **Rue De Biencourt :** refaite d’après les photos d’Éric, en asphalte, avec le kiosque, le banc, les jeunes arbres sur leurs tuteurs, les lampadaires à globes pis les panneaux du coin.
 - **Coin De Biencourt (le dos d’âne) :** le GPS de Street View plaçait la caméra 3,5 m trop au nord. La capture du jeu prise de la même place l’a montré : le passage pis la ligne d’arrêt du jeu étaient bons, rien a été décalé dans le jeu. Les triangles jaunes sont sur leur vraie bosse, avec la pancarte du dos d’âne pis sa flèche, pis les deux avancées de trottoir plantées.
+
+## Parcs, passages et abribus
+
+Avant de modéliser un parc, vérifier la date des derniers travaux et privilégier les photos prises après la réouverture. Examiner chaque entrée depuis les rues voisines et comparer les vues de plusieurs dates pour voir derrière le feuillage. Consigner les sources et les détails qui restent incertains.
+
+Reproduire les bifurcations, îlots, revêtements, modules de jeu, plantations, bancs, lampadaires et clôtures visibles. Pour chaque abribus, vérifier son emplacement, son orientation, son toit, ses vitres, ses montants, son banc et sa signalisation. Réutiliser les pièces communes en conservant les différences observées.
+
+Pour une murale, confirmer le mur et utiliser le visuel autorisé fourni par l’artiste ou le propriétaire du projet. Ne jamais inventer les parties cachées.
+
+Avant de valider, comparer le rendu depuis les deux entrées et à hauteur de kart. Tester les collisions, le passage des cinq véhicules et la fluidité sur téléphone. Signaler les éléments qui restent à vérifier.

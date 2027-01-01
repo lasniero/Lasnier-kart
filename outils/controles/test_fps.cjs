@@ -6,8 +6,13 @@ const res=()=>"780×1688";
 for(const hz of [30,60,90,120]) {
   const c=nouveau();
   assert.equal(c.bilan(),"");
-  for(let i=0;i<hz;i++) assert.equal(c.image(1000*i/hz,res),undefined);
-  assert.equal(c.image(1000,res),hz+" FPS · 780×1688\nMoy. "+hz+" · Bas "+hz);
+  const mesures=[];
+  for(let i=0;i<=hz;i++) {
+    const direct=c.image(1000*i/hz,res);
+    if(direct) mesures.push(direct);
+  }
+  assert.equal(mesures.length,hz%4===0?4:3);
+  assert.ok(mesures.every(m=>m===hz+" FPS"));
   c.pause();
   c.image(31000,res);
   for(let i=1;i<=30;i++) c.image(31000+1000*i/30,res);
@@ -16,3 +21,12 @@ for(const hz of [30,60,90,120]) {
   assert.ok(c.bilan().includes("Pire image 400 ms"));
 }
 console.log("Compteur testé à 30, 60, 90 et 120 FPS simulés, reprise et ralentissement inclus");
+const creer=vm.runInNewContext(source.slice(source.indexOf("  function cadenceMobile"),source.indexOf("  const cadence=cadenceMobile"))+";cadenceMobile");
+for (const [hz,mode,attendu,cible] of [[120,"120",120,120],[120,"60",60,60],[60,"120",60,120],[120,"auto",120,120],[60,"auto",60,60],[30,"auto",30,60],[90,"auto",90,120]]) {
+  const c=creer(); c.regle(mode);
+  let n=0;
+  for(let i=0;i<hz*4;i++) if(c.image(i*1000/hz)) n++;
+  assert.equal(n,4*attendu); assert.equal(c.cible,cible);
+  c.repart(); assert.ok(c.image(0));
+}
+console.log("Cadences Auto, 60 et 120 testées avec écrans simulés");
