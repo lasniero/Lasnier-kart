@@ -48,11 +48,25 @@ async function essai(w, h, installe, agent = "iPhone") {
     assert.equal(style["--hauteur-app"], y+"px");
   };
   dimensions(w,h-62);
+  const decor = () => parseFloat(style["--hauteur-scene"]);
+  assert.equal(decor(), agent === "iPhone" ? h : h-62);
+  // Capture 709 × 1536 : le jeu se terminait à la ligne 1435.
+  if (agent === "iPhone") {
+    const vue = contexte.window.visualViewport;
+    const ecran = contexte.screen;
+    contexte.screen = {width:709,height:1536};
+    Object.assign(vue,{width:709,height:1435});
+    events.vue();
+    dimensions(709,1435);
+    assert.equal(decor(),1536);
+    contexte.screen = ecran;
+  }
   // Comme sur la capture, le système peut annoncer un écran 25 % plus grand.
   const vue = contexte.window.visualViewport;
   Object.assign(vue,{width:w*.8,height:h*.8});
   events.vue();
   dimensions(Math.round(w*.8),Math.round(h*.8));
+  assert.ok(Math.abs(decor()-h*.8)<=2, "respecter le zoom");
   Object.assign(vue,{width:0,height:0});
   events.orientationchange();
   contexte.innerWidth = h-48;
@@ -63,11 +77,13 @@ async function essai(w, h, installe, agent = "iPhone") {
   contexte.screen = { width: h, height: w };
   events.resize();
   dimensions(h,w);
+  assert.equal(decor(),w);
   contexte.innerWidth = w;
   contexte.innerHeight = h-62;
   Object.assign(vue,{width:w,height:h});
   events.vue();
   dimensions(w,h);
+  assert.equal(decor(),h);
   vue.width = w-20;
   events.visibilitychange();
   dimensions(w-20,h);

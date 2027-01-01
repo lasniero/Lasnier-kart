@@ -30,11 +30,14 @@
   html.mobile-app, html.mobile-app body {
     width: var(--largeur-app); height: var(--hauteur-app);
   }
-  /* Le menu et la scène partagent le même cadre. Les zones sûres protègent les commandes. */
+  /* Les commandes restent dans la fenêtre visible, même si la scène doit aller plus bas. */
   html.mobile-app { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { overflow: hidden; overscroll-behavior: none; background: #8fd6ff; color: var(--encre); font-family: var(--texte); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
   .cache { display: none !important; }
   #scene, #manettes, #bulles { position: absolute; inset: 0; }
+  html.mobile-app { height: var(--hauteur-scene); }
+  html.mobile-app body { overflow: visible; }
+  html.mobile-app #scene { bottom: auto; height: var(--hauteur-scene); }
   #scene canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; touch-action: manipulation; cursor: pointer; }
   button:focus-visible, a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
@@ -351,11 +354,24 @@
         const largeur = Math.round(vue?.width || innerWidth);
         const hauteur = Math.round(vue?.height || innerHeight);
         if (largeur <= 0 || hauteur <= 0) return;
-        const taille = largeur + "x" + hauteur;
+        // Sur iPhone installé, la hauteur visible peut exclure la bande du bas.
+        // Reporter les proportions de l’écran à la largeur CSS réelle pour garder le zoom.
+        let decor = hauteur;
+        if (/iPhone/.test(navigator.userAgent)) {
+          const court = Math.min(screen.width, screen.height);
+          const long = Math.max(screen.width, screen.height);
+          const portrait = hauteur >= largeur;
+          if (court > 0 && long > 0) {
+            const ratio = portrait ? long / court : court / long;
+            decor = Math.max(hauteur, Math.ceil((vue?.width || largeur) * ratio - 1e-6));
+          }
+        }
+        const taille = largeur + "x" + hauteur + "/" + decor;
         if (taille === derniereTaille) return;
         derniereTaille = taille;
         racine.style.setProperty("--largeur-app", largeur + "px");
         racine.style.setProperty("--hauteur-app", hauteur + "px");
+        racine.style.setProperty("--hauteur-scene", decor + "px");
         racine.style.setProperty("--unite", Math.min(largeur, hauteur) / 100 + "px");
         racine.classList.add("mobile-app");
       };
