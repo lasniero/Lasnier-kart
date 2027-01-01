@@ -2,12 +2,13 @@
  "name": "Lasnier Kart · Boulevard Monk",
  "short_name": "Lasnier Kart",
  "lang": "fr-CA",
- "display": "fullscreen",
+ "display": "standalone",
+ "display_override": ["fullscreen", "standalone"],
  "orientation": "any",
  "scope": "../",
  "background_color": "#8fd6ff",
  "theme_color": "#7fd0ff",
- "start_url": "./index.html",
+ "start_url": "../main/index.html",
  "icons": [
   {
    "src": "icone-180.png",

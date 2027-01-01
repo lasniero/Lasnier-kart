@@ -12,10 +12,12 @@ assert.equal((html.match(/role="radio"/g)||[]).length,5);
 const manifeste = JSON.parse(fs.readFileSync("manifest.json","utf8"));
 const racine = "https://raw.githack.com/lasniero/Lasnier-kart/";
 assert.equal(manifeste.orientation,"any");
+assert.equal(manifeste.display,"standalone");
+assert.ok(manifeste.display_override.includes("fullscreen"));
 for (const ref of ["main","a".repeat(40)]) {
   const url = racine+ref+"/manifest.json";
   assert.equal(new URL(manifeste.scope,url).href,racine);
-  assert.equal(new URL(manifeste.start_url,url).href,racine+ref+"/index.html");
+  assert.equal(new URL(manifeste.start_url,url).href,racine+"main/index.html");
 }
 async function essai(w, h, installe, agent = "iPhone") {
   const events = {}, style = {}, urls = [];

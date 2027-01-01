@@ -27,19 +27,19 @@ async function menu(ref, search = "", installe = false, sha = b, page = html) {
       if (etat.pause) await etat.pause;
       return { ok:true, json: async () => ({object:{sha:etat.sha}}) };
     },
-    DOMParser: class { parseFromString() { return { querySelector:()=>({textContent:js,remove(){}}) }; } },
+    DOMParser: class { parseFromString() { return { head:{querySelector:()=>({})},body:{querySelector:()=>true},querySelector:()=>({textContent:js,remove(){}}) }; } },
     window: { THREE: {}, addEventListener:(k,f)=>events[k]=f, location: {hostname:"raw.githack.com", pathname:base+ref+"/index.html", search,
-      replace: url => { etat.destination = url; } } },
-    document: { documentElement:{replaceChildren(){etat.remplace=true;}},
-      body:Object.assign(element("body"),{appendChild(s){etat.script=s.textContent;}}), getElementById:element, addEventListener:(k,f)=>events[k]=f,
-      createElement:()=>({}), head:{append(s){urls.push(s.src);s.onload();}} },
+      reload: () => { etat.recharge = true; }, replace: url => { etat.destination = url; } } },
+    document: { documentElement:{},
+      body:Object.assign(element("body"),{replaceWith(){etat.remplace=true;},appendChild(s){etat.script=s.textContent;}}), getElementById:element, addEventListener:(k,f)=>events[k]=f,
+      createElement:()=>({}), head:{querySelector:()=>({replaceWith(){etat.style=true;}}),append(s){urls.push(s.src);s.onload();}} },
     navigator:{standalone:installe,userAgent:"test"}, matchMedia:()=>({matches:false}),
     Jeu:{lance:()=>{etat.lance=true;}}
   };
   vm.createContext(contexte);
   await vm.runInContext(js,contexte);
   if (etat.script) {
-    assert.ok(etat.remplace);
+    assert.ok(etat.remplace && etat.style);
     assert.equal(contexte.window.lasnierDocument,sha);
     await vm.runInContext(etat.script,contexte);
   }
@@ -54,13 +54,15 @@ async function menu(ref, search = "", installe = false, sha = b, page = html) {
     assert.equal(test.urls.length,24);
     assert.ok(test.urls.slice(1).every(url=>url.startsWith(base+b+"/js/")));
     assert.ok(test.lance);
+    assert.match(test.elements["etat-maj"].textContent,/ · App$/);
   }
   const incomplet=await menu("main","?maj="+b,true,b,"<html></html>");
   assert.equal(incomplet.destination,undefined);
   assert.match(incomplet.elements["etat-maj"].textContent,/Réessayer/);
   initial.sha=a;
   await initial.events["b-majclick"]();
-  assert.equal(initial.destination,base+"main/index.html?maj="+a);
+  assert.equal(initial.destination,undefined);
+  assert.ok(initial.recharge);
   const relance=await menu("main","?maj="+a,true,a);
   assert.equal(relance.menu,base+a+"/index.html");
   assert.equal(relance.destination,undefined);
@@ -74,7 +76,8 @@ async function menu(ref, search = "", installe = false, sha = b, page = html) {
   assert.equal(courant.destination,undefined);
   courant.sha = a;
   await courant.events["b-majclick"]();
-  assert.equal(courant.destination,base+b+"/index.html?maj="+a);
+  assert.equal(courant.destination,undefined);
+  assert.ok(courant.recharge);
   // L’ancien index appelle Jeu.lance avec le nouveau script après sa propre vérification.
   const jeu = fs.readFileSync("js/jeu.js","utf8");
   const migration = jeu.slice(jeu.indexOf("  function ancienMenu("),jeu.indexOf("  // Prise pour les essais"));
@@ -87,6 +90,7 @@ async function menu(ref, search = "", installe = false, sha = b, page = html) {
   }
   const fixe = await menu(a);
   assert.equal(fixe.requetes,0);
+  assert.match(fixe.elements["etat-maj"].textContent,/Navigateur/);
   await fixe.events["b-majclick"]();
   assert.equal(fixe.destination,base+a+"/index.html?maj="+b);
   for (const sha of [null, "adresse invalide"]) {
@@ -104,5 +108,6 @@ async function menu(ref, search = "", installe = false, sha = b, page = html) {
   fin();
   await attente;
   assert.equal(course.destination,undefined);
+  assert.ok(!course.recharge);
   console.log("Mise à jour simulée OK : lancement, bouton, version courante, panne et course");
 })();
