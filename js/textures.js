@@ -44,7 +44,7 @@ function textureDe(c, repete, aniso = 4) {
 const Matieres = {
   // Parements de 2,4 m (brique) et 4 m (pierre). Une tuile partagée par matériau.
   // La couleur du relevé reste celle des sommets. Le canal alpha dose le mortier.
-  parement(pierre = false) {
+  parement(pierre = false, den = false) {
     const [c,g] = toile(512,512), R = hasard(pierre ? 309 : 211);
     const image = g.createImageData(512,512), pixels = image.data;
     const lignes = pierre ? 12 : 32, colonnes = pierre ? 6 : 12;
@@ -56,11 +56,17 @@ const Matieres = {
         const X = x + (j%2)*largeur/2, u = X % largeur;
         const [ton,chaud,relief] = blocs[j*colonnes + Math.floor(X/largeur)%colonnes];
         const grain = R()-.5, bord = Math.min(u,largeur-u,v,hauteur-v)+grain*.65;
-        const joint = Math.max(0,Math.min(1,1.55-bord));
+        const joint = Math.max(0,Math.min(1,(den ? 1.83 : 1.55)-bord));
         const ombre = v>hauteur-2.3 || u>largeur-2 ? -29 : v<2.4 || u<1.8 ? 17 : 0;
         const brut = (pierre ? 232 : 236) + (ton-.5)*(pierre ? 24 : 33) + grain*28
           + Math.sin(v*1.9+relief*9+u*.13)*4 + ombre;
         const k = 4*(512*y+x);
+        if(den){
+          const patine=brut-12+30*(relief-.5)+24*grain+ombre*.44;
+          pixels[k]=patine+chaud*22; pixels[k+1]=patine-5; pixels[k+2]=patine-chaud*16;
+          pixels[k+3]=255-joint*205;
+          continue;
+        }
         pixels[k]=brut+chaud*6; pixels[k+1]=brut-3; pixels[k+2]=brut-chaud*11;
         pixels[k+3]=255-joint*(pierre ? 117 : 146);
       }

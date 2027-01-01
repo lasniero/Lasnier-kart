@@ -280,8 +280,22 @@ const Arbres3D = (() => {
   let _ecorce = null;
   function atlasEcorce() {
     if (_ecorce) return _ecorce;
-    const [c, g] = toile(EW * ECORCES.length, EH), R = hasard(2512);
+    const [c, g] = toile(EW * (ECORCES.length+2), EH), R = hasard(2512);
     ECORCES.forEach((nom, i) => { g.save(); g.beginPath(); g.rect(i * EW, 0, EW, EH); g.clip(); g.translate(i * EW, 0); ecorce(g, R, nom); g.restore(); });
+    // Deux bandes réservées aux érables de Norvège adultes de Denonville.
+    // Le relief est peint une seule fois dans l’atlas, sans matériau supplémentaire.
+    const x0=EW*ECORCES.length, w=2*EW, grain=hasard(64593);
+    const pixels=g.createImageData(w,EH);
+    for(let y=0;y<EH;y++) for(let x=0;x<w;x++){
+      const a=TAU*x/w, b=TAU*y/EH;
+      const fil=a+.031*Math.sin(3*b+5*a)+.012*Math.sin(9*b+11*a)+.004*Math.sin(29*b+7*a);
+      const large=Math.sin(22*fil+.7*Math.cos(5*b+6*a)), fin=Math.sin(58*fil+Math.sin(7*b+9*a));
+      const creux=Math.max(0,large*.79+fin*.28+.14*Math.sin(8*b+3*a));
+      const l=96+12*Math.cos(22*fil)+15*Math.cos(58*fil)-65*creux**3+43*(grain()-.5);
+      const i=4*(y*w+x);
+      pixels.data[i]=l*1.08; pixels.data[i+1]=l; pixels.data[i+2]=l*.93; pixels.data[i+3]=255;
+    }
+    g.putImageData(pixels,x0,0);
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4;
     return (_ecorce = t);
   }
@@ -370,12 +384,14 @@ const Arbres3D = (() => {
 
   // L'arbre au complet, dans son repère (le pied en 0, 0, 0). h : la hauteur, cd : la largeur de la couronne, d : le DHP (cm),
   // cr : la part de la hauteur qui est en feuilles. Retourne { bois: [branches], cartes: [touffes] }.
-  function squelette(nom, h, cd, d, cr, R) {
+  function squelette(nom, h, cd, d, cr, R, den = false) {
+    // Les ramifications du témoin restent dans la couronne mesurée.
+    const adulte=den && d>=23 && h>=7;
     const S = E[nom] || E.frene, H = h, Wd = cd / 2, hb = Math.max(H > 4.5 ? 2.3 : 1.8, H * (1 - cr)), hc = H - hb, r0 = Math.max(.012, d / 200); // (assez haut pour passer dessous sur le trottoir)
     const ph = [R() * TAU, R() * TAU, R() * TAU], bo = [.1 + R() * .08, .06 + R() * .06, .1 + R() * .1], env0 = ENV[S.forme];
     const bosse = (a, t) => 1 + bo[0] * Math.sin(3 * a + ph[0]) + bo[1] * Math.sin(5 * a + ph[1] + t * 4) + bo[2] * Math.sin(t * 7 + ph[2]) * .5; // les bosses de la couronne
     const env = (t, a = 0) => env0(t) * bosse(a, t);
-    const dedans = (p) => { const t = (p[1] - hb) / hc; if (t > 1.02) return false; const a = Math.atan2(p[2], p[0]), rm = Wd * (t < 0 ? env(0, a) * Math.max(0, 1 + t * 3) : env(t, a)); return Math.hypot(p[0], p[2]) <= rm + .05; };
+    const dedans = (p) => { const t = (p[1] - hb) / hc; if (t > 1.02) return false; const a = Math.atan2(p[2], p[0]), rm = Wd * (t < 0 ? (adulte ? Math.max(.31,env(0,a)) : env(0, a) * Math.max(0, 1 + t * 3)) : env(t, a)); return Math.hypot(p[0], p[2]) <= rm + .05; };
     const jusquau = (p, dir, max) => { let l = 0; const pas = .2; while (l < max) { if (!dedans(ad(p, dir, l + pas))) break; l += pas; } return l; };
     const bois = [], tips = [];
     // une branche : une suite de points qui suit sa direction en se courbant, pis ses enfants
@@ -385,7 +401,7 @@ const Arbres3D = (() => {
         const t = i / n, hor = nrm([p[0] + 1e-4, 0, p[2]]);
         dd = nrm(ad(ad(ad(dd, [0, 1, 0], S.courbe * .35 * seg * (S.courbe < 0 ? t * t * 2 : 1)), [(R() - .5), (R() - .5) * .6, (R() - .5)], S.tord * seg * 1.6), hor, .06 * seg));
         let q = ad(p, dd, L / n);
-        if (!dedans(q) && niv > 0) { const rr = Math.hypot(q[0], q[2]), t2 = (q[1] - hb) / hc, rm = Wd * env(borne(t2, 0, 1), Math.atan2(q[2], q[0])); if (rr > rm && rr > 1e-3) { q = [q[0] * rm / rr, q[1], q[2] * rm / rr]; } if (q[1] > H) q[1] = H; dd = nrm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]); }
+        if (!dedans(q) && niv > 0 && !(adulte && q[1]<hb)) { const rr = Math.hypot(q[0], q[2]), t2 = (q[1] - hb) / hc, rm = Wd * env(borne(t2, 0, 1), Math.atan2(q[2], q[0])); if (rr > rm && rr > 1e-3) { q = [q[0] * rm / rr, q[1], q[2] * rm / rr]; } if (q[1] > H) q[1] = H; dd = nrm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]); }
         pts.push(q); rad.push(rb * (1 - t * (niv === 0 ? .55 : .8))); p = q;
       }
       bois.push({ pts, rad, niv });
@@ -413,9 +429,16 @@ const Arbres3D = (() => {
     for (let k = 0; k < nch; k++) {
       let y, origine, rb;
       if (S.fleche) { y = hb + (fourche - hb) * (k + .5) / nch * .92; const i = Math.min(tPts.length - 1, Math.round((y / fourche) * (tPts.length - 1))); origine = tPts[i]; rb = tRad[i] * .55; }
-      else { const leader = k < Math.min(3, nch - 1); origine = leader ? tPts[tPts.length - 1] : tPts[Math.max(1, tPts.length - 2 - (k % 2))]; rb = tRad[tRad.length - 1] * (leader ? .8 : .58); }
+      else { const leader = k < Math.min(3, nch - 1); origine = adulte ?
+        tPts[Math.max(2,tPts.length-1-Math.round((tPts.length-2)*.48*k/Math.max(1,nch-1)))] : leader ? tPts[tPts.length - 1] : tPts[Math.max(1, tPts.length - 2 - (k % 2))]; rb = tRad[tRad.length - 1] * (leader ? .8 : .58); }
       const az = k * 2.39996 + R() * .5, el = (ac + (R() - .5) * 14) * Math.PI / 180 * (S.fleche ? 1 - .45 * (k / nch) : 1);
       const dir = nrm([Math.sin(el) * Math.cos(az), Math.cos(el), Math.sin(el) * Math.sin(az)]);
+      // Au-dessous de la couronne, partir de la fourche et remonter vers le feuillage.
+      const departBas=adulte && origine[1]<hb;
+      if(departBas) {
+        const angle=.34+.12*(k%3);
+        dir[0]=Math.cos(az)*Math.sin(angle);dir[1]=Math.cos(angle);dir[2]=Math.sin(az)*Math.sin(angle);
+      }
       const L = Math.max(H<4?.28:.8, jusquau(origine, dir, 30) * (.88 + R() * .1));
       branche(origine, dir, L, rb, 1, opp);
     }
@@ -454,13 +477,15 @@ const Arbres3D = (() => {
   // une touffe sur trois, plus grandes); le jeu montre l'une ou l'autre selon la distance de la caméra (déc. 2026, Éric :
   // « allège ce qu'on voit pas de proche, mais fais ça beau »).
   // garde(x, z) : faux là où c'est la rue (la Ville taille les arbres pour que les autobus passent : rien en bas de 4,2 m au-dessus de la rue)
-  function arbre(fb, ff, x, y, z, rot, nom, h, cd, d, cr, R, loin, garde, naturel = false) {
-    const S = E[nom] || E.frene, A = squelette(nom, h, cd, d, cr, R), cs = Math.cos(rot), sn = Math.sin(rot);
+  function arbre(fb, ff, x, y, z, rot, nom, h, cd, d, cr, R, loin, garde, naturel = false, den = false) {
+    const S = E[nom] || E.frene, A = squelette(nom, h, cd, d, cr, R, den), cs = Math.cos(rot), sn = Math.sin(rot);
     // Même flexion au raccord des branches et aux feuilles, sans déplacer le pied.
     const amplitude=naturel ? Math.min(.32,d*.007)*Math.sin(rot*3.1) : 0;
+    A.den=den;
+    const devers=den && d>=23 ? Math.min(.29,d*.006) : 0;
     const P = (p) => {
       const t=Math.min(1,Math.max(0,p[1]/Math.max(3,h*.47)));
-      const dx=p[0]+amplitude*t*(1.15+.55*Math.sin(4.8*t));
+      const dx=p[0]+amplitude*t*(1.15+.55*Math.sin(4.8*t))+devers*Math.sin(5.6*t)*t;
       return [x+dx*cs+p[2]*sn,y+p[1],z-dx*sn+p[2]*cs];
     }, D = (v) => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
     // chaque arbre a sa nuance (deux frênes côte à côte sont jamais tout à fait pareils)
@@ -472,12 +497,16 @@ const Arbres3D = (() => {
     // Contreforts courts avec la même écorce, contenus dans la fosse des arbres adultes.
     if(naturel && d>=23){
       const r=d/200;
-      for(let j=0;j<5;j++){
-        const a=rot+j*TAU/5+.12*Math.sin(j+rot), ca=Math.cos(a),sa=Math.sin(a);
+      const pieds=den ? 7 : 5;
+      for(let j=0;j<pieds;j++){
+        const a=rot+j*TAU/pieds+.12*Math.sin(j+rot), ca=Math.cos(a),sa=Math.sin(a);
         const point=(u,v,w)=>[u*ca-w*sa,v,u*sa+w*ca];
-        const racine={naturel:true,phase:rot,Wd:A.Wd,bois:[{niv:1,
+        const racine={naturel:true,phase:rot,Wd:A.Wd,den,bois:[{niv:1,
+          ...(den ? {pts:[point(.65*r,2.3*r,0),point(1.12*r,.66*r,r*.06),
+            point(Math.min(.37,r*1.64),.061,-r*.1),point(Math.min(.47,r*2.7),.013,-r*.29)],
+          rad:[r*.29,r*.38,.053,.008]} : {
           pts:[point(r*.64,r*1.86,0),point(r*1.11,r*.54,r*.08),point(Math.min(.44,r*1.88),-.025,r*.14)],
-          rad:[r*.28,r*.37,.009]}]};
+          rad:[r*.28,r*.37,.009]})}]};
         bois(fb,racine,S,P,D,false);
         if(loin)bois(loin.fb,racine,S,P,D,true);
       }
@@ -490,11 +519,12 @@ const Arbres3D = (() => {
   // le bois : des tubes qui s'amincissent, l'écorce enroulée (u autour, v le long). De loin, le même bois que de proche : le tronc pis
   // toutes les branches au complet (déc. 2026, Éric : « aucun tronc d'arbre doit être de même », pas complet). Seules les touffes allègent.
   function bois(fb, A, S, P, D, loin) {
-    const u0 = S.ec / ECORCES.length, du = 1 / ECORCES.length;
+    const rainures=A.den && S.ec===6 && A.bois[0].rad[0]>.15;
+    const bandes=ECORCES.length+2, u0=(rainures ? ECORCES.length : S.ec)/bandes, du=(rainures ? 2 : 1)/bandes;
     for (const b of A.bois) {
       if (b.rad[0] < (b.niv >= 3 ? .02 : .012)) continue; // les rameaux fins : cachés dans les touffes (qui ont leurs rameaux dessinés)
       let axe;
-      const nr = b.niv === 0 ? (A.naturel ? 12 : 8) : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
+      const nr = b.niv === 0 ? (A.den && b.rad[0]>.15 ? 20 : A.naturel ? 12 : 8) : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
       const garde = (i, n) => i % 2 === 0 || i === n - 1, pts = b.niv >= 2 ? b.pts.filter((p, i) => garde(i, b.pts.length)) : b.pts, rad = b.niv >= 2 ? b.rad.filter((p, i) => garde(i, b.rad.length)) : b.rad;
       // Raccord du collet au tronc. L'anneau supplémentaire reste dans le rayon solide.
       if(A.naturel && !loin && b.niv===0 && rad[0]>.11){
@@ -519,8 +549,13 @@ const Arbres3D = (() => {
             rayon = Math.min(rad[0]/1.32+.1, r*(1+cote*.044+pied*(.055+.27*cote)));
             lumiere *= 1.18*(1-.29*pied)*(1+.18*cote+.065*Math.sin(11*a+A.phase+p[1]*.62));
           }
+          if(A.den) {
+            const soleil=.483*nx+.79*ny-.378*nz;
+            lumiere*=(1.09+.17*soleil+.09*Math.sin(9*a+.7*p[1]+A.phase));
+          }
           const w = P([p[0] + nx * rayon, p[1] + ny * rayon, p[2] + nz * rayon]), n = D([nx, ny, nz]);
-          fb.s(w[0], w[1], w[2], n[0], n[1], n[2], [lumiere, lumiere, lumiere], u0 + (k / nr) * du * .98 + du * .01, v);
+          fb.s(w[0], w[1], w[2], n[0], n[1], n[2], A.den ? [lumiere*1.17,lumiere*1.04,lumiere*.88] : [lumiere, lumiere, lumiere],
+            u0 + (k / nr) * du * .98 + du * .01, A.den ? v*2.45 : v);
         }
       }
       const W = nr + 1;
@@ -536,12 +571,15 @@ const Arbres3D = (() => {
     cartes.forEach(({ c, r }, i) => {
       if (loin && !c.gros && i % 3 === 2) return;
       const k = t0 + ((r[0] * 4) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS, e = 1 / COLS;
-      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
+      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (A.den ? (c.gros ? Math.min(1.18,c.gros*.73) : sz*(.71+.24*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
       const b0 = ad(c.p, haut, -s * .12), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
       // la lumière : comme un volume (le dehors de la couronne au soleil, le dedans pis le dessous dans l'ombre)
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
       const ao = (c.gros ? .5 + .2 * prof : (.7 + .28 * prof + .12 * tH) * 1.1) * (.92 + r[8] * .2), teinteV = [ao * (.97 + r[9] * .06) * nuance[0], ao * nuance[1], ao * (.96 + r[10] * .05) * nuance[2]];
-      const ns = nrm(ad(c.out, nrm(crx(larg, haut)), .25)), n = D(ns), base = ff.P.length / 3, uv = [[tu, tv], [tu + e, tv], [tu + e, tv + e], [tu, tv + e]];
+      const ns = nrm(ad(c.out, nrm(crx(larg, haut)), .25));
+      // La lumière traversant le limbe est précalculée aux sommets, sans passe de transparence.
+      if(A.den) ns[1]=.28+.61*r[5]+ns[1]*.28;
+      const n = D(A.den ? nrm(ns) : ns), base = ff.P.length / 3, uv = [[tu, tv], [tu + e, tv], [tu + e, tv + e], [tu, tv + e]];
       // Dégradé lumière/ombre calculé une fois. Même atlas, même nombre de feuilles.
       const exposition = borne(.65*prof + .35*tH,0,1);
       coins.forEach((q,j) => {
@@ -553,6 +591,12 @@ const Arbres3D = (() => {
           const jour=borne(.48*n[0]+.79*n[1]-.38*n[2],0,1);
           const v=.85+.31*exposition+.22*bord+.16*tH+.17*(r[6]-.5)+.26*jour*soleil;
           col = [teinteV[0]*v*(.87+.36*soleil+.17*jour),teinteV[1]*v*1.06,teinteV[2]*v*(1.15-.31*soleil)];
+        }
+        if(A.den){
+          const pointe=j>=2?1:0, ciel=borne(.48*n[0]+.79*n[1]-.38*n[2],0,1);
+          const clair=borne(.32*tH+.31*prof+.21*ciel+.16*pointe,0,1);
+          const reflet=.17+clair*clair*(.84+.51*r[8]);
+          col=[col[0]*(1.03+reflet*.56)+.085*reflet,col[1]*(1.04+.27*reflet)+.055*reflet,col[2]*(1.03-.19*clair)];
         }
         ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);
       });

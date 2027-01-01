@@ -666,11 +666,22 @@ const Ville = (() => {
         const joint = fonce(cad,.55);
         u.quad([X0,y0,.022],[X1,y0,.022],[X1,y0+.025,.022],[X0,y0+.025,.022],joint);
       }
+      if(A.baiesDen) {
+        const r=.132, ombre=fonce(c,.46), bord=fonce(c,.85);
+        u.quad([X0,y0,0],[X0,y0,-r],[X0,y1,-r],[X0,y1,0],[bord,ombre,ombre,bord]);
+        u.quad([X1,y0,-r],[X1,y0,0],[X1,y1,0],[X1,y1,-r],[ombre,bord,bord,ombre]);
+        u.quad([X0,y1,-r],[X1,y1,-r],[X1,y1,0],[X0,y1,0],ombre);
+        u.quad([X0,y0,0],[X1,y0,0],[X1,y0,-r],[X0,y0,-r],cad);
+        u.empile(0,0,-r,0); A.ens.empile(0,0,-r,0);
+      }
       A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail));
-      cadreBoites(u, X0, y0, X1, y1, ep, 0, .11, cad);
+      cadreBoites(u, X0, y0, X1, y1, ep, 0, A.baiesDen ? .16 : .11, cad);
       if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
       if (sorte === "coul" || sorte === "batt" || sorte === "croisee") u.boite(cx - .03, y0, .02, cx + .03, y1, .1, cad);
       if (sorte === "imposte") u.boite(X0, y0 + h * .72 - .03, .02, X1, y0 + h * .72 + .03, .1, cad);
+      if(A.baiesDen){
+        u.depile(); A.ens.depile();
+      }
       if (o.appui !== false) u.boite(X0 - .09, y0 - ep - .1, 0, X1 + .09, y0 - ep, .17, teinte(o.appui || t || "#e2ddd4"), { haut: mele(teinte(o.appui || t || "#e2ddd4"), BLANC, .25) });
       if (o.arc) A.uni.boite(X0 - .07, y1 + ep, 0, X1 + .07, y1 + ep + .27, .03, teinte(o.arc)); // l'arc de brique sur champ
       if (o.linteau) { const k = teinte(o.linteau); u.boite(X0 - .12, y1 + ep, 0, X1 + .12, y1 + ep + .24, .05, k); if (o.cle) u.boite(cx - .13, y1 + ep - .02, 0, cx + .13, y1 + ep + .32, .09, mele(k, BLANC, .15)); }
@@ -989,6 +1000,11 @@ const Ville = (() => {
     const mat = F.mat === "pierre" ? "pierre" : F.mat === "uni" ? "uni" : "mur";
     const trous = F.el.filter((e) => e[0] === "porte" && e[5] && e[5].recul).map((e) => [e[1] * L, e[2] * L, (e[5].y != null ? e[5].y : HT + (e[5].marches || 0) * .17) + e[3] + (e[5].imposte || 0),e[5].y>=2?e[5].y:-.05])
       .concat(F.el.filter((e) => e[0] === "vit" && e[7] && e[7].recul).map((e) => [e[1] * L, e[2] * L, e[7].haut || e[4]])); // un rez vitré reculé sous l'étage
+    // La vitre et les meneaux entrent dans la maçonnerie du témoin.
+    // Les pans couverts de déclin ou de pierre gardent leurs parements existants.
+    A.baiesDen=A.den && !F.el.some(e=>e[0]==="clin" || e[0]==="bande" || e[0]==="arc");
+    if(A.baiesDen) for(const [type,a,b,bas,haut] of F.el)
+      if(type==="fen") trous.push([a*L,b*L,haut,bas]);
     murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
     const t = teinte(F.t || b.t || "#e2ddd4");
     const ouv = F.el.filter((e) => (e[0] === "vit" && !(e[7] && e[7].recul)) || e[0] === "fen" || (e[0] === "porte" && !(e[5] && e[5].recul))).map((e) => e[0] === "porte" // [x0, x1, bas, haut] de chaque ouverture (pour les bandes trouées)
@@ -1050,12 +1066,15 @@ const Ville = (() => {
     const i0 = b.f.indexOf("M"), i1 = b.f.lastIndexOf("M"); if (i1 > i0) pts.splice(i0 + 1, i1 - i0); return pts;
   }
   function batiments() {
-    const maisonsDetaillees = new Set((NV?.BAT || []).filter(b => b.rue === "Denonville").map(b => b.id));
+    const denonville = new Set((NV?.BAT || []).filter(b => b.rue === "Denonville").map(b => b.id));
+    const maisonsDetaillees = new Set(denonville);
     const TOUTES = CARTE.batiments.concat(nouvellesBatisses()); prepareVoisins(TOUTES);
     // Façades de Monk devant le passage et jusqu’à Jacques-Hertel, incluant le 5733.
     for (const b of TOUTES) if (b.s >= -155 && b.s < 0 && Math.abs(b.l)<31 && FACADES[b.id]) maisonsDetaillees.add(b.id);
     for (const b of TOUTES) {
       const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.retire ? [...b.f].filter((x, i) => !F0.retire.includes(i)).join("") : F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s, maisonsDetaillees.has(b.id)), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
+      A.den = denonville.has(b.id);
+      if(A.den) A.mur=ch.f("briqueDen",b.s);
       const prochain = b.nv || (b.s > -150 && b.s < 680); // (déc. 2026 : la course passe asteure au nord de Jacques-Hertel)
       const fc2 = F0 && F0.el && !F0.segs && fc.indexOf("M") < 0 ? devantDe(pts, distMonk, "M", fc) : fc; // une façade de Monk que la carte avait pas marquée M
       if (b.x !== "terrasse") for (let k = 0; k < m; k++) if (Math.abs(b.l) < 75 || b.nv) { const p = pts[k], q = pts[(k + 1) % m]; murs.push([p[0], p[1], q[0], q[1]]); }
@@ -2895,10 +2914,10 @@ const Ville = (() => {
   // course, ça fait qu'y prennent la version légère plus tôt (déc. 2026, Éric : « ceux qui sont pas sur le bord de la rue, allège-les,
   // tant que ça paraît pas »).
   const milieuParc = (x, z) => { const q = Trajet.projette(x, z), a = -q.lat; return q.s > 477 && q.s < 532.5 && a > 19.3 && a < 59.5; };
-  function arbre3D(x, y, z, nom, h, cd, d, cr, R, naturel = false) {
+  function arbre3D(x, y, z, nom, h, cd, d, cr, R, naturel = false, den = false) {
     const parc = milieuParc(x, z), k = Math.floor(x / CELL) + "," + Math.floor(z / CELL) + (parc ? "|parc" : ""); let c = cellules.get(k);
     if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0, parc }));
-    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, naturel: naturel || Math.abs(Trajet.projette(x,z).lat)<31, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
+    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, den, naturel: naturel || Math.abs(Trajet.projette(x,z).lat)<31, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
   }
   // Une plante réaliste (arbuste, plante en pot, graminée) : faite des mêmes vraies feuilles que les arbres (Arbres3D.buisson), rangée
   // dans les mêmes carrés (de proche pis de loin). Déc. 2026, Éric : « je veux toutes ces plantes-là réalistes », pas en boules.
@@ -2963,7 +2982,7 @@ const Ville = (() => {
   }
   // Un vrai arbre : h = hauteur, cd = largeur du feuillage, d = DHP (cm), toutes d'après l'inventaire (js/arbres.js).
   // La couronne prend la part cr de la hauteur; le tronc a la vraie grosseur. pit : le carré d'arbre du trottoir de Monk.
-  function arbreReel(x, z, h, cd, d, R, sorte, pit, naturel = false) {
+  function arbreReel(x, z, h, cd, d, R, sorte, pit, naturel = false, den = false) {
     const S = SORTES[sorte] || SORTES.frene, q = Trajet.projette(x, z), u = ch.f("uni", q.s), y = naturel || Math.abs(q.lat) > DEMI_RUE ? HT : 0;
     const pal = S.c[(R() * S.c.length) | 0], bas = teinte(pal[0]), haut = teinte(pal[1]), ecorce = mele(teinte(S.ec), teinte("#6b5646"), R() * .3);
     const k = (1 + (R() - .5) * .08), H = h * k, rC = cd * k / 2.75, e = RANGS[S.forme || "rond"][2][0];
@@ -2971,7 +2990,7 @@ const Ville = (() => {
     let lo = .5, hi = 3.5; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) < S.cr * H) lo = m; else hi = m; }
     const sy = (lo + hi) / 2, ht = Math.max(.9, H - rC * (.2 + e * sy + .38 * Math.sqrt(sy))), r0 = Math.max(.025, d / 200);
     if (pit) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6, (lx, lz) => [x + lx * Math.cos(c.cap) + lz * Math.sin(c.cap), y, z - lx * Math.sin(c.cap) + lz * Math.cos(c.cap)]); u.depile(); } // la fosse, d'équerre avec la rue
-    if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R, naturel); ronds.push({ x, z, r: d / 200 + .1 }); return; }
+    if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R, naturel, den); ronds.push({ x, z, r: d / 200 + .1 }); return; }
     u.empile(x, y, z, R() * TAU);
     u.tour(0, 0, 0, [[r0 * 1.25, 0, fonce(ecorce, .8)], [r0, Math.min(1.4, ht * .4), ecorce], [r0 * .75, ht, ecorce], [r0 * .45, ht + rC * .9 * sy, ecorce]], 7, ecorce, { lisse: true });
     feuillu(u, R, ht + rC * .2, rC, sy, bas, haut, S, ecorce, ht);
@@ -3086,6 +3105,7 @@ const Ville = (() => {
       regards: new THREE.MeshLambertMaterial({ map: Matieres.regards(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), // couvercles d'égout pis grilles
     };
     mats.briqueFine = mats.briqueFineO = Matieres.parement();
+    mats.briqueDen = Matieres.parement(false,true);
     mats.pierreFine = Matieres.parement(true);
     mats.ferFin = mats["ferFin~"] = Matieres.ferronnerie();
     const etapes = [() => sol(scene, mats), marquage, batiments, () => terrain(scene, mats), mobilier, vegetation, () => { nouvellesRues(); monkNord(); briandSud(); arcDeRue(S_ARRIVEE, "ARRIVÉE", "#1f7fe0", "#ffffff"); nomsDeRue(); }];
@@ -3094,7 +3114,7 @@ const Ville = (() => {
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
     mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     Object.assign(mats, { murO: mats.mur, "uni~": mats.uni, "deco~": mats.deco, "grille~": mats.grille }); // (les mêmes matières, d'autres seaux)
-    ch.livre(scene, mats, ["mur", "pierre", "uni", "uni~", "briqueFine", "pierreFine"]);
+    ch.livre(scene, mats, ["mur", "pierre", "uni", "uni~", "briqueFine", "briqueDen", "pierreFine"]);
     const arbresLod = [];
     if (ARBRES_REALISTES) { // les carrés d'arbres : de proche pis de loin, chacun ses mailles (cachées au départ : arbresVus choisit)
       const a = Arbres3D.materiaux(), garde = (wx, wz) => { const q = Trajet.projette(wx, wz); return sousRoues(q.s, q.lat).type !== "rue"; };
@@ -3107,7 +3127,7 @@ const Ville = (() => {
       for (const c of cellules.values()) {
         const P = { fb: new Forge(), ff: new Forge() }, L = { fb: new Forge(), ff: new Forge() };
         // (la version légère, juste pour le milieu du parc Garneau : partout ailleurs, l'arbre pis le buisson restent au complet)
-        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, c.parc ? L : null, garde, t.naturel); }
+        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, c.parc ? L : null, garde, t.naturel, t.den); }
         for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, c.parc ? L.ff : null);
         const nb = c.arbres.length + (c.plantes || []).length;
         arbresLod.push({ x: c.sx / nb, z: c.sz / nb, parc: !!c.parc, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
@@ -3279,7 +3299,18 @@ const Ville = (() => {
       if (xb <= 216) for (const [lo,hi,bord] of [[courN,bordN,bordN],[bordS,courS,bordS]]) {
         const pt = (x,f) => [x,HT+.002,f(x)];
         ch.f("betonDen",sDe(xa,lo(xa))).quad(pt(xb,lo),pt(xa,lo),pt(xa,hi),pt(xb,hi),cTrot,[xb/3,0,xa/3,1]);
-        faceB([xa,bord(xa)],[xb,bord(xb)],-.05,HT+.002);
+        // Bordure de granit biseautée et filet sombre au contact de l'asphalte.
+        const sens=bord===bordN ? 1 : -1, f=ch.f("uni",sDe(xa,bord(xa)));
+        const rub=(y0,d0,y1,d1,col)=>{
+          const sommet=(x,y,d)=>[x,y,bord(x)-sens*d];
+          const a=sens>0?xa:xb,b=sens>0?xb:xa;
+          f.quad(sommet(a,y0,d0),sommet(b,y0,d0),sommet(b,y1,d1),sommet(a,y1,d1),col);
+        };
+        rub(HT-.055,0,HT+.006,.035,teinte("#b9aa93"));
+        rub(HT+.006,.035,HT+.006,.173,teinte("#dfd3be"));
+        rub(HT+.006,.173,HT+.006,.19,teinte("#726956"));
+        rub(-.005,-.19,-.005,0,[cRue,cRue,fonce(cRue,.44),fonce(cRue,.44)]);
+        faceB([xa,bord(xa)],[xb,bord(xb)],-.05,HT-.055);
       }
       // les cours : 9 m de gazon en arrière des trottoirs (les bâtisses sont posées dessus); le long du parc, jusqu'au bord du parc
       q4("gazon", [xa, zN(xa) - TR - 9], [xb, zN(xb) - TR - 9], [xb, zN(xb) - TR], [xa, zN(xa) - TR], HT + .012, cGaz, 5);
@@ -3547,13 +3578,19 @@ const Ville = (() => {
         const u=ch.f("uni",sDe(x,z)), cap=Math.atan2(2,bord(x+1)-bord(x-1));
         u.empile(x,HT,z,cap);
         carreArbre(u,hasard(id),1.1,1.6,null,false);
+        // Texture de sol dans la fosse, sans déplacement des arbres du registre.
+        const terre=ch.f("gazon",sDe(x,z));
+        terre.empile(x,HT,z,cap);
+        terre.quad([-.54,.023,.79],[.54,.023,.79],[.54,.023,-.79],[-.54,.023,-.79],
+          [teinte("#584337"),teinte("#597332"),teinte("#493326"),teinte("#607534")],[0,0,.56,.81]);
+        terre.depile();
         u.depile();
       }
       const d=dhp+(2026-mesure)*(dhp<15 ? .65 : .35);
       const petit=nom==="lilas"||nom==="pommetier", jeune=plantation===2026;
       const h=jeune?2.2+.2*d:Math.min(petit?6:18,2.3+.31*d);
       const cd=jeune ? .55+.17*d:Math.min(h*.84,.55+d*(nom==="ginkgo" ? .18 : .26));
-      arbreReel(x,z,h,cd,d,hasard(id),nom,false,true);
+      arbreReel(x,z,h,cd,d,hasard(id),nom,false,true,true);
     }
     const loinAllees = (x, z, m) => !surRepos(x,z) && dPl(liaisonTable,x,z)>1.15 && dPl(secondaire,x,z)>1.25 && dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
     // Positions cartographiées, silhouettes estimées sur les vues des deux entrées.

@@ -240,3 +240,18 @@ Z6CFlXACTmZt0BJWcVWFdw cap 33°, HeW-QZSFjKUzgYjmAe5Tig caps 333° et 22°, octo
 ### Haie du 2307–2309, angle de Briand
 
 La [vue de face sur Denonville](https://www.google.com/maps/@?api=1&map_action=pano&pano=wxzw3ksL18WMHdJ6wkbtNg&heading=2&pitch=-6&fov=75) montre une haie basse interrompue au portillon et au pied des escaliers. La [vue depuis Briand](https://www.google.com/maps/@?api=1&map_action=pano&pano=NbwtaoDLZAAFSvU9VOYUGg&heading=10&pitch=-6&fov=75) montre une pointe plus haute au coin puis une haie dense le long de la clôture. Hauteurs, épaisseur et espèce estimées. Retour limité à la longueur du mur latéral, sans extrapoler dans la cour arrière. Les mesures des trottoirs restent inchangées.
+
+### Denonville comme rue témoin — 1er janvier 2027
+
+Essai visuel limité aux 38 arbres du relevé et aux bâtiments NV de Denonville. Les largeurs de trottoir, les coordonnées, les dimensions du registre et les collisions restent inchangées. La patine de brique, le retrait de vitrage (environ 11,5 cm sur les pans compatibles), la forme des racines et les teintes de sol sont des estimations visuelles. La photo 2 guide la lumière et le détail du feuillage sans servir de relevé architectural.
+
+Comparaison locale avec 0c63320, Three.js en WebGL, secteur isolé sans voitures ni interface, 440 × 760, champ vertical de 76°, soleil et cadrage identiques par paire. Triangles de la passe visible avant et après, hors calcul des ombres.
+
+| Vue | Caméra → cible (x, y, z) | Avant | Après |
+|---|---|---:|---:|
+| Érable du 2205 | 92,1.65,-378.4 → 83.9,5.1,-382.9 | 276152 | 282750 |
+| Écorce | 88.4,1.7,-379.8 → 83.9,3.05,-383.1 | 275756 | 282160 |
+| 2255 et jeune érable du 2261 | 29,1.95,-379.7 → 18,2.8,-389.4 | 228852 | 233290 |
+| Rue | 92,2.3,-376.4 → 65,2,-379.8 | 276138 | 282542 |
+
+Restent à vérifier en course sur téléphone la fluidité, les transitions des arbres et la fidélité visuelle. L’écorce gagne en relief mais les feuilles et les façades restent plus simples que sur la référence artistique.
