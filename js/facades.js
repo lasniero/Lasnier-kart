@@ -1362,16 +1362,29 @@ const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, ma
       [["porte", .05, .15, 2.1, "vitree", { couleur: "#f4f3ef" }], ["porte", .2, .3, 2.2, "verre"], ["vit", .34, .95, .75, 2.75, "noir", "#c9a24a"], ["boite", 0, 1, 2.95, 3.12, .22, "#d6d6d1"]]), // la vitrine au cadre doré, le petit auvent d'alu
     1046889140: monkF({ mur: "#c9c7c0", n: 2, y0: .15, e: [[], [["f", .12, .4], ["f", .6, .88]]] },
       [["boite", .05, .95, .3, 2.6, .06, "#3a3c42"], ["auvent", 0, 1, 2.75, 3.35, .9, "#c8323a", "#2f8f4a"]]), // la vitrine placardée (les affiches : pas reproduites), l'auvent rouge pis vert
-    1046889141: monkF({ mur: "#c8a77a", n: 2 }), 1046889142: monkF({ mur: "#a5482f", n: 2 }), 1046889143: monkF({ mur: "#8a4a36", n: 2 }), 1046889144: monkF({ mur: "#a5482f", n: 3 }), 1046889145: monkF({ mur: "#8a4a36", n: 3 }), // le coin nord-ouest : vus de loin
-    // 5733 et local voisin. Les deux pans sur Monk sont décalés de 49 cm.
-    // X7rwB_5J_MliMgPMqe7CMg, août 2024. Le lettrage de la clinique reste à confirmer.
+    // 5733–5735 Monk, pan 2 sur Monk, pan 3 sur Denonville.
+    1046889141: {n:2,H:8.1,mur:"#954535",mat:"brique",t:"#312d2c",p:"plat",
+      el:[
+        ["boite",0,1,7.96,8.1,.14,"#302d2e"],
+        ...[.1,.425,.75].map(a=>["fen",a,a+.15,4.91,7.04,"guil","#2c2c2d","noir+voile",{linteau:"#d3b891",cle:true,appui:"#c3a681"}]),
+        ["boite",0,1,3.28,4.35,.17,"#16181b"],["dentisteMonk"],
+        ["boite",.44,1,0,1.11,.065,"#343336"],
+        ["vit",.45,.985,1.15,3.22,"noir+voile","#222226",{meneaux:[.2,.4,.6,.8]}],
+        ["porte",.022,.155,2.29,"vitree",{y:.32,couleur:"#222124",imposte:.56}],
+        ["porte",.18,.325,2.29,"verre",{y:.32,cadre:"#202024",imposte:.56,numero:"5733"}],
+        ["vit",.34,.418,.43,3.17,"noir+voile","#202024",{}],
+        ["perron",.01,.435,.32,0,"#b9b5ae",null,.41]
+      ], seg:{3:{el:[],couleur:"#bc9671"}}},
+    1046889142: monkF({ mur: "#a5482f", n: 2 }), 1046889143: monkF({ mur: "#8a4a36", n: 2 }), 1046889144: monkF({ mur: "#a5482f", n: 3 }), 1046889145: monkF({ mur: "#8a4a36", n: 3 }), // le coin nord-ouest : vus de loin
+    // En face du centre dentaire. Les deux pans sur Monk sont décalés de 49 cm.
+    // X7rwB_5J_MliMgPMqe7CMg, août 2024.
     1046866439: { n:2, H:7.1, mur:"#dedfdb", mat:"uni", t:"#f5f4ee", p:"plat",
       el: [
         ["bande",0,1,3.48,7.08,"#87939f",.025,null,{troue:true}],
         ["boite",0,1,6.98,7.1,.13,"#efefeb"],
         ["boite",.01,.99,2.88,3.48,.13,"#f7f6f1"],
         ["vit",.06,.62,.59,2.71,"noir+voile","#32383f",{meneaux:[.333,.667]}],
-        ["porte",.69,.895,2.44,"verre",{recul:.94,cadre:"#252c34",numero:"5733",murNiche:"#eeeae4",sol:"#b3aca4"}],
+        ["porte",.69,.895,2.44,"verre",{recul:.94,cadre:"#252c34",murNiche:"#eeeae4",sol:"#b3aca4"}],
         ...[.12,.426,.732].map(a=>["fen",a,a+.133,4.02,6.13,"guil","#f5f5f2","noir+voile"]),
         ...Array.from({length:46},(_,i)=>i/46).filter(x=>![.12,.426,.732].some(a=>x>a-.015&&x<a+.145)).map(x=>["boite",x,x+.002,3.5,6.98,.044,"#747f8c"])
       ],
@@ -1395,7 +1408,7 @@ const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, ma
     1046889133: monkF({ mur: "#8a4a36", n: 3, y0: .15, e: [[["p", .12, .24], ["p", .76, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]], [["f", .1, .3], ["p", .42, .54], ["f", .68, .88]]], g: [[1, .3, .66, "n"], [2, .3, .66, "n"]] },
       [["bande", .28, .72, .2, 2.7, "#5f7c80", .03]]),
     // les deux tours d'appartements, reculées derrière leur gazon
-    1027523968: { n: 6, H: 19.5, mur: "#8a4a36", t: "#e2ddd4", tour: { n: 6, bal: "#cfc6b4", fer: "#cfc6b4" } },
+    1027523968: { n:6, H:18.9, mur:"#854736", t:"#e3dbcc", residence:5770 },
     1420297761: { n: 6, H: 19.5, mur: "#5e3428", t: "#d9d4cc", tour: { n: 6, bal: "#3a3c40", fer: "#2a2b2f" } },
   });
 }
@@ -1555,6 +1568,10 @@ function maisonFace(o, metres = false) {
   const RO = "#b0583c", RR = "#a5482f", RF = "#8b3a2c", RB = "#8a4b38", BF = "#6b372c", TAN = "#b89a74", BEI = "#c4ad88", ROSE = "#c79a86",
     JB = "#9a7a4c", BORD = "#6b2c2d", BLA = "#f2f1ee", NOIRP = "#2b2c2f", ALU = { pot: "#f2f1ee" }, TOIT = { toit: "#eceae4" }, ALUT = { pot: "#f2f1ee", toit: "#eceae4" };
   const deux = (a) => [["f", .1, .24], ["p", .42, .54], ["f", .68, .82]].map((x) => x.slice()), duplex = (o) => maisonFace(Object.assign({ e: [deux(), deux()] }, o));
+  // Repères verticaux communs, sans copier les accès ou le nombre de baies.
+  const rangee2255 = o => denonville({...o, Hr:8.5, y0:1.18, hE:3.25, par:.82,
+    e:o.e.map((rang,i)=>rang.map(([type,a,b,q])=>type==="f"
+      ? [type,a,b,{...q,...(i?{h0:.4,h1:2.26}:{h0:.61,h1:2.45})}] : [type,a,b,q]))});
   Object.assign(FACADES, {
     // ================= Denonville, côté nord (de l'ouest, au coin de Briand, vers l'est)
     // 2309 en bas, 2307 en haut. Portillon à l’ouest. Cotes du palier estimées derrière la haie.
@@ -1571,13 +1588,13 @@ function maisonFace(o, metres = false) {
     1332108223: denonville({ Hr: 6.4, mur: "#7e4636", e: [[["f", .2, .35], ["p", .52, .64]], [["f", .2, .35], ["p", .52, .64], ["f", .74, .88]]], g: [[1, .45, .95, "n"]], pe: [[.5, .66, "n"]] }), // k02N (le haut caché par l'arbre)
     // la rangée au parapet décoré (corbeaux de brique pis losanges de pierre), k03N
     // 2261–2265, vu depuis 4GTFi35GD1Rsq_qRUcinzQ. Escalier à gauche en regardant la façade.
-    1332108224: denonville({ volee: { debut: 1.16, fin: 1.81 }, Hr: 8.5, mur: RB, lin: "#dedbd4",
+    1332108224: rangee2255({ volee: { debut: 1.16, fin: 1.81 }, Hr: 8.5, mur: RB, lin: "#dedbd4",
       e: [[["f", .135, .27], ["p", .47, .59, { numero: "2261" }], ["f", .76, .9]],
           [["f", .135, .27], ["p", .37, .49], ["p", .54, .66], ["f", .76, .9]]],
       g: [[0, .3, .79, "b", ALU], [1, .3, .79, "b", ALUT]], pe: [[.5, .67, "b", 1.3]],
-      s: [["tour", .3, -1, 1, "b"]], plus: [["bande", 0, 1, 0, .85, "#b7b4ae", .02], ["losange", .2, 6.98, .185, "#dedbd4"], ["losange", .83, 6.98, .185, "#dedbd4"], ["boite", .29, .71, 7.5, 7.72, .14, "#82503b"]] }),
+      s: [["tour", .3, -1, 1, "b"]], plus: [["bande", 0, 1, 0, .85, "#b7b4ae", .02], ["losange", .2, 7.91, .21, "#dedbd4"], ["losange", .83, 7.91, .21, "#dedbd4"], ["boite", .29, .71, 8.5, 8.76, .14, "#82503b"], ["boite",.28,.72,8.76,8.84,.16,"#bab5ac"]] }),
     // Street View, oct. 2020, Z6CFlXACTmZt0BJWcVWFdw. Proportions estimées sur la vue frontale.
-    1332108225: denonville({ volee: { debut: 0.81, fin: 1.89 },
+    1332108225: rangee2255({ volee: { debut: 0.81, fin: 1.89 },
       Hr: 8.5, mur: "#794734", lin: "#d9d3c6", y0: 1.18, hE: 3.25, par: .82,
       e: [
         [["f", .105, .245, { h0: .61, h1: 2.45 }], ["p", .435, .565, { numero: "2259" }], ["f", .75, .89, { h0: .61, h1: 2.45 }]],
@@ -1591,7 +1608,7 @@ function maisonFace(o, metres = false) {
              ["boite", .28, .7, 8.5, 8.76, .14, "#82503b"], ["boite", .27, .71, 8.76, 8.84, .16, "#bab5ac"]]
     }),
     // Correction de terrain, décembre 2026. Côté parc, la volée du 2255 ne se répète pas sur la façade voisine.
-    1332108226: denonville({ pe: [[.435,.62,"b",1.3]], Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
+    1332108226: rangee2255({ pe: [[.435,.62,"b",1.3]], Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
     1332108227: denonville({ mur: RR, y0: 1.18, lin: "#d9d3c6", e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[0,.4,.71,"b"],[1,.38,.71,"b",ALUT]], pe: [[.53,.7,"b",1.3]] }),
     // les deux jumelles de brique rouge des années 60 (bandeaux de brique en soldat), k04N pis juin 2019
     1332108228: denonville({ y0: 1.25, hE: 3.1, mur: "#a24a33", fc: BLA,

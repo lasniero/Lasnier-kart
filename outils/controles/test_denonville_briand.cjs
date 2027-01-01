@@ -216,15 +216,36 @@ for (const type of ["perron","quart"]) {
 Ville.batiments();
 Ville.nouvellesRues();
 const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel && NOUV.arbresRue.some(([x])=>x===t.x));
-assert.equal(alignement.length,30);
+assert.equal(alignement.length,38);
+const erable=NOUV.arbresRue.find(r=>r[2]===64579);
+assert.equal(erable[3],2261);
+const jeune=alignement.find(t=>t.x===erable[0]);
+assert.equal(jeune.nom,"freeman");
+assert.equal(jeune.d,3);
+const feuilles=new Forge();
+const tirage=hasard(jeune.graine);
+Arbres3D.arbre(new Forge(),feuilles,0,0,0,tirage()*TAU,jeune.nom,jeune.h,jeune.cd,jeune.d,jeune.cr,tirage,null,
+  (x,z)=>Ville.sousRoues(x+jeune.x,z+jeune.z).type!=="rue",true);
+const haut=Math.max(...feuilles.P.filter((_,i)=>i%3===1));
+console.log("Sommet de l’érable du 2261 (m)",haut);
+assert.ok(haut>2 && haut<3.5);
+for(const id of [1332108224,1332108225,1332108226]){
+  const baies=FACADES[id].R.el.filter(e=>e[0]==="fen");
+  assert.ok(baies.length>=3);
+  for(const [,,,bas,haut] of baies){
+    const [a,b]=bas<4?[1.79,3.63]:[4.83,6.69];
+    assert.ok(Math.abs(bas-a)<.001 && Math.abs(haut-b)<.001);
+  }
+}
 for (const t of alignement) {
   const source=NOUV.arbresRue.find(([x])=>x===t.x);
   assert.ok(source);
+  if(source[2]===249883){assert.equal(t.z,source[1]);continue;}
   const nord=source[1]<(Ville.bordN(t.x)+Ville.bordS(t.x))/2;
   const bord=(nord?Ville.bordN:Ville.bordS)(t.x);
   const distance=(bord-t.z)*(nord?1:-1);
   assert.ok(distance>t.d/200 && distance<1);
-  assert.equal(Ville.solXZ(t.x,t.z).type,"trottoir");
+  assert.equal(Ville.solXZ(t.x,t.z).type,"trottoir",JSON.stringify(source));
   assert.ok(Ville.ronds.some(r=>r.x===t.x && r.z===t.z && r.r>=t.d/200));
 }
 for(const x of [-40,0,75,120,180,210]) {
@@ -247,7 +268,7 @@ for(let i=0;i<72;i+=3){
   const u=b.map((v,j)=>v-a[j]), w=c.map((v,j)=>v-a[j]);
   assert.ok((u[1]*w[2]-u[2]*w[1])*a[0]+(u[0]*w[1]-u[1]*w[0])*a[2]>0,"face du tronc inversée");
 }
-console.log("30 fosses et collisions, largeurs nord et sud et tour du tronc vérifiés");
+console.log("37 fosses et collisions, largeurs nord et sud et tour du tronc vérifiés");
 const trianglesTrottoir = [];
 for (const [nom, f] of Ville.ch.forges) if (nom.startsWith("betonDen|")) {
   for (let i=0;i<f.I.length;i+=3) {

@@ -292,13 +292,18 @@ const Arbres3D = (() => {
       chicot: ["#6a6157", "#3b342e", "#8a8075"], chene: ["#5f5b55", "#34312d", "#7f7a73"], norvege: ["#6b645c", "#3d3832", "#857d73"], lisse: ["#6e5a4d", "#4a3a31", "#8a7464"] }[nom].map(rgb);
     g.fillStyle = css(P[0]); g.fillRect(0, 0, EW, EH);
     for (let i = 0; i < 900; i++) { const x = R() * EW, y = R() * EH, k = .85 + R() * .3, w = 1 + R() * 3, h = 2 + R() * 8; partout((dx, dy) => { g.fillStyle = css(fois(P[0], k), .35); g.fillRect(x + dx, y + dy, w, h); }); } // le grain
-    if (nom === "frene" || nom === "orme" || nom === "norvege") { // des crêtes qui se rejoignent en losanges
-      const n = nom === "norvege" ? 8 : 6, prof = nom === "orme" ? 1.4 : nom === "norvege" ? .7 : 1;
-      for (let k = 0; k < n; k++) {
-        const x0 = (k + .5) * EW / n, ph = (k % 2) * Math.PI, lam = EH / (nom === "norvege" ? 8 : 5), A = EW / n * .5, j = []; for (let y = -12; y <= EH + 12; y += 4) j.push([y, (R() - .5) * 1.5]);
-        const lw = 3.2 * prof + R();
-        partout((dx, dy) => { g.beginPath(); j.forEach(([y, e], i) => { const x = x0 + A * Math.sin(y / lam * TAU + ph) + e; i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy); });
-          g.strokeStyle = css(P[1], .9); g.lineWidth = lw; g.stroke(); g.strokeStyle = css(P[2], .35); g.lineWidth = 1.2; g.translate(1.8, 0); g.stroke(); g.translate(-1.8, 0); });
+    if (nom === "frene" || nom === "orme" || nom === "norvege") { // fissures effilées irrégulières et crêtes éclairées
+      for(let i=0;i<86;i++){
+        const x=R()*EW,y=R()*EH,h=17+R()*76,w=(nom==="orme"?3:2)*(.45+R());
+        const pts=Array.from({length:9},(_,j)=>[x+(R()-.5)*4+Math.sin(i+j*.6)*3,y+j*h/8]);
+        partout((dx,dy)=>{
+          for(const side of [-1,1]){
+            g.beginPath();
+            pts.forEach(([a,b],j)=>g.lineTo(a+dx+side*w*Math.sin(j*Math.PI/8),b+dy));
+            for(let j=7;j>=0;j--) g.lineTo(pts[j][0]+dx,pts[j][1]+dy);
+            g.fillStyle=css(side<0?P[2]:P[1],side<0?.53:.74);g.fill();
+          }
+        });
       }
     } else if (nom === "argente" || nom === "fevier" || nom === "chicot") { // de longues plaques (argenté, févier) ou des écailles (chicot)
       const hp = nom === "chicot" ? [18, 40] : nom === "fevier" ? [50, 120] : [70, 170], wp = nom === "chicot" ? [10, 18] : [8, 16];
@@ -366,7 +371,7 @@ const Arbres3D = (() => {
   // L'arbre au complet, dans son repère (le pied en 0, 0, 0). h : la hauteur, cd : la largeur de la couronne, d : le DHP (cm),
   // cr : la part de la hauteur qui est en feuilles. Retourne { bois: [branches], cartes: [touffes] }.
   function squelette(nom, h, cd, d, cr, R) {
-    const S = E[nom] || E.frene, H = h, Wd = cd / 2, hb = Math.max(H > 4.5 ? 2.3 : 1.8, H * (1 - cr)), hc = H - hb, r0 = Math.max(.03, d / 200); // (assez haut pour passer dessous sur le trottoir)
+    const S = E[nom] || E.frene, H = h, Wd = cd / 2, hb = Math.max(H > 4.5 ? 2.3 : 1.8, H * (1 - cr)), hc = H - hb, r0 = Math.max(.012, d / 200); // (assez haut pour passer dessous sur le trottoir)
     const ph = [R() * TAU, R() * TAU, R() * TAU], bo = [.1 + R() * .08, .06 + R() * .06, .1 + R() * .1], env0 = ENV[S.forme];
     const bosse = (a, t) => 1 + bo[0] * Math.sin(3 * a + ph[0]) + bo[1] * Math.sin(5 * a + ph[1] + t * 4) + bo[2] * Math.sin(t * 7 + ph[2]) * .5; // les bosses de la couronne
     const env = (t, a = 0) => env0(t) * bosse(a, t);
@@ -411,12 +416,12 @@ const Arbres3D = (() => {
       else { const leader = k < Math.min(3, nch - 1); origine = leader ? tPts[tPts.length - 1] : tPts[Math.max(1, tPts.length - 2 - (k % 2))]; rb = tRad[tRad.length - 1] * (leader ? .8 : .58); }
       const az = k * 2.39996 + R() * .5, el = (ac + (R() - .5) * 14) * Math.PI / 180 * (S.fleche ? 1 - .45 * (k / nch) : 1);
       const dir = nrm([Math.sin(el) * Math.cos(az), Math.cos(el), Math.sin(el) * Math.sin(az)]);
-      const L = Math.max(.8, jusquau(origine, dir, 30) * (.88 + R() * .1));
+      const L = Math.max(H<4?.28:.8, jusquau(origine, dir, 30) * (.88 + R() * .1));
       branche(origine, dir, L, rb, 1, opp);
     }
     if (S.fleche) { const top = tPts[tPts.length - 1]; branche(top, [0, 1, 0], Math.max(.5, H - top[1]), tRad[tRad.length - 1], 1, opp); } // la flèche
     // les touffes, le long des rameaux pis des bouts de branches, proportionnelles à la longueur
-    const cartes = [], s = S.carte * 1.4 * borne(Math.sqrt(H / 10), .7, 1.15), aire = Math.PI * cd * hc * .82, N = Math.round(aire / (s * s) * S.dens * 5.2);
+    const cartes = [], s = S.carte * (H<4?.65:1.4) * borne(Math.sqrt(H / 10), .7, 1.15), aire = Math.PI * cd * hc * .82, N = Math.round(aire / (s * s) * S.dens * 5.2);
     let Ltot = 0; const segs = [];
     for (const b of tips) for (let i = 1; i < b.pts.length; i++) { const t = i / (b.pts.length - 1); if (t < .3) continue; const l = Math.hypot(...[0, 1, 2].map((j) => b.pts[i][j] - b.pts[i - 1][j])) * (b.niv === 3 ? 1.3 : 1); segs.push([b.pts[i - 1], b.pts[i], Ltot += l]); }
     const ctr = [0, hb + hc * .5, 0];
@@ -520,7 +525,7 @@ const Arbres3D = (() => {
         let col = teinteV;
         if (A.naturel) {
           const bord = j >= 2 ? 1 : 0, soleil = exposition*(.6+.4*bord);
-          const v = .69 + .30*exposition + .21*bord;
+          const v = .62 + .34*exposition + .22*bord + .12*tH + .08*(r[6]-.5);
           col = [teinteV[0]*v*(.86+.28*soleil),teinteV[1]*v,teinteV[2]*v*(1.18-.25*soleil)];
         }
         ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);

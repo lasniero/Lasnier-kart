@@ -623,6 +623,20 @@ const Ville = (() => {
       for (const y of [].concat(o.traverse || [])) u.boite(X0, y - ep / 2, 0, X1, y + ep / 2, .14, cad);
       if (o.allege) u.boite(X0 - ep, 0, 0, X1 + ep, y0 - ep, .09, teinte(o.allege));
     },
+    dentisteMonk(A,L) {
+      const uv=atlasMonk.unique("dentiste5733",640,96,g=>{
+        g.fillStyle="#17191e";g.fillRect(0,0,640,96);
+        g.fillStyle="#fafafa";g.beginPath();g.arc(49,48,42,0,TAU);g.fill();
+        g.fillStyle="#1a2332";g.textAlign="center";g.font="bold 14px serif";g.fillText("MONK",49,75);
+        g.strokeStyle="#337298";g.lineWidth=3;g.beginPath();g.moveTo(49,20);
+        g.bezierCurveTo(16,4,40,64,42,53);g.quadraticCurveTo(49,25,56,53);
+        g.bezierCurveTo(58,64,82,4,49,20);g.stroke();
+        g.textAlign="left";g.font="bold 48px serif";g.fillStyle="#507da6";g.fillText("CENTRE DENTAIRE",108,58,510);
+        g.fillStyle="white";g.fillText("CENTRE DENTAIRE",106,56,510);
+        g.font="bold 21px sans-serif";g.fillText("514-SOS-DENT",454,84);
+      });
+      A.panneauxMonk.panneau(.02,3.29,.18,L-.04,1.05,BLANC,uv);
+    },
     fen(A, L, e, c, t) { const o = e[8] || {}; if (!o.z) return ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].empile(0, 0, o.z, 0); ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].depile(); },
     fen1(A, L, [, a, z, y0, y1, sorte, cadre, contenu, o = {}], c, t) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, cad = teinte(cadre || "#ffffff"), ep = o.ep || .06, cx = (X0 + X1) / 2;
@@ -1033,8 +1047,13 @@ const Ville = (() => {
         FACE(A, p, q, (L) => {
           const gauche = Math.abs(Trajet.projette(q[0], q[1]).lat) < Math.abs(Trajet.projette(p[0], p[1]).lat); // la rue Monk est à gauche de cette façade
           if (code === "M" && F0) { const f = F0.el ? (k === kM ? F0 : null) : F0.segs ? F0.segs[iM++] : null; if (!f && F0.el) { mur(A, L, H, c); couronne(A, b, L, H, c); return; } /* une façade donnée en un morceau : sur le plus long côté de Monk */ if (f && f.el) { facadeReelle(A, b, L, H, f, c); if (b.x === "tourelle" && L > 6) tourelle(A, L, H); return; } }
-          if (F0 && F0.seg && F0.seg[k]) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, F0.seg[k]), c); return; } // une façade donnée par son numéro de côté (rue que la carte connaît pas, comme Briand)
+          if (F0 && F0.seg && F0.seg[k]) { facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, F0.seg[k]), F0.seg[k].couleur ? teinte(F0.seg[k].couleur) : c); return; } // une façade donnée par son numéro de côté (rue que la carte connaît pas, comme Briand)
           if (code === "R" && F0 && (F0.R || F0.Rsegs)) { const f = F0.R || F0.Rsegs[iR++]; if (f) { A.recul = b.nv ? reculCour(b.id) : undefined; facadeReelle(A, b, L, H, Object.assign({ mat: F0.mat, t: F0.t, p: F0.p }, f), c); A.recul = undefined; return; } }
+          if (F0?.residence===5770 && k>=17 && k<=37) {
+            facadeReelle(A,b,L,H,{mat:"brique",t:F0.t,p:"plat",el:habitations5770(k,L)},c);
+            if(k===28) rampe5770(A,L);
+            return;
+          }
           if (F0 && F0.tour && L > 2.4) { facadeReelle(A, b, L, H, { mat: "brique", t: F0.t || "#e2ddd4", p: "plat", el: elTour(L, F0.tour, versMonk(p, q) > .4) }, c); return; } // les tours d'appartements
           const special = Speciaux[b.x] && Speciaux[b.x](A, b, L, H, code, R, q[0] - p[0], q[1] - p[1]);
           if (special) return;
@@ -2463,7 +2482,7 @@ const Ville = (() => {
   // Une feuille indépendante pour garder les numéros hors des vitrines et des commerces.
   const atlasMonk = Object.assign(Object.create(Enseignes), { W:1024, H:1024, cache:new Map() });
   function stationnementMonk() {
-    atlasMonk.init();
+
     const gris=teinte("#868d93"), bleu=teinte("#174a94");
     function installer(s,lat,r,dessiner) {
       const cote=Math.sign(lat);
@@ -2821,7 +2840,7 @@ const Ville = (() => {
   function arbre3D(x, y, z, nom, h, cd, d, cr, R, naturel = false) {
     const parc = milieuParc(x, z), k = Math.floor(x / CELL) + "," + Math.floor(z / CELL) + (parc ? "|parc" : ""); let c = cellules.get(k);
     if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0, parc }));
-    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, naturel, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
+    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, naturel: naturel || Math.abs(Trajet.projette(x,z).lat)<31, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
   }
   // Une plante réaliste (arbuste, plante en pot, graminée) : faite des mêmes vraies feuilles que les arbres (Arbres3D.buisson), rangée
   // dans les mêmes carrés (de proche pis de loin). Déc. 2026, Éric : « je veux toutes ces plantes-là réalistes », pas en boules.
@@ -2924,7 +2943,7 @@ const Ville = (() => {
         const p = P(q.s, q.lat); x = p[0]; z = p[2];
       }
       const qL = Trajet.projette(x, z), dansLit = LITS.some(([a, b, l0, l1]) => qL.s > a && qL.s < b && qL.lat > l0 && qL.lat < l1); // (dans une plate-bande : pas de carré)
-      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2 && !dansLit, monk && q.s>=-155 && q.s<0);
+      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2 && !dansLit, monk);
       if (jeune === 1) tuteurs(q.s, q.lat); // les trois piquets jaunes, comme ceux de l'arrondissement sur les photos de Lasnier
       ici.push([x, z]); log.places++;
     }
@@ -2990,6 +3009,7 @@ const Ville = (() => {
   // ================================================================= ASSEMBLAGE
   function batir(scene, progres) {
     Enseignes.init();
+    atlasMonk.init();
     const mats = {
       mur: new THREE.MeshLambertMaterial({ map: Matieres.brique(), vertexColors: true }),
       pierre: new THREE.MeshLambertMaterial({ map: Matieres.pierre(), vertexColors: true }),
@@ -3403,19 +3423,26 @@ const Ville = (() => {
         GAREES.push({ nom, col, x: cx, z: cz, y, cap, s: 1e4 + x, lat: 0, L: M.L, demi: M.W / 2, nv: true });
         const P = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [cx + ex * a * M.L / 2 + nx * b * M.W / 2, cz + ez * a * M.L / 2 + nz * b * M.W / 2]);
         for (let k = 0; k < 4; k++) murs.push([P[k][0], P[k][1], P[(k + 1) % 4][0], P[(k + 1) % 4][1]]); } }
-    // Abscisses OSM. Sur Denonville, fosses en bordure, côté chaussée.
-    const sortes = ["norvege", "argente", "frene", "tilleul", "sucre"];
-    for (const [x, z0b] of NV.arbresRue) {
-      const dn=Math.abs(z0b-zN(x)), ds=Math.abs(z0b-zS(x)), denonville=Math.min(dn,ds)<10;
-      const cote=dn<ds?1:-1, bord=cote>0?bordN:bordS;
-      const z=denonville ? bord(x)-cote*.72 : z0b;
-      if (denonville) {
+    // Coordonnée longitudinale du registre, fosses recalées sur la bordure du jeu.
+    for (const [x, z0b, id, no, nom, dhp, mesure, plantation] of NV.arbresRue) {
+      if (!id) {
+        const r=hasard(Math.round(x*100)), k=r();
+        arbreReel(x,z0b,10+k*5,8+k*4,34+k*22,r,"norvege",false);
+        continue;
+      }
+      const fosse=id!==249883, cote=Math.abs(z0b-zN(x))<Math.abs(z0b-zS(x))?1:-1;
+      const bord=cote>0?bordN:bordS, z=fosse?bord(x)-cote*.72:z0b;
+      if (fosse) {
         const u=ch.f("uni",sDe(x,z)), cap=Math.atan2(2,bord(x+1)-bord(x-1));
         u.empile(x,HT,z,cap);
-        carreArbre(u,hasard(Math.round(x*1000)),1.1,1.6,null,false);
+        carreArbre(u,hasard(id),1.1,1.6,null,false);
         u.depile();
       }
-      const k = R(); arbreReel(x, z, 10 + k * 5, 8 + k * 4, 34 + k * 22, R, sortes[(R() * sortes.length) | 0], false, denonville);
+      const d=dhp+(2026-mesure)*(dhp<15 ? .65 : .35);
+      const petit=nom==="lilas"||nom==="pommetier", jeune=plantation===2026;
+      const h=jeune?2.2+.2*d:Math.min(petit?6:18,2.3+.31*d);
+      const cd=jeune ? .55+.17*d:Math.min(h*.84,.55+d*(nom==="ginkgo" ? .18 : .26));
+      arbreReel(x,z,h,cd,d,hasard(id),nom,false,true);
     }
     const loinAllees = (x, z, m) => dPl(secondaire,x,z)>1.25 && dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
     for (const [x, z] of NV.arbresPassage) { if (!loinAllees(x, z, 1.9)) continue; const k = R(); arbreReel(x, z, 9 + k * 6, k < .35 ? 3.2 : 7 + k * 3, 26 + k * 20, R, k < .35 ? "colonne" : ["frene", "tilleul", "norvege"][(R() * 3) | 0],false,true); }
@@ -3571,6 +3598,65 @@ const Ville = (() => {
   }
   // Les tours d'appartements de Monk au nord (le 5757, août 2024; SIRR juil. 2025) : une fenêtre par 3 m à chaque étage; du côté de Monk,
   // les balcons empilés une colonne sur deux.
+  // Habitations Curé Vianney-Savaria. Pans du polygone dans l’ordre du relevé.
+  function habitations5770(k,L) {
+    const el=[], cadre="#392e29", alu="#dedbd2", creme="#d7cbb4";
+    const piles = k===26 ? [[.005,.215],[.785,.995]] : [20,22,30,34].includes(k)?[[.01,.99]]:[];
+    const baies = k===26 ? [.37,.63] : k===28 ? [.21,.5,.79] : [18,24,32,36].includes(k)?[.5]:[];
+    for(let i=0;i<6;i++){
+      const y=1.32+2.95*i;
+      if(k===28 && !i){
+        el.push(["boite",.26,.84,0,y,1.65,"#bfb5a5"],
+          ["porte",.36,.64,2.28,"verre",{double:true,y,recul:.65,numero:"5770",cadre}],
+          ["boite",.05,.97,3.8,4.16,2.34,creme],["boite",.05,.97,4.16,4.22,2.4,alu],
+          ["perron",.33,.67,y,1.65,"#b9afa0","#77736b",.28]);
+        continue;
+      }
+      for(const x of baies){
+        const d=.76/L;
+        el.push(["fen",x-d,x+d,y+.73,y+2.17,"batt",cadre,(k+3*i+Math.round(x*9))%5<2?"noir":"noir+voile",{appui:"#ad9886"}]);
+        if(k===26&&!i)el.push(["fen",x-d,x+d,.38,.94,"batt",cadre,"noir"]);
+      }
+      for(const [a,b] of piles){
+        const w=b-a,m=a+.47*w;
+        el.push(["porte",a+.09*w,a+.41*w,2.16,"verre",{y,cadre}],
+          ["fen",a+.46*w,b-.08*w,y+.72,y+2.16,"batt",cadre,(k+i+Math.round(a*10))%3?"noir+voile":"noir"],
+          ["balcon",a,b,y,1.3,"#b8ab98",alu],
+          ["boiteZ",a,m,y,y+1,1.23,1.31,creme]);
+        for(let x=a+.03*w;x<m;x+=.14/L)el.push(["boiteZ",x,x+.025/L,y,y+1,1.31,1.335,alu]);
+        if(i===5)el.push(["boite",a,b,18.5,18.91,1.4,creme],["boite",a,b,18.91,18.99,1.45,alu]);
+      }
+    }
+    return el;
+  }
+  function rampe5770(A,L){
+    const u=A.uni, beton=teinte("#bfb5a5"), fer=teinte("#73726c");
+    const a=.84*L,b=a+6.9,m=(HT+1.32)/2;
+    // Accès jusqu’au trottoir, à niveau avec le pied des marches et de la rampe.
+    u.boite(.33*L,0,3.25,.67*L,HT+.008,4.86,beton);
+    u.boite(.67*L,0,1.75,a,HT+.008,4.86,beton);
+    for(const [x0,x1,z] of [[.1,.29*L,2.2],[b+1.65,b+5.3,2.45]]){
+      u.boite(x0,0,z,x1,.68,z+1,teinte("#a69582"));
+      u.boite(x0-.04,.68,z-.04,x1+.04,.76,z+1.04,beton);
+      u.boite(x0+.08,.76,z+.08,x1-.08,.78,z+.92,teinte("#584636"));
+      emprise(u,x0,z,x1,z+1);
+    }
+    emprise(u,.26*L,0,a,1.65);
+    u.boite(b,0,.38,b+1.5,m,3.05,beton);
+    emprise(u,b,.38,b+1.5,3.05);
+    for(const [z,y,t] of [[.38,1.32,m],[1.68,HT,m]]){
+      u.quad([a,y,z],[a,y,z+1.3],[b,t,z+1.3],[b,t,z],beton);
+      emprise(u,a,z,b,z+1.3);
+      for(const v of [z,z+1.3]){
+        u.quad([a,0,v],[b,0,v],[b,t,v],[a,y,v],beton);
+        u.tige([a,y+.93,v],[b,t+.93,v],.035,6,fer);
+        for(let i=0;i<=5;i++){
+          const x=a+(b-a)*i/5,h=y+(t-y)*i/5;
+          u.tige([x,h,v],[x,h+.93,v],.023,5,fer);
+        }
+      }
+    }
+  }
   function elTour(L, T, monk) {
     const el = [], n = T.n || 6, nc = Math.max(1, Math.floor(L / 3.1));
     for (let i = 0; i < nc; i++) { const a = (i + .2) / nc, z = (i + .8) / nc;

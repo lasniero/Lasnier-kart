@@ -229,7 +229,9 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
 
 Source adaptée © Ville de Montréal, [Trottoir et îlot](https://donnees.montreal.ca/dataset/voirie-trottoir-ilot), T12 GeoJSON, version du 5 décembre 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Polygones 220405271 au nord et 220198716 au sud, tous deux avec présence d’arbres.
 Coupe à la longitude −73,5955 (x = 0 du jeu), distance entre limites ramenée à la normale locale, bordure incluse. Nord 2,99 m, sud 2,86 m. Largeurs constantes par côté à la demande d’Éric. Les faibles variations du plan le long des lignes droites sont ignorées. Limite côté maisons conservée dans le repère existant pour garder les reculs. Seuls les coins utilisent les sommets du plan raccordés aux sections droites. La précision du plan varie selon la source, ce n’est pas un arpentage.
-Les 30 arbres de rue conservent leur abscisse OSM et leur côté. Implantation en fosse côté rue confirmée par Éric. Le décalage transversal, les dimensions des fosses, les essences et les diamètres individuels restent des approximations du modèle. Les deux arbres de Cardinal sont exclus.
+[Arbres publics de Montréal](https://donnees.montreal.ca/dataset/arbres), Ville de Montréal, CC BY 4.0. 38 emplacements du 2100 au 2310, dont 37 fosses à 72 cm de la bordure du jeu (distance estimée) et le 249883 sur gazon. Longitude, côté, espèce, diamètre et dates du registre dans nouvelles.js. Modèles de feuillage approchants pour ACMIMO et PHAMMA. Croissance estimée depuis la mesure, 0,65 ou 0,35 cm par an selon le diamètre. Hauteur et largeur de couronne estimées. Au 2261, érable de Freeman 64579 planté le 6 octobre 2026 à 3 cm de DHP. Au 2255, orme 64592 distinct. Les deux arbres de Cardinal restent hors de ce relevé.
+
+Les baies des bâtiments 1332108224 à 1332108226 partagent les repères verticaux du 2255. Les largeurs, portes et escaliers restent distincts.
 
 ## Rectification prioritaire, 1er janvier 2027
 
