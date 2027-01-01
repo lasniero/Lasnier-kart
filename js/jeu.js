@@ -479,28 +479,34 @@ const Jeu = (() => {
   let suiviFPS=true, compteur=null;
   // La cadence vient du navigateur. Compter uniquement les images rendues.
   function cadenceMobile() {
-    let mode="auto", limite, prochaine, origine, n, lentes;
+    let mode="auto", limite, prochaine, origine, n, lentes, rapides, appels;
     function repart() {
       limite=mode==="60"?60:120;
-      prochaine=origine=null; n=lentes=0;
+      prochaine=origine=null; n=lentes=rapides=appels=0;
     }
     return {
       regle(v){ mode=v; repart(); }, repart,
       get cible(){return limite;},
+      get appels(){return appels;},
       image(t) {
-        const intervalle=1000/limite;
-        if (prochaine!==null && t<prochaine-.7) return false;
-        prochaine=prochaine===null || t-prochaine>=intervalle ? t+intervalle : prochaine+intervalle;
-        if (origine===null) { origine=t; return true; }
-        n++;
+        // Mesurer les rappels du navigateur avant de filtrer les images.
+        // Ce débit inclut le coût du jeu et ne mesure pas les Hz physiques.
+        if (origine===null) origine=t;
+        else n++;
         if (t-origine>=999.9) {
           const hz=1000*n/(t-origine);
-          lentes=hz<85?lentes+1:0;
-          if (mode==="auto" && limite===120 && lentes>=2) {
-            limite=60; prochaine=t+1000/60;
+          appels=Math.round(hz);
+          if(mode==="auto") {
+            lentes=hz<85 ? lentes+1 : 0;
+            rapides=hz>=89 ? rapides+1 : 0;
+            const cible=lentes>=2 ? 60 : rapides>=2 ? 120 : limite;
+            if (cible!==limite) { limite=cible; prochaine=null; }
           }
           origine=t; n=0;
         }
+        const intervalle=1000/limite;
+        if (prochaine!==null && t<prochaine-.7) return false;
+        prochaine=prochaine===null || t-prochaine>=intervalle ? t+intervalle : prochaine+intervalle;
         return true;
       }
     };
@@ -514,7 +520,8 @@ const Jeu = (() => {
     PAS=cadence.cible===120 ? 1/120 : 1/90;
     if (compteur && ["compte","course","libre"].includes(etat)) {
       const texte=compteur.image(t,()=>rendu.domElement.width+"×"+rendu.domElement.height);
-      if (texte) $("fps").textContent=texte+" · Cible "+cadence.cible;
+      if (texte) $("fps").textContent=texte+" · Cible "+cadence.cible+
+        (cadence.appels ? "\nNavigateur · "+cadence.appels+" appels/s" : "");
     }
     const dt = dernier ? (t - dernier) / 1000 : 1 / 60; dernier = t; verifieTaille(); fluidite(dt); let r = Math.min(.08, dt); accumule += r; while (accumule+1e-9 >= PAS) { pas(PAS); accumule -= PAS; } dessine(r);
   }

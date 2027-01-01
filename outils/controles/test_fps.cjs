@@ -30,3 +30,24 @@ for (const [hz,mode,attendu,cible] of [[120,"120",120,120],[120,"60",60,60],[60,
   c.repart(); assert.ok(c.image(0));
 }
 console.log("Cadences Auto, 60 et 120 testées avec écrans simulés");
+// Une baisse passagère ne doit pas bloquer le reste de la course à 60.
+for (const mode of ["auto","60","120"]) {
+  const c=creer(); c.regle(mode);
+  let t=0; c.image(t);
+  function seconde(hz){
+    let nb=0;
+    for(let i=1;i<=hz;i++) if(c.image(t+1000*i/hz)) nb++;
+    t+=1000;
+    assert.equal(c.appels,hz);
+    return nb;
+  }
+  seconde(60); seconde(60);
+  assert.equal(c.cible,mode==="120"?120:60);
+  seconde(120);
+  assert.equal(c.cible,mode==="120"?120:60);
+  seconde(120);
+  assert.equal(c.cible,mode==="60"?60:120);
+  assert.equal(seconde(120),mode==="60"?60:120);
+  c.repart(); assert.equal(c.appels,0);
+}
+console.log("Retour automatique à 120, choix manuels et appels navigateur vérifiés");
