@@ -1537,8 +1537,13 @@ function maisonFace(o, metres = false) {
   const deux = (a) => [["f", .1, .24], ["p", .42, .54], ["f", .68, .82]].map((x) => x.slice()), duplex = (o) => maisonFace(Object.assign({ e: [deux(), deux()] }, o));
   Object.assign(FACADES, {
     // ================= Denonville, côté nord (de l'ouest, au coin de Briand, vers l'est)
-    1332108217: denonville({ Hr: 6.5, mur: RO, e: [[["f", .1, .22], ["p", .35, .46]], [["f", .13, .26], ["p", .36, .47], ["f", .58, .7]]], g: [[1, .08, .5, "n", { dalle: "#e8e6e1", toit: "#eceae4" }]], s: [["droit", .5, .98, 1, "n"]], pe: [[.32, .49, "n"]] }), // k00NO
-    1332108218: denonville({ avance: 1.854, Hr: 6.5, mur: RF, e: [[["f", .24, .36], ["p", .47, .58, { numero: "2303" }], ["f", .66, .8]], [["f", .2, .34], ["p", .46, .58, { numero: "2305" }], ["f", .68, .81]]], g: [[1, .19, .68, "n", { dalle: "#e8e6e1", toit: "#d9d7d0" }]], s: [["droit", .19, 0, 1, "n"]], pe: [[.44, .61, "n"]] }), // « 2303/2305 », k00N
+    // 2309 en bas, 2307 en haut. Portillon à l’ouest. Cotes du palier estimées derrière la haie.
+    1332108217: denonville({ volee: { debut: .74, fin: 1.74 }, Hr: 6.5, y0: .68, mur: RO, sortie: -1, giron: .26,
+      e: [[["f", .08, .26, {s:"croisee"}], ["p", .37, .49, {numero:"2309",s:"pleine",hublot:"rect"}], ["f", .62, .81, {s:"croisee"}]],
+          [["f", .22, .34], ["p", .46, .58, {numero:"2307",s:"pleine",hublot:"rect"}], ["f", .70, .82]]],
+      g: [[0, .27, .70, "n", {prof:1.14,dalle:"#c2b9ab"}], [1, .32, .75, "n", {dalle:"#e8e6e1",toit:"#eceae4",pot:"#292932"}]],
+      s: [["tour", .75, 1, 1, "n"]], pe: [[.17,.27,"n",1.14]] }),
+    1332108218: denonville({ volee: { debut: .18, fin: 1.74 }, avance: 1.854, Hr: 6.5, mur: RF, e: [[["f", .24, .36], ["p", .47, .58, { numero: "2303" }], ["f", .66, .8]], [["f", .2, .34], ["p", .46, .58, { numero: "2305" }], ["f", .68, .81]]], g: [[1, .19, .68, "n", { dalle: "#e8e6e1", toit: "#d9d7d0" }]], s: [["tour", .19, -1, 1, "n"]], pe: [[.44, .61, "n"]] }), // « 2303/2305 », k00N
     1332108219: denonville({ avance: 1.932, Hr: 6.5, mur: RO, e: [[["f", .19, .3], ["p", .4, .5], ["f", .57, .67]], [["f", .19, .3], ["p", .41, .52], ["f", .57, .67]]], g: [[0, .29, .7, "b", ALU], [1, .29, .7, "b", ALUT]], s: [["droit", .7, 1, 1, "b"]] }), // k00N, k01N
     1332108220: denonville({ avance: 0.941, Hr: 6.5, mur: "#a44a33", e: [[["p", .43, .55], ["f", .68, .8]], [["f", .04, .16], ["p", .43, .55], ["f", .7, .82]]], g: [[1, .14, .71, "b", TOIT]], s: [["droit", .28, 0, 1, "b"]], pe: [[.41, .57, "b"]] }), // k01N
     1332108221: denonville({ Hr: 6.5, mur: "#b24f38", e: [[["f", .12, .26], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]], [["f", .21, .33], ["p", .48, .6, { c: NOIRP }], ["f", .74, .88]]], g: [[1, .36, .71, "n", TOIT], [0, .4, .7, "n", { prof: .9 }]] }), // k01N, k02N

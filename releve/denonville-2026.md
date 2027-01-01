@@ -200,9 +200,7 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
   auvent de tôle ondulée, porte « 2303 », pancarte de stationnement), 219 (k00N/k01N : galeries d'alu blanches, escalier blanc),
   220 (k01N : escalier blanc vers la dr., balcon blanc à auvent), 221 (k01N/k02N : balcon de fer noir sous un auvent blanc),
   222 (k02N : balcon de fer noir sous un auvent blanc, escalier noir, cadres noirs), 223 (k02N : derrière l'arbre, porte blanche).
-- 1332108217 (k00NO, le coin de Briand) : brique rouge-orange 2 étages, balcon de fer noir sur dalle blanche au 2e (porte blanche,
-  une fenêtre de chaque bord) sous un auvent blanc, au rez une fenêtre pis une porte blanche; son escalier de fer noir droit part
-  du bout est du balcon pis descend vers l'est; celui de 218 part du même pied pis monte vers l'est (les deux pieds ensemble).
+- 1332108217, coin Briand, 2307 et 2309. Relecture de Street View (2007, 2011, 2012, 2020). Brique rouge-orange, balcon de fer noir, dalle et auvent blancs au 2e. Au rez, porte blanche et deux fenêtres, galerie derrière la haie et accès à gauche côté Briand. Les dimensions de la galerie basse et du portillon sont approximatives, la haie en masque une partie. Les volées voisines de 217 et 218 tournent vers le trottoir. Rayons et longueurs modélisés à vérifier sur place. [Vue de référence](https://www.google.com/maps/@?api=1&map_action=pano&pano=wxzw3ksL18WMHdJ6wkbtNg&heading=2&pitch=-6&fov=75).
 - 1332108218 : brique rouge plus foncé, balcon de fer noir sur dalle blanche au 2e sous un auvent de tôle ondulée, porte « 2305 »
   au 2e, porte « 2303 » au rez, pancarte de stationnement interdit devant.
 - À mesure (k00NO) : le coin nord-ouest Denonville/Briand a une pancarte ARRÊT (avec le sens unique au-dessus, la flèche vers le
@@ -228,3 +226,9 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
 - Au 863 (suffixe de l’identifiant, k6S), le pied de l’escalier noir est près du bord, côté cour. La distance exacte reste à vérifier.
 - Les longueurs des parties droites avant et après le virage, les avancées et les girons sont des estimations issues du modèle, à vérifier par adresse. Le test géométrique ne confirme aucune distance sur le terrain.
 - À VÉRIFIER à k13, les alignements provisoires du 2110 et du bâtiment nord-est restent ceux du modèle précédent. La vue confirme le renfoncement du 2110 et l’aile ouest en retrait au nord. Les coordonnées brutes touchent ou traversent le trottoir modélisé. Recaler les limites sur un plan coté avant validation.
+
+## Trottoirs de Denonville et arbres de rue
+
+Source adaptée © Ville de Montréal, [Trottoir et îlot](https://donnees.montreal.ca/dataset/voirie-trottoir-ilot), T12 GeoJSON, version du 5 décembre 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Polygones 220405271 au nord et 220198716 au sud, tous deux avec présence d’arbres.
+Coupe à la longitude −73,5955 (x = 0 du jeu), distance entre limites ramenée à la normale locale, bordure incluse. Nord 2,99 m, sud 2,86 m. Largeurs constantes par côté à la demande d’Éric. Les faibles variations du plan le long des lignes droites sont ignorées. Limite côté maisons conservée dans le repère existant pour garder les reculs. Seuls les coins utilisent les sommets du plan raccordés aux sections droites. La précision du plan varie selon la source, ce n’est pas un arpentage.
+Les 30 arbres de rue conservent leur abscisse OSM et leur côté. Implantation en fosse côté rue confirmée par Éric. Le décalage transversal, les dimensions des fosses, les essences et les diamètres individuels restent des approximations du modèle. Les deux arbres de Cardinal sont exclus.

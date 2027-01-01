@@ -286,7 +286,7 @@
       <button type="button" role="radio" data-m="vieux" aria-checked="false"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 21h40v-4l-6-4H10l-6 4z" fill="#c8323c" stroke="#2b2d47" stroke-width="2" stroke-linejoin="round"/><path d="M14 13V6h7v7" fill="#2f323c" stroke="#2b2d47" stroke-width="2"/><path d="M35 13l3-8" stroke="#2b2d47" stroke-width="2.6" stroke-linecap="round"/><path d="M9 13V0l7 3-7 3" fill="#ff7a1e" stroke="#2b2d47" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="24" r="4.2" fill="#23252e" stroke="#2b2d47" stroke-width="2"/><circle cx="36" cy="24" r="4.2" fill="#23252e" stroke="#2b2d47" stroke-width="2"/></svg><span>Quadri&shy;porteur</span></button>
     </div>
     <button id="b-partir" class="gros">Envoye, roule!</button>
-    <div id="credit">Carte : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Arbres : <a href="https://donnees.montreal.ca/dataset/arbres" target="_blank" rel="noopener">Ville de Montréal, données ouvertes</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
+    <div id="credit">Carte : © les contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Arbres et <a href="https://donnees.montreal.ca/dataset/voirie-trottoir-ilot" target="_blank" rel="noopener">trottoirs</a> : <a href="https://donnees.montreal.ca/dataset/arbres" target="_blank" rel="noopener">Ville de Montréal, données ouvertes</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>)</div>
   </div>
 </main>
 
@@ -453,8 +453,8 @@
     if (!window.THREE) return panne("Three.js veut rien savoir de charger. Check ta connexion internet pis réessaye.");
     jauge(.05);
     // Les scripts des bâtiments et de la carte doivent se renouveler ensemble au lancement depuis l’écran d’accueil.
-    const versionRue = "denonville-finitions-20270101-1";
-    const scriptJeu = f => revision ? "/" + depot + "/" + revision + "/js/" + f + ".js" : "js/" + f + ".js" + (f === "jeu" || f === "textures" || f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
+    const versionRue = "denonville-20270101-5";
+    const scriptJeu = f => revision ? "/" + depot + "/" + revision + "/js/" + f + ".js" : "js/" + f + ".js" + (f === "arbres3d" || f === "jeu" || f === "textures" || f === "nouvelles" || f === "facades" || f === "ville" ? "?v=" + versionRue : "");
     try { for (const f of JEU) await charge(scriptJeu(f)); await police; jauge(.1); await new Promise((r) => setTimeout(r, 40)); Jeu.lance(jauge); }
     catch (e) { console.error(e); panne(/WebGL/i.test(e.message) ? "Ton navigateur veut pas faire de 3D (WebGL est fermé)." : "Le jeu a planté en partant. Réessaye donc."); }
   })();

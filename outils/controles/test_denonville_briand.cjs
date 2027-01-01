@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { dPl, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -27,9 +27,9 @@ let fenetres = 0, quarts = 0;
 // vérification de la vue de cette adresse avant de faire évoluer la liste.
 const inventaire = {
   droit: [1248459622,1248459717,1248459856,1248459857,1248459859,1248459862,1248473283,
-    1332108217,1332108218,1332108219,1332108220,1332108222],
+    1332108219,1332108220,1332108222],
   quart: [1248459697,1248459698,1248459718,1248459723,1248459726,1248459730,1248459733,1248459736,1248459748,1248459854,
-    1248459855,1248459860,1248459861,1248459863,1332108224,1332108225],
+    1248459855,1248459860,1248459861,1248459863,1332108217,1332108218,1332108224,1332108225],
   colimacon: [1248459701,1248600602],
   perron: [1248384006,1248384007,1248459622,1248459697,1248459702,1248459727,1248459730,1248459736,
     1248459840,1248459841,1248459850,1248459853,1248459854,1248459858,1248459866,1248459868,
@@ -97,6 +97,12 @@ for (const b of liste) {
   assert.ok(i >= 0);
   const L = Math.hypot(p[i]-p[i+2],p[i+1]-p[i+3]), recul = Ville.reculCour(b.id);
   const {pieces, trajets} = Ville.accesGaleries(F.R.el, L, recul);
+  if (b.id === 1332108217) {
+    assert.equal(pieces.filter(e=>e[0]==="fen" && e[3]<3).length,2);
+    const bas=pieces.find(e=>e[0]==="balcon" && e[3]<2);
+    const acces=pieces.find(e=>e[0]==="perron");
+    assert.ok(bas && acces && acces[2]<=bas[1],"Galerie et accès ouest du 2309");
+  }
   if (b.id === 1248459853) {
     const dalle = pieces.find(e => e[0] === "boiteZ");
     const marches = pieces.filter(e => e[0] === "perron");
@@ -199,8 +205,41 @@ for (const type of ["perron","quart"]) {
 }
 Ville.batiments();
 Ville.nouvellesRues();
+const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel);
+assert.equal(alignement.length,30);
+for (const t of alignement) {
+  const source=NOUV.arbresRue.find(([x])=>x===t.x);
+  assert.ok(source);
+  const nord=source[1]<(Ville.bordN(t.x)+Ville.bordS(t.x))/2;
+  const bord=(nord?Ville.bordN:Ville.bordS)(t.x);
+  const distance=(bord-t.z)*(nord?1:-1);
+  assert.ok(distance>t.d/200 && distance<1);
+  assert.equal(Ville.solXZ(t.x,t.z).type,"trottoir");
+  assert.ok(Ville.ronds.some(r=>r.x===t.x && r.z===t.z && r.r>=t.d/200));
+}
+for(const x of [-40,0,75,120,180,210]) {
+  for(const [cour,bord,sens,largeur] of [[Ville.courN,Ville.bordN,1,2.99],[Ville.courS,Ville.bordS,-1,2.86]]) {
+    const pente=(cour(x+.5)-cour(x-.5));
+    assert.ok(Math.abs((bord(x)-cour(x))*sens/Math.hypot(1,pente)-largeur)<.015);
+    assert.equal(Ville.solXZ(x,bord(x)-sens*.01).type,"trottoir");
+    assert.equal(Ville.solXZ(x,bord(x)+sens*.01).type,"rue");
+  }
+}
+for (let d=Parcours.cum[1];d<=Parcours.cum[3];d+=.25) {
+  const p=Parcours.point(d), q=Trajet.point(p.s,p.lat);
+  assert.ok(alignement.every(t=>Math.hypot(t.x-q.x,t.z-q.z)>t.d/200+1),"Tronc sur le parcours");
+  if (d>=Parcours.cum[2]) assert.equal(Ville.solXZ(q.x,q.z).type,"rue");
+}
+const tronc=new Forge();
+Arbres3D.arbre(tronc,new Forge(),0,0,0,0,"norvege",10,8,38,.65,hasard(43),null,null,true);
+for(let i=0;i<72;i+=3){
+  const [a,b,c]=tronc.I.slice(i,i+3).map(k=>tronc.P.slice(3*k,3*k+3));
+  const u=b.map((v,j)=>v-a[j]), w=c.map((v,j)=>v-a[j]);
+  assert.ok((u[1]*w[2]-u[2]*w[1])*a[0]+(u[0]*w[1]-u[1]*w[0])*a[2]>0,"face du tronc inversée");
+}
+console.log("30 fosses et collisions, largeurs nord et sud et tour du tronc vérifiés");
 const trianglesTrottoir = [];
-for (const [nom, f] of Ville.ch.forges) if (nom.startsWith("trottoir|")) {
+for (const [nom, f] of Ville.ch.forges) if (nom.startsWith("betonDen|")) {
   for (let i=0;i<f.I.length;i+=3) {
     const points = f.I.slice(i,i+3).map(j => [f.P[3*j], f.P[3*j+2]]);
     if (points.every(([x]) => x < 59) || points.every(([x]) => x > 79) ||

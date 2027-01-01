@@ -127,10 +127,29 @@ const Matieres = {
     for (let i = 0; i < 9000; i++) { const v = R(); g.fillStyle = v < .5 ? `rgba(255,255,255,${(.08 + R() * .14).toFixed(2)})` : `rgba(30,30,32,${(.05 + R() * .12).toFixed(2)})`; g.fillRect(R() * 512, R() * 512, 1 + R() * 1.6, 1 + R() * 1.6); }
     return textureDe(c, true, 8);
   },
-  trottoir() {             // carreau de 3 m, deux dalles de béton : le grain, les joints plus foncés (réaliste, déc. 2026)
+  trottoir(fin = false) {             // carreau de 3 m, deux dalles de béton : le grain, les joints plus foncés (réaliste, déc. 2026)
     const [c, g] = toile(256, 256), R = hasard(5);
     g.fillStyle = "#f2f1ee"; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 2200; i++) { g.fillStyle = R() < .5 ? `rgba(255,255,255,${(.1 + R() * .2).toFixed(2)})` : `rgba(60,58,55,${(.04 + R() * .08).toFixed(2)})`; g.fillRect(R() * 256, R() * 256, 1 + R(), 1 + R()); }
+    if (fin) {
+      // Une texture répétée pour toute la rue, avec grain, joints et bordure biseautée.
+      for (let i=0;i<8500;i++) {
+        g.fillStyle=R()<.5?"rgba(90,75,62,.09)":"rgba(255,255,255,.26)";
+        g.fillRect(R()*256,R()*256,1+R(),1);
+      }
+      for (let i=0;i<2;i++) {
+        const x=i*128;
+        g.fillStyle=i?"rgba(134,119,96,.045)":"rgba(255,255,255,.07)";
+        g.fillRect(x,0,128,256);
+        g.fillStyle="rgba(58,52,46,.42)"; g.fillRect(x,0,1.6,256);
+        g.fillStyle="rgba(255,255,255,.8)"; g.fillRect(x+2,0,1,256);
+      }
+      for(const y of [0,128,255]) {
+        g.fillStyle="rgba(67,60,51,.35)"; g.fillRect(0,y,256,1.5);
+        g.fillStyle="rgba(255,255,255,.9)"; g.fillRect(0,y+2,256,1);
+      }
+      return textureDe(c,true,8);
+    }
     g.strokeStyle = "rgba(70,68,64,.35)"; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
     return textureDe(c, true, 8);
   },

@@ -449,11 +449,13 @@ const Arbres3D = (() => {
   // une touffe sur trois, plus grandes); le jeu montre l'une ou l'autre selon la distance de la caméra (déc. 2026, Éric :
   // « allège ce qu'on voit pas de proche, mais fais ça beau »).
   // garde(x, z) : faux là où c'est la rue (la Ville taille les arbres pour que les autobus passent : rien en bas de 4,2 m au-dessus de la rue)
-  function arbre(fb, ff, x, y, z, rot, nom, h, cd, d, cr, R, loin, garde) {
+  function arbre(fb, ff, x, y, z, rot, nom, h, cd, d, cr, R, loin, garde, naturel = false) {
     const S = E[nom] || E.frene, A = squelette(nom, h, cd, d, cr, R), cs = Math.cos(rot), sn = Math.sin(rot);
     const P = (p) => [x + p[0] * cs + p[2] * sn, y + p[1], z - p[0] * sn + p[2] * cs], D = (v) => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
     // chaque arbre a sa nuance (deux frênes côte à côte sont jamais tout à fait pareils)
     const k = .93 + R() * .14, nuance = [k * (1 + (R() - .5) * .08), k, k * (1 + (R() - .5) * .08)];
+    A.naturel = naturel;
+    A.phase = rot;
     bois(fb, A, S, P, D, false);
     if (loin) bois(loin.fb, A, S, P, D, true);
     const cartes = A.cartes.map((c) => ({ c, r: [R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R()] })); // les mêmes touffes de proche pis de loin
@@ -467,21 +469,34 @@ const Arbres3D = (() => {
     const u0 = S.ec / ECORCES.length, du = 1 / ECORCES.length;
     for (const b of A.bois) {
       if (b.rad[0] < (b.niv >= 3 ? .02 : .012)) continue; // les rameaux fins : cachés dans les touffes (qui ont leurs rameaux dessinés)
-      const nr = b.niv === 0 ? 8 : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
+      let axe;
+      const nr = b.niv === 0 ? (A.naturel ? 12 : 8) : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
       const garde = (i, n) => i % 2 === 0 || i === n - 1, pts = b.niv >= 2 ? b.pts.filter((p, i) => garde(i, b.pts.length)) : b.pts, rad = b.niv >= 2 ? b.rad.filter((p, i) => garde(i, b.rad.length)) : b.rad;
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dir = nrm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
-        const ref = Math.abs(dir[1]) < .9 ? [0, 1, 0] : [1, 0, 0], ux = nrm(crx(dir, ref)), uy = crx(dir, ux), r = Math.max(.004, rad[i]);
+        const ref = Math.abs(dir[1]) < .9 ? [0, 1, 0] : [1, 0, 0], r = Math.max(.004, rad[i]);
+        // Transporter la section au prochain anneau, sans retournement au seuil de pente.
+        const ux = A.naturel && axe ? nrm(ad(axe,dir,-dot(axe,dir))) : nrm(crx(dir,ref));
+        const uy = crx(dir,ux);
+        axe = ux;
         if (i) v += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]) / (TAU * Math.max(.02, r) * 4);
         const ao = b.niv === 0 ? .9 + .1 * Math.min(1, p[1] / 2) : borne(.7 + .3 * Math.hypot(p[0], p[2]) / Math.max(1, A.Wd), .7, 1);
         for (let k = 0; k <= nr; k++) {
           const a = (k / nr) * TAU, nx = ux[0] * Math.cos(a) + uy[0] * Math.sin(a), ny = ux[1] * Math.cos(a) + uy[1] * Math.sin(a), nz = ux[2] * Math.cos(a) + uy[2] * Math.sin(a);
-          const w = P([p[0] + nx * r, p[1] + ny * r, p[2] + nz * r]), n = D([nx, ny, nz]);
-          fb.s(w[0], w[1], w[2], n[0], n[1], n[2], [ao, ao, ao], u0 + (k / nr) * du * .98 + du * .01, v);
+          let rayon = r, lumiere = ao;
+          if (A.naturel && b.niv === 0) {
+            const cote = Math.sin(5*a+A.phase+p[1]*.35)*.65 + Math.sin(3*a-A.phase)*.35;
+            const pied = Math.exp(-p[1]*2.8);
+            rayon = Math.min(rad[0]/1.32+.1, r*(1+cote*(.028+.14*pied)));
+            lumiere *= (1-.16*pied)*(1+.1*cote);
+          }
+          const w = P([p[0] + nx * rayon, p[1] + ny * rayon, p[2] + nz * rayon]), n = D([nx, ny, nz]);
+          fb.s(w[0], w[1], w[2], n[0], n[1], n[2], [lumiere, lumiere, lumiere], u0 + (k / nr) * du * .98 + du * .01, v);
         }
       }
       const W = nr + 1;
-      for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < nr; k++) { const a = base + i * W + k; fb.I.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
+      for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < nr; k++) { const a = base + i * W + k; if (A.naturel) fb.I.push(a,a+1,a+W, a+1,a+W+1,a+W);
+        else fb.I.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
     }
   }
   // les touffes : une carte par touffe, le rameau de la tuile collé sur la branche, la face vers le dehors pis vers le haut.
@@ -498,7 +513,18 @@ const Arbres3D = (() => {
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
       const ao = (c.gros ? .5 + .2 * prof : (.7 + .28 * prof + .12 * tH) * 1.1) * (.92 + r[8] * .2), teinteV = [ao * (.97 + r[9] * .06) * nuance[0], ao * nuance[1], ao * (.96 + r[10] * .05) * nuance[2]];
       const ns = nrm(ad(c.out, nrm(crx(larg, haut)), .25)), n = D(ns), base = ff.P.length / 3, uv = [[tu, tv], [tu + e, tv], [tu + e, tv + e], [tu, tv + e]];
-      coins.forEach((q, j) => { const w = P(q); ff.s(w[0], w[1], w[2], n[0], n[1], n[2], teinteV, uv[j][0], uv[j][1]); });
+      // Dégradé lumière/ombre calculé une fois. Même atlas, même nombre de feuilles.
+      const exposition = borne(.65*prof + .35*tH,0,1);
+      coins.forEach((q,j) => {
+        const w = P(q);
+        let col = teinteV;
+        if (A.naturel) {
+          const bord = j >= 2 ? 1 : 0, soleil = exposition*(.6+.4*bord);
+          const v = .69 + .30*exposition + .21*bord;
+          col = [teinteV[0]*v*(.86+.28*soleil),teinteV[1]*v,teinteV[2]*v*(1.18-.25*soleil)];
+        }
+        ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);
+      });
       ff.I.push(base, base + 1, base + 2, base, base + 2, base + 3);
     });
   }

@@ -626,6 +626,14 @@ const Ville = (() => {
     fen(A, L, e, c, t) { const o = e[8] || {}; if (!o.z) return ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].empile(0, 0, o.z, 0); ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].depile(); },
     fen1(A, L, [, a, z, y0, y1, sorte, cadre, contenu, o = {}], c, t) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, cad = teinte(cadre || "#ffffff"), ep = o.ep || .06, cx = (X0 + X1) / 2;
+      if (A.detail && o.appui !== false) {
+        // Filet d’ombre de l’appui au mur et retour du cadre, à l’intérieur de la baie.
+        const ombre = fonce(c,.61);
+        u.quad([X0-ep,y0-ep-.155,.007],[X1+ep,y0-ep-.155,.007],
+          [X1+ep,y0-ep-.1,.007],[X0-ep,y0-ep-.1,.007],[c,c,ombre,ombre]);
+        const joint = fonce(cad,.55);
+        u.quad([X0,y0,.022],[X1,y0,.022],[X1,y0+.025,.022],[X0,y0+.025,.022],joint);
+      }
       A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail));
       cadreBoites(u, X0, y0, X1, y1, ep, 0, .11, cad);
       if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
@@ -2694,7 +2702,7 @@ const Ville = (() => {
   }
   // La fosse d'arbre comme sur Monk : la terre noire un peu plus basse que la bordure de granit, du paillis par plaques,
   // quelques touffes de vivaces le long des bords. w : en travers de la rue, l : le long de la rue.
-  function carreArbre(u, R, w, l, monde) {
+  function carreArbre(u, R, w, l, monde, vivaces = true) {
     const terre = teinte("#3f3228"), paillis = [teinte("#6b4e36"), teinte("#7d5c40")], granit = teinte("#b9b5ad"), joint = teinte("#8f8b84");
     u.boite(-w / 2, -.02, -l / 2, w / 2, .012, l / 2, terre);
     for (let i = 0; i < 5; i++) { const a = (R() - .5) * (w - .3), b = (R() - .5) * (l - .3), r = .12 + R() * .16; u.boite(a - r, .012, b - r * .8, a + r, .02, b + r * .8, paillis[i % 2]); }
@@ -2702,6 +2710,7 @@ const Ville = (() => {
     u.boite(-w / 2 - e, .0, -l / 2 - e, w / 2 + e, .045, -l / 2, granit); u.boite(-w / 2 - e, .0, l / 2, w / 2 + e, .045, l / 2 + e, granit);
     u.boite(-w / 2 - e, .0, -l / 2, -w / 2, .045, l / 2, granit); u.boite(w / 2, .0, -l / 2, w / 2 + e, .045, l / 2, granit);
     for (const z of [-l / 6, l / 6]) for (const x of [-w / 2 - e / 2, w / 2 + e / 2]) u.boite(x - e / 2 - .002, .045, z - .006, x + e / 2 + .002, .047, z + .006, joint);
+    if (!vivaces) return;
     const vert = [teinte("#4f7d34"), teinte("#5f8f3d"), teinte("#6e9a45")];
     for (let i = 0; i < 9; i++) { // des touffes de vivaces (hostas, graminées) le long des bords, pas collées sur le tronc
       const cote = i % 4, t = R() - .5, x = cote < 2 ? (cote ? 1 : -1) * (w / 2 - .14) : t * (w - .3), z = cote < 2 ? t * (l - .3) : (cote === 2 ? 1 : -1) * (l / 2 - .14), r = .09 + R() * .07;
@@ -2718,10 +2727,10 @@ const Ville = (() => {
   // course, ça fait qu'y prennent la version légère plus tôt (déc. 2026, Éric : « ceux qui sont pas sur le bord de la rue, allège-les,
   // tant que ça paraît pas »).
   const milieuParc = (x, z) => { const q = Trajet.projette(x, z), a = -q.lat; return q.s > 477 && q.s < 532.5 && a > 19.3 && a < 59.5; };
-  function arbre3D(x, y, z, nom, h, cd, d, cr, R) {
+  function arbre3D(x, y, z, nom, h, cd, d, cr, R, naturel = false) {
     const parc = milieuParc(x, z), k = Math.floor(x / CELL) + "," + Math.floor(z / CELL) + (parc ? "|parc" : ""); let c = cellules.get(k);
     if (!c) cellules.set(k, (c = { arbres: [], plantes: [], sx: 0, sz: 0, parc }));
-    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
+    c.sx += x; c.sz += z; c.arbres.push({ x, y, z, naturel, nom, h, cd, d, cr, graine: (R() * 2147483647) | 0 });
   }
   // Une plante réaliste (arbuste, plante en pot, graminée) : faite des mêmes vraies feuilles que les arbres (Arbres3D.buisson), rangée
   // dans les mêmes carrés (de proche pis de loin). Déc. 2026, Éric : « je veux toutes ces plantes-là réalistes », pas en boules.
@@ -2786,15 +2795,15 @@ const Ville = (() => {
   }
   // Un vrai arbre : h = hauteur, cd = largeur du feuillage, d = DHP (cm), toutes d'après l'inventaire (js/arbres.js).
   // La couronne prend la part cr de la hauteur; le tronc a la vraie grosseur. pit : le carré d'arbre du trottoir de Monk.
-  function arbreReel(x, z, h, cd, d, R, sorte, pit) {
-    const S = SORTES[sorte] || SORTES.frene, q = Trajet.projette(x, z), u = ch.f("uni", q.s), y = Math.abs(q.lat) > DEMI_RUE ? HT : 0;
+  function arbreReel(x, z, h, cd, d, R, sorte, pit, naturel = false) {
+    const S = SORTES[sorte] || SORTES.frene, q = Trajet.projette(x, z), u = ch.f("uni", q.s), y = naturel || Math.abs(q.lat) > DEMI_RUE ? HT : 0;
     const pal = S.c[(R() * S.c.length) | 0], bas = teinte(pal[0]), haut = teinte(pal[1]), ecorce = mele(teinte(S.ec), teinte("#6b5646"), R() * .3);
     const k = (1 + (R() - .5) * .08), H = h * k, rC = cd * k / 2.75, e = RANGS[S.forme || "rond"][2][0];
     const f = (sy) => rC * (.33 + e * sy + .38 * Math.sqrt(sy)); // la hauteur de la couronne pour un étirement sy
     let lo = .5, hi = 3.5; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) < S.cr * H) lo = m; else hi = m; }
     const sy = (lo + hi) / 2, ht = Math.max(.9, H - rC * (.2 + e * sy + .38 * Math.sqrt(sy))), r0 = Math.max(.025, d / 200);
     if (pit) { const c = Trajet.point(q.s, q.lat); u.empile(x, y, z, c.cap); carreArbre(u, R, 1.2, 1.6, (lx, lz) => [x + lx * Math.cos(c.cap) + lz * Math.sin(c.cap), y, z - lx * Math.sin(c.cap) + lz * Math.cos(c.cap)]); u.depile(); } // la fosse, d'équerre avec la rue
-    if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R); ronds.push({ x, z, r: d / 200 + .1 }); return; }
+    if (ARBRES_REALISTES) { arbre3D(x, y, z, SORTES[sorte] ? sorte : "frene", h, cd, d, S.cr, R, naturel); ronds.push({ x, z, r: d / 200 + .1 }); return; }
     u.empile(x, y, z, R() * TAU);
     u.tour(0, 0, 0, [[r0 * 1.25, 0, fonce(ecorce, .8)], [r0, Math.min(1.4, ht * .4), ecorce], [r0 * .75, ht, ecorce], [r0 * .45, ht + rC * .9 * sy, ecorce]], 7, ecorce, { lisse: true });
     feuillu(u, R, ht + rC * .2, rC, sy, bas, haut, S, ecorce, ht);
@@ -2897,6 +2906,7 @@ const Ville = (() => {
       deco: new THREE.MeshLambertMaterial({ map: atlasDeco(), vertexColors: true }),
       grille: new THREE.MeshLambertMaterial({ map: Matieres.grille(), vertexColors: true, alphaTest: .45, side: THREE.DoubleSide }),
       route: new THREE.MeshLambertMaterial({ map: Matieres.asphalte(), vertexColors: true }),
+      betonDen: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(true), vertexColors: true }),
       trottoir: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(), vertexColors: true }),
       pave: new THREE.MeshLambertMaterial({ map: Matieres.pave(), vertexColors: true }),
       dalles: new THREE.MeshLambertMaterial({ map: Matieres.dalles(), vertexColors: true }),
@@ -2926,7 +2936,7 @@ const Ville = (() => {
       for (const c of cellules.values()) {
         const P = { fb: new Forge(), ff: new Forge() }, L = { fb: new Forge(), ff: new Forge() };
         // (la version légère, juste pour le milieu du parc Garneau : partout ailleurs, l'arbre pis le buisson restent au complet)
-        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, c.parc ? L : null, garde); }
+        for (const t of c.arbres) { const r = hasard(t.graine); Arbres3D.arbre(P.fb, P.ff, t.x, t.y, t.z, r() * TAU, t.nom, t.h, t.cd, t.d, t.cr, r, c.parc ? L : null, garde, t.naturel); }
         for (const p of c.plantes || []) Arbres3D.buisson(P.ff, p.x, p.y, p.z, hasard(p.graine), p.o, c.parc ? L.ff : null);
         const nb = c.arbres.length + (c.plantes || []).length;
         arbresLod.push({ x: c.sx / nb, z: c.sz / nb, parc: !!c.parc, proche: [maille(P.fb, a.ecorce), maille(P.ff, a.feuilles)].filter(Boolean), loin: [maille(L.fb, a.ecorce), maille(L.ff, a.feuilles)].filter(Boolean), pres: null });
@@ -3015,12 +3025,29 @@ const Ville = (() => {
     return [den, decale(NV.briandN, 11).concat(decale(NV.briandN, -11).reverse()), NV.passage.slice(), NV.parc.slice()];
   })() : [];
   function dansNouv(x, z) { if (!NV || x < -112 || x > 230 || z < -436 || z > -300) return false; for (const pg of ZONES_NV) if (dansPoly(pg, x, z)) return true; return false; }
+  // Ville de Montréal, T12 (05-12-2026), CC BY 4.0. Coupe à x=0, bordure incluse.
+  // On conserve la limite des cours et une largeur uniforme hors raccords.
+  const courN = x => zDe(NV.trotN,x)-TR, courS = x => zDe(NV.trotS,x)+TR;
+  const bordN = x => courN(x)+2.99*Math.hypot(1,.06756);
+  const bordS = x => courS(x)-2.86*Math.hypot(1,.06172);
+  // Raccords des polygones municipaux aux bandes droites du jeu.
+  const coinsDen = NV ? [
+    [[-46.5,courN(-46.5)], ...[[-52.251, -393.913], [-53.61, -391.434], [-53.437, -391.315], [-53.255, -391.21], [-53.065, -391.12], [-52.868, -391.047], [-52.666, -390.99], [-52.459, -390.951], [-52.25, -390.928]], [-46.5,bordN(-46.5)]],
+    [[-46.5,courS(-46.5)], ...[[-48.147, -379.067], [-49.902, -380.853], [-49.707, -381.036], [-49.497, -381.202], [-49.273, -381.349], [-49.038, -381.476], [-48.792, -381.582], [-48.538, -381.666], [-48.277, -381.729], [-48.013, -381.768], [-47.745, -381.784], [-47.478, -381.778]], [-46.5,bordS(-46.5)]],
+    [[216,courN(216)], ...[[219.939, -375.826], [221.267, -375.739], [221.72, -375.799], [222.153, -376.011], [223.142, -374.295], [222.548, -373.807], [221.862, -373.431], [221.117, -373.19], [220.355, -373.094], [219.703, -373.096]], [216,bordN(216)]],
+    [[216,courS(216)], ...[[219.985, -361.172], [220.84, -361.004], [222.172, -362.553], [221.897, -362.841], [221.597, -363.103], [221.277, -363.337], [220.937, -363.544], [220.58, -363.72], [220.209, -363.864], [219.827, -363.976], [219.437, -364.053], [219.042, -364.096]], [216,bordS(216)]]
+  ] : [];
   function solXZ(x, z) {
     if (!NV) return { h: HT, type: "trottoir" };
+    if (x >= -54 && x <= 224 && (x < -46.5 || x > 216)) {
+      if (coinsDen.some(pg => dansPoly(pg,x,z))) return { h: HT, type: "trottoir" };
+      if (z >= courN(x) && z <= courS(x)) return { h: 0, type: "rue" };
+    }
     if (dPl(NV.briandN, x, z) < 5.2) return { h: 0, type: "rue" };
-    if (x > -56 && x < 224) { const zn = zDe(NV.trotN, x), zs = zDe(NV.trotS, x);
-      if (z > zn + TR && z < zs - TR) return { h: bosseDen(x, z), type: "rue" };
-      if (Math.abs(z - zn) <= TR || Math.abs(z - zs) <= TR) return { h: HT, type: "trottoir" }; }
+    if (x > -56 && x < 224) {
+      if (z > bordN(x) && z < bordS(x)) return { h: bosseDen(x, z), type: "rue" };
+      if (x >= -46.5 && x <= 216 && z >= courN(x) && z <= courS(x)) return { h: HT, type: "trottoir" };
+    }
     if (dPl(NV.trotBriandO, x, z) <= TR || dPl(NV.trotBriandE, x, z) <= TR || dPl(NV.trotBriandE2, x, z) <= TR) return { h: HT, type: "trottoir" };
     if (dPl(NV.alleePassage, x, z) < 1.1 || dPl(RONDF, x, z) < 1.2 || NV.allees.some((a) => dPl(a, x, z) < 1.2)) return { h: HT + .028, type: "trottoir" };
     if (dansPoly(NV.jeux, x, z)) return { h: HT + .04, type: "gazon" };
@@ -3044,38 +3071,55 @@ const Ville = (() => {
     // ---- Denonville : la chaussée (de la bordure de Briand au bout), les trottoirs, les bordures, les cours
     const zN = (x) => zDe(NV.trotN, x), zS = (x) => zDe(NV.trotS, x), X1 = 222.4;
     const bordB = decale(NV.briandN, -5.2), xBordB = (z) => { for (let i = 0; i < bordB.length - 1; i++) { const a = bordB[i], b = bordB[i + 1]; if ((z - a[1]) * (z - b[1]) <= 0) return a[0] + ((z - a[1]) * (b[0] - a[0])) / (b[1] - a[1]); } return bordB[0][0]; };
-    const xs = [-46.5]; for (let x = -40; x < X1; x += 8) xs.push(x); xs.push(45.4, 50.1, 124.5, 126.1, 133.6, 178.6, 183.3, 192.6, X1); xs.sort((a, b) => a - b);
+    const xs = [-46.5]; for (let x = -40; x < X1; x += 8) xs.push(x); xs.push(...[...NV.trotN,...NV.trotS].map(p=>p[0]).filter(x=>x>-46.5 && x<216), 45.4, 50.1, 124.5, 126.1, 133.6, 178.6, 183.3, 192.6, X1); xs.sort((a, b) => a - b);
     const x0 = xs[0];
-    q4("route", [xBordB(zN(x0) + TR), zN(x0) + TR], [x0, zN(x0) + TR], [x0, zS(x0) - TR], [xBordB(zS(x0) - TR), zS(x0) - TR], -.01, cRue, 8);
+    // L’asphalte passe sous les raccords pour éviter une bande de gazon entre deux bordures.
+    q4("route", [xBordB(courN(x0)), courN(x0)], [x0, courN(x0)], [x0, courS(x0)], [xBordB(courS(x0)), courS(x0)], -.01, cRue, 8);
+    q4("route", [216,courN(216)], [X1,courN(X1)], [X1,courS(X1)], [216,courS(216)], -.014,cRue,8);
     const [E, W] = NV.dosDane;
     for (let i = 0; i < xs.length - 1; i++) {
       const xa = xs[i], xb = xs[i + 1];
       if (xa >= W[0] - .01 && xb <= E[0] + .01) { // le dos d'âne : des bandes qui montent pis redescendent, l'asphalte un brin plus foncé
-        const n = 8; for (let k = 0; k < n; k++) { const a = xa + ((xb - xa) * k) / n, b = xa + ((xb - xa) * (k + 1)) / n, za = (x) => zN(x) + TR, zb = (x) => zS(x) - TR;
+        const n = 8; for (let k = 0; k < n; k++) { const a = xa + ((xb - xa) * k) / n, b = xa + ((xb - xa) * (k + 1)) / n, za = (x) => bordN(x), zb = (x) => bordS(x);
           const f = ch.f("route", sDe(a, za(a))), p = (x, z) => [x, bosseDen(x, z) - .01, z];
           aPlat(f, p(a, za(a)), p(b, za(b)), p(b, zb(b)), p(a, zb(a)), fonce(cRue, .93), [a / 8, za(a) / 8, b / 8, zb(b) / 8]); }
-      } else q4("route", [xa, zN(xa) + TR], [xb, zN(xb) + TR], [xb, zS(xb) - TR], [xa, zS(xa) - TR], -.01, cRue, 8);
+      } else q4("route", [xa, bordN(xa)], [xb, bordN(xb)], [xb, bordS(xb)], [xa, bordS(xa)], -.01, cRue, 8);
       // les trottoirs pis leurs bordures
-      for (const [zc, k] of [[zN, 1], [zS, -1]]) {
-        q4("trottoir", [xa, zc(xa) - TR], [xb, zc(xb) - TR], [xb, zc(xb) + TR], [xa, zc(xa) + TR], HT + .002, cTrot, 3);
-        faceB([xa, zc(xa) + k * TR], [xb, zc(xb) + k * TR], -.05, HT + .002);
+      if (xb <= 216) for (const [lo,hi,bord] of [[courN,bordN,bordN],[bordS,courS,bordS]]) {
+        const pt = (x,f) => [x,HT+.002,f(x)];
+        ch.f("betonDen",sDe(xa,lo(xa))).quad(pt(xb,lo),pt(xa,lo),pt(xa,hi),pt(xb,hi),cTrot,[xb/3,0,xa/3,1]);
+        faceB([xa,bord(xa)],[xb,bord(xb)],-.05,HT+.002);
       }
       // les cours : 9 m de gazon en arrière des trottoirs (les bâtisses sont posées dessus); le long du parc, jusqu'au bord du parc
       q4("gazon", [xa, zN(xa) - TR - 9], [xb, zN(xb) - TR - 9], [xb, zN(xb) - TR], [xa, zN(xa) - TR], HT + .012, cGaz, 5);
       const parc = xa >= 124.5 - .01 && xb <= 183.3 + .01, fond = (x) => parc ? zDe(PARC_N, x) : zS(x) + TR + 9;
       q4("gazon", [xa, zS(xa) + TR], [xb, zS(xb) + TR], [xb, fond(xb)], [xa, fond(xa)], HT + .012, cGaz, 5);
     }
-    for (const [zc, k] of [[zN, 1], [zS, -1]]) { faceB([x0, zc(x0) - TR], [x0, zc(x0) + TR], -.05, HT + .002); faceB([X1, zc(X1) - TR], [X1, zc(X1) + TR], -.05, HT + .002); } // les bouts des trottoirs
+    // Découpage vertical des coins, y compris les arcs concaves. Même contour pour les roues.
+    for (const pg of coinsDen) {
+      const abscisses = [...new Set(pg.map(p=>p[0]))].sort((a,b)=>a-b);
+      const lignes = pg.slice(1).map((p,i)=>[pg[i],p]);
+      for (const [a,b] of lignes) faceB(a,b,-.05,HT+.002);
+      for (let i=1;i<abscisses.length;i++) {
+        const a=abscisses[i-1], b=abscisses[i], m=(a+b)/2;
+        const coupes=lignes.filter(([p,q])=>(p[0]-m)*(q[0]-m)<0)
+          .map(([p,q])=>x=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])).sort((u,v)=>u(m)-v(m));
+        for(let j=0;j<coupes.length;j+=2) {
+          const lo=coupes[j], hi=coupes[j+1];
+          q4("trottoir",[a,lo(a)],[b,lo(b)],[b,hi(b)],[a,hi(a)],HT+.002,cTrot);
+        }
+      }
+    }
     // la ligne d'arrêt blanche au STOP de Briand, pis les trois triangles jaunes du dos d'âne (base à l'est, pointe à l'ouest)
-    { const xl = -44.6, f = ch.f("marque", sDe(xl, zS(xl))); aPlat(f, [xl - .3, .006, (zN(xl) + zS(xl)) / 2], [xl + .3, .006, (zN(xl) + zS(xl)) / 2], [xl + .3, .006, zS(xl) - TR - .2], [xl - .3, .006, zS(xl) - TR - .2], teinte("#f4f4ee"), [0, 0, 1, 1]); }
+    { const xl = -44.6, f = ch.f("marque", sDe(xl, zS(xl))); aPlat(f, [xl - .3, .006, (zN(xl) + zS(xl)) / 2], [xl + .3, .006, (zN(xl) + zS(xl)) / 2], [xl + .3, .006, bordS(xl) - .2], [xl - .3, .006, bordS(xl) - .2], teinte("#f4f4ee"), [0, 0, 1, 1]); }
     { const jaune = teinte("#ffd21a"), zc = (zN(W[0]) + zS(W[0])) / 2, f = ch.f("marque", sDe(W[0], zc));
-      for (const dz of [-3.4, 0, 3.4]) { const z = zc + dz, b0 = [E[0] - .35, bosseDen(E[0] - .35, z) + .003, z - .85], b1 = [E[0] - .35, bosseDen(E[0] - .35, z) + .003, z + .85], t = [W[0] + .4, bosseDen(W[0] + .4, z) + .003, z];
+      for (const dz of [-(bordS(W[0])-bordN(W[0]))/3, 0, (bordS(W[0])-bordN(W[0]))/3]) { const z = zc + dz, b0 = [E[0] - .35, bosseDen(E[0] - .35, z) + .003, z - .85], b1 = [E[0] - .35, bosseDen(E[0] - .35, z) + .003, z + .85], t = [W[0] + .4, bosseDen(W[0] + .4, z) + .003, z];
         const i0 = f.P.length / 3; f.s(...b0, 0, 1, 0, jaune); f.s(...b1, 0, 1, 0, jaune); f.s(...t, 0, 1, 0, jaune); f.I.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 1); } }
     // ---- Briand (le bout entre le passage pis Cardinal) : la chaussée, les trottoirs, barrée aux deux bouts
     ruban("route", NV.briandN, 5.2, -.012, cRue);
     trottoirL(NV.trotBriandO, -1); trottoirL(NV.trotBriandE, 1); trottoirL(NV.trotBriandE2, 1); // (les lignes descendent vers le sud : +1, c'est l'ouest)
     { const b = NV.briandN; barreeXZ([b[0][0] + (b[1][0] - b[0][0]) * .15, b[0][1] + (b[1][1] - b[0][1]) * .15], b[1], 5); const n = b.length - 1; barreeXZ([b[n][0] - (b[n][0] - b[n - 1][0]) * .3, b[n][1] - (b[n][1] - b[n - 1][1]) * .3], b[n - 1], 5); }
-    barreeXZ([X1 - 3, (zN(X1 - 3) + zS(X1 - 3)) / 2], [X1 - 10, (zN(X1 - 10) + zS(X1 - 10)) / 2], (zS(X1) - zN(X1)) / 2 - TR); // Denonville, au bout à l'est
+    barreeXZ([X1 - 3, (zN(X1 - 3) + zS(X1 - 3)) / 2], [X1 - 10, (zN(X1 - 10) + zS(X1 - 10)) / 2], (bordS(X1) - bordN(X1)) / 2); // Denonville, au bout à l'est
     // ---- le passage Albert-Millaire (août 2024) : gazon, allée de béton, banc de bois, table à pique-nique, poubelle noire, lampadaire
     // à trois globes à l'entrée de Monk, des arbres
     ch.f("gazon", -130).toit(NV.passage, HT + .012, cGaz);
@@ -3130,13 +3174,13 @@ const Ville = (() => {
     { const x = NV.poteaux[3][0] + 1.2; pan(x, zS(x) + TR + .3, Math.PI / 2, [[PANC.max30, .52, .69, 2.75], [PANC.tab30, .5, .2, 2.2]]); }
     // ---- le coin nord-ouest de Briand (Street View oct. 2020, k00NO) : l'ARRÊT avec le sens unique au-dessus au bout du trottoir, la
     // borne-fontaine (avec sa tige jaune) juste à l'est, la pancarte de stationnement interdit devant le 2303 (pas de chars entre elle pis le
-    // coin); pis la borne-fontaine devant le k8 (k08N), sur sa plaque de fonte carrée. (Le trottoir du coin, rond dans l'image, est pas refait.)
+    // coin); pis la borne-fontaine devant le k8 (k08N), sur sa plaque de fonte carrée.
     { const borneXZ = (x, z) => { dansXZ(x, HT, z, 0, (A) => { const u = A.uni, r = teinte("#ff4a3d"); u.boite(-.3, 0, -.3, .3, .009, .3, teinte("#45474b"));
         u.cyl(0, 0, 0, .2, .17, .62, 10, r); u.boule(0, .64, 0, .18, .16, .18, r); u.boite(-.3, .36, -.07, .3, .5, .07, r);
         u.tige([0, .76, -.04], [.05, 2.1, -.07], .024, 6, teinte("#ffd21f")); u.boite(.022, 1.9, -.098, .078, 2.02, -.042, teinte("#fff7d6")); }); ronds.push({ x, z, r: .22 }); };
-      borneXZ(-44, zN(-44) + TR - .45); borneXZ(109, zN(109) + TR - .6);
-      pan(-46.1, zN(-46.1) + TR - .3, Math.PI / 2, [[PANC.arret, .75, .75, 2.25, 0, false], [PANC.sensUnique, .6, .2, 2.85]]);
-      pan(-39, zN(-39) + TR - .3, Math.PI / 2, [[PANC.pInterdit, .3, .6, 2.2]]); }
+      borneXZ(-44, bordN(-44) - .45); borneXZ(109, bordN(109) - .6);
+      pan(-46.1, bordN(-46.1) - .3, Math.PI / 2, [[PANC.arret, .75, .75, 2.25, 0, false], [PANC.sensUnique, .6, .2, 2.85]]);
+      pan(-39, bordN(-39) - .3, Math.PI / 2, [[PANC.pInterdit, .3, .6, 2.2]]); }
     // ---- les chars stationnés des deux bords (Street View oct. 2020 : la rue est pleine des deux bords). Ceux qu'on voit dans les images
     // (k00 à k13, nord pis sud, pis les vues en biais) sont à leur place, de leur sorte pis de leur couleur; les bouts que les images montrent
     // pas sont comblés au même pas (sortes pis couleurs de la rue). Jamais au coin de Briand (jusqu'à la pancarte), devant l'entrée du
@@ -3154,20 +3198,25 @@ const Ville = (() => {
         [179.6], [189.44, "berline", "#a7adb6"], [194.95, "hatch"], [200.47, "berline", "#a7adb6"], [205.82, "berline", "#d8262b"], [211]];
       for (const [liste, c] of [[NORD, 1], [SUD, -1]]) for (const [x, sorte, couleur, versEst] of liste) {
         const nom = sorte || SORTES[(Rg() * SORTES.length) | 0], col = couleur || COLS[(Rg() * COLS.length) | 0], M = MODELES_AUTO[nom];
-        const zb = (X) => (c > 0 ? zN(X) + TR : zS(X) - TR), dx = 2, dz = zb(x + 1) - zb(x - 1), n = Math.hypot(dx, dz), ex = dx / n, ez = dz / n; // (ex, ez) : vers l'est le long de la bordure
+        const zb = (X) => (c > 0 ? bordN(X) : bordS(X)), dx = 2, dz = zb(x + 1) - zb(x - 1), n = Math.hypot(dx, dz), ex = dx / n, ez = dz / n; // (ex, ez) : vers l'est le long de la bordure
         const nx = -ez * c, nz = ex * c, off = .25 + M.W / 2, cx = x + nx * off, cz = zb(x) + nz * off; // (nx, nz) : de la bordure vers le milieu de la rue
         const cap = Math.atan2(-ex, -ez) + (versEst ? Math.PI : 0), y = (bosseDen(cx - ex * 1.35, cz) + bosseDen(cx + ex * 1.35, cz)) / 2;
         GAREES.push({ nom, col, x: cx, z: cz, y, cap, s: 1e4 + x, lat: 0, L: M.L, demi: M.W / 2, nv: true });
         const P = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [cx + ex * a * M.L / 2 + nx * b * M.W / 2, cz + ez * a * M.L / 2 + nz * b * M.W / 2]);
         for (let k = 0; k < 4; k++) murs.push([P[k][0], P[k][1], P[(k + 1) % 4][0], P[(k + 1) % 4][1]]); } }
-    // ---- les arbres (OSM) : ceux de la rue dans les cours au bord du trottoir (jamais sur le trottoir), ceux du passage pis du parc à
-    // côté des allées. L'été dans le jeu : des arbres feuillus pleins.
+    // Abscisses OSM. Sur Denonville, fosses en bordure, côté chaussée.
     const sortes = ["norvege", "argente", "frene", "tilleul", "sucre"];
-    for (const [x0b, z0b] of NV.arbresRue) {
-      let x = x0b, z = z0b; const zn = zN(x), zs = zS(x);
-      if (Math.abs(z - zn) < TR + 1.2) z = zn - TR - 1.3; else if (Math.abs(z - zs) < TR + 1.2) z = zs + TR + 1.3; // dans la cour, au bord du trottoir
-      if (z > zn + TR && z < zs - TR) continue; // (jamais dans la rue)
-      const k = R(); arbreReel(x, z, 10 + k * 5, 8 + k * 4, 34 + k * 22, R, sortes[(R() * sortes.length) | 0]);
+    for (const [x, z0b] of NV.arbresRue) {
+      const dn=Math.abs(z0b-zN(x)), ds=Math.abs(z0b-zS(x)), denonville=Math.min(dn,ds)<10;
+      const cote=dn<ds?1:-1, bord=cote>0?bordN:bordS;
+      const z=denonville ? bord(x)-cote*.72 : z0b;
+      if (denonville) {
+        const u=ch.f("uni",sDe(x,z)), cap=Math.atan2(2,bord(x+1)-bord(x-1));
+        u.empile(x,HT,z,cap);
+        carreArbre(u,hasard(Math.round(x*1000)),1.1,1.6,null,false);
+        u.depile();
+      }
+      const k = R(); arbreReel(x, z, 10 + k * 5, 8 + k * 4, 34 + k * 22, R, sortes[(R() * sortes.length) | 0], false, denonville);
     }
     const loinAllees = (x, z, m) => dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
     for (const [x, z] of NV.arbresPassage) { if (!loinAllees(x, z, 1.9)) continue; const k = R(); arbreReel(x, z, 9 + k * 6, k < .35 ? 3.2 : 7 + k * 3, 26 + k * 20, R, k < .35 ? "colonne" : ["frene", "tilleul", "norvege"][(R() * 3) | 0]); }
@@ -3181,7 +3230,7 @@ const Ville = (() => {
     // ---- les cours de Denonville pis de Cardinal : les clôtures, les haies, les arbustes pis les bacs que les images montrent (Street View
     // oct. 2020 pis sept. 2023, relevé releve/denonville-2026.md; déc. 2026, Éric : « les maisons sont pas bien faites »). Sur la ligne du
     // trottoir, avec une barrière ouverte devant la porte (ou le bas de l'escalier).
-    { const COURS = { 1332108217: "haie", 1332108218: "haie", 1332108219: "blanche", 1332108220: "blanche", 1332108221: "arbustes", 1332108222: "fer",
+    { const COURS = { 1332108217: "fer+haie", 1332108218: "haie", 1332108219: "blanche", 1332108220: "blanche", 1332108221: "arbustes", 1332108222: "fer",
         1332108224: "blanche", 1332108225: "blanche", 1332108226: "blanche", 1332108228: "haie", 1332108229: "haie", 1332108230: "fer+arbuste", 1332108231: "blanche+arbustes",
         1248459717: "blanche", 1248459718: "haie", 1248459727: "blanche", 1248459730: "blanche", 1248459701: "fer", 1248459702: "fer",
         1248459840: "frost", 1248459841: "fer", 1248459868: "blanche", 1248459862: "haie", 1248459861: "blanche", 1248459859: "bacs", 1248600602: "frost",
@@ -3195,6 +3244,7 @@ const Ville = (() => {
         const xf = (f) => B.cote > 0 ? ouest[0] + (est[0] - ouest[0]) * f : est[0] + (ouest[0] - est[0]) * f; // les fractions des façades : de l'ouest au nord, de l'est au sud
         let fp = .5; const els = F && F.R ? F.R.el : []; const dr = els.find((e) => e[0] === "droit"), po = els.find((e) => e[0] === "porte" && (e[5]?.y ?? 1) < 1.6), pe = els.find((e) => e[0] === "perron");
         if (dr && B.rue !== "Denonville") fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (dr) fp = dr[2]; else if (po) fp = (po[1] + po[2]) / 2;
+        if (+id === 1332108217) fp = .14; // portillon à gauche de la galerie, côté Briand
         const xa = ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => ligne(B, x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
         let morceaux = [[xa, xg - .6], [xg + .6, xb]];
         const largeur = Math.hypot(Q[0]-P[0], Q[1]-P[1]);
