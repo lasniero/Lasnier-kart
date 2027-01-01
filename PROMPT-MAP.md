@@ -313,3 +313,23 @@ Reproduire les bifurcations, îlots, revêtements, modules de jeu, plantations, 
 Pour une murale, confirmer le mur et utiliser le visuel autorisé fourni par l’artiste ou le propriétaire du projet. Ne jamais inventer les parties cachées.
 
 Avant de valider, comparer le rendu depuis les deux entrées et à hauteur de kart. Tester les collisions, le passage des cinq véhicules et la fluidité sur téléphone. Signaler les éléments qui restent à vérifier.
+
+## Stationnement payant
+
+Relever séparément les poteaux numérotés des places et les bornes de paiement. Vérifier chaque côté de rue avec les données officielles disponibles et les vues de rue datées. Ne jamais déduire la position d’une machine à partir du centre d’une place ni distribuer les poteaux à intervalles fixes.
+
+Reproduire la forme, les couleurs, les numéros lisibles, l’écran, le clavier et l’orientation observés. Vérifier à hauteur de kart la visibilité et les collisions. Conserver les sources et signaler les emplacements incertains sans inventer de numéro.
+
+## Signalisation de rue
+
+Pour chaque tronçon, inventorier les deux côtés de rue et chaque approche des intersections. Relever les panneaux de stationnement, d’interdiction d’arrêt, de vignette, de nettoyage, de livraison, de débarcadère, d’accessibilité et d’arrêt d’autobus, ainsi que les panneaux de circulation, de vitesse, de direction, de priorité, de travaux et de passage piéton. Distinguer les panneaux permanents des panneaux temporaires.
+
+Croiser les données municipales et les vues de rue datées. Regrouper sur un même poteau les panneaux qui y sont réellement fixés. Respecter leur ordre, leur orientation, leurs flèches, leurs couleurs, leurs pictogrammes, leurs heures, leurs jours, leurs dates et leurs exceptions. Ne jamais inventer un texte illisible ou un panneau manquant. Consigner les incertitudes.
+
+Vérifier depuis les deux sens que les panneaux sont visibles au bon endroit, sans doublon, et que les collisions correspondent à leurs supports. Réutiliser les modèles et les textures communs pour préserver la fluidité sur mobile.
+
+## Contrôle indépendant des escaliers
+
+Pour chaque maison qui borde un parc ou un terrain ouvert, examiner la façade de face, depuis le terrain dégagé et depuis la rue. Suivre chaque volée du balcon jusqu’au sol. Repérer les paliers, les virages, la direction des dernières marches et leur position par rapport au trottoir. Comparer le rendu aux vues réelles avant de mettre à jour le test. Un test fondé uniquement sur le relevé initial ne valide pas la fidélité de l’escalier.
+
+Pour chaque façade, partir de chaque porte et vérifier le seuil, le palier ou balcon, puis l’accès réel au sol s’il existe. Distinguer les marches du rez-de-chaussée de l’escalier de l’étage. Vérifier de face et de biais avec les photos, puis dans le jeu sans voitures. Bloquer la validation si une porte donne dans le vide, si le garde-corps bloque le passage ou si un accès reste incertain. Ne jamais inventer de marches.

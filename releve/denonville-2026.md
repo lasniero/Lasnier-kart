@@ -102,9 +102,7 @@ Sud :
   blanche, fenêtres blanches.
 - 859 (k8S à dr.) : brique saumon-rose 2 étages, chaînes d'angle de pierre pâle aux deux bouts, galeries d'alu blanches aux 2 étages
   (poteaux, toit blanc), escalier d'alu blanc droit qui monte de l'est vers l'ouest, portes blanches, bacs de bois avec arbustes.
-- 622 (k8S à g., à côté du parc) : brique brun-rouge foncé 2 étages, balcon de fer noir sur dalle blanche au 2e, 2 portes blanches à
-  vitre ovale au 2e, porte blanche à vitre ovale pis vitres de côté au rez, escalier de fer noir droit au bout est (monte vers
-  l'ouest), galerie de fer noire sur jupe en treillis blanc, marches au centre, gazon. Le parc juste à l'est.
+- 622 (2180–2184), Pj6DN6wEshvGI38dtwLmmw, cap 176°, oct. 2018 et k8S/k9S. Escalier de fer noir tournant à gauche du balcon vu de face. Arrivée face au trottoir, marches centrales distinctes au rez.
 Nord :
 - k7N : le trou de 7,9 m entre 1332108233 pis 1248459748, c'est une entrée de gravier vers un garage au fond (pas de bâtisse).
   À l'ouest du trou : brique jaune-brun 2 étages avec corniche de brique en corbeaux, balcon de fer noir au 2e, auvent blanc sur la
@@ -232,3 +230,7 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
 Source adaptée © Ville de Montréal, [Trottoir et îlot](https://donnees.montreal.ca/dataset/voirie-trottoir-ilot), T12 GeoJSON, version du 5 décembre 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Polygones 220405271 au nord et 220198716 au sud, tous deux avec présence d’arbres.
 Coupe à la longitude −73,5955 (x = 0 du jeu), distance entre limites ramenée à la normale locale, bordure incluse. Nord 2,99 m, sud 2,86 m. Largeurs constantes par côté à la demande d’Éric. Les faibles variations du plan le long des lignes droites sont ignorées. Limite côté maisons conservée dans le repère existant pour garder les reculs. Seuls les coins utilisent les sommets du plan raccordés aux sections droites. La précision du plan varie selon la source, ce n’est pas un arpentage.
 Les 30 arbres de rue conservent leur abscisse OSM et leur côté. Implantation en fosse côté rue confirmée par Éric. Le décalage transversal, les dimensions des fosses, les essences et les diamètres individuels restent des approximations du modèle. Les deux arbres de Cardinal sont exclus.
+
+## Rectification prioritaire, 1er janvier 2027
+
+Z6CFlXACTmZt0BJWcVWFdw cap 33°, HeW-QZSFjKUzgYjmAe5Tig caps 333° et 22°, octobre 2020. Ces observations remplacent les notes contradictoires sur 226 à 229. Les deux entrées après le 2255 ont chacune des marches frontales au rez. Sur la paire rouge derrière la haie, deux fenêtres par niveau et par logement, portes sur galeries superposées, accès étroits au rez seulement. Les proportions sont estimées, les haies cachent une partie du bas.

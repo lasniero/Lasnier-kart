@@ -26,14 +26,14 @@ let fenetres = 0, quarts = 0;
 // Inventaire de travail distinct des données du jeu. Un ajout exige une
 // vérification de la vue de cette adresse avant de faire évoluer la liste.
 const inventaire = {
-  droit: [1248459622,1248459717,1248459856,1248459857,1248459859,1248459862,1248473283,
+  droit: [1248459717,1248459856,1248459857,1248459859,1248459862,1248473283,
     1332108219,1332108220,1332108222],
-  quart: [1248459697,1248459698,1248459718,1248459723,1248459726,1248459730,1248459733,1248459736,1248459748,1248459854,
+  quart: [1248459622,1248459697,1248459698,1248459718,1248459723,1248459726,1248459730,1248459733,1248459736,1248459748,1248459854,
     1248459855,1248459860,1248459861,1248459863,1332108217,1332108218,1332108224,1332108225],
   colimacon: [1248459701,1248600602],
   perron: [1248384006,1248384007,1248459622,1248459697,1248459702,1248459727,1248459730,1248459736,
     1248459840,1248459841,1248459850,1248459853,1248459854,1248459858,1248459866,1248459868,
-    1332108217,1332108218,1332108220,1332108222,1332108223,1332108224,1332108225,1332108228,1332108229,1332108231]
+    1332108217,1332108218,1332108220,1332108222,1332108223,1332108224,1332108225,1332108226,1332108227,1332108228,1332108229,1332108231]
 };
 const observes = { droit: [], quart: [], colimacon: [], perron: [] };
 let margeMin = Infinity;
@@ -51,9 +51,9 @@ function verifierCour(b, pieces, recul) {
       assert.ok(!["escalier","volee"].includes(e[0]), b.id+" volée non répertoriée");
       const debut = [A.uni.P.length,A.grille.P.length];
       Ville.ELEMENTS[e[0]](A,L,e);
-      if (e[0] === "quart" && [1248459723,1248459726].includes(b.id)) {
+      if (e[0] === "quart" && [1248459723,1248459726,1248459622].includes(b.id)) {
         const t = e[1], pied = t.point(t.longueur,0,0);
-        const [x,z] = b.id === 1248459723 ? [.30*L,3.206] : [.96*L-.20,3.106];
+        const [x,z] = b.id === 1248459622 ? [.2*L-.98,2.59] : b.id === 1248459723 ? [.30*L,3.206] : [.96*L-.20,3.106];
         assert.ok(Math.hypot(pied[0]-x,pied[2]-z)<.01, "Pied déplacé "+b.id);
         // Les deux dernières marches rendues doivent faire face au trottoir de k9N.
         const [a,c] = NOUV.trotN, dx=c[0]-a[0], dz=c[1]-a[1];
@@ -163,9 +163,19 @@ for (const b of liste) {
       if (b.id !== 1248473283) assert.ok(d[2] >= 0 && d[2] <= 1, String(b.id));
     }
   }
-  if (b.id === 1332108226) {
+  if (b.id >= 1332108226 && b.id <= 1332108229) {
+    for (const porte of pieces.filter(e=>e[0]==="porte")) {
+      const dalle=pieces.find(e=>e[0]==="balcon" && Math.abs(e[3]-porte[5].y)<.01 && e[1]<=porte[1] && e[2]>=porte[2]);
+      assert.ok(dalle,b.id+" seuil sans dalle");
+      if (porte[5].y<2) {
+        const m=pieces.find(e=>e[0]==="perron");
+        assert.ok(m && m[4]===dalle[4] && m[3]===dalle[3] && m[2]-m[1]<dalle[2]-dalle[1]);
+        assert.deepEqual(dalle[7].face,[m[1]*L,m[2]*L]);
+      }
+    }
+    if(b.id>=1332108228) assert.equal(compter(pieces,"fen"),4);
     assert.equal(compter(pieces, "balcon"), 2);
-    assert.ok(!pieces.some(e => ["droit","quart","escalier","perron","colimacon"].includes(e[0])));
+    assert.ok(!pieces.some(e => ["droit","quart","escalier","colimacon"].includes(e[0])));
   }
   if (b.id === 1332108225) {
     assert.equal(pieces.filter(e => e[0] === "porte" && e[5].hublot === "arc").length, 2);
@@ -205,7 +215,7 @@ for (const type of ["perron","quart"]) {
 }
 Ville.batiments();
 Ville.nouvellesRues();
-const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel);
+const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel && NOUV.arbresRue.some(([x])=>x===t.x));
 assert.equal(alignement.length,30);
 for (const t of alignement) {
   const source=NOUV.arbresRue.find(([x])=>x===t.x);

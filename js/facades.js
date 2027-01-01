@@ -403,7 +403,7 @@ const FACADES = {
     ...rangee(4.5, 6.1, [[.08, .16, "noir+voile", { clim: true }], [.25, .32, "noir+rideau"], [.6, .69, "noir+voile", { clim: true }], [.78, .88, "noir+voile"]], "guil", "#f4f2ec", { appui: "#e4dccb", linteau: "#e4dccb", cle: true }),
     ["bande", .39, .54, 4.25, 6.4, "#7a5a3c", .04],
     ...rangee(7.6, 9.2, [[.11, .18, "noir+rideau"], [.27, .34, "noir+voile"], [.61, .69, "noir"], [.78, .87, "noir+voile", { clim: true }]], "guil", "#f4f2ec", { appui: "#e4dccb", linteau: "#e4dccb", cle: true }),
-    ["porte", .41, .56, 2.1, "vitree", { couleur: "#f4f2ec", double: true, y: 7.4 }],
+    ["porte", .41, .56, 2.1, "vitree", { couleur: "#f4f2ec", double: true, y: 7.25 }],
     ["balcon", .32, .6, 7.25, 1.1, "#9a9690", "#1e2023"],
   ] },
   // 5902-5916 boul. Monk, coin sud-est de Jacques-Hertel : une seule bâtisse de 3 étages en brique orangée, corniche de brique
@@ -538,8 +538,8 @@ const FACADES = {
     // l'escalier de fer part du trottoir au sud pis monte vers le nord jusqu'au balcon (Street View, août 2024)
     ["boite", .55, .88, 0, .48, 1.1, "#8f5a4a"], ["boite", .72, .88, 0, .31, 1.4, "#bdb8b0"], ["garde", .55, .72, .48, 1.1, "g"],
     ["porte", .58, .7, 2.2, "vitree", { couleur: "#f4f3ef", contenu: "noir", y: .48 }],
-    ["vit", .2, .36, 1.0, 2.3, "noir", "#f4f3ef"], ["escalier", .56, -1, 3.3, "#1e2023"], ["balcon", .53, .97, 3.3, 1.2, "#2b2d33", "#1e2023"],
-    ["porte", .58, .7, 2.1, "vitree", { couleur: "#f4f3ef", y: 3.4 }],
+    ["vit", .2, .36, 1.0, 2.3, "noir", "#f4f3ef"], ["escalier", .53, -1, 3.3, "#1e2023", 0, null, null, { debut: 1.81, fin: .87 }], ["balcon", .53, .97, 3.3, 1.2, "#2b2d33", "#1e2023"],
+    ["porte", .58, .7, 2.1, "vitree", { couleur: "#f4f3ef", y: 3.3 }],
     ...rangee(4.0, 5.5, [[.2, .36, "noir"], [.8, .9, "noir"]], "guil", "#f4f3ef"),
   ] },
   // entre Candylabs pis la caserne : le passage clôturé, avec sa grille de métal en retrait; le reste en brique pleine
@@ -1363,7 +1363,27 @@ const murSeul = (mur, n = 2, mat = "brique") => ({ n, H: 1 + n * 3 + .5, mur, ma
     1046889140: monkF({ mur: "#c9c7c0", n: 2, y0: .15, e: [[], [["f", .12, .4], ["f", .6, .88]]] },
       [["boite", .05, .95, .3, 2.6, .06, "#3a3c42"], ["auvent", 0, 1, 2.75, 3.35, .9, "#c8323a", "#2f8f4a"]]), // la vitrine placardée (les affiches : pas reproduites), l'auvent rouge pis vert
     1046889141: monkF({ mur: "#c8a77a", n: 2 }), 1046889142: monkF({ mur: "#a5482f", n: 2 }), 1046889143: monkF({ mur: "#8a4a36", n: 2 }), 1046889144: monkF({ mur: "#a5482f", n: 3 }), 1046889145: monkF({ mur: "#8a4a36", n: 3 }), // le coin nord-ouest : vus de loin
-    1046866439: monkF({ mur: "#a6d5c0", mat: "uni", n: 2, y0: .3, e: [[["f", .08, .2], ["f", .3, .42], ["p", .6, .68]], [["f", .08, .2], ["f", .3, .42], ["f", .6, .72]]] }), // le métal vert menthe, au nord du passage
+    // 5733 et local voisin. Les deux pans sur Monk sont décalés de 49 cm.
+    // X7rwB_5J_MliMgPMqe7CMg, août 2024. Le lettrage de la clinique reste à confirmer.
+    1046866439: { n:2, H:7.1, mur:"#dedfdb", mat:"uni", t:"#f5f4ee", p:"plat",
+      el: [
+        ["bande",0,1,3.48,7.08,"#87939f",.025,null,{troue:true}],
+        ["boite",0,1,6.98,7.1,.13,"#efefeb"],
+        ["boite",.01,.99,2.88,3.48,.13,"#f7f6f1"],
+        ["vit",.06,.62,.59,2.71,"noir+voile","#32383f",{meneaux:[.333,.667]}],
+        ["porte",.69,.895,2.44,"verre",{recul:.94,cadre:"#252c34",numero:"5733",murNiche:"#eeeae4",sol:"#b3aca4"}],
+        ...[.12,.426,.732].map(a=>["fen",a,a+.133,4.02,6.13,"guil","#f5f5f2","noir+voile"]),
+        ...Array.from({length:46},(_,i)=>i/46).filter(x=>![.12,.426,.732].some(a=>x>a-.015&&x<a+.145)).map(x=>["boite",x,x+.002,3.5,6.98,.044,"#747f8c"])
+      ],
+      seg:{10:{mat:"uni",el:[
+        ["bande",0,1,3.34,7.08,"#abd2c1",.025,null,{troue:true}], ["boite",0,1,6.98,7.1,.12,"#eff0ec"],
+        ["porte",.045,.176,2.27,"verre",{marches:1,cadre:"#33373a"}],
+        ["vit",.205,.61,.48,2.73,"noir","#38413e",{meneaux:[.5]}],
+        ["porte",.62,.766,2.55,"verre",{cadre:"#38413e"}],
+        ["vit",.78,.965,.48,2.73,"noir","#38413e"],
+        ...[.215,.665].map(a=>["fen",a,a+.137,4.02,6.13,"guil","#353d42","noir+voile"])
+      ]}}
+    },
     1046889137: monkF({ mur: "#eeede8", mat: "uni", n: 2, y0: .15, m: "#5e4636", e: [[], [["f", .12, .32], ["f", .68, .88]]], g: [[1, .4, .6, "v"]] },
       [["porte", .04, .13, 2.1, "vitree", { couleur: "#f4f3ef" }], ["porte", .16, .26, 2.15, "verre"], ["bande", .3, .96, 0, .75, "#a5482f", .04, "brique"], ["vit", .3, .96, .75, 2.7, "noir", "#d9d9d4"], ["boite", 0, 1, 2.75, 3.25, .12, "#4a3b33"]]), // le clin blanc, le bandeau brun, le petit balcon vert
     1046889136: monkF({ mur: "#cfcfca", n: 2, y0: .15, e: [[], [["f", .1, .3], ["p", .42, .52], ["f", .66, .86]]], g: [[1, 0, 1, "n"]] },
@@ -1571,12 +1591,19 @@ function maisonFace(o, metres = false) {
              ["boite", .28, .7, 8.5, 8.76, .14, "#82503b"], ["boite", .27, .71, 8.76, 8.84, .16, "#bab5ac"]]
     }),
     // Correction de terrain, décembre 2026. Côté parc, la volée du 2255 ne se répète pas sur la façade voisine.
-    1332108226: denonville({ Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
-    1332108227: denonville({ mur: RR, e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[1, .04, .69, "b", ALUT]], plus: [["bande", 0, 1, 3.1, 3.25, "#d6d0c4", .02]] }), // k04NO
+    1332108226: denonville({ pe: [[.435,.62,"b",1.3]], Hr: 8.5, mur: RB, lin: "#d9d3c6", e: [[["f", .1, .24], ["p", .46, .58]], [["f", .1, .24], ["p", .46, .58], ["f", .72, .86]]], g: [[0, .4, .98, "b", ALU], [1, .4, .98, "b", ALUT]], plus: [["dents", 7.0, 7.45, "#7c4232"], ["losange", .17, 6.9, .185, "#d9d3c6"], ["losange", .79, 6.9, .185, "#d9d3c6"]] }),
+    1332108227: denonville({ mur: RR, y0: 1.18, lin: "#d9d3c6", e: [[["p", .55, .67], ["f", .74, .9]], [["f", .1, .26], ["p", .55, .67], ["f", .74, .9]]], g: [[0,.4,.71,"b"],[1,.38,.71,"b",ALUT]], pe: [[.53,.7,"b",1.3]] }),
     // les deux jumelles de brique rouge des années 60 (bandeaux de brique en soldat), k04N pis juin 2019
-    1332108228: denonville({ y0: .52, hE: 3.24, mur: "#a24a33", fc: BLA, e: [[["f", .14, .24, { s: "coul" }], ["p", .32, .4, { s: "pleine", hublot: "arc" }], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]], [["f", .14, .24, { s: "coul" }], ["p", .33, .41], ["f", .58, .68, { s: "coul" }], ["f", .88, .97, { s: "coul" }]]], g: [[1, .23, .45, "b"]], pe: [[.3, .43, "b"]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["auvent", .22, .46, 6.4, 6.75, .7, "#eceae4", "#c84a3a"]] }),
-    // Juin 2019, xoJTMbyrdPxGS1CWYSPH-g. Seul le perron de béton est attesté.
-    1332108229: denonville({ mur: "#a24a33", fc: BLA, e: [[["f", .13, .21, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]], [["f", .12, .19, { s: "coul" }], ["f", .42, .49, { s: "coul" }], ["p", .66, .72], ["f", .82, .89, { s: "coul" }]]], g: [[1, .6, .78, "b", { plein: "#e6e4df", pot: BLA, toit: "#eceae4" }], [0, .6, .78, "b", { prof: .8 }]], pe: [[.62, .76, "b", .8]], plus: [["bande", 0, 1, 3.55, 3.68, "#8e3f2c", .02], ["bande", 0, 1, 6.55, 6.68, "#8e3f2c", .02], ["bande", 0, 1, 0, .3, "#e8e6e1", .02]] }),
+    1332108228: denonville({ y0: 1.25, hE: 3.1, mur: "#a24a33", fc: BLA,
+      e: [[["f",.13,.24],["p",.355,.445,{s:"pleine",hublot:"arc"}],["f",.73,.84]],
+          [["f",.13,.24],["p",.355,.445],["f",.73,.84]]],
+      g: [[0,.25,.535,"b",ALU],[1,.25,.535,"b",ALU]], pe: [[.32,.43,"b",1.3]],
+      plus: [["bande",0,1,0,1.1,"#e3dfd7",.02],["bande",0,1,3.55,3.68,"#8e3f2c",.02],["bande",0,1,6.65,6.78,"#8e3f2c",.02],["auvent",.24,.545,6.95,7.25,1.45,"#eceae4","#c84a3a"]] }),
+    // HeW-QZSFjKUzgYjmAe5Tig, oct. 2020, cap 22°. Marches au rez seulement.
+    1332108229: denonville({ y0: 1.25, hE: 3.1, mur: "#a24a33", fc: BLA,
+      e: [0,1].map(()=>[["f",.16,.26,{s:"coul"}],["p",.515,.605],["f",.79,.89,{s:"coul"}]]),
+      g: [[1,.45,.755,"b",{plein:"#cec8b6",pot:BLA,toit:"#eceae4"}],[0,.45,.755,"b",ALU]], pe: [[.59,.71,"b",1.3]],
+      plus: [["bande",0,1,0,1.1,"#e3dfd7",.02],["bande",0,1,3.55,3.68,"#8e3f2c",.02],["bande",0,1,6.65,6.78,"#8e3f2c",.02]] }),
     1332108230: denonville({ mur: RB, pierre: [0, 3.9, "#c3b69c"], e: [[["f", .1, .4, { s: "coul" }], ["p", .62, .72, { c: "#d8c8a8" }]], [["f", .1, .4, { s: "coul" }], ["f", .62, .9, { s: "coul" }]]], plus: [["bande", 0, 1, 3.9, 4.05, "#ddd6c8", .03]] }), // pierre beige au rez
     1332108231: denonville({ Hr: 5.1, mur: "#eeede8", mat: "uni", n: 1, y0: .7, clin: [1.5, 3.4, "#eeede8"], pierre: [0, 1.5, "#bcb4a4"], e: [[["f", .14, .3, { s: "coul" }], ["p", .43, .55, { numero: "2217" }], ["f", .62, .78, { s: "coul" }]]], pe: [[.4, .58, "n", .3]], plus: [["boite", .38, .6, 2.9, 3.0, .7, "#f2f1ee"]] }), // la maison d'un étage « 2217 »
     1332108232: denonville({ Hr: 6.8, mur: RR, e: [[["p", .1, .22], ["f", .55, .7, { s: "coul" }], ["f", .78, .93, { s: "coul" }]], [["f", .1, .24, { s: "coul" }], ["p", .55, .66], ["f", .78, .93, { s: "coul" }]]], g: [[0, .46, .98, "b", ALU], [1, .46, .98, "b", ALUT]], plus: [["bande", 0, 1, 0, .6, "#ecebe6", .02]] }),
@@ -1598,7 +1625,7 @@ function maisonFace(o, metres = false) {
     1248473283: denonville({ mur: RB, e: [[["f", .3, .45], ["p", .7, .82]], [["f", .3, .45], ["f", .68, .82]]], g: [[1, .02, .2, "n"]], s: [["droit", .02, -.25, 1, "n"]], plus: [["bande", .0, .2, 3.9, 7.4, "#eeede8", .03]] }), // le bout est
 
     // ================= Denonville, côté sud (de l'est, au parc, vers l'ouest à Briand : a = est)
-    1248459622: denonville({ giron: 0.272, avance: 1.172, Hr: 9.0, mur: BF, e: [[["f", .1, .22], ["p", .38, .55, { s: "pleine", hublot: "ovale" }], ["f", .78, .9]], [["f", .06, .17], ["p", .27, .37, { s: "pleine", hublot: "ovale" }], ["p", .44, .54, { s: "pleine", hublot: "ovale" }], ["f", .65, .76]]], ss: [[.82, .9]], g: [[1, .2, .62, "n", { dalle: "#ecebe6" }], [0, .2, .62, "n", { dalle: "#ecebe6", prof: 1.0 }]], s: [["droit", .2, .04, 1, "n"]], pe: [[.4, .56, "n", 1.0]] }), // à côté du parc, k08S
+    1248459622: denonville({ giron: 0.272, volee: { debut: .32, fin: 1.12 }, Hr: 9.0, mur: BF, e: [[["f", .1, .22], ["p", .38, .55, { s: "pleine", hublot: "ovale", numero: "2184" }], ["f", .78, .9]], [["f", .06, .17], ["p", .27, .37, { s: "pleine", hublot: "ovale", numero: "2180" }], ["p", .44, .54, { s: "pleine", hublot: "ovale", numero: "2182" }], ["f", .65, .76]]], ss: [[.82, .9]], g: [[1, .2, .62, "n", { dalle: "#ecebe6" }], [0, .2, .62, "n", { dalle: "#ecebe6", prof: 1.0 }]], s: [["tour", .2, -1, 1, "n"]], pe: [[.4, .56, "n", 1.0]] }), // à côté du parc, k08S
     1248459859: denonville({ Hr: 8.8, mur: ROSE, ch: "#e6e1d8", e: [[["f", .1, .27], ["p", .48, .6], ["f", .75, .9]], [["f", .1, .27], ["p", .48, .6], ["f", .75, .9]]], g: [[0, .3, .9, "b", ALU], [1, .3, .9, "b", ALUT]], s: [["droit", .82, .1, 1, "b"]] }), // saumon-rose, chaînes d'angle
     1248459860: denonville({ volee: { debut: 2.93, fin: 1.11 }, Hr: 8.6, mur: "#8a3328", e: [[["p", .12, .24], ["f", .45, .62]], [["p", .1, .22], ["f", .45, .62], ["f", .75, .9]]], g: [[1, .02, .3, "n"], [0, .02, .5, "n", { prof: .9 }]], s: [["tour", .55, 1, 1, "n"]] }), // rouge foncé, escalier tournant
     1248459861: denonville({ volee: { debut: 1.65, fin: 1.09 }, Hr: 8.6, mur: "#b4a08a", e: [[["f", .12, .26], ["p", .46, .58], ["f", .72, .86]], [["f", .12, .26], ["p", .46, .58], ["f", .72, .86]]], g: [[1, .33, .64, "b", ALUT], [0, .3, .64, "b", ALU]], s: [["tour", .64, 1, 1, "b", null, "#815437"]] }), // beige-taupe

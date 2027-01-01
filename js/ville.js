@@ -184,7 +184,7 @@ const Ville = (() => {
           if (c > 0) f.quad(P(a, a0, ya), P(a, a1, ya), P(b, b1, yb), P(b, b0, yb), col, [a0 / e, a / e, a1 / e, b / e]);
           else f.quad(P(a, -a1, ya), P(a, -a0, ya), P(b, -b0, yb), P(b, -b1, yb), col, [a1 / e, a / e, a0 / e, b / e]);
         };
-        const ex = c < 0 && (a + b) / 2 > 162.8 && (a + b) / 2 < 170.6 ? 9.45 : EXT; q("trottoir", la + .28, lb + .28, ex, ex, cTrot);
+        const ex = c < 0 && (a + b) / 2 > 162.8 && (a + b) / 2 < 170.6 ? 9.45 : EXT; q(a>=-162 && a<0 ? "betonDen" : "trottoir", la + .28, lb + .28, ex, ex, cTrot);
         q("uni", la, lb, la + .28, lb + .28, ya < HT - .01 || yb < HT - .01 ? teinte("#e9dcc6") : cBord);
         const u = ch.f("uni", a);
         if (c > 0) u.quad(P(b, lb, -.05), P(a, la, -.05), P(a, la, ya), P(b, lb, yb), cFace);
@@ -677,7 +677,7 @@ const Ville = (() => {
         if (o.boiteLettres != null) { const xi = o.boiteLettres * L; u.boite(xi - .17, yb + 1.25, zz + .02, xi + .17, yb + 1.6, zz + .12, teinte("#eceae6")); }
         for (const [D0, D1] of portes) { feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad); }
       } else if (o.double) { feuille(X0, (X0 + X1) / 2, 0); feuille((X0 + X1) / 2, X1, 1); } else feuille(X0, X1);
-      if (o.numero) A.ens.panneau(X0 + w/2 - .21, yb + h + .05, zz + .16, .42, .15, BLANC, uvNumero(o.numero));
+      if (o.numero) A.ens.panneau(X0 + w/2 - .21, yb + h + .05, r ? .08 : zz + .16, .42, .15, BLANC, uvNumero(o.numero));
       if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1, A.detail)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
       if (o.main != null) { // la main courante noire : un poteau sur la marche du devant, la barre qui rentre jusqu'au cadre de la porte
@@ -962,7 +962,7 @@ const Ville = (() => {
     const ouv = F.el.filter((e) => (e[0] === "vit" && !(e[7] && e[7].recul)) || e[0] === "fen" || (e[0] === "porte" && !(e[5] && e[5].recul))).map((e) => e[0] === "porte" // [x0, x1, bas, haut] de chaque ouverture (pour les bandes trouées)
       ? [e[1] * L, e[2] * L, -1, (e[5] && e[5].y != null ? e[5].y : HT + ((e[5] && e[5].marches) || 0) * .17) + e[3] + ((e[5] && e[5].imposte) || 0)] : [e[1] * L, e[2] * L, e[3], e[4]]);
     let pieces = F.el;
-    if (galeriesRelevees.has(b.id)) {
+    if (b.id === 1046889132 || galeriesRelevees.has(b.id)) {
       const recul = A.recul ?? 3.8;
       pieces = accesGaleries(F.el, L, recul).pieces;
       finDe(A).recul = recul;
@@ -1017,6 +1017,8 @@ const Ville = (() => {
   function batiments() {
     const maisonsDetaillees = new Set((NV?.BAT || []).filter(b => b.rue === "Denonville").map(b => b.id));
     const TOUTES = CARTE.batiments.concat(nouvellesBatisses()); prepareVoisins(TOUTES);
+    // Façades de Monk devant le passage et jusqu’à Jacques-Hertel, incluant le 5733.
+    for (const b of TOUTES) if (b.s >= -155 && b.s < 0 && Math.abs(b.l)<31 && FACADES[b.id]) maisonsDetaillees.add(b.id);
     for (const b of TOUTES) {
       const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.retire ? [...b.f].filter((x, i) => !F0.retire.includes(i)).join("") : F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s, maisonsDetaillees.has(b.id)), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
       const prochain = b.nv || (b.s > -150 && b.s < 680); // (déc. 2026 : la course passe asteure au nord de Jacques-Hertel)
@@ -2060,10 +2062,35 @@ const Ville = (() => {
     poteau(s, lat, .15);
   }
   let uvArret = null;
-  function abribus(s, lat) {
-    auBord(s, lat, HT, (A) => { const u = A.uni, v = teinte("#bfe6fb"); for (const x of [-1.7, 1.62]) u.boite(x, 0, -.6, x + .08, 2.5, -.5, N); for (const x of [-1.7, 1.62]) u.boite(x, 0, .45, x + .08, 2.5, .55, N); u.boite(-1.9, 2.5, -.8, 1.9, 2.66, .8, teinte("#1c9be6")); u.boite(-1.62, .3, -.57, 1.62, 2.3, -.53, v); u.boite(-1.2, .45, -.5, 1.2, .54, -.05, teinte("#d98a4a")); });
-    carre(s - 1.8, s + 1.8, lat - .75 * Math.sign(lat), lat + .75 * Math.sign(lat));
+  // Le caisson et le banc sont opaques. Les panneaux partagent une seule matière vitrée.
+  function abriVitre(s, lat, joli) {
+    const p=Trajet.point(s,lat), u=ch.f("uni",s), v=ch.f("verreAbri",s);
+    const a=joli?1.97:1.64, angle=joli?p.cap:p.cap-Math.PI/2;
+    const alu=teinte("#adb6bf"), inox=teinte("#e3e8e9"), acier=teinte("#495059"), jaune=teinte("#ffd32b");
+    const pente=joli?0:.083, haut=x=>2.47-x*pente;
+    for (const f of [u,v]) f.empile(p.x,HT,p.z,angle);
+    u.boite(-a-.26,0,-.67,-a+.03,haut(-a)+.24,.6,acier);
+    u.boite(-a-.27,.2,-.56,-a-.26,haut(-a),.49,teinte("#284560"));
+    u.boite(-a-.28,haut(-a)-.18,.58,-a+.03,haut(-a)+.22,.62,teinte("#196ac0"));
+    for(const x of [-a,0,a]) u.boite(x-.035,0,-.65,x+.035,haut(x),-.57,alu);
+    u.boite(a-.04,0,.51,a+.04,haut(a),.59,alu);
+    u.boite(-a,.12,-.64,a,.19,-.56,alu);
+    u.boite(a-.04,.12,-.58,a+.04,.19,.59,alu);
+    v.quad([-a,.18,-.60],[a,.18,-.60],[a,haut(a),-.60],[-a,haut(-a),-.60],BLANC);
+    v.quad([a,.18,-.60],[a,.18,.55],[a,haut(a),.55],[a,haut(a),-.60],BLANC);
+    u.boite(-a,1.15,-.62,a,1.195,-.58,jaune);
+    u.boite(a-.02,1.15,-.6,a+.02,1.195,.56,jaune);
+    u.empile(0,2.47,0,0,1,1,1,0,-Math.atan(pente));
+    u.boite(-a-.13,0,-.75,a+.12,.12,.73,alu);
+    u.boite(-a-.13,.12,-.76,a+.12,.15,.74,inox); u.depile();
+    for (const x of [-.56,.57]) u.boite(x-.04,0,-.44,x+.04,.45,-.18,acier);
+    for (let i=0;i<5;i++) u.boite(-.77,.45,-.51+.083*i,.77,.5,-.44+.083*i,inox);
+    u.boite(-.77,.55,-.54,.77,.69,-.49,alu);
+    u.depile(); v.depile();
+    if (joli) carre(s-.75,s+.73,lat-a-.12,lat+a+.26);
+    else carre(s-a-.26,s+a+.12,lat-.75,lat+.73);
   }
+  function abribus(s,lat) { abriVitre(s,lat,false); }
   // ---------------------------------------------------- BIXI
   // Le vélo classique : gros cadre d'alu en courbe, support noir en avant, garde-boue d'alu, réflecteurs rouges. Avant = +z.
   function veloBixi(u) {
@@ -2280,15 +2307,8 @@ const Ville = (() => {
   function borneRecharge(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni; u.boite(-.17, 0, -.12, .17, 1.5, .12, teinte("#1f6fd0"), { haut: teinte("#d9ecff") }); u.boite(-.12, .9, .12, .12, 1.25, .14, teinte("#e9f4ff")); u.tige([.17, 1.1, 0], [.45, .5, .25], .03, 5, N); u.tige([.45, .5, .25], [.2, .15, .3], .03, 5, N); }); poteau(s, lat, .22); }
   function lanterne(s, lat) { auBord(s, lat, HT, (A) => { const u = A.uni; u.cyl(0, 0, 0, .14, .09, .5, 8, N); u.cyl(0, .5, 0, .06, .05, 3.6, 8, N); u.cyl(0, 4.05, 0, .16, .24, .55, 6, N); u.cyl(0, 4.12, 0, .13, .2, .42, 6, teinte("#fff3c2")); u.cyl(0, 4.6, 0, .26, .03, .3, 6, N); }); poteau(s, lat, .15); }
   // L'abribus STM de Jolicoeur, devant le Green Stop : poteau d'inox au bout ouest, verre, toit plat, banc de métal.
-  function abribusJoli(s, lat) {
-    const p = Trajet.point(s, lat), u = ch.f("uni", s), v = teinte("#cfe9f5"), cad = teinte("#8e939e"), inox = teinte("#c9ced6"); u.empile(p.x, HT, p.z, p.cap);
-    u.boite(-2.25, 0, -.65, -1.95, 2.55, .25, inox, { haut: teinte("#e6e9ee") }); // le poteau d'inox (vers Monk)
-    for (const x of [-1.9, 1.95]) u.boite(x - .04, 0, -.62, x + .04, 2.5, -.54, cad);
-    u.boite(1.95, 0, -.58, 2.03, 2.45, .55, cad);
-    u.boite(-1.9, .2, -.61, 1.95, 2.35, -.57, v); u.boite(1.96, .2, -.5, 2.0, 2.35, .5, v); u.boite(-1.9, 1.05, -.6, 1.95, 1.12, -.58, teinte("#ffd21f"));
-    u.boite(-2.3, 2.5, -.8, 2.1, 2.56, .75, cad); u.boite(-2.25, 2.56, -.75, 2.05, 2.6, .7, v);
-    u.boite(-1.2, .45, -.55, 1.4, .5, -.18, inox); for (const x of [-1.1, 1.3]) u.boite(x - .03, 0, -.45, x + .03, .45, -.3, cad);
-    u.depile(); carre(s - .75, s + .3, lat - 2.1, lat + 2.3);
+  function abribusJoli(s,lat) {
+    abriVitre(s,lat,true);
   }
   function arretJoli(s, lat, num) { // le poteau de l'arrêt de la 37, sur Jolicoeur
     auBord(s, lat, HT, (A) => { const u = A.uni; u.cyl(0, 0, 0, .06, .06, 3.1, 6, N); const uv = Enseignes.unique("arret" + num, 120, 160, (g, w, h) => { g.fillStyle = ENCRE; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.fillRect(5, 5, w - 10, h - 10); g.fillStyle = "#1c9be6"; g.fillRect(5, 5, w - 10, 62); texteAjuste(g, "STM", w / 2, 36, w - 30, 40, { col: "#fff", gras: "700" }); texteAjuste(g, num, w / 2, 112, w - 26, 70, { col: ENCRE, gras: "700" }); });
@@ -2434,7 +2454,72 @@ const Ville = (() => {
     const n = Math.max(2, Math.round((s1 - s0) / 1.6) + 1); let prev = null;
     for (let i = 0; i < n; i++) { const s = melange(s0, s1, i / (n - 1)); auBord(s, lat, 0, (A) => { A.uni.cyl(0, 0, 0, .1, .09, .9, 8, N); A.uni.boule(0, .9, 0, .1, .07, .1, N); A.uni.boite(-.11, .55, -.11, .11, .62, .11, teinte("#ffd34d")); }); poteau(s, lat, .15); const p = P(s, lat, .78); if (prev) fil(prev, p, .22, .022); prev = p; }
   }
-  function parcometre(s, lat) { auBord(s, lat, HT, (A) => { A.uni.boite(-.17, 0, -.13, .17, 1.45, .13, N); A.uni.boite(-.13, 1.05, .13, .13, 1.35, .15, teinte("#4fb4f0")); }); poteau(s, lat, .2); }
+  // Agence de mobilité durable et Ville de Montréal. Coordonnées projetées sur Monk.
+  // Une entrée par support. Les places doubles conservent leurs deux identifiants.
+  const placesMonk = [[-90.3,-9.26,"SQ117","SQ118"],[-77.8,-9.28,"SQ119","SQ120"],[-65.3,-9.31,"SQ121"],[-59.05,-9.32,"SQ122","SQ123"],[-46.54,-9.19,"SQ124"],[-30.22,-6.97,"SQ128"],[-116.46,6.6,"SQ135","SQ136"],[-103.05,6.6,"SQ137","SQ138"],[-89.63,6.59,"SQ139","SQ140"],[-76.24,10.28,"SQ141","SQ142"],[-62.52,9.49,"SQ143","SQ144"],[-49.16,9.73,"SQ145","SQ146"],[49.3,-7.12,"SQ163"],[63,-7.17,"SQ164","SQ165"],[89.82,-9.37,"SQ169","SQ170"],[133.57,-6.51,"SQ177"],[141.64,-6.53,"SQ178"],[168.18,-9.52,"SQ181","SQ182"],[181.29,-9.5,"SQ183","SQ184"],[192.87,-9.48,"SQ185"],[196.83,-9.47,"SQ186"],[204.45,-9.46,"SQ187"],[210.24,-9.45,"SQ188"],[256.22,-6.92,"SQ196"],[289.87,-9.54,"SQ201"],[303.26,-6.9,"SQ204"],[25.67,6.63,"SQ211"],[32.32,6.61,"SQ212"],[49.93,6.63,"SQ215","SQ216"],[63.32,6.62,"SQ217","SQ218"],[76.72,6.62,"SQ219","SQ220"],[140.9,9,"SQ230","SQ231"],[153.65,9.4,"SQ232","SQ233"],[163.71,9.36,"SQ234"],[171.03,9.38,"SQ235"],[180.48,9.58,"SQ236","SQ237"],[193.89,9.67,"SQ238","SQ239"],[247.55,9.7,"SQ247","SQ248"],[261.27,9.59,"SQ249","SQ250"],[271.02,9.52,"SQ251"],[278.83,9.44,"SQ252"],[284.72,9.4,"SQ253"],[287.97,9.19,"SQ254"],[374.64,-9.8,"SQ268"],[382.79,-9.7,"SQ269"],[391.32,-9.69,"SQ270","SQ271"],[404.43,-9.37,"SQ272","SQ273"],[417.99,-9.69,"SQ274","SQ275"],[438.09,-6.77,"SQ278","SQ279"],[565.41,-6.79,"SQ297"],[571.31,-6.79,"SQ298"],[599.86,-9.01,"SQ303"],[607.78,-9,"SQ304"],[615.1,-8.99,"SQ305","SQ306"],[631.24,-6.84,"SQ309"],[360.66,7.01,"SQ317"],[379.89,8.76,"SQ320","SQ321"],[387.43,9.08,"SQ322"],[399.5,9.05,"SQ323","SQ324"],[409.73,9,"SQ325"],[417.03,8.98,"SQ326","SQ327"],[429.02,6.71,"SQ328","SQ329"],[466,6.69,"SQ335","SQ336"],[482.38,8.87,"SQ339"],[492.99,8.84,"SQ340","SQ341"],[506.86,8.81,"SQ342","SQ343"],[515.8,8.78,"SQ344"],[524.11,8.77,"SQ345"],[529.29,8.74,"SQ346"],[533.68,8.73,"SQ347"],[545.44,7.05,"SQ348"],[557.61,8.72,"SQ351"],[566.36,8.71,"SQ352"],[577.46,8.69,"SQ353","SQ354"],[585.51,8.69,"SQ355"],[592.77,8.68,"SQ356"],[603.26,8.8,"SQ357","SQ358"],[612.23,8.68,"SQ359"],[621.18,8.73,"SQ360"]];
+  const bornesMonk = [[-25.54,-6.76,"11838"],[-109.8,6.83,"11839"],[26.04,6.85,"11841"],[259,-6.71,"11842"],[196.27,7.02,"11843"],[396.38,-6.97,"11844"],[423.73,7.07,"11845"],[572.44,-6.6,"11846"],[564.19,6.99,"11847"],[126.59,-6.26,"11908"]];
+  const supportsMonk = [[-40.2,-6.58,"82820",["SB-VX-A",0]],[125.69,7.17,"82842",["AD-TT",3]],[502.69,7.39,"82871",["SB-MU-A",0]],[80.89,-6.89,"150139",["SD-TT",2],["SB-VX",3],["PV-JC",3]],[22.41,6.83,"250140",["R-TD",2],["PX-PH",0]],[28.53,6.75,"250141",["SB-MU-A",0],["R-TD",3]],[570.89,-6.98,"250144",["R-TD",3]],[228.35,6.84,"150618",["AD-TU",0]],[471.77,-7.01,"82868",["AD-TT",0]],[596.52,-8.67,"82874",["SS-JS",2],["PX-PL",0]],[273.89,-7.04,"262625",["RD-TB",2],["PX-PH",0]],[546.6,6.96,"267573",["AD-TT",2]],[-129.04,-6.78,"82817",["AD-TT",2]],[65.33,-6.72,"82834",["SD-TT",3],["SB-VX-A",2]],[67.19,6.64,"82835",["SB-MU-A",0]],[113.37,7.22,"82841",["AD-TT",2],["SD-TT",3]],[372.29,7.53,"82863",["SB-MU-A",0]],[441.18,-6.96,"82867",["SB-VX-A",0]],[615.5,-6.55,"82880",["SB-VX-A",0]],[-25.56,-7.35,"82823",["R-TD",2],["PX-PH",0]],[537.19,-7.05,"148383",["AD-TT",0]],[253.57,7.15,"254147",["PD-DT",3],["PX-JD",0]],[185.98,-9.43,"298853",["PV-QG",3],["PX-PH",0]],[255.64,7.13,"82857",["SB-MU-A",0]],[563.86,6.93,"82878",["SB-MU-A",0]],[556.93,7.03,"267574",["AD-TT",3]],[201.17,-9.44,"298852",["PV-QG",2],["PX-PH",0]],[94.55,-7.64,"82837",["AD-TT",3],["PV-JC",2]],[241.75,6.6,"165319",["AD-TU",3],["PD-DT",2],["PX-JD",0]],[200.73,7.35,"165320",["AD-TU",2],["SB-MU-A",0]],[254.18,-6.85,"250142",["R-TD",3],["R-VA",2]],[300.27,-7.05,"254148",["PD-JJ",3]],[-97.07,-6.79,"82818",["BUS",2],["SB-VX-A",0]],[86.64,7.01,"82836",["SD-TT",2]],[261.9,-6.9,"250143",["R-TD",2],["PX-PH",0],["RD-TB",3]],[577.94,-7.13,"250145",["R-TD",2],["PX-PH",0]],[-31.84,-7.05,"250139",["R-TD",3]],[560.18,-6.92,"82875",["SB-VX-A",0]],[-93.41,7.13,"82816",["SB-MU-A",0]],[256.02,-6.85,"82852",["SB-VX-A",0]],[-45.83,-6.62,"166869",["SD-TT",3]],[306.45,-6.85,"254190",["PD-JJ",2],["PX-PH",0]],[458.87,7.01,"267571",["AD-TT",3]],[211.09,-6.56,"82846",["AD-TU",3]],[504.48,-6.78,"82869",["AD-TT",0]],[447.51,6.92,"82872",["AD-TT",2]],[-153.85,-6.86,"60097",["AD-TT",3],["SB-VX-A",0]],[245,-6.94,"316333",["AD-TU",2],["R-VA",3]],[-11.47,6.91,"82826",["BUS",0]],[300.09,7.53,"82855",["BUS",2]],[653.59,8.11,"82883",["BUS",0]],[339,10.39,"125252",["BUS",0]],[372.32,-6.94,"82864",["BUS",2]],[-39.94,7.16,"311396",["BUS",2]],[629.9,7.64,"82884",["BUS",2]]];
+  const libellesMonk = {"SB-VX-A":"\\P 7h-8h MARDI VENDREDI 1 AVRIL AU 1 DEC","AD-TT":"\\A EN TOUT TEMPS","SB-MU-A":"\\P 7h-8h LUNDI JEUDI 1 AVRIL AU 1 DEC","SD-TT":"\\P EN TOUT TEMPS","PV-JC":"P 15 min 09h-18h LUN. AU VEN.","R-TD":"\\P EXCEPTE HANDICAPES (PICTO)","AD-TU":"\\A POMPIER URGENCE","SS-JS":"\\P 9h30-18h LUN A SAM","RD-TB":"\\P EXCEPTE PICTOGRAMME VOITURE ELECTRIQUE - EN RECHARGE","PD-DT":"P 15 min","PV-QG":"P 15 MIN   7h-9h30 ET 15h-18h  LUN A VEN  GARDERIE SEULEMENT","R-VA":"\\P EXCEPTE VEHICULES DE LA VILLE","PD-JJ":"P 15 min.  7h - 18h","SB-VX":"\\P 07h-08h MAR. VEN. 1 MARS AU 1 DEC.","BUS":"Arrêt d'autobus","PX-PH":"PANONCEAU EXCEPTE PERIODE INTERDITE","PX-PL":"PANONCEAU LIVRAISON SEULEMENT","PX-JD":"PANONCEAU 9h-19h"};
+  function stationnementMonk() {
+    const gris=teinte("#868d93"), bleu=teinte("#174a94");
+    function installer(s,lat,r,dessiner) {
+      const cote=Math.sign(lat);
+      const l=cote*Math.max(Math.abs(lat),bordure(cote,s)+r+.04);
+      auBord(s,l,HT,dessiner);
+      poteau(s,l,r);
+    }
+    function plaque(A,x,y,w,h,uv) {
+      A.uni.boite(x-w/2,y,.045,x+w/2,y+h,.07,gris);
+      A.ens.panneau(x-w/2,y,.075,w,h,BLANC,uv);
+    }
+    for(const [s,l,...ids] of placesMonk) installer(s,l,.065,A=>{
+      A.uni.cyl(0,0,0,.052,.046,1.46,6,N);
+      ids.forEach((id,i)=>{
+        const uv=Enseignes.unique("place-"+id,80,64,(g,w,h)=>{
+          g.fillStyle="#164384";g.fillRect(0,0,w,h);
+          texteAjuste(g,"P",40,19,64,34,{gras:"700",col:"#fff"});
+          texteAjuste(g,id,40,49,73,23,{gras:"700",col:"#fff"});
+        });
+        plaque(A,(i-(ids.length-1)/2)*.31,1.24,.31,.25,uv);
+      });
+    });
+    for(const [s,l,id] of bornesMonk) installer(s,l,.26,A=>{
+      A.uni.boite(-.215,0,-.17,.215,1.66,.17,N);
+      A.uni.boite(-.235,1.66,-.18,.235,1.81,.18,bleu);
+      const uv=Enseignes.unique("borne-"+id,96,216,(g,w,h)=>{
+        g.fillStyle="#313942";g.fillRect(0,0,w,h);
+        g.fillStyle="#144998";g.fillRect(0,0,w,53);
+        texteAjuste(g,"P",48,26,76,47,{gras:"700",col:"#fff"});
+        g.fillStyle="#a6d1db";g.fillRect(10,63,76,44);
+        g.fillStyle="#dadfe5";for(let i=0;i<12;i++)g.fillRect(17+i%3*22,118+Math.floor(i/3)*13,16,9);
+        g.fillStyle="#0e1720";g.fillRect(12,176,72,7);
+        texteAjuste(g,id,48,199,78,17,{col:"#fff"});
+      });
+      A.ens.panneau(-.2,.89,.185,.4,.9,BLANC,uv);
+    });
+    for(const [s,l,id,...liste] of supportsMonk) installer(s,l,.055,A=>{
+      A.uni.cyl(0,0,0,.041,.037,1.95+.5*liste.length,6,gris);
+      liste.forEach(([code,fleche],i)=>{
+        const uv=Enseignes.unique("rpa-"+code+"-"+fleche,96,128,(g,w,h)=>{
+          const t=libellesMonk[code],bus=code==="BUS",interdit=t.startsWith("\\"),supp=code.startsWith("PX-");
+          const col=bus?"#145195":interdit?"#c71c2b":"#117047";
+          g.fillStyle="#fff";g.fillRect(0,0,w,h);g.lineWidth=3;g.strokeStyle=col;g.strokeRect(3,3,w-6,h-6);
+          if(!supp)texteAjuste(g,bus?"BUS":t.startsWith("\\A")?"A":"P",48,28,79,41,{col,gras:"700"});
+          if(interdit){g.beginPath();g.arc(48,28,22,0,TAU);g.moveTo(32,12);g.lineTo(64,44);g.stroke()}
+          const lignes=[];
+          for(const mot of t.replace(/^\\?[PA] /,"").replace("PANONCEAU ","").split(/ +/)){
+            if(!lignes.length||lignes.at(-1).length+mot.length>15)lignes.push(mot);
+            else lignes[lignes.length-1]+=" "+mot;
+          }
+          const pas=Math.min(18,52/lignes.length);
+          lignes.forEach((v,j)=>texteAjuste(g,v,48,54+(j+.5)*pas,84,pas,{col:"#161a1f",gras:"700"}));
+          if(fleche===2||fleche===3)texteAjuste(g,fleche===2?"←":"→",48,114,74,22,{col:"#171c20"});
+        });
+        plaque(A,0,1.95+.5*(liste.length-1-i),.36,.48,uv);
+      });
+    });
+  }
+
   function cloture(s0, s1, lat, col = N) { const n = Math.ceil((s1 - s0) / 6); for (let i = 0; i < n; i++) { const a = melange(s0, s1, i / n), b = melange(s0, s1, (i + 1) / n), p = P(a, lat, HT), q = P(b, lat, HT), L = b - a; ch.f("grille", a).quad(p, q, [q[0], HT + 1, q[2]], [p[0], HT + 1, p[2]], col, [0, 0, L, 1]); } solide(s0, lat, s1, lat); }
   // Les fameux « RUE BARRÉE » : ils ferment les rues de côté.
   // Clôture de bois entre deux bâtisses, pour pas se ramasser dans les cours
@@ -2597,7 +2682,7 @@ const Ville = (() => {
     jardiniere(234.5, -7.45, R); // le gros pot au bout nord du carré d'arbre, devant la vitrine de la biblio (Street View août 2024)
     auBord(232.2, -9.72, HT, (A) => { const u = A.uni, bois = teinte("#8c6c4c"); u.boite(-.95, 0, -.27, .95, .42, .27, bois); for (let x = -.92; x < .9; x += .3) u.boite(x, .42, -.27, x + .26, .46, .27, fonce(bois, .9)); }); // le banc de bois collé sur le 6040 (sans les tags)
     // les bornes de paiement vues sur les photos, pis la borne de recharge de la bibliothèque
-    for (const s of [24, 196.5]) parcometre(s, 7.05); for (const s of [-16, 266, 394]) parcometre(s, -7.05); // la 213 était à 196,5 (Street View); au nord de JH, à la bibliothèque, devant le Dollarium
+    stationnementMonk();
     poubelleGrise(276, -7.6); // devant le stationnement
     bac(283, 7.75, teinte("#25272c"), teinte("#1c1d22")); bac(284.1, 7.75, teinte("#8f949b"), teinte("#7a7f86")); bacBrun(245.6, 9.4); bacBrun(246.4, 9.4); // les bacs sortis (devant 6077, devant Les Trouvailles)
     for (const [s, l] of [[11, 8.7], [11, -8.7], [219.8, 7.95], [425, 8.2]]) if (libreIci(s, l, .5)) jardiniere(s, l, R); // les coins de Jacques-Hertel, à côté du banc, devant la physio
@@ -2833,7 +2918,7 @@ const Ville = (() => {
         const p = P(q.s, q.lat); x = p[0]; z = p[2];
       }
       const qL = Trajet.projette(x, z), dansLit = LITS.some(([a, b, l0, l1]) => qL.s > a && qL.s < b && qL.lat > l0 && qL.lat < l1); // (dans une plate-bande : pas de carré)
-      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2 && !dansLit);
+      arbreReel(x, z, h, cd, d, R, sorte, monk && jeune !== 2 && !dansLit, monk && q.s>=-155 && q.s<0);
       if (jeune === 1) tuteurs(q.s, q.lat); // les trois piquets jaunes, comme ceux de l'arrondissement sur les photos de Lasnier
       ici.push([x, z]); log.places++;
     }
@@ -2843,7 +2928,7 @@ const Ville = (() => {
       if (ici.some(([a, b]) => Math.hypot(a - x, b - z) < 3.5)) continue; // déjà là, d'après l'inventaire
       if (q.lat < -9.5 && q.s > 462 && q.s < 548) continue; // le parc Garneau : l'inventaire de la Ville les a tous
       if (q.s > 100 && q.s < 125 && q.lat < -9 && q.lat > -26) { jeuneArbre(x, z, R); log.carte++; continue; } // le parvis De Biencourt (photos de Lasnier) : un jeune arbre de sorte inconnue
-      if (Math.abs(q.lat) < 11) { const v = PHOTOS_SEULES.find((a) => a[1] === Math.sign(q.lat) && Math.abs(a[0] - q.s) < 4); if (!v || !libreIci(q.s, q.lat, .4)) continue; arbreReel(x, z, v[3], v[3] * .8, 22, R, v[2], true); log.carte++; continue; }
+      if (Math.abs(q.lat) < 11) { const v = PHOTOS_SEULES.find((a) => a[1] === Math.sign(q.lat) && Math.abs(a[0] - q.s) < 4); if (!v || !libreIci(q.s, q.lat, .4)) continue; arbreReel(x, z, v[3], v[3] * .8, 22, R, v[2], true, q.s>=-155 && q.s<0); log.carte++; continue; }
       arbreReel(x, z, 8 + R() * 3, 7 + R() * 2, 30, R, "frene", false); log.carte++; // un arbre privé en retrait de la rue
     }
   }
@@ -2906,6 +2991,7 @@ const Ville = (() => {
       deco: new THREE.MeshLambertMaterial({ map: atlasDeco(), vertexColors: true }),
       grille: new THREE.MeshLambertMaterial({ map: Matieres.grille(), vertexColors: true, alphaTest: .45, side: THREE.DoubleSide }),
       route: new THREE.MeshLambertMaterial({ map: Matieres.asphalte(), vertexColors: true }),
+      verreAbri: new THREE.MeshBasicMaterial({color:0x9ac6d0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
       betonDen: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(true), vertexColors: true }),
       trottoir: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(), vertexColors: true }),
       pave: new THREE.MeshLambertMaterial({ map: Matieres.pave(), vertexColors: true }),
@@ -3037,6 +3123,7 @@ const Ville = (() => {
     [[216,courN(216)], ...[[219.939, -375.826], [221.267, -375.739], [221.72, -375.799], [222.153, -376.011], [223.142, -374.295], [222.548, -373.807], [221.862, -373.431], [221.117, -373.19], [220.355, -373.094], [219.703, -373.096]], [216,bordN(216)]],
     [[216,courS(216)], ...[[219.985, -361.172], [220.84, -361.004], [222.172, -362.553], [221.897, -362.841], [221.597, -363.103], [221.277, -363.337], [220.937, -363.544], [220.58, -363.72], [220.209, -363.864], [219.827, -363.976], [219.437, -364.053], [219.042, -364.096]], [216,bordS(216)]]
   ] : [];
+  const secondaire=[[-104.2,-383],[-100.9,-383.96],[-98.9,-387.62],[-94,-391],[-86,-393.4],[-76,-395.9],[-68,-397.8]];
   function solXZ(x, z) {
     if (!NV) return { h: HT, type: "trottoir" };
     if (x >= -54 && x <= 224 && (x < -46.5 || x > 216)) {
@@ -3049,8 +3136,9 @@ const Ville = (() => {
       if (x >= -46.5 && x <= 216 && z >= courN(x) && z <= courS(x)) return { h: HT, type: "trottoir" };
     }
     if (dPl(NV.trotBriandO, x, z) <= TR || dPl(NV.trotBriandE, x, z) <= TR || dPl(NV.trotBriandE2, x, z) <= TR) return { h: HT, type: "trottoir" };
-    if (dPl(NV.alleePassage, x, z) < 1.1 || dPl(RONDF, x, z) < 1.2 || NV.allees.some((a) => dPl(a, x, z) < 1.2)) return { h: HT + .028, type: "trottoir" };
+    if (dPl(secondaire,x,z)<.84 || dPl(NV.alleePassage, x, z) < 1.1 || dPl(RONDF, x, z) < 1.2 || NV.allees.some((a) => dPl(a, x, z) < 1.2)) return { h: HT + .028, type: "trottoir" };
     if (dansPoly(NV.jeux, x, z)) return { h: HT + .04, type: "gazon" };
+    if (dansPoly(NV.rond,x,z)) return {h:HT+.027,type:"trottoir"};
     return { h: HT + .014, type: "gazon" };
   }
   // un quadrilatère à plat en (x, z), dans le seau de son s
@@ -3120,32 +3208,136 @@ const Ville = (() => {
     trottoirL(NV.trotBriandO, -1); trottoirL(NV.trotBriandE, 1); trottoirL(NV.trotBriandE2, 1); // (les lignes descendent vers le sud : +1, c'est l'ouest)
     { const b = NV.briandN; barreeXZ([b[0][0] + (b[1][0] - b[0][0]) * .15, b[0][1] + (b[1][1] - b[0][1]) * .15], b[1], 5); const n = b.length - 1; barreeXZ([b[n][0] - (b[n][0] - b[n - 1][0]) * .3, b[n][1] - (b[n][1] - b[n - 1][1]) * .3], b[n - 1], 5); }
     barreeXZ([X1 - 3, (zN(X1 - 3) + zS(X1 - 3)) / 2], [X1 - 10, (zN(X1 - 10) + zS(X1 - 10)) / 2], (bordS(X1) - bordN(X1)) / 2); // Denonville, au bout à l'est
-    // ---- le passage Albert-Millaire (août 2024) : gazon, allée de béton, banc de bois, table à pique-nique, poubelle noire, lampadaire
-    // à trois globes à l'entrée de Monk, des arbres
+    // Albert-Millaire. Axe OSM conservé. Raccord latéral estimé depuis les deux entrées.
     ch.f("gazon", -130).toit(NV.passage, HT + .012, cGaz);
-    ruban("trottoir", NV.alleePassage, 1.1, HT + .028, cTrot, 3);
-    { const al = NV.alleePassage, at = (t, d) => { const a = al[2], b = al[3], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; return [a[0] + (b[0] - a[0]) * t + nx * d, a[1] + (b[1] - a[1]) * t + nz * d, capDe(a, b)]; };
-      { const [x, z, c] = at(.3, 1.75); dansXZ(x, HT, z, c + Math.PI, (A) => { const u = A.uni, b = teinte("#a8794c"); for (const k of [-.75, .67]) u.boite(k, 0, -.22, k + .08, .46, .25, N); u.boite(-.9, .44, -.25, .9, .54, .28, b); u.boite(-.9, .6, -.3, .9, 1, -.2, b); }); ronds.push({ x, z, r: .5 }); }
-      { const [x, z, c] = at(.62, -3.2); dansXZ(x, HT, z, c, (A) => { const u = A.uni, b = teinte("#a8794c"), d = teinte("#8a5f38"); u.boite(-.4, .72, -.95, .4, .78, .95, b); for (const k of [-.66, .66]) u.boite(k - .14, .42, -.95, k + .14, .47, .95, b); for (const zz of [-.7, .7]) for (const s of [-1, 1]) u.tige([s * .1, .74, zz], [s * .7, 0, zz], .035, 5, d); }); ronds.push({ x, z, r: .9 }); }
-      { const [x, z] = at(.92, 1.6); dansXZ(x, HT, z, 0, (A) => { A.uni.cyl(0, 0, 0, .3, .34, .95, 10, teinte("#2a2c31")); A.uni.cyl(0, .95, 0, .37, .3, .12, 10, N); }); ronds.push({ x, z, r: .35 }); } }
-    { const q = Trajet.projette(NV.alleePassage[4][0], NV.alleePassage[4][1]); lampadaire(q.s + 2.6, -11.2); poteau(q.s + 2.6, -11.2, .2); }
-    // ---- le parc Émery-Sauvé : le gazon, le rond pis les quatre allées, l'aire de jeux (surface bleue, bandes ocre, bordure mauve)
-    ch.f("gazon", -50).toit(NV.parc, HT + .014, cGaz);
-    ruban("trottoir", RONDF, 1.2, HT + .028, cTrot, 3); for (const a of NV.allees) ruban("trottoir", a, 1.2, HT + .029, cTrot, 3);
-    ch.f("uni", -50).toit(NV.jeux, HT + .04, teinte("#3f6fc6"));
-    ruban("uni", NV.jeux.concat([NV.jeux[0]]), .18, HT + .046, teinte("#7b3fb8"), 3);
-    { const j = NV.jeux, cx = j.reduce((a, p) => a + p[0], 0) / j.length, cz = j.reduce((a, p) => a + p[1], 0) / j.length, oc = teinte("#d9a23a");
-      for (const [dx, r0] of [[-2.6, 1.2], [1.4, .9]]) { const f = ch.f("uni", -50), n = 14; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, p = (t, r) => [cx + dx + Math.cos(t) * r, HT + .044, cz + Math.sin(t) * r * .8]; aPlat(f, p(a, r0), p(b, r0), p(b, r0 - .3), p(a, r0 - .3), oc, [0, 0, 1, 1]); } }
-      // la grosse structure mauve (2024) : poteaux mauves, plateformes beiges, rampe, grimpeurs vert lime, glissoire, fanions jaunes, orange, mauves
-      dansXZ(cx + .6, HT + .04, cz - .4, .6, (A) => { const u = A.uni, mv = teinte("#7b3fb8"), be = teinte("#e3d3b0"), li = teinte("#9be03a"), ja = teinte("#ffd21a");
-        for (const [x, z, h] of [[-2, -1.2, 3.2], [0, -1.2, 3.6], [2, -1.2, 3.2], [-2, 1.2, 3.2], [0, 1.2, 3.6], [2, 1.2, 3.2]]) u.cyl(x, 0, z, .07, .07, h, 8, mv);
-        u.boite(-2.05, 1.05, -1.25, -.05, 1.15, 1.25, be); u.boite(-.05, 1.55, -1.25, 2.05, 1.65, 1.25, be); // les deux plateformes
-        u.empile(-2.05, 0, 0, 0, 1, 1, 1, 0, -.42); u.boite(-2.4, 0, -.55, 0, .08, .55, be); u.depile(); // la rampe
-        u.empile(2.05, 1.6, 0, 0, 1, 1, 1, 0, -.62); u.boite(0, -.05, -.45, 2.9, .05, .45, ja); u.boite(0, .05, -.47, 2.9, .3, -.42, ja); u.boite(0, .05, .42, 2.9, .3, .47, ja); u.depile(); // la glissoire
-        for (let i = 0; i < 6; i++) u.tige([-.6 + i * .22, 0, 1.3], [-.6 + i * .22, 1.6, 1.3], .03, 5, li); for (const y of [.5, 1, 1.45]) u.tige([-.65, y, 1.3], [.55, y, 1.3], .03, 5, li); // le grimpeur
-        u.tige([-2, 3.2, -1.2], [2, 3.2, -1.2], .02, 4, N); u.tige([-2, 3.2, 1.2], [2, 3.2, 1.2], .02, 4, N);
-        for (let i = 0; i < 8; i++) for (const z of [-1.2, 1.2]) { const x = -1.85 + i * .5, c = teinte(["#ffd21a", "#ff8a1f", "#9a4fd0"][i % 3]); u.quad([x, 3.18, z], [x + .32, 3.18, z], [x + .16, 2.85, z], [x + .16, 2.85, z], c); u.quad([x + .32, 3.18, z], [x, 3.18, z], [x + .16, 2.85, z], [x + .16, 2.85, z], c); } });
-      ronds.push({ x: cx + .6, z: cz - .4, r: 2.4 }); }
+    ruban("betonDen", NV.alleePassage, 1.1, HT + .028, cTrot, 3);
+    ruban("betonDen", secondaire, .84, HT + .026, cTrot, 3);
+    const assise = (x,z,cap,table=false) => {
+      const bois=teinte("#a47d56"), fer=teinte("#333a39");
+      dansXZ(x,HT+.016,z,cap,({uni:u})=>{
+        const latte=(y,a,b,i)=>u.boite(-.92,y,a,.92,y+.047,b,fonce(bois,1-.055*(i%3)));
+        if (table) {
+          for(let i=0;i<6;i++) latte(.74,-.42+i*.14,-.29+i*.14,i);
+          for(const k of [-1,1]) {
+            for(const dx of [-.63,.63]) u.tige([dx,.74,k*.13],[dx,0,-k*.73],.045,6,fer);
+            for(let i=0;i<2;i++) latte(.43,k*.69-.15+i*.15,k*.69-.01+i*.15,i);
+            u.boite(k*.63-.04,.36,-.82,k*.63+.04,.43,.82,fer);
+          }
+        } else {
+          for(let i=0;i<5;i++) latte(.43,-.24+.1*i,-.15+.1*i,i);
+          for(let i=0;i<5;i++) latte(.54+i*.084,-.24-i*.019,-.18-i*.019,i);
+          for(const dx of [-.7,.7]) {
+            u.tige([dx,.95,-.31],[dx,.42,-.2],.035,6,fer);
+            u.tige([dx,.41,-.25],[dx,.41,.24],.042,6,fer);
+            for(const k of [-1,1]) u.tige([dx,.44,k*.12],[dx,0,k*.26],.04,6,fer);
+          }
+        }
+      });
+      const r=table ? .8:.27, d=.92-r;
+      for(const k of [-1,0,1]) ronds.push({x:x+k*d*Math.cos(cap),z:z-k*d*Math.sin(cap),r});
+    };
+    const corbeille = (x,z) => {
+      dansXZ(x,HT,z,0,({uni:u})=>{
+        u.cyl(0,0,0,.27,.31,.84,12,teinte("#41443e"));
+        for(let i=0;i<14;i++) u.cyl(.30*Math.cos(i*TAU/14),.06,.30*Math.sin(i*TAU/14),.021,.021,.74,4,teinte("#756453"));
+        u.cyl(0,.82,0,.35,.32,.07,14,teinte("#616662")); u.disque(0,.898,0,.235,14,N);
+      }); ronds.push({x,z,r:.35});
+    };
+    // Détente sous les arbres et mobilier donnant sur Monk.
+    assise(-91.8,-390.1,-.23);
+    assise(-96.8,-392.8,-.23,true);
+    assise(-81.5,-396.2,Math.PI-.23);
+    const coteMonk = Trajet.point(-136.1,-9.35), poub=Trajet.point(-134.6,-9.35);
+    assise(coteMonk.x,coteMonk.z,coteMonk.cap-Math.PI/2);
+    corbeille(poub.x,poub.z);
+    const jardin=hasard(991382470);
+    for(let i=0;i<9;i++) {
+      const x=-98.4+i*.34, z=-385.99-.23*(x+98.4);
+      plante3D(x,HT+.02,z,PLANTES.graminee(.33+jardin()*.28),jardin);
+    }
+    { const u=ch.f("uni",-130);
+      u.disque(-101.2,HT+.036,-383.73,.34,16,teinte("#55504a"));
+      const x=-127.82, lat=-7.55, p=Trajet.point(x,lat);
+      dansXZ(p.x,HT,p.z,p.cap,({uni:f})=>{
+        f.cyl(0,0,0,.105,.064,4.3,8,N);
+        for(const k of [-1,1]) f.tige([0,4.1,0],[k*.32,4.88,0],.035,6,N);
+        f.cyl(0,4.86,0,.34,.39,.12,12,CREME); f.cyl(0,4.98,0,.4,.27,.12,12,N);
+      }); poteau(x,lat,.15);
+    }
+    // Émery-Sauvé, réouverture 2024. Les volumes intérieurs sont estimés sur la photo municipale.
+    ch.f("gazon",-50).toit(NV.parc,HT+.014,cGaz);
+    ruban("betonDen",RONDF,1.2,HT+.028,cTrot,3);
+    for(const a of NV.allees) ruban("betonDen",a,1.2,HT+.029,cTrot,3);
+    ch.f("betonDen",-50).toit(NV.rond,HT+.027,cTrot);
+    ch.f("uni",-50).toit(NV.jeux,HT+.04,teinte("#31afd0"));
+    ruban("uni",NV.jeux.concat([NV.jeux[0]]),.11,HT+.046,teinte("#864786"),3);
+    const centreX=151.65, centreZ=-343.2;
+    dansXZ(centreX,HT+.04,centreZ,0,({uni:u})=>{
+      const prune=teinte("#5d276e"), lime=teinte("#b4dc32"), metal=teinte("#c4cbd0"), ivoire=teinte("#e7ddc8"), sol=teinte("#4e5362");
+      const tube=(a,b,col=ivoire,r=.024)=>u.tige(a,b,r,6,col);
+      const obstacle=(x,z,r)=>ronds.push({x:centreX+x,z:centreZ+z,r});
+      // Passerelles et garde-corps à barreaux
+      function passerelle(x0,x1,y0,y1,z) {
+        const l=Math.hypot(x1-x0,y1-y0);
+        u.empile(x0,y0,z,0,1,1,1,0,Math.atan2(y1-y0,x1-x0));
+        u.boite(0,-.12,-.59,l,0,.59,sol);
+        for(const k of [-.56,.56]) {
+          tube([0,.86,k],[l,.86,k],ivoire,.036);
+          for(let i=0;i<=l;i+=.17) tube([i,0,k],[i,.86,k],ivoire,.016);
+        }
+        u.depile();
+        for(let x=x0+.32;x<x1;x+=.64) obstacle(x,z,.56);
+      }
+      passerelle(-4.55,-2.6,.05,.78,-.45);
+      passerelle(-1.2,1.5,.78,1.51,-.45);
+      for(const [x,h,col] of [[-1.9,.78,"#ffb525"],[2.2,1.51,"#ff6a32"]]) {
+        u.boite(x-.72,h-.14,-1.19,x+.72,h,.29,sol);
+        for(const xx of [x-.69,x+.69]) for(const z of [-1.14,.24]) {
+          u.cyl(xx,0,z,.075,.075,h+1.85,8,prune);
+          u.boule(xx,h+1.85,z,.08,.09,.08,prune,prune,6,4);
+          for(const y of [h,h+.9]) u.cyl(xx,y,z,.094,.094,.055,8,ivoire);
+        }
+        tube([x-.68,h+.91,-1.14],[x+.68,h+.91,-1.14]);
+        for(let i=-.6;i<=.61;i+=.15) tube([x+i,h,-1.14],[x+i,h+.91,-1.14]);
+        const a=[x-.67,h+1.13,.24],b=[x+.67,h+1.13,.24],c=[x+.67,h+1.83,.24];
+        u.tri(a,b,c,teinte(col)); u.tri(c,b,a,teinte(col)); tube(a,c,prune,.04);
+        obstacle(x,-.45,.84);
+        // Glissades à sortie horizontale, petite en inox et grande mauve.
+        const couleur=x<0?metal:teinte("#993b98");
+        for(let i=0;i<8;i++) {
+          const y=t=>.14+(h-.14)*(1+Math.cos(Math.PI*t/8))/2;
+          const dz=.32, dy=y(i+1)-y(i), l=Math.hypot(dz,dy);
+          u.empile(x,y(i),.26+i*dz,0,1,1,1,-Math.atan2(dy,dz));
+          u.boite(-.37,-.06,0,.37,0,l+.012,couleur);
+          for(const k of [-.37,.37]) u.boite(k-.034,-.05,0,k+.034,.16,l+.012,couleur);
+          u.depile();
+          if(i%2===0) obstacle(x,.45+i*dz,.4);
+        }
+      }
+      for(const z of [-.86,-.04]) tube([3.73,.06,z],[2.7,1.79,z],lime,.041);
+      for(let i=0;i<6;i++) {
+        const x=3.66-i*.143; tube([x,.14+i*.255,-.86],[x,.14+i*.255,-.04],lime,.047);
+      }
+      obstacle(3.38,-.45,.52);
+      // Panneau de jeu ajouré et roues tactiles
+      u.boite(-.64,.28,.88,.64,1.21,.96,prune);
+      u.boite(-.56,.36,.97,.56,1.13,1,ivoire);
+      for(let i=0;i<4;i++) for(let j=0;j<2;j++)
+        u.boule(-.39+i*.26,.58+j*.31,1.02,.096,.096,.075,(i+j)%2?lime:prune);
+      for(const x of [-.63,.63]) u.cyl(x,0,.92,.054,.054,1.3,6,prune);
+      obstacle(-.37,.92,.35); obstacle(.37,.92,.35);
+    });
+    // Mobilier et végétation du sous-bois, hors des quatre allées.
+    assise(151,-333.4,Math.PI);
+    assise(163,-337,Math.PI*1.5,true);
+    for(const [x,z] of [[138,-332],[170,-342],[148,-359],[158,-321]]) {
+      for(let i=0;i<15;i++) {
+        const a=jardin()*TAU, d=jardin()*3.5;
+        const px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;
+        if(NV.allees.every(l=>dPl(l,px,pz)>2.7) && dPl(RONDF,px,pz)>2.6)
+          plante3D(px,HT+.02,pz,PLANTES.graminee(.35+jardin()*.55),jardin);
+      }
+    }
     // ---- Cardinal, en arrière du parc : la chaussée, les trottoirs, barrée aux bouts
     ruban("route", NV.cardinal, 4.6, -.012, cRue); trottoirL(NV.trotCN, 1); trottoirL(NV.trotCS, -1);
     ruban("gazon", decale(NV.trotCS, TR + 4), 4, HT + .012, cGaz, 5);
@@ -3218,9 +3410,9 @@ const Ville = (() => {
       }
       const k = R(); arbreReel(x, z, 10 + k * 5, 8 + k * 4, 34 + k * 22, R, sortes[(R() * sortes.length) | 0], false, denonville);
     }
-    const loinAllees = (x, z, m) => dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
-    for (const [x, z] of NV.arbresPassage) { if (!loinAllees(x, z, 1.9)) continue; const k = R(); arbreReel(x, z, 9 + k * 6, k < .35 ? 3.2 : 7 + k * 3, 26 + k * 20, R, k < .35 ? "colonne" : ["frene", "tilleul", "norvege"][(R() * 3) | 0]); }
-    for (const [x, z] of NV.arbresParc) { if (!loinAllees(x, z, 2.2)) continue; const k = R(); arbreReel(x, z, 12 + k * 6, 10 + k * 5, 45 + k * 30, R, ["argente", "frene", "tilleul", "chene", "norvege"][(R() * 5) | 0]); }
+    const loinAllees = (x, z, m) => dPl(secondaire,x,z)>1.25 && dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
+    for (const [x, z] of NV.arbresPassage) { if (!loinAllees(x, z, 1.9)) continue; const k = R(); arbreReel(x, z, 9 + k * 6, k < .35 ? 3.2 : 7 + k * 3, 26 + k * 20, R, k < .35 ? "colonne" : ["frene", "tilleul", "norvege"][(R() * 3) | 0],false,true); }
+    for (const [x, z] of NV.arbresParc) { if (!loinAllees(x, z, 2.2)) continue; const k = R(); arbreReel(x, z, 12 + k * 6, 10 + k * 5, 45 + k * 30, R, ["argente", "frene", "tilleul", "chene", "norvege"][(R() * 5) | 0],false,true); }
     // ---- le départ dans le parc : le damier en travers de l'allée, pis l'arche DÉPART
     { const a = Parcours.point(0), b = Parcours.point(1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), cap = Math.atan2(pb.x - pa.x, pb.z - pa.z), f = ch.f("marque", a.s);
       const ux = Math.sin(cap), uz = Math.cos(cap), nx = Math.cos(cap), nz = -Math.sin(cap), n = 10, k = 3, L = 1.2, D = 3.4;
