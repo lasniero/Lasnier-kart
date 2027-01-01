@@ -738,7 +738,16 @@ const Ville = (() => {
       for (const x of [x0 + .03, x1 - .03]) { A.grille.quad([x, y, z0], [x, HT, z1], [x, HT + .95, z1], [x, y + .95, z0], f, [0, 0, z1 - z0, .95]); u.boite(x - .03, HT, z1 - .06, x + .03, HT + .97, z1, f); }
     },
     // un perron : les marches qui descendent du palier (à y) vers le trottoir, de a à z, à partir de « prof » du mur; fer : les rampes
-    perron(A, L, [, a, z, y, prof, col, fer, profondeurMarche = .28]) {
+    perron(A, L, [, a, z, y, prof, col, fer, profondeurMarche = .28, sortie]) {
+      if (sortie) {
+        // La profondeur de la galerie devient la largeur de la volée latérale.
+        const x = (sortie > 0 ? a : z) * L;
+        // Dans l’atelier de détail, uni et uni~ désignent la même forge.
+        for (const f of [A.uni, A.grille]) f.empile(x, 0, sortie > 0 ? prof : 0, sortie * Math.PI / 2);
+        ELEMENTS.perron(A, prof, ["perron", 0, 1, y, 0, col, fer, profondeurMarche]);
+        for (const f of [A.uni, A.grille]) f.depile();
+        return;
+      }
       const u = A.uni, x0 = a * L, x1 = z * L, n = Math.max(1, Math.round((y - HT) / .19)), dh = (y - HT) / n, k = teinte(col || "#bdb8b0"), p = prof || 0;
       for (let i = 0; i < n; i++) u.boite(x0, 0, p, x1, y - i * dh, p + (i + 1) * profondeurMarche, k, { haut: mele(k, BLANC, .2) });
       if (fer) { const g = A.grille, f = teinte(fer), d = n * profondeurMarche; for (const x of [x0 + .04, x1 - .04]) g.quad([x, y, p], [x, HT + dh, p + d], [x, HT + dh + .95, p + d], [x, y + .95, p], f, [0, 0, d, .95]); }
@@ -757,10 +766,10 @@ const Ville = (() => {
     // ouvertes sur deux limons, des barreaux un par un pis la main courante. a : le haut (au palier), b : le bas, sur la façade. Quand
     // l'image montre un escalier court sur la façade, c'est qu'y descend vers le trottoir : il vient vers la rue (jamais plus loin que la
     // cour, A.recul), pour garder la vraie pente.
-    droit(A, L, [, a, b, h, z = 1.4, w = .95, col, fer]) {
+    droit(A, L, [, a, b, h, z = 1.4, w = .95, col, fer, avance]) {
       const u = A.uni, y0 = HT, haut = Math.max(.4, h - y0), k = teinte(col || "#1e2023"), f = teinte(fer || col || "#1e2023"), xa = a * L;
-      const Rv = haut * .9; let le = (b - a) * L; le = (Math.sign(le) || 1) * Math.min(Math.abs(le), haut * 1.3);
-      const pe = Math.abs(le) < Rv * .75 ? Math.min(Math.sqrt(Rv * Rv - le * le), Math.max(0, (A.recul ?? 3) - z - w - .3)) : 0;
+      const Rv = haut * .9; let le = (b - a) * L; if (avance == null) le = (Math.sign(le) || 1) * Math.min(Math.abs(le), haut * 1.3);
+      const pe = avance ?? (Math.abs(le) < Rv * .75 ? Math.min(Math.sqrt(Rv * Rv - le * le), Math.max(0, (A.recul ?? 3) - z - w - .3)) : 0);
       const run = Math.hypot(le, pe), n = Math.max(3, Math.round(haut / .19)), ry = -Math.atan2(pe, le);
       u.empile(xa, 0, z + w / 2, ry); // le repère de l'escalier : x du haut (0) vers le bas (run), z en travers
       for (let j = 1; j <= n; j++) { const y = y0 + (haut * j) / n, x0 = run * (1 - j / n), x1 = run * (1 - (j - 1) / n); u.boite(x0 - .02, y - .045, -w / 2 + .03, x1 + .01, y, w / 2 - .03, k, { haut: mele(k, BLANC, .22) }); }
@@ -800,11 +809,11 @@ const Ville = (() => {
   const finDe = (A) => A.fin || (A.fin = Object.assign({}, A, { uni: A["uni~"], deco: A["deco~"], grille: A["grille~"] }));
   // Trajet en mètres depuis le palier, dans le repère de la façade. La volée
   // longe le mur, tourne vers la rue, puis descend jusqu'au bord de la cour.
-  function trajetQuart(x, sens, h, prof, L, recul, degagement = .12) {
+  function trajetQuart(x, sens, h, prof, L, recul, volee) {
     const largeur = .9, r = .66, z = prof - largeur / 2 - .04;
-    const fin = Math.max(0, recul - degagement - z - r), arc = Math.PI * r / 2;
+    const fin = volee?.fin ?? Math.max(0, recul - .12 - z - r), arc = Math.PI * r / 2;
     const place = (sens > 0 ? L - x : x) - r - largeur / 2 - .04;
-    const debut = Math.max(0, Math.min(place, (h - HT) * 1.14 - arc - fin));
+    const debut = volee?.debut ?? Math.max(0, Math.min(place, (h - HT) * 1.14 - arc - fin));
     const longueur = debut + arc + fin;
     function point(s, d, y) {
       const angle = borne((s - debut) / r, 0, Math.PI / 2);
@@ -844,7 +853,12 @@ const Ville = (() => {
     for (const g of pieces.filter(e => e[0] === "balcon")) {
       const [, a, b, h, prof] = g, acces = {};
       const perron = pieces.find(e => e[0] === "perron" && Math.abs(e[3]-h) < .04 && e[1] < b && e[2] > a);
-      if (perron) {
+      const lateral = pieces.find(e => e[0] === "perron" && e[8] && Math.abs(e[3]-h) < .04 &&
+        (e[8] > 0 ? e[1] === b : e[2] === a));
+      if (lateral) {
+        lateral[4] = prof;
+        acces.sens = lateral[8];
+      } else if (perron) {
         perron[4] = prof;
         acces.face = [Math.max(a, perron[1]) * L, Math.min(b, perron[2]) * L];
       }
@@ -888,7 +902,7 @@ const Ville = (() => {
     // utilisent le même pas que les marches. Une cour trop courte est signalée au contrôle.
     for (const e of pieces) if (e[0] === "perron") {
       const n = Math.max(1, Math.round((e[3] - HT) / .19));
-      e[7] = borne((recul - .10 - e[4]) / n, .21, .28);
+      e[7] ??= borne((recul - .10 - e[4]) / n, .21, .28);
     }
     return { pieces, trajets };
   }

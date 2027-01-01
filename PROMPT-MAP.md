@@ -132,7 +132,13 @@ Cette règle s’applique à chaque bâtiment, sur toutes les rues.
 - **Confirmer chaque escalier avant de le modéliser.** Ne déduis jamais sa présence d’un balcon, d’une porte ou de la maison voisine. Note dans la fiche la référence visuelle qui confirme chaque volée à cette adresse. Distingue les marches du rez-de-chaussée des escaliers qui desservent les étages.
 - **Respecter le tracé réel.** Reproduis la forme, le sens de montée, les courbes, les paliers et les rampes observés. Si la présence ou le tracé reste incertain, marque la partie concernée « À VÉRIFIER » et laisse-la en attente sans rien inventer.
 - **Vérifier toute l’emprise en 3D.** Compare les marches, les limons, les paliers, les rampes et leurs supports aux limites de la propriété et au bord du trottoir côté maison. Contrôle aussi les extrémités et les virages. Vérifier seulement le pied de l’escalier ou le recul au centre de la façade ne suffit pas.
-- **Bloquer la validation en cas d’empiètement.** Aucun élément ne doit déborder sur le trottoir ou sur la propriété voisine. Si la place manque, revérifie les proportions, le recul du bâtiment et la profondeur de la galerie à partir des références. Corrige la géométrie et refais le contrôle avant de valider la maison.
+- **Bloquer la validation en cas de débordement inexpliqué.** Une exception réelle doit être reproduite et documentée à cette adresse avec sa référence.
+
+### Escaliers — fidélité au dégagement réel
+
+- Mesure séparément pour chaque adresse la cour, la galerie, les paliers, les volées et la distance entre leur bord extérieur et le trottoir. Aucune marge minimale imposée. Si les marches arrivent au ras du trottoir, reproduis ce contact.
+- Respecte les proportions, les angles, les courbes et le sens de descente, y compris les sorties latérales. Ne déplace jamais une maison ou un trottoir et ne raccourcis ou n’étire jamais une volée pour la faire rentrer.
+- Vérifie ensemble la façade et le trottoir en vue aérienne, de face et de biais. En cas d’incohérence, reprends les mesures et l’alignement avant de valider. Note la source et distingue chaque estimation des cotes confirmées. Marque toute incertitude « À VÉRIFIER » sans inventer de mesure.
 
 ## Du premier coup : la méthode
 

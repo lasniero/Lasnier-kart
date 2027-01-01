@@ -75,8 +75,9 @@ Sud :
   en haut au centre; 868 (ouest) : balcons d'alu blancs aux 2e pis 3e (auvent blanc en haut), porte blanche à fronton de pierre au
   rez, fenêtres blanches, clôture blanche basse; 867 (est) : balcons de fer noirs aux 2e pis 3e.
 - 866 (k6S à dr.) : 2 étages, clin de vinyle blanc horizontal avec des planches verticales brunes (pilastres), 2 portes blanches
-  vitrées (« 2219 », « 2213 ») dans des cadres de bois brun, fenêtres blanches, galerie de bois brun tout le long (garde-corps de
-  bois brun, jupe en treillis brun), marches à l'est.
+  vitrées (« 2216 », « 2218 ») dans des cadres de bois brun, fenêtres blanches, galerie de bois brun tout le long (garde-corps de
+  bois brun, jupe en treillis brun). Vue k6S d’octobre 2020, marches au bout ouest (droite de face), parallèles à la rue.
+  La façade reprend ses coordonnées sources. Hauteur de galerie et giron estimés.
 - 863 (k6S à g.) : brique brun-rouge, escalier tournant de fer noir au bout ouest, balcon de fer noir au 2e, porte blanche au rez
   avec une galerie à garde noir, fenêtres blanches.
 Nord :
@@ -215,3 +216,10 @@ Les numéros baissent vers l'est (2146/2148 sur 909, 2130 sur 907).
   après le 302.
 - L'entrée entre 1332108233 pis 1248459748 : le garage de cour au fond, pas bâti (règle « cabanons pis garages de cour »);
   la clôture de planches brunes au fond à la place.
+
+## Contrôle des accès — 31 décembre 2026
+
+- Au 2216–2218, le garde-corps reste continu devant les deux portes. Le passage est latéral.
+- Au 863 (suffixe de l’identifiant, k6S), le pied de l’escalier noir est près du bord, côté cour. La distance exacte reste à vérifier.
+- Les longueurs des parties droites avant et après le virage, les avancées et les girons sont des estimations issues du modèle, à vérifier par adresse. Le test géométrique ne confirme aucune distance sur le terrain.
+- À VÉRIFIER à k13, les alignements provisoires du 2110 et du bâtiment nord-est restent ceux du modèle précédent. La vue confirme le renfoncement du 2110 et l’aile ouest en retrait au nord. Les coordonnées brutes touchent ou traversent le trottoir modélisé. Recaler les limites sur un plan coté avant validation.
