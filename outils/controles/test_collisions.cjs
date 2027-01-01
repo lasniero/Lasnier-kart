@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { ELEMENTS, nouvellesRues, batiments, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { secondaire, liaisonTable, dalleTable, ilot, cellules, ELEMENTS, nouvellesRues, batiments, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 charger("js/kart.js");
@@ -33,6 +33,34 @@ for (const nom of ["quart","perron","droit","colimacon"]) assert.ok(types.has(no
 
 Ville.nouvellesRues();
 Obstacles.charge(Ville.murs,Ville.ronds);
+const arbresPassage=[...Ville.cellules.values()].flatMap(c=>c.arbres);
+for(const [x,z] of NOUV.arbresPassage){
+ const arbre=arbresPassage.find(t=>t.x===x&&t.z===z);
+ assert.ok(arbre?.naturel && arbre.h>0 && arbre.d>0,"Arbre du passage absent");
+ assert.equal(Ville.solXZ(x,z).type,"gazon","Tronc sur une allée");
+}
+const bois=new Forge(),feuilles=new Forge(),loin={fb:new Forge(),ff:new Forge()};
+Arbres3D.arbre(bois,feuilles,0,0,0,1,"norvege",12,8,38,.65,hasard(91),loin,null,true);
+for(const g of [bois,feuilles,loin.fb,loin.ff]){
+ assert.ok(g.P.length>0 && [g.P,g.C,g.N,g.U].every(tab=>tab.every(Number.isFinite)),"Arbre invalide de près ou de loin");
+}
+for(const a of [Ville.secondaire,Ville.liaisonTable,Ville.dalleTable]){
+ for(const [x,z] of a)assert.equal(Ville.solXZ(x,z).type,"trottoir","Raccord "+x+","+z);
+}
+assert.equal(Ville.solXZ(-96.8,-392.8).type,"trottoir");
+assert.ok(Obstacles.rayon(-96.8,-394.5,-96.8,-392.8)<1,"Table sans collision");
+assert.ok(Obstacles.rayon(-96,-386,-96,-388)<1,"Bordure absente");
+for(const sorte of ORDRE_MONTURES){
+ const k=new Kart({sorte});
+ for(let d=Parcours.cum[4];d<Parcours.cum[6]-.55;d+=.15){
+  const point=u=>{const p=Parcours.point(u);return Trajet.point(p.s,p.lat)};
+  const a=point(d),b=point(d+.1);
+  k.cap=Math.atan2(b.x-a.x,b.z-a.z);
+  for(const r of [-.42,.42]) Obstacles.degage(a.x+r*Math.sin(k.cap),a.z+r*Math.cos(k.cap),.58,
+   ()=>assert.fail(sorte+" bloqué "+a.x+" "+a.z),a.x,a.z);
+ }
+}
+console.log("Passage Albert-Millaire, tracé central libre pour les cinq montures");
 // Repères de la scène en mètres, indépendants du calcul des contours.
 assert.ok(Ville.murs.every(m=>m.every(Number.isFinite)));
 function essai(nom,x,z,dx,dz) {

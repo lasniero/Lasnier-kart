@@ -110,7 +110,10 @@ const Jeu = (() => {
   function fluidite(dt) {
     if (mesure.fige || dt > .2) return; mesure.t += dt; if (++mesure.n < 100) return; const m = mesure.t / mesure.n; mesure.t = mesure.n = 0;
     if (mesure.avant && m > mesure.avant * .88) { cran = Math.max(0, cran - 1); mesure.fige = true; taille(); return; }
-    mesure.avant = 0; if (m > 1 / 48 && cran < ratios.length - 1) { mesure.avant = m; cran++; taille(); }
+    // Ne pas sacrifier la netteté pour 120 si le navigateur livre déjà 60 à vide.
+    const seuil=cadence.cible===120 && sansScene>85 ? Math.min(102,sansScene*.85) : 48;
+    mesure.avant = 0;
+    if (m > 1 / seuil && cran < ratios.length - 1) { mesure.avant = m; cran++; taille(); }
   }
 
   // ------------------------------------------------------------------ les quatre boutons (multi-doigts, pis on peut glisser d'un à l'autre)
@@ -129,7 +132,7 @@ const Jeu = (() => {
     m.addEventListener("pointermove", bouge); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) m.addEventListener(t, leve);
     for (const t of ["touchstart", "touchmove", "touchend"]) m.addEventListener(t, (e) => { e.preventDefault(); if (t === "touchend") Son.demarre(); }, { passive: false });
     for (const t of ["contextmenu", "gesturestart", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
-    const lache = () => { doigts.clear(); litDoigts(); }; window.addEventListener("blur", lache); document.addEventListener("visibilitychange", () => { lache(); dernier = 0; compteur?.pause(); Son.pause(document.hidden); });
+    const lache = () => { doigts.clear(); litDoigts(); }; window.addEventListener("blur", lache); document.addEventListener("visibilitychange", () => { lache(); dernier = 0; if(sonde) sonde=mesureSansScene(); compteur?.pause(); Son.pause(document.hidden); });
     window.addEventListener("resize", () => { taille(); setTimeout(verifieTaille, 300); });
     if (window.ResizeObserver) new ResizeObserver(verifieTaille).observe($("scene"));
     for (const t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => { $("b-plein").classList.toggle("dedans", enPlein()); setTimeout(verifieTaille, 100); });
@@ -138,15 +141,25 @@ const Jeu = (() => {
     const select=$("cadence");
     if (select) {
       try { select.value=localStorage.getItem("monk-cadence") || "auto"; } catch {}
-      if (!select.value) select.value="auto";
+      if (!select.value || select.value==="test") select.value="auto";
+      let precedent=select.value;
       cadence.regle(select.value);
       select.addEventListener("change",()=>{
+        if(select.value==="test"){
+          select.value=precedent;
+          sonde=mesureSansScene();
+          afficheSonde("Test · 2 s…");
+          return;
+        }
+        Object.assign(mesure,{fige:false,t:0,n:0,avant:0});
+        precedent=select.value;
         cadence.regle(select.value);
         try { localStorage.setItem("monk-cadence",select.value); } catch {}
       });
     }
     const fps=$("b-fps");
     fps?.addEventListener("click", () => {
+      if(sonde) return;
       suiviFPS=!suiviFPS;
       fps.setAttribute("aria-pressed",String(suiviFPS));
       fps.textContent=suiviFPS ? "FPS en direct ✓" : "FPS en direct";
@@ -511,17 +524,45 @@ const Jeu = (() => {
       }
     };
   }
+  // Mesure sans dessin, sans pas physique et sans le limiteur du jeu.
+  function mesureSansScene(){
+    let debut, origine, n=0;
+    return t=>{
+      debut??=t;
+      if(t-debut<250) return 0;
+      if(origine===undefined){origine=t;return 0;}
+      n++;
+      return t-origine>=1500-.01 ? Math.round(n*1000/(t-origine)) : 0;
+    };
+  }
+  let sonde=null, sansScene=0;
+  function afficheSonde(texte){
+    const b=$("b-fps");
+    if(b) b.textContent=texte || (suiviFPS?"FPS en direct ✓":"FPS en direct");
+  }
   const cadence=cadenceMobile();
   cadence.repart();
   function boucle(t) {
     if (test) return; requestAnimationFrame(boucle); if (document.hidden) { dernier = 0; return; }
+    if(sonde){
+      if(etat==="titre"){
+        const hz=sonde(t);
+        dernier=0;
+        if(!hz) return;
+        sansScene=hz;
+        Object.assign(mesure,{fige:false,t:0,n:0,avant:0});
+        afficheSonde(hz+" appels/s sans 3D");
+      }else afficheSonde();
+      sonde=null;
+    }
     if (!dernier) cadence.repart();
     if (!cadence.image(t)) return;
     PAS=cadence.cible===120 ? 1/120 : 1/90;
     if (compteur && ["compte","course","libre"].includes(etat)) {
       const texte=compteur.image(t,()=>rendu.domElement.width+"×"+rendu.domElement.height);
       if (texte) $("fps").textContent=texte+" · Cible "+cadence.cible+
-        (cadence.appels ? "\nNavigateur · "+cadence.appels+" appels/s" : "");
+        (cadence.appels ? "\nNavigateur · "+cadence.appels+" appels/s" : "")+
+        (sansScene ? "\nSans 3D · "+sansScene+" appels/s" : "");
     }
     const dt = dernier ? (t - dernier) / 1000 : 1 / 60; dernier = t; verifieTaille(); fluidite(dt); let r = Math.min(.08, dt); accumule += r; while (accumule+1e-9 >= PAS) { pas(PAS); accumule -= PAS; } dessine(r);
   }

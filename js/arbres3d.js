@@ -456,13 +456,32 @@ const Arbres3D = (() => {
   // garde(x, z) : faux là où c'est la rue (la Ville taille les arbres pour que les autobus passent : rien en bas de 4,2 m au-dessus de la rue)
   function arbre(fb, ff, x, y, z, rot, nom, h, cd, d, cr, R, loin, garde, naturel = false) {
     const S = E[nom] || E.frene, A = squelette(nom, h, cd, d, cr, R), cs = Math.cos(rot), sn = Math.sin(rot);
-    const P = (p) => [x + p[0] * cs + p[2] * sn, y + p[1], z - p[0] * sn + p[2] * cs], D = (v) => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
+    // Même flexion au raccord des branches et aux feuilles, sans déplacer le pied.
+    const amplitude=naturel ? Math.min(.32,d*.007)*Math.sin(rot*3.1) : 0;
+    const P = (p) => {
+      const t=Math.min(1,Math.max(0,p[1]/Math.max(3,h*.47)));
+      const dx=p[0]+amplitude*t*(1.15+.55*Math.sin(4.8*t));
+      return [x+dx*cs+p[2]*sn,y+p[1],z-dx*sn+p[2]*cs];
+    }, D = (v) => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
     // chaque arbre a sa nuance (deux frênes côte à côte sont jamais tout à fait pareils)
     const k = .93 + R() * .14, nuance = [k * (1 + (R() - .5) * .08), k, k * (1 + (R() - .5) * .08)];
     A.naturel = naturel;
     A.phase = rot;
     bois(fb, A, S, P, D, false);
     if (loin) bois(loin.fb, A, S, P, D, true);
+    // Contreforts courts avec la même écorce, contenus dans la fosse des arbres adultes.
+    if(naturel && d>=23){
+      const r=d/200;
+      for(let j=0;j<5;j++){
+        const a=rot+j*TAU/5+.12*Math.sin(j+rot), ca=Math.cos(a),sa=Math.sin(a);
+        const point=(u,v,w)=>[u*ca-w*sa,v,u*sa+w*ca];
+        const racine={naturel:true,phase:rot,Wd:A.Wd,bois:[{niv:1,
+          pts:[point(r*.64,r*1.86,0),point(r*1.11,r*.54,r*.08),point(Math.min(.44,r*1.88),-.025,r*.14)],
+          rad:[r*.28,r*.37,.009]}]};
+        bois(fb,racine,S,P,D,false);
+        if(loin)bois(loin.fb,racine,S,P,D,true);
+      }
+    }
     const cartes = A.cartes.map((c) => ({ c, r: [R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R()] })); // les mêmes touffes de proche pis de loin
     const taillees = garde ? cartes.filter(({ c }) => { const w = P(c.p); return w[1] - y > 4.2 || garde(w[0], w[2]); }) : cartes;
     touffes(ff, A, S, P, D, taillees, nuance, false);
@@ -477,6 +496,11 @@ const Arbres3D = (() => {
       let axe;
       const nr = b.niv === 0 ? (A.naturel ? 12 : 8) : b.niv === 1 ? 6 : b.niv === 2 ? 4 : 3, base = fb.P.length / 3; let v = 0;
       const garde = (i, n) => i % 2 === 0 || i === n - 1, pts = b.niv >= 2 ? b.pts.filter((p, i) => garde(i, b.pts.length)) : b.pts, rad = b.niv >= 2 ? b.rad.filter((p, i) => garde(i, b.rad.length)) : b.rad;
+      // Raccord du collet au tronc. L'anneau supplémentaire reste dans le rayon solide.
+      if(A.naturel && !loin && b.niv===0 && rad[0]>.11){
+        pts.splice(1,0,[0,.125,0]);
+        rad.splice(1,0,rad[0]*.94);
+      }
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], dir = nrm([q[0] - o[0], q[1] - o[1], q[2] - o[2]]);
         const ref = Math.abs(dir[1]) < .9 ? [0, 1, 0] : [1, 0, 0], r = Math.max(.004, rad[i]);
@@ -491,9 +515,9 @@ const Arbres3D = (() => {
           let rayon = r, lumiere = ao;
           if (A.naturel && b.niv === 0) {
             const cote = Math.sin(5*a+A.phase+p[1]*.35)*.65 + Math.sin(3*a-A.phase)*.35;
-            const pied = Math.exp(-p[1]*2.8);
-            rayon = Math.min(rad[0]/1.32+.1, r*(1+cote*(.028+.14*pied)));
-            lumiere *= (1-.16*pied)*(1+.1*cote);
+            const pied = Math.exp(-p[1]*4.2);
+            rayon = Math.min(rad[0]/1.32+.1, r*(1+cote*.044+pied*(.055+.27*cote)));
+            lumiere *= 1.18*(1-.29*pied)*(1+.18*cote+.065*Math.sin(11*a+A.phase+p[1]*.62));
           }
           const w = P([p[0] + nx * rayon, p[1] + ny * rayon, p[2] + nz * rayon]), n = D([nx, ny, nz]);
           fb.s(w[0], w[1], w[2], n[0], n[1], n[2], [lumiere, lumiere, lumiere], u0 + (k / nr) * du * .98 + du * .01, v);
@@ -525,8 +549,10 @@ const Arbres3D = (() => {
         let col = teinteV;
         if (A.naturel) {
           const bord = j >= 2 ? 1 : 0, soleil = exposition*(.6+.4*bord);
-          const v = .62 + .34*exposition + .22*bord + .12*tH + .08*(r[6]-.5);
-          col = [teinteV[0]*v*(.86+.28*soleil),teinteV[1]*v,teinteV[2]*v*(1.18-.25*soleil)];
+          // Même direction que soleilSuit. Les extrémités au soleil tirent sur le vert jaune.
+          const jour=borne(.48*n[0]+.79*n[1]-.38*n[2],0,1);
+          const v=.85+.31*exposition+.22*bord+.16*tH+.17*(r[6]-.5)+.26*jour*soleil;
+          col = [teinteV[0]*v*(.87+.36*soleil+.17*jour),teinteV[1]*v*1.06,teinteV[2]*v*(1.15-.31*soleil)];
         }
         ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);
       });

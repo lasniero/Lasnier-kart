@@ -3208,7 +3208,24 @@ const Ville = (() => {
     [[216,courN(216)], ...[[219.939, -375.826], [221.267, -375.739], [221.72, -375.799], [222.153, -376.011], [223.142, -374.295], [222.548, -373.807], [221.862, -373.431], [221.117, -373.19], [220.355, -373.094], [219.703, -373.096]], [216,bordN(216)]],
     [[216,courS(216)], ...[[219.985, -361.172], [220.84, -361.004], [222.172, -362.553], [221.897, -362.841], [221.597, -363.103], [221.277, -363.337], [220.937, -363.544], [220.58, -363.72], [220.209, -363.864], [219.827, -363.976], [219.437, -364.053], [219.042, -364.096]], [216,bordS(216)]]
   ] : [];
-  const secondaire=[[-104.2,-383],[-100.9,-383.96],[-98.9,-387.62],[-94,-391],[-86,-393.4],[-76,-395.9],[-68,-397.8]];
+  // Albert-Millaire. Arrondir les changements de direction une seule fois, puis
+  // utiliser les mêmes contours pour le sol, le dessin et les plantations.
+  function sentier(points){
+    let p=points;
+    for(let k=0;k<2;k++){
+      const r=[p[0]];
+      for(let i=1;i<p.length;i++) for(const t of [.25,.75])
+        r.push(p[i].map((v,j)=>p[i-1][j]*(1-t)+v*t));
+      p=r.concat([p.at(-1)]);
+    }
+    return p;
+  }
+  const secondaire=sentier([[-103.3,-383.5],[-101.1,-384.3],[-99.6,-387.15],[-95,-389.68],[-92,-391.1],[-86,-393.4],[-76,-395.4],[-67.5,-397.65]]);
+  const liaisonTable=sentier([[-106,-391.4],[-101.8,-391.7],[-97.1,-392.8],[-95.1,-392.35],[-94.2,-390.1]]);
+  const dalleTable=[[-99,-393.95],[-95.37,-394.82],[-94.56,-391.58],[-98.2,-390.71]];
+  const ilot=[[-99.6,-385.48],[-99.25,-385.39],[-93.8,-386.76],[-93.6,-387.17],[-94.53,-388.22],[-96,-387.86],[-99.3,-385.97]];
+  const tourDalle=dalleTable.concat([dalleTable[0]]);
+  const surRepos=(x,z)=>dPl(liaisonTable,x,z)<.81 || (x>=-99 && x<=-94.56 && (dansPoly(dalleTable,x,z)||dPl(tourDalle,x,z)<.001));
   function solXZ(x, z) {
     if (!NV) return { h: HT, type: "trottoir" };
     if (x >= -54 && x <= 224 && (x < -46.5 || x > 216)) {
@@ -3221,7 +3238,8 @@ const Ville = (() => {
       if (x >= -46.5 && x <= 216 && z >= courN(x) && z <= courS(x)) return { h: HT, type: "trottoir" };
     }
     if (dPl(NV.trotBriandO, x, z) <= TR || dPl(NV.trotBriandE, x, z) <= TR || dPl(NV.trotBriandE2, x, z) <= TR) return { h: HT, type: "trottoir" };
-    if (dPl(secondaire,x,z)<.84 || dPl(NV.alleePassage, x, z) < 1.1 || dPl(RONDF, x, z) < 1.2 || NV.allees.some((a) => dPl(a, x, z) < 1.2)) return { h: HT + .028, type: "trottoir" };
+    if(x>=-99.6 && x<=-93.6 && dansPoly(ilot,x,z)) return {h:HT+.19,type:"gazon"};
+    if ((x>=-107 && x<=-62 && (surRepos(x,z) || dPl(secondaire,x,z)<.94 || dPl(NV.alleePassage, x, z) < 1.1)) || dPl(RONDF, x, z) < 1.2 || NV.allees.some((a) => dPl(a, x, z) < 1.2)) return { h: HT + .028, type: "trottoir" };
     if (dansPoly(NV.jeux, x, z)) return { h: HT + .04, type: "gazon" };
     if (dansPoly(NV.rond,x,z)) return {h:HT+.027,type:"trottoir"};
     return { h: HT + .014, type: "gazon" };
@@ -3296,18 +3314,47 @@ const Ville = (() => {
     // Albert-Millaire. Axe OSM conservé. Raccord latéral estimé depuis les deux entrées.
     ch.f("gazon", -130).toit(NV.passage, HT + .012, cGaz);
     ruban("betonDen", NV.alleePassage, 1.1, HT + .028, cTrot, 3);
-    ruban("betonDen", secondaire, .84, HT + .026, cTrot, 3);
+    ruban("betonDen", secondaire, .94, HT + .026, cTrot, 3);
+    ruban("betonDen", liaisonTable, .81, HT+.031, cTrot, 3);
+    ch.f("betonDen",-130).toit(dalleTable,HT+.035,cTrot);
+    const bordureIlot=ch.f("uni",-130);
+    bordureIlot.toit(ilot,HT+.18,teinte("#584630"));
+    for(let j=0;j<ilot.length;j++){
+      const [x,z]=ilot[j], [xx,zz]=ilot[(j+1)%ilot.length];
+      const l=Math.hypot(xx-x,zz-z);
+      dansXZ(x,HT,z,-Math.atan2(zz-z,xx-x),({uni:u})=>{
+        u.boite(-.025,0,-.075,l+.025,.19,.075,teinte("#989083"));
+        u.boite(-.025,.19,-.075,l+.025,.21,.075,teinte("#c6bcaa"));
+      });
+      murs.push([x,z,xx,zz]);
+    }
     const assise = (x,z,cap,table=false) => {
       const bois=teinte("#a47d56"), fer=teinte("#333a39");
-      dansXZ(x,HT+.016,z,cap,({uni:u})=>{
+      dansXZ(x,HT+(table ? .035 : .016),z,cap,({uni:u})=>{
         const latte=(y,a,b,i)=>u.boite(-.92,y,a,.92,y+.047,b,fonce(bois,1-.055*(i%3)));
         if (table) {
-          for(let i=0;i<6;i++) latte(.74,-.42+i*.14,-.29+i*.14,i);
-          for(const k of [-1,1]) {
-            for(const dx of [-.63,.63]) u.tige([dx,.74,k*.13],[dx,0,-k*.73],.045,6,fer);
-            for(let i=0;i<2;i++) latte(.43,k*.69-.15+i*.15,k*.69-.01+i*.15,i);
-            u.boite(k*.63-.04,.36,-.82,k*.63+.04,.43,.82,fer);
+          // Table municipale, deux cadres tubulaires cintrés sur la dalle.
+          const acier=teinte("#343a38"), boisClair=teinte("#cd9b64");
+          function planche(y,z,i){
+            u.boite(-.96,y,z-.064,.96,y+.048,z+.064,fonce(boisClair,1-i%3*.069));
+            for(const x of [-.66,.66]) u.disque(x,y+.049,z,.012,6,acier);
           }
+          for(let i=0;i<6;i++) planche(.742,(i-2.5)*.136,i);
+          for(const k of [-1,1]) for(let i=-1;i<=1;i++)planche(.415,k*.73+i*.136,i+1);
+          for(const x of [-.66,.66]){
+            u.boite(x-.034,.68,-.39,x+.034,.742,.39,acier);
+            for(const k of [-1,1]){
+              const profil=[[.24,.69],[.12,.22],[.13,.13],[.18,.06],[.25,.032],[.73,.032],[.81,.058],[.858,.12],[.858,.30],[.81,.38],[.54,.38]];
+              for(let j=1;j<profil.length;j++){
+                const point=([z,y])=>[x,y,k*z];
+                u.tige(point(profil[j-1]),point(profil[j]),.032,7,acier);
+              }
+              u.boite(x-.032,.38,k*.73-.195,x+.032,.415,k*.73+.195,acier);
+            }
+          }
+          for(const x of [-.66,.66]) u.tige([x,.19,-.135],[x,.19,.135],.03,7,acier);
+          u.tige([-.66,.19,0],[.66,.19,0],.03,7,acier);
+          emprise(u,-.96,-.93,.96,.93);
         } else {
           for(let i=0;i<5;i++) latte(.43,-.24+.1*i,-.15+.1*i,i);
           for(let i=0;i<5;i++) latte(.54+i*.084,-.24-i*.019,-.18-i*.019,i);
@@ -3318,7 +3365,8 @@ const Ville = (() => {
           }
         }
       });
-      const r=table ? .8:.27, d=.92-r;
+      if(table) return;
+      const r=.27, d=.92-r;
       for(const k of [-1,0,1]) ronds.push({x:x+k*d*Math.cos(cap),z:z-k*d*Math.sin(cap),r});
     };
     const corbeille = (x,z) => {
@@ -3329,17 +3377,22 @@ const Ville = (() => {
       }); ronds.push({x,z,r:.35});
     };
     // Détente sous les arbres et mobilier donnant sur Monk.
-    assise(-91.8,-390.1,-.23);
-    assise(-96.8,-392.8,-.23,true);
+    assise(-99.8,-388.75,.5);
+    assise(-96.8,-392.8,.235,true);
     assise(-81.5,-396.2,Math.PI-.23);
     const coteMonk = Trajet.point(-136.1,-9.35), poub=Trajet.point(-134.6,-9.35);
     assise(coteMonk.x,coteMonk.z,coteMonk.cap-Math.PI/2);
     corbeille(poub.x,poub.z);
     const jardin=hasard(991382470);
-    for(let i=0;i<9;i++) {
-      const x=-98.4+i*.34, z=-385.99-.23*(x+98.4);
-      plante3D(x,HT+.02,z,PLANTES.graminee(.33+jardin()*.28),jardin);
+    for(let x=-99.2;x< -93.9;x+=.37)for(let z=-388;z< -385.4;z+=.36){
+      if(!dansPoly(ilot,x,z)||dPl(ilot.concat([ilot[0]]),x,z)<.2)continue;
+      plante3D(x,HT+.18,z,jardin()<.16?PLANTES.graminee(.63):PLANTES.arbuste(.25,.28+jardin()*.21),jardin);
     }
+    // Petit support incliné visible dans la plate-bande depuis Monk.
+    dansXZ(-98.32,HT+.18,-386.06,.24,({uni:u})=>{
+      u.cyl(0,0,0,.033,.033,.82,7,N);
+      u.quad([-.14,.76,-.21],[-.14,.86,.21],[.14,.86,.21],[.14,.76,-.21],teinte("#ddd9cd"));
+    });
     { const u=ch.f("uni",-130);
       u.disque(-101.2,HT+.036,-383.73,.34,16,teinte("#55504a"));
       const x=-127.82, lat=-7.55, p=Trajet.point(x,lat);
@@ -3502,8 +3555,27 @@ const Ville = (() => {
       const cd=jeune ? .55+.17*d:Math.min(h*.84,.55+d*(nom==="ginkgo" ? .18 : .26));
       arbreReel(x,z,h,cd,d,hasard(id),nom,false,true);
     }
-    const loinAllees = (x, z, m) => dPl(secondaire,x,z)>1.25 && dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
-    for (const [x, z] of NV.arbresPassage) { if (!loinAllees(x, z, 1.9)) continue; const k = R(); arbreReel(x, z, 9 + k * 6, k < .35 ? 3.2 : 7 + k * 3, 26 + k * 20, R, k < .35 ? "colonne" : ["frene", "tilleul", "norvege"][(R() * 3) | 0],false,true); }
+    const loinAllees = (x, z, m) => !surRepos(x,z) && dPl(liaisonTable,x,z)>1.15 && dPl(secondaire,x,z)>1.25 && dPl(NV.alleePassage, x, z) > m && dPl(RONDF, x, z) > m && NV.allees.every((a) => dPl(a, x, z) > m) && !dansPoly(NV.jeux, x, z) && Math.hypot(x - 140.3, z + 355.9) > 7;
+    // Positions cartographiées, silhouettes estimées sur les vues des deux entrées.
+    // Indexées par coordonnées pour ne pas changer de taille à chaque ajout de décor.
+    const profilsPassage={
+      "-81.7,-386.0":["norvege",12,8,39],"-80.8,-391.4":["frene",13,8,40],
+      "-78.9,-396.4":["tilleul",11,7,29],"-70.4,-388.8":["norvege",12,8,36],
+      "-76.5,-387.4":["tilleul",10,6,31],"-88.3,-384.4":["frene",14,9,46],
+      "-68.9,-394.6":["frene",7,4,16],"-74.8,-393.1":["norvege",13,9,45],
+      "-73.0,-400.3":["norvege",12,8,40],"-72.8,-406.1":["tilleul",11,7,29],
+      "-77.6,-402.9":["frene",14,9,42],"-82.7,-399.8":["tilleul",12,8,38],
+      "-87.7,-396.3":["norvege",14,10,48],"-98.0,-395.3":["frene",13,9,43],
+      "-92.9,-401.4":["tilleul",12,8,32],"-95.9,-400.9":["norvege",14,9,45],
+      "-99.2,-399.9":["frene",12,7,32],"-102.8,-398.9":["colonne",10,3.4,25],
+      "-100.6,-389.8":["norvege",12,8,38]
+    };
+    for(const [x,z] of NV.arbresPassage){
+      const profil=profilsPassage[x.toFixed(1)+","+z.toFixed(1)];
+      if(!profil || !loinAllees(x,z,1.55)) continue;
+      const [nom,h,cd,d]=profil;
+      arbreReel(x,z,h,cd,d,hasard(Math.round(x*1e5+z*100)),nom,false,true);
+    }
     for (const [x, z] of NV.arbresParc) { if (!loinAllees(x, z, 2.2)) continue; const k = R(); arbreReel(x, z, 12 + k * 6, 10 + k * 5, 45 + k * 30, R, ["argente", "frene", "tilleul", "chene", "norvege"][(R() * 5) | 0],false,true); }
     // ---- le départ dans le parc : le damier en travers de l'allée, pis l'arche DÉPART
     { const a = Parcours.point(0), b = Parcours.point(1), pa = Trajet.point(a.s, a.lat), pb = Trajet.point(b.s, b.lat), cap = Math.atan2(pb.x - pa.x, pb.z - pa.z), f = ch.f("marque", a.s);
