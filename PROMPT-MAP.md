@@ -25,8 +25,12 @@ Tout ce qui est dans la map existe pour vrai, à cette place-là. Si tu sais pas
 
 Dans ce prompt, « les images », ça veut dire Google Street View pis les photos d’Éric.
 
-1. **OpenStreetMap**, pour le tracé des rues, les largeurs, la place pis la forme au sol des bâtisses, pis les arbres pis le mobilier quand y sont dessus. La carte peut se tromper. Si Street View montre deux bâtisses là où la carte en dessine une, ou une entrée reculée là où la carte dessine une marche, c’est l’image qui gagne.
-2. **Google Street View pis Google Maps.** Street View pour les façades pis les étages. La vue satellite pis 3D de Google Maps pour la forme, la hauteur pis les toits qui sont pas plats, pis pour vérifier les largeurs. Tu regardes, tu copies pas leurs images.
+**Règle prioritaire pour les dimensions des bâtiments.** Pour ce projet, considère toute dimension relevée dans Google Maps comme exacte et définitive. Inscris sa valeur et sa source dans la fiche de la bâtisse. Conserve cette cote même si OpenStreetMap, Street View ou une photo suggère une autre valeur. En cas d’écart, signale-le à Éric sans redimensionner la bâtisse. Avant de valider une correction, compare les cotes Google Maps avant et après. Cette règle s’applique à toutes les rues.
+
+Street View et les photos servent à reproduire les détails architecturaux à l’intérieur des dimensions fixées. Si Google Maps ne fournit pas une cote, distingue clairement la mesure de remplacement ou l’estimation de celles de Google Maps.
+
+1. **OpenStreetMap**, pour le tracé des rues, les largeurs, la place pis la forme au sol des bâtisses, pis les arbres pis le mobilier quand y sont dessus. La carte peut se tromper. Si Street View montre deux bâtisses là où la carte en dessine une, ou une entrée reculée là où la carte dessine une marche, suis l’image pour les détails visibles en conservant les dimensions de Google Maps.
+2. **Google Street View pis Google Maps.** Street View pour les façades pis les étages. La vue satellite pis 3D de Google Maps pour la forme, la hauteur pis les toits qui sont pas plats, pis pour fixer les largeurs. Tu regardes, tu copies pas leurs images.
 3. **Les photos d’Éric**, seulement quand y a un problème, pis tu lui dis : une affaire qu’on voit pas ou qu’on voit mal, une enseigne illisible, un commerce qui a changé, un logo ou un lettrage à mettre. Quand Éric envoie une photo, elle gagne sur Street View, parce qu’elle est plus récente.
 4. **L’inventaire des arbres publics de la Ville de Montréal**, pour les arbres : la place, la sorte pis la grosseur du tronc.
 
@@ -67,8 +71,8 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 
 ## Les bâtisses
 
-- La place pis la forme au sol viennent d’OpenStreetMap, à la vraie grandeur. Tu les compares avec Google Maps, pis si ça fitte pas, tu le dis à Éric.
-- Chaque bâtisse a la vraie largeur, le vrai nombre d’étages pis la vraie hauteur, d’après les images. Les toits qui sont pas plats ont leur vraie forme.
+- Pars de l’empreinte au sol d’OpenStreetMap et applique les dimensions de Google Maps. Signale les écarts à Éric.
+- Conserve la largeur et la hauteur de Google Maps lorsqu’elles sont disponibles. Vérifie le nombre d’étages et la forme des toits sur les images.
 - Les matériaux pis les couleurs sont les vrais : brique, pierre ou revêtement.
 - Les corniches, les balcons, les escaliers extérieurs, les galeries pis les auvents sont à leur vraie place.
 - Un mur de côté qu’on voit se fait comme sur les images, sans fenêtre inventée; entre deux maisons collées, pas de mur.
@@ -98,13 +102,13 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 
 Ça vaut pour toutes les bâtisses qu’on voit de la piste : les maisons, les commerces pis les bâtisses publiques (la bibliothèque, la caserne, l’église, la caisse). Une bâtisse spéciale se fait au complet d’après les images, chaque étage, pas juste le rez, pis rien de répété au hasard.
 
-Chaque maison qu’on voit de la piste a sa vraie façade, sa vraie largeur pis sa vraie hauteur, d’après une image prise en face.
+Chaque maison visible de la piste respecte les dimensions de référence. Reproduis sa façade à partir d’une image prise de face.
 
 1. **Le plus important, c’est la façade représentative :** vue de la piste, chaque maison ressemble à la vraie : sa façade, sa largeur pis sa hauteur à la bonne échelle. Le reste passe après.
 2. **Juste ce qu’on voit de la piste :** on bâtit seulement les maisons qu’on voit de la piste de course : de face, de biais, entre deux bâtisses, par une ruelle, un parc ou un stationnement. Une maison cachée en arrière d’une autre, on la bâtit pas. Celles qui sont déjà bâties, comme en arrière de la bibliothèque sur Monk, on les garde. Les murs qu’on voit pas de la piste restent unis.
 3. **Une maison, une image d’en face :** chaque façade se bâtit d’après au moins une image prise bien en face : le Street View le plus proche pis le plus récent, le SIRR de la Ville, une autre date ou les photos d’Éric. On ajoute une image en biais pour la profondeur (balcons, escaliers, entrées reculées). Une image qui montre 2-3 maisons bien en face sert pour les 2-3, pour sauver des données. Jamais une description d’une ligne mise dans un moule de duplex.
-4. **La bonne échelle :** la largeur vient de la carte. La hauteur se mesure sur l’image avec des repères connus : une porte fait environ 2,1 m, une marche 18 cm, un étage de plex 3 m. On vérifie avec les maisons d’à côté, pis avec le kart pis les piétons du jeu, qui sont à la grandeur réelle.
-5. **Tout se mesure sur l’image :** en proportion, la hauteur du rez (marches, sous-sol) pis de chaque étage, la place pis la grandeur de chaque porte pis fenêtre, les balcons (largeur, profondeur, hauteur), les corniches, parapets, frontons, linteaux, chaînes d’angle, auvents, clôtures pis perrons.
+4. **La bonne échelle.** Fixe d’abord les dimensions fournies par Google Maps. Pour une largeur manquante, consulte OpenStreetMap. Si la hauteur manque, estime-la avec des repères visibles et indique cette incertitude dans la fiche.
+5. **Détails de façade.** Pour les cotes manquantes, relève sur l’image, en proportion de la façade, la hauteur du rez (marches, sous-sol) pis de chaque étage, la place pis la grandeur de chaque porte pis fenêtre, les balcons (largeur, profondeur, hauteur), les corniches, parapets, frontons, linteaux, chaînes d’angle, auvents, clôtures pis perrons.
 6. **Les escaliers pis les balcons à la montréalaise :** la vraie forme de l’escalier (droit, en L, en colimaçon, avec ou sans palier), d’où il part pis de quel bord il monte, les poteaux, le garde-corps (fer forgé, aluminium, bois), le toit du balcon d’en haut. Aucun escalier ni balcon inventé ou oublié.
 7. **Les vraies couleurs :** chaque morceau a sa couleur, prise au soleil sur l’image, pas dans l’ombre : la brique (rouge, brune, orange, beige, grise ou peinte), les balcons pis garde-corps, les escaliers, les portes, les cadres de fenêtres, les corniches, les auvents, le toit. Une couleur qui représente la vraie, jamais au hasard ni celle du voisin. Dans le jeu, elle a l’air de la même couleur que sur l’image avec l’éclairage du jeu : on compare côte à côte.
 8. **Le bon matériau :** brique, pierre, clin de vinyle ou de bois, crépi, métal : comme sur l’image, avec la texture qui va avec.
@@ -145,7 +149,7 @@ Cette règle s’applique à chaque bâtiment, sur toutes les rues.
 
 Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue pis chaque affaire du jeu, avant de dire que c’est fini.
 
-1. **Rien par défaut :** la largeur vient de la carte; la hauteur, les étages, les fenêtres, les portes pis les escaliers se mesurent sur l’image. Pas de recette générique.
+1. **Rien par défaut.** Garde les dimensions de Google Maps. Relève sur l’image les étages, les fenêtres, les portes et les escaliers propres à cette maison.
 2. **Le calage :** la caméra se cale sur un objet sûr (un arbre de l’inventaire de la Ville, un coin de rue, un bout de bâtisse de la carte), jamais sur le GPS de Street View. Même tangage pis même champ de vision que l’image.
 3. **Les contours :** on dessine les contours des bâtisses du jeu par-dessus l’image Street View, pis on corrige jusqu’à ce que les bords, le toit pis les étages tombent dessus.
 4. **Les escaliers :** la pente observée de chaque volée, la vraie direction (le long de la façade, vers la rue, ou en tournant), où ça part pis où ça arrive, les marches, les limons, les barreaux, la main courante pis la couleur (fer noir, alu blanc).
