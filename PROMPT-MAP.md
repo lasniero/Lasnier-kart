@@ -217,7 +217,9 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - **Morceaux :** jamais un seul bloc pour toute la rue (comme tous les chars stationnés ensemble). On coupe en bouts d’environ 50 m.
 - **Mesure :** après chaque lot, on compte ce que la caméra dessine le long de la course, ombres comprises, pis on compare avec avant. Si ça monte, on le dit à Éric.
 - **Mémoire :** une fois rendu dans la carte graphique, on garde pas de copie dans le téléphone.
-- **Écran :** le jeu rentre au complet dans l’écran de l’iPhone, en portrait comme en paysage; rien de coupé.
+- **Plein écran sur iPhone et Android.** Lasnier Kart est destiné exclusivement aux applications iPhone et Android. Après chaque modification, ouvre le jeu depuis l’icône de l’application installée sur les deux plateformes et vérifie le rendu en portrait et en paysage, y compris après rotation et réouverture.
+- Le décor doit couvrir tout l’écran sans bande noire ni marge. Dimensionne l’interface selon la zone réellement visible, quels que soient la résolution, le zoom système et les dimensions de l’appareil. Aucun élément ne doit déborder ni être coupé. Toutes les commandes doivent rester accessibles, y compris près de l’encoche et de la barre de navigation.
+- Au menu, vérifie que le titre, le bouton de mise à jour, les cinq véhicules et le bouton de départ sont visibles en entier. Distingue les essais simulés des vérifications sur appareil réel.
 - **Optimiser sans rien perdre :** on allège juste ce qu’aucune caméra voit, ce qui se répète pis les calculs en double. Jamais moins de résolution, de textures, de détails de façade, d’arbres, de végétation, de véhicules ou de rue. Chaque optimisation se prouve avec des images avant/après pareilles, prises aux mêmes places.
 
 ## Le légal (pour vendre)
