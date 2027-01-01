@@ -202,6 +202,10 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - Les affaires temporaires : pas de pancartes électorales, pas de ventes de garage, pis jamais de pancarte d’agent immobilier ou de courtier (sur un mur, sur un terrain ou dans une vitre). Les bacs de vidanges, oui, à leur place comme sur les images.
 - Le mobilier a les vraies formes pis les vraies couleurs. Les logos officiels (STM, BIXI) suivent la même règle que les enseignes.
 
+## Collisions physiques obligatoires
+
+Tout élément solide accessible au joueur doit posséder une collision correspondant à sa géométrie réelle. Cela comprend les clôtures, escaliers, balcons bas, rampes, arbres, poteaux et mobilier urbain. Respecter les ouvertures réelles. Tester automatiquement les collisions à pleine vitesse, de face, de côté et en marche arrière. Aucun obstacle invisible ni objet solide traversable ne doit subsister.
+
 ## La course pis le trafic
 
 - **Départ :** aucun char du trafic bloque le char de ruelle, ni un coureur.
