@@ -291,6 +291,54 @@
   (async () => {
     // La fenêtre visible peut être plus petite que l’écran annoncé par le téléphone.
     const installe = navigator.standalone || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches;
+    const depot = "lasniero/Lasnier-kart";
+    const empreinte = /^[a-f0-9]{40}$/;
+    const lien = window.location;
+    const officiel = lien?.hostname === "raw.githack.com" && lien.pathname.startsWith("/" + depot + "/");
+    const ref = officiel ? lien.pathname.split("/")[3] : "";
+    // Rester dans le dossier de l’icône, même si son ancien manifeste limite
+    // la navigation à /main/. Le numéro demandé dans l’URL ne prouve rien.
+    const chargee = window.lasnierDocument;
+    const revision = empreinte.test(chargee) ? chargee : empreinte.test(ref) ? ref : "";
+    const tete = async signal => {
+      const rep = await fetch("https://api.github.com/repos/" + depot + "/git/ref/heads/main", {
+        cache: "no-store", credentials: "omit", signal
+      });
+      const sha = rep.ok && (await rep.json()).object?.sha;
+      if (!empreinte.test(sha)) throw new Error("Révision indisponible");
+      return sha;
+    };
+    let erreurDepart = false;
+    if (!chargee && (ref === "main" || (empreinte.test(ref) && (installe || new URLSearchParams(lien.search).has("maj"))))) {
+      const controle = new AbortController();
+      const delai = setTimeout(() => controle.abort(), 8000);
+      try {
+        const sha = await tete(controle.signal);
+        if (sha !== revision) {
+          const rep = await fetch("/" + depot + "/" + sha + "/index.html", {
+            cache: "no-store", credentials: "omit", redirect: "error", signal: controle.signal
+          });
+          if (!rep.ok || rep.redirected) throw new Error("Menu indisponible");
+          const html = await rep.text();
+          if (!html.includes('id="titre"') || !html.includes('id="b-maj"') ||
+              !html.includes("</html>")) throw new Error("Menu incomplet");
+          // Avant le démarrage du jeu, installer le document complet du même
+          // dépôt et du même domaine, sans navigation vers une autre adresse.
+          const page = new DOMParser().parseFromString(html, "text/html");
+          const programme = page.querySelector("body > script");
+          if (!programme?.textContent.includes("window.lasnierDocument")) throw new Error("Menu incompatible");
+          const script = document.createElement("script");
+          script.textContent = programme.textContent;
+          programme.remove();
+          window.lasnierDocument = sha;
+          document.documentElement.replaceChildren(page.head, page.body);
+          document.body.appendChild(script);
+          return;
+        }
+      } catch {
+        erreurDepart = true;
+      } finally { clearTimeout(delai); }
+    }
     if (installe && /iPhone|Android/i.test(navigator.userAgent)) {
       const racine = document.documentElement;
       let attente, derniereTaille;
@@ -317,20 +365,14 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) actualise(); });
       window.visualViewport?.addEventListener("resize", actualise);
     }
-    // Seul un chemin de commit identifie le document ET ses scripts.
-    // Une requête ?revision= sur main peut encore servir un ancien menu.
-    const depot = "lasniero/Lasnier-kart";
-    const empreinte = /^[a-f0-9]{40}$/;
-    const lien = window.location;
-    const officiel = lien?.hostname === "raw.githack.com" && lien.pathname.startsWith("/" + depot + "/");
-    const ref = officiel ? lien.pathname.split("/")[3] : "";
-    const revision = empreinte.test(ref) ? ref : "";
     if (ref === "main" || empreinte.test(ref)) {
       const el = id => document.getElementById(id);
       const bouton = el("b-maj"), info = el("etat-maj");
       const version = revision ? revision.slice(0,7) : "main";
       el("maj").classList.remove("cache");
-      info.textContent = "Version " + version;
+      bouton.disabled = false;
+      info.textContent = erreurDepart ? "Vérification impossible · Réessayer" :
+        chargee || installe ? "À jour · " + version : "Version " + version;
       let enCours = false, redirection = false;
       const verifier = async (manuel = false) => {
         if (enCours || redirection) return;
@@ -339,11 +381,7 @@
         const controle = new AbortController();
         const delai = setTimeout(() => controle.abort(), manuel ? 8000 : 2500);
         try {
-          const rep = await fetch("https://api.github.com/repos/" + depot + "/git/ref/heads/main", {
-            cache: "no-store", credentials: "omit", signal: controle.signal
-          });
-          const sha = rep.ok && (await rep.json()).object?.sha;
-          if (!empreinte.test(sha)) throw new Error("Révision indisponible");
+          const sha = await tete(controle.signal);
           if (sha === revision) {
             info.textContent = (manuel ? "Version vérifiée · " : "À jour · ") + version;
             return;
@@ -354,7 +392,8 @@
             return;
           }
           info.textContent = "Chargement · " + sha.slice(0,7);
-          lien.replace("/" + depot + "/" + sha + "/index.html");
+          // Seule la requête change. Le démarrage vérifie à nouveau la version.
+          lien.replace(lien.pathname + "?maj=" + sha);
           redirection = true;
         } catch {
           info.textContent = "Vérification impossible · Réessayer";
@@ -365,13 +404,14 @@
         }
       };
       bouton.addEventListener("click", () => verifier(true));
-      if (installe) {
+      if (installe || ref === "main") {
         document.addEventListener("visibilitychange", () => {
           if (!document.hidden && !el("titre").classList.contains("cache")) verifier();
         });
         // Vérifier aussi une page restaurée par iOS avec une ancienne révision.
-        await verifier();
-        if (redirection) return;
+        window.addEventListener("pageshow", e => {
+          if (e.persisted && !el("titre").classList.contains("cache")) verifier();
+        });
       }
     }
     const TROIS = ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js", "https://unpkg.com/three@0.128.0/build/three.min.js"];

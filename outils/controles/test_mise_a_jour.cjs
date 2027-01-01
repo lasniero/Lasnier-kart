@@ -4,7 +4,7 @@ const html = fs.readFileSync("index.html","utf8");
 const js = html.split("<script>").pop().split("</script>")[0];
 const a = "a".repeat(40), b = "b".repeat(40);
 const base = "/lasniero/Lasnier-kart/";
-async function menu(ref, search = "", installe = false, sha = b) {
+async function menu(ref, search = "", installe = false, sha = b, page = html) {
   const events = {}, urls = [], classes = new Set(), elements = {};
   const etat = { urls, events, classes, sha, elements, requetes: 0 };
   const element = id => elements[id] ||= {
@@ -17,33 +17,53 @@ async function menu(ref, search = "", installe = false, sha = b) {
     fetch: async (url,o) => {
       etat.requetes++;
       assert.equal(o.cache,"no-store");
+      if (url.endsWith("/index.html")) {
+        etat.menu = url;
+        assert.equal(o.redirect, "error");
+        return { ok:true, text:async()=>page };
+      }
       assert.ok(url.endsWith("/git/ref/heads/main"));
       if (etat.sha === null) throw Error("hors ligne");
       if (etat.pause) await etat.pause;
       return { ok:true, json: async () => ({object:{sha:etat.sha}}) };
     },
-    window: { THREE: {}, location: {hostname:"raw.githack.com", pathname:base+ref+"/index.html", search,
+    DOMParser: class { parseFromString() { return { querySelector:()=>({textContent:js,remove(){}}) }; } },
+    window: { THREE: {}, addEventListener:(k,f)=>events[k]=f, location: {hostname:"raw.githack.com", pathname:base+ref+"/index.html", search,
       replace: url => { etat.destination = url; } } },
-    document: { body:element("body"), getElementById:element, addEventListener:(k,f)=>events[k]=f,
+    document: { documentElement:{replaceChildren(){etat.remplace=true;}},
+      body:Object.assign(element("body"),{appendChild(s){etat.script=s.textContent;}}), getElementById:element, addEventListener:(k,f)=>events[k]=f,
       createElement:()=>({}), head:{append(s){urls.push(s.src);s.onload();}} },
     navigator:{standalone:installe,userAgent:"test"}, matchMedia:()=>({matches:false}),
     Jeu:{lance:()=>{etat.lance=true;}}
   };
-  await vm.runInNewContext(js,contexte);
+  vm.createContext(contexte);
+  await vm.runInContext(js,contexte);
+  if (etat.script) {
+    assert.ok(etat.remplace);
+    assert.equal(contexte.window.lasnierDocument,sha);
+    await vm.runInContext(etat.script,contexte);
+  }
   return etat;
 }
 (async()=>{
   const initial = await menu("main","",true);
-  assert.equal(initial.destination,base+b+"/index.html");
-  assert.equal(initial.urls.length,0);
-  const restaure = await menu("main","?revision="+a,true);
-  assert.equal(restaure.destination,initial.destination);
-  const trompeur = await menu("main","?revision="+b,true);
-  assert.equal(trompeur.destination,base+b+"/index.html");
-  assert.doesNotMatch(trompeur.elements["etat-maj"].textContent,/À jour/);
-  assert.equal(trompeur.urls.length,0);
-  const ancien = await menu(a,"",true);
-  assert.equal(ancien.destination,initial.destination);
+  for (const test of [initial,await menu("main","?revision="+a,true),
+          await menu("main","?revision="+b,true),await menu(a,"",true)]) {
+    assert.equal(test.destination,undefined);
+    assert.equal(test.menu,base+b+"/index.html");
+    assert.equal(test.urls.length,24);
+    assert.ok(test.urls.slice(1).every(url=>url.startsWith(base+b+"/js/")));
+    assert.ok(test.lance);
+  }
+  const incomplet=await menu("main","?maj="+b,true,b,"<html></html>");
+  assert.equal(incomplet.destination,undefined);
+  assert.match(incomplet.elements["etat-maj"].textContent,/Réessayer/);
+  initial.sha=a;
+  await initial.events["b-majclick"]();
+  assert.equal(initial.destination,base+"main/index.html?maj="+a);
+  const relance=await menu("main","?maj="+a,true,a);
+  assert.equal(relance.menu,base+a+"/index.html");
+  assert.equal(relance.destination,undefined);
   const courant = await menu(b,"",true);
   assert.match(courant.elements["etat-maj"].textContent,/À jour/);
   assert.ok(courant.lance);
@@ -54,21 +74,21 @@ async function menu(ref, search = "", installe = false, sha = b) {
   assert.equal(courant.destination,undefined);
   courant.sha = a;
   await courant.events["b-majclick"]();
-  assert.equal(courant.destination,base+a+"/index.html");
+  assert.equal(courant.destination,base+b+"/index.html?maj="+a);
   // L’ancien index appelle Jeu.lance avec le nouveau script après sa propre vérification.
   const jeu = fs.readFileSync("js/jeu.js","utf8");
   const migration = jeu.slice(jeu.indexOf("  function ancienMenu("),jeu.indexOf("  // Prise pour les essais"));
   const lien = {hostname:"raw.githack.com",pathname:base+"main/index.html",search:"?revision="+b,
     replace(url) { this.destination=url; }};
   vm.runInNewContext(migration+";lance()",{window:{location:lien},URLSearchParams});
-  assert.equal(lien.destination,initial.destination);
-  for (const [pathname,search] of [[initial.destination,"?revision="+b],[base+"main/index.html","?revision=invalid"]]) {
+  assert.equal(lien.destination,base+"main/index.html?maj="+b);
+  for (const [pathname,search] of [[base+b+"/index.html","?revision="+b],[base+"main/index.html","?revision=invalid"]]) {
     assert.equal(vm.runInNewContext(migration+";ancienMenu(lien)",{lien:{...lien,pathname,search},URLSearchParams}),false);
   }
   const fixe = await menu(a);
   assert.equal(fixe.requetes,0);
   await fixe.events["b-majclick"]();
-  assert.equal(fixe.destination,initial.destination);
+  assert.equal(fixe.destination,base+a+"/index.html?maj="+b);
   for (const sha of [null, "adresse invalide"]) {
     const echec=await menu("main","",true,sha);
     assert.ok(echec.lance);

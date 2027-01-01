@@ -436,11 +436,11 @@ const Jeu = (() => {
     if (lien?.hostname !== "raw.githack.com" || lien.pathname !== "/lasniero/Lasnier-kart/main/index.html") return false;
     const sha = new URLSearchParams(lien.search).get("revision");
     if (!/^[a-f0-9]{40}$/.test(sha)) return false;
-    lien.replace("/lasniero/Lasnier-kart/" + sha + "/index.html");
+    lien.replace(lien.pathname + "?maj=" + sha);
     return true;
   }
   function lance(progres) {
-    if (typeof window !== "undefined" && ancienMenu(window.location)) return;
+    if (typeof window !== "undefined" && !window.lasnierDocument && ancienMenu(window.location)) return;
     brancheBoutons(); construit(progres); if (record) $("t-record").textContent = "Ton record : " + joli(record); montre("chargement", false); montre("titre", true); if (!test) requestAnimationFrame(boucle); }
   // Prise pour les essais automatiques
   const essai = { fige() { test = true; }, pas(n = 1) { for (let i = 0; i < n; i++) pas(PAS); }, dessine: () => dessine(1 / 60), cmd, depart() { depart(); finSurvol(); }, survol: depart, passe: finSurvol, get survolT() { return survolT; }, arrivee, place(s, lat) { kart.remets(s, lat); camCap = kart.cap; }, get kart() { return kart; }, get bus() { return bus; }, get coureurs() { return coureurs; }, get police() { return police; }, get feux() { return feux; }, get trafic() { return trafic; }, get travers() { return travers; }, get velos() { return velos; }, get progK() { return progK; }, get rang() { return rang; }, get ruelle() { return ruelle; }, get pompier() { return pompier; }, equipe: (m) => choisit(m), get choix() { return choix; }, get MODS() { return MODS; }, get pietons() { return pietons; }, get mangeux() { return mangeux; }, get autoArret() { return autoArret; }, get echappement() { return echappement; }, get vieux() { return vieux; }, get cones() { return cones; }, get etat() { return etat; }, set etat(v) { etat = v; }, get chrono() { return chrono; }, get ville() { return ville; }, get rendu() { return rendu; }, get camera() { return camera; }, get scene() { return scene; }, plan(n) { plan = n - 1; planT = 0; } };
