@@ -215,6 +215,25 @@ for (const type of ["perron","quart"]) {
 }
 Ville.batiments();
 Ville.nouvellesRues();
+// Haie du 2309, contrôler les plantes réellement envoyées au moteur.
+const haie=[...Ville.cellules.values()].flatMap(c=>c.plantes).filter(p=>p.o.haie2309);
+const pied=haie.filter(p=>p.y<=HT);
+const devant=pied.filter(p=>p.x>-51.6), cote=pied.filter(p=>p.z<=-395.25).sort((a,b)=>a.z-b.z);
+assert.ok(devant.some(p=>p.x< -51) && devant.some(p=>p.x> -46),"Haie de part et d’autre du portillon");
+assert.ok(cote.length>1 && cote[0].z< -408.7 && cote.at(-1).z> -395.5,"Retour le long de Briand");
+for(let i=1;i<cote.length;i++) assert.ok(Math.hypot(cote[i].x-cote[i-1].x,cote[i].z-cote[i-1].z)<.55);
+for(const p of haie){
+  assert.equal(Ville.solXZ(p.x,p.z).type,"gazon");
+  const feuillage=new Forge();
+  Arbres3D.buisson(feuillage,p.x,p.y,p.z,hasard(p.graine),p.o);
+  for(let i=0;i<feuillage.P.length;i+=3){
+    const x=feuillage.P[i],z=feuillage.P[i+2];
+    assert.equal(Ville.solXZ(x,z).type,"gazon","Feuillage hors terrain "+x+" "+z);
+  }
+  assert.ok(p.x< -50.95 || (p.x> -49.35 && p.x< -44.95),"Portillon et escalier libres");
+}
+assert.ok(Ville.murs.some(([x,z,u,v])=>x< -51 && u< -51 && Math.abs(z-v)>13 && Math.max(z,v)< -395),"Collision de clôture sur Briand");
+console.log("Haie du 2309, deux côtés, passages libres et collision latérale");
 const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel && NOUV.arbresRue.some(([x])=>x===t.x));
 assert.equal(alignement.length,38);
 const erable=NOUV.arbresRue.find(r=>r[2]===64579);

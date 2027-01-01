@@ -3514,7 +3514,7 @@ const Ville = (() => {
     // ---- les cours de Denonville pis de Cardinal : les clôtures, les haies, les arbustes pis les bacs que les images montrent (Street View
     // oct. 2020 pis sept. 2023, relevé releve/denonville-2026.md; déc. 2026, Éric : « les maisons sont pas bien faites »). Sur la ligne du
     // trottoir, avec une barrière ouverte devant la porte (ou le bas de l'escalier).
-    { const COURS = { 1332108217: "fer+haie", 1332108218: "haie", 1332108219: "blanche", 1332108220: "blanche", 1332108221: "arbustes", 1332108222: "fer",
+    { const COURS = { 1332108217: "fer+cedres", 1332108218: "haie", 1332108219: "blanche", 1332108220: "blanche", 1332108221: "arbustes", 1332108222: "fer",
         1332108224: "blanche", 1332108225: "blanche", 1332108226: "blanche", 1332108228: "haie", 1332108229: "haie", 1332108230: "fer+arbuste", 1332108231: "blanche+arbustes",
         1248459717: "blanche", 1248459718: "haie", 1248459727: "blanche", 1248459730: "blanche", 1248459701: "fer", 1248459702: "fer",
         1248459840: "frost", 1248459841: "fer", 1248459868: "blanche", 1248459862: "haie", 1248459861: "blanche", 1248459859: "bacs", 1248600602: "frost",
@@ -3529,7 +3529,10 @@ const Ville = (() => {
         let fp = .5; const els = F && F.R ? F.R.el : []; const dr = els.find((e) => e[0] === "droit"), po = els.find((e) => e[0] === "porte" && (e[5]?.y ?? 1) < 1.6), pe = els.find((e) => e[0] === "perron");
         if (dr && B.rue !== "Denonville") fp = dr[2]; else if (pe) fp = (pe[1] + pe[2]) / 2; else if (dr) fp = dr[2]; else if (po) fp = (po[1] + po[2]) / 2;
         if (+id === 1332108217) fp = .14; // portillon à gauche de la galerie, côté Briand
-        const xa = ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => ligne(B, x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
+        const coin = +id === 1332108217;
+        // Limite privée du raccord municipal, au lieu de prolonger le trottoir droit.
+        const limite = x => coin && x < -46.5 ? zDe([coinsDen[0][1],coinsDen[0][0]],x) : ligne(B,x);
+        const xa = coin ? -51.97 : ouest[0] + .1, xb = est[0] - .1, xg = borne(xf(fp), xa + .7, xb - .7), dz = B.cote > 0 ? -.15 : .15, z = (x) => limite(x) + dz, u = ch.f("uni", sDe(xa, z(xa))), R = hasard(+id % 100000);
         let morceaux = [[xa, xg - .6], [xg + .6, xb]];
         const largeur = Math.hypot(Q[0]-P[0], Q[1]-P[1]);
         const acces = accesGaleries(els, largeur, reculCour(+id));
@@ -3542,6 +3545,37 @@ const Ville = (() => {
         for (const s of sorte.split("+")) {
           if (s === "fer" || s === "blanche") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => fer(u, l, s === "fer" ? "#1e2023" : "#efefeb", s === "fer" ? .9 : .85, s === "fer" ? .12 : .1));
           else if (s === "frost") for (const [a, b] of morceaux) segment(u, a, z(a), b, z(b), (l) => { const g = teinte("#9da2a6"); for (let x = 0; x <= l + .01; x += Math.max(.6, l / Math.ceil(l / 2.4))) u.cyl(x, 0, 0, .03, .03, 1.2, 6, g); u.tige([0, 1.18, 0], [l, 1.18, 0], .022, 5, g); ch.f("grille", sDe(a, z(a))).quad([a, HT, z(a)], [b, HT, z(b)], [b, HT + 1.15, z(b)], [a, HT + 1.15, z(a)], teinte("#b9bdc1"), [0, 0, l * 2, 2.3]); });
+          else if (s === "cedres") {
+            // 2307–2309. wxzw3ksL18WMHdJ6wkbtNg de face, NbwtaoDLZAAFSvU9VOYUGg sur Briand.
+            // Feuillage étagé, dans les mêmes mailles que les autres plantations.
+            const cedre=(x,zc,h,lat) => {
+              const o={...PLANTES.arbuste(.34,h),haie2309:true,taille:.32,teinte:[.78,.88,.65]};
+              plante3D(x,HT-.08,zc,{...o,n:62,ry:1.12},R);
+              if(lat) plante3D(x,HT+.51,zc,{...o,n:60,ry:h-1.03},R);
+              plante3D(x,HT+h-.92,zc,{...o,n:65,ry:.9,rx:.34},R);
+            };
+            for(const [a,b] of morceaux){
+              const n=Math.max(1,Math.ceil((b-a-.86)/.42));
+              if(b-a<.87) continue;
+              for(let i=0;i<=n;i++){
+                const x=a+.43+(b-a-.86)*i/n+(a===xa ? .10 : 0);
+                cedre(x,limite(x)-.85,1.36+.09*R(),false);
+              }
+            }
+            // Suivre le trottoir oblique de Briand jusqu'au fond du mur latéral.
+            const [nord,sud]=NV.trotBriandE, pente=(nord[0]-sud[0])/(nord[1]-sud[1]);
+            const cote=zc=>sud[0]+(zc-sud[1])*pente+(TR+.86)*Math.hypot(1,pente);
+            const fin=Math.min(...B.pts.map(p=>p[1]));
+            const angle=sud[1],xx=cote(angle);
+            segment(u,xa,z(xa),xx,angle,l=>fer(u,l,"#242624",.89));
+            segment(u,xx,angle,cote(fin),fin,l=>fer(u,l,"#394838",1.22,.16));
+            for(let i=0;i<3;i++) cedre(-51.36-i*.12,-394.84-i*.22,1.53+i*.38,true);
+            const nb=Math.ceil((angle-fin)/.41);
+            for(let i=0;i<=nb;i++){
+              const zz=angle+(fin-angle)*i/nb;
+              cedre(cote(zz),zz,1.98+.13*R()+.40*Math.max(0,1-i/4),true);
+            }
+          }
           else if (s === "haie") for (const [a, b] of morceaux) for (let x = a + .3; x < b - .2; x += .55) plante3D(x, HT + .03, z(x) - dz * 3, PLANTES.arbuste(.4 + R() * .08, .8 + R() * .25), R); // (les haies des images font ~1 m)
           else if (s === "arbustes" || s === "arbuste") for (const f of s === "arbuste" ? [.25] : [.2, .8]) { const x = xf(f), zc = B.cote > 0 ? ligne(B, x) - 1.6 : ligne(B, x) + 1.6; plante3D(x, HT + .03, zc, PLANTES.arbuste(.42, .55), R); }
           else if (s === "bacs") for (const f of [.22, .78]) { const x = xf(f), zc = B.cote > 0 ? ligne(B, x) - .9 : ligne(B, x) + .9, v = ch.f("uni", sDe(x, zc)); v.boite(x - .45, HT, zc - .22, x + .45, HT + .42, zc + .22, teinte("#8c6c4c")); plante3D(x, HT + .44, zc, PLANTES.arbuste(.4, .4), R); }

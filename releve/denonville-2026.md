@@ -236,3 +236,7 @@ Les baies des bâtiments 1332108224 à 1332108226 partagent les repères vertica
 ## Rectification prioritaire, 1er janvier 2027
 
 Z6CFlXACTmZt0BJWcVWFdw cap 33°, HeW-QZSFjKUzgYjmAe5Tig caps 333° et 22°, octobre 2020. Ces observations remplacent les notes contradictoires sur 226 à 229. Les deux entrées après le 2255 ont chacune des marches frontales au rez. Sur la paire rouge derrière la haie, deux fenêtres par niveau et par logement, portes sur galeries superposées, accès étroits au rez seulement. Les proportions sont estimées, les haies cachent une partie du bas.
+
+### Haie du 2307–2309, angle de Briand
+
+La [vue de face sur Denonville](https://www.google.com/maps/@?api=1&map_action=pano&pano=wxzw3ksL18WMHdJ6wkbtNg&heading=2&pitch=-6&fov=75) montre une haie basse interrompue au portillon et au pied des escaliers. La [vue depuis Briand](https://www.google.com/maps/@?api=1&map_action=pano&pano=NbwtaoDLZAAFSvU9VOYUGg&heading=10&pitch=-6&fov=75) montre une pointe plus haute au coin puis une haie dense le long de la clôture. Hauteurs, épaisseur et espèce estimées. Retour limité à la longueur du mur latéral, sans extrapoler dans la cour arrière. Les mesures des trottoirs restent inchangées.
