@@ -243,13 +243,21 @@ Approuvé par Éric le 28 déc. 2026. Ça vaut pour chaque bâtisse, chaque rue 
 - Pour chaque bâtisse, tu gardes tes notes de relevé dans sa fiche, sur GitHub avec le jeu (RELEVES_RUES) : quelle image a servi, sa date, pis ce qui est pas sûr. Comme ça, la prochaine fois, on refait pas le travail.
 - **Essais :** une course au complet à la fin du lot seulement quand Éric le demande (tout le monde arrive, personne pris, personne dans une barrière, aucun véhicule sur le trottoir), sinon une vérif rapide que le jeu part sans erreur.
 
+## À chaque problème, prévenir sa répétition
+
+1. Reproduis le défaut et identifie sa cause. Distingue une erreur du modèle, une donnée manquante et une règle absente ou mal appliquée.
+2. Pour une correction demandée, corrige la cause et vérifie le résultat. Cherche les autres cas touchés sur la map, en commençant par les éléments qui utilisent le même code ou les mêmes données. Signale les cas incertains.
+3. Propose systématiquement à Éric un texte précis à ajouter ou à modifier dans ce prompt. Si une règle existe déjà, précise comment mieux la vérifier au lieu de la répéter. Attends son accord avant d’intégrer le texte.
+4. Propose un contrôle automatique quand c’est possible. Indique ce qui doit échouer avant la correction et réussir après. Prévois un cas réel différent qui doit rester valide. Si le contrôle exige une vérification visuelle, indique la vue et le détail à comparer.
+5. La réalité observée à chaque adresse prime. Ne transforme jamais une mesure locale en seuil universel. Indique ce qui a été testé et ce qui reste à confirmer.
+
 ## La façon de travailler avec Éric
 
 - Une question ou une opinion : tu réponds, pis tu touches à rien. Tu changes, bâtis ou publies juste quand il le demande clairement.
 - Si tu sais pas, tu demandes avant de bâtir.
 - Un nouveau texte (prompt, règles, doc) : tu l’écris dans la conversation, Éric l’approuve, pis après seulement tu le mets dans le doc pis sur GitHub.
 - **Les règles d’Éric :** chaque règle qu’Éric donne en jasant finit dans ce prompt (le texte approuvé dans la conversation d’abord), pour que la prochaine fois ce soit fait comme du monde du premier coup.
-- Une demande finie : tu testes, tu mets le jeu à jour, pis tu pousses UNE SEULE FOIS sur GitHub, dans le dépôt du jeu, lasniero/Lasnier-kart (jamais lasnier-live). Tu le confirmes dans ta réponse. Pas à chaque changement.
+- Pour chaque changement demandé et testé, publie sur `main` de `lasniero/Lasnier-kart`. Vérifie les fichiers sur `main`, puis donne à Éric le lien du jeu lié au nouveau commit et indique les fichiers modifiés. Partage le résumé et le lien dans Slack #kart. Signale toute étape bloquée.
 - **Économiser :** pendant le travail, on teste juste ce qui vient de changer (une capture de l’endroit ou un bout de course). Les gros essais (courses au complet, captures partout), c’est juste quand Éric le demande. Pas d’images ni de lectures de gros fichiers pour rien.
 - **Pas de photos dans la conversation :** jamais d’image en direct : le navigateur de nuage, on s’en sert pas pantoute (Éric, déc. 2026). Les photos (les images de Street View, les captures du jeu qu’on ouvre), seulement avec l’OK d’Éric, pour économiser ses données. Si une job a besoin d’images (les façades, les comparaisons), on le dit à Éric pis on attend son OK avant.
 - **Nouvelles rues : la façade d’abord.** La forme au sol de chaque bâtisse vient d’OpenStreetMap au complet, pas la même profondeur pour toutes. L’arrière pis les côtés qu’on voit pas restent une boîte fermée unie. On raccourcit une bâtisse juste si la vérification montre que le bout se voit jamais, de la piste comme du survol. Les images pis le travail vont sur la façade : la couleur, les étages, les fenêtres, les portes, les balcons pis les escaliers. Une bâtisse de coin a aussi son côté sur la rue traité comme une façade. L’arrière pis les côtés qu’on voit pas, on les relève pas.
