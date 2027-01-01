@@ -44,12 +44,25 @@ const Vitres = (() => {
   };
   const perso = {};
   // "nom" , "nom60", "nom:#couleur", "nom60:#couleur", "aff:clé"
-  function dessine(g, w, h, contenu) {
+  function dessine(g, w, h, contenu, detail = false) {
     for (const c of contenu.split("+")) {
       if (c.startsWith("aff:")) { const f = perso[c.slice(4)]; if (f) { g.save(); f(g, w, h); g.restore(); } else console.warn("dessin inconnu", c); continue; }
       const m = /^([a-zA-Z]+)(\d+)?(?::(.+))?$/.exec(c); if (!m || !C[m[1]]) { console.warn("vitre inconnue", c); continue; }
       g.save(); C[m[1]](g, w, h, m[2] ? +m[2] : undefined, m[3]); g.restore();
     }
+    if (!detail || contenu.includes("aff:")) return;
+    // Reflet du ciel et ombre intérieure du cadre, précalculés dans la tuile.
+    const ciel = g.createLinearGradient(0,0,w*.18,h);
+    ciel.addColorStop(0,"rgba(143,195,237,.57)");
+    ciel.addColorStop(.52,"rgba(156,198,226,.24)");
+    ciel.addColorStop(.66,"rgba(41,68,76,.18)");
+    ciel.addColorStop(1,"rgba(16,28,33,.37)");
+    g.fillStyle=ciel; g.fillRect(0,0,w,h);
+    const ombre = g.createLinearGradient(0,0,0,h);
+    ombre.addColorStop(0,"rgba(8,17,28,.62)"); ombre.addColorStop(.12,"rgba(8,17,28,0)");
+    ombre.addColorStop(.95,"rgba(8,17,28,0)"); ombre.addColorStop(1,"rgba(255,248,225,.18)");
+    g.fillStyle=ombre; g.fillRect(0,0,w,h);
+    g.strokeStyle="rgba(16,27,37,.6)"; g.lineWidth=4; g.strokeRect(0,0,w,h);
   }
   return { dessine, ajoute(nom, f) { perso[nom] = f; }, perso };
 })();

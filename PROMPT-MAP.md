@@ -81,7 +81,15 @@ OpenStreetMap a pas les hauteurs. Le nombre d’étages, les couleurs, les ensei
 
 ## Les façades : portes, fenêtres, entrées, vitrines
 
-- Pour chaque bâtisse, tu prends ses images Street View (ou les photos d’Éric quand y en a) pis tu la codes : tu places chaque morceau en mètres le long de la façade (portes, fenêtres, vitrines, enseignes, balcons, auvents, escaliers, marches, rampes). La vraie largeur de la bâtisse (OpenStreetMap) te sert de règle pour mesurer où va chaque affaire.
+### Finition réaliste des maisons et fluidité mobile
+
+- Pour les nouvelles maisons, prendre comme référence visuelle la proposition 2 approuvée par Éric. Reproduire le grain des briques et de la pierre, les joints fins à l’échelle, la profondeur des cadres, les reflets discrets du ciel et les nuances du métal. Respecter les matériaux et les couleurs de chaque adresse. Ne jamais reprendre les dimensions ni les ouvertures de l’illustration.
+- Préserver les mesures de Google Maps, les ouvertures, les accès, les collisions et les espèces d’arbres. La première application aux maisons existantes se limite à Denonville. Ne pas modifier rétroactivement les autres rues sans demande.
+- Partager les textures et les matériaux entre les maisons. Comparer avant et après au même endroit, sous le même angle et au même niveau de résolution. Vérifier les façades en mouvement et les rues hors périmètre.
+- Viser au minimum 60 images par seconde en course sur iPhone et Android (environ 16,7 ms par image). Tester depuis l’icône, sur plusieurs passages incluant le secteur le plus chargé. Consigner appareil, version, résolution, moyenne, plus basse cadence sur une seconde et durée de la pire image. Ne pas conclure à partir de la moyenne seule. Signaler les baisses et optimiser les effets avant de réduire la fidélité architecturale. Tant que la mesure sur appareil manque, indiquer « à confirmer sur téléphone ».
+
+
+- Pour chaque bâtisse, tu prends ses images Street View (ou les photos d’Éric quand y en a) pis tu la codes : tu places chaque morceau en mètres le long de la façade (portes, fenêtres, vitrines, enseignes, balcons, auvents, escaliers, marches, rampes). Utilise la largeur de référence de Google Maps quand elle est disponible et applique la règle de priorité des sources.
 - Les portes pis les fenêtres ont la bonne grandeur, la bonne place, le bon nombre, le bon type (guillotine, coulissante, fixe, porte vitrée, porte pleine) pis la bonne couleur de cadre.
 - Une entrée reculée, tu la recules, de la vraie profondeur. Tu regardes l’image en biais pour voir la profondeur. Attention : une porte juste ouverte sur une image peut avoir l’air reculée.
 - **Pas de trou dans les bâtisses :** une entrée reculée a toujours un fond (mur ou porte); on voit jamais au travers d’une bâtisse.

@@ -42,6 +42,58 @@ function textureDe(c, repete, aniso = 4) {
 
 // ------------------------------------------------------------------ matières qui se répètent
 const Matieres = {
+  // Parements de 2,4 m (brique) et 4 m (pierre). Une tuile partagée par matériau.
+  // La couleur du relevé reste celle des sommets. Le canal alpha dose le mortier.
+  parement(pierre = false) {
+    const [c,g] = toile(512,512), R = hasard(pierre ? 309 : 211);
+    const image = g.createImageData(512,512), pixels = image.data;
+    const lignes = pierre ? 12 : 32, colonnes = pierre ? 6 : 12;
+    const largeur = 512/colonnes, hauteur = 512/lignes;
+    const blocs = Array.from({length:lignes*colonnes}, () => [R(), R(), R()]);
+    for (let y=0; y<512; y++) {
+      const j = Math.floor(y/hauteur), v = y % hauteur;
+      for (let x=0; x<512; x++) {
+        const X = x + (j%2)*largeur/2, u = X % largeur;
+        const [ton,chaud,relief] = blocs[j*colonnes + Math.floor(X/largeur)%colonnes];
+        const grain = R()-.5, bord = Math.min(u,largeur-u,v,hauteur-v)+grain*.65;
+        const joint = Math.max(0,Math.min(1,1.55-bord));
+        const ombre = v>hauteur-2.3 || u>largeur-2 ? -29 : v<2.4 || u<1.8 ? 17 : 0;
+        const brut = (pierre ? 232 : 236) + (ton-.5)*(pierre ? 24 : 33) + grain*28
+          + Math.sin(v*1.9+relief*9+u*.13)*4 + ombre;
+        const k = 4*(512*y+x);
+        pixels[k]=brut+chaud*6; pixels[k+1]=brut-3; pixels[k+2]=brut-chaud*11;
+        pixels[k+3]=255-joint*(pierre ? 117 : 146);
+      }
+    }
+    g.putImageData(image,0,0);
+    const m = new THREE.MeshLambertMaterial({map:textureDe(c,true),vertexColors:true});
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
+        #include <color_fragment>
+        diffuseColor.rgb = mix(vec3(0.63,0.59,0.53), diffuseColor.rgb*1.06, diffuseColor.a);
+        diffuseColor.a = 1.0;
+      `);
+    };
+    return m;
+  },
+  ferronnerie() {
+    const [c,g] = toile(256,256);
+    // Liserés clairs sur le métal, sans géométrie par barreau.
+    function barre(x,y,w,h) {
+      const d = g.createLinearGradient(x,y,x+(w<h?w:0),y+(w<h?0:h));
+      d.addColorStop(0,"#777981"); d.addColorStop(.27,"#fff"); d.addColorStop(.6,"#dedee0"); d.addColorStop(1,"#96979b");
+      g.fillStyle=d; g.fillRect(x,y,w,h);
+    }
+    for (let i=0; i<8; i++) barre(13+i*32,12,6,225);
+    barre(0,6,256,12); barre(0,223,256,9);
+    for(let i=0;i<=4;i++){
+      g.beginPath(); g.arc(i*64,51,14,0,TAU);
+      g.lineWidth=5; g.strokeStyle="#aaaab1"; g.stroke();
+      g.lineWidth=2; g.strokeStyle="#fff"; g.stroke();
+    }
+    return new THREE.MeshPhongMaterial({map:textureDe(c,true),vertexColors:true,
+      alphaTest:.34,side:THREE.DoubleSide,specular:0x363941,shininess:28});
+  },
   brique() {               // carreau de 2,4 m, presque blanc : la couleur vient du mur
     const [c, g] = toile(512, 512), R = hasard(7), bw = 64, bh = 32;
     g.fillStyle = "#f4f0ee"; g.fillRect(0, 0, 512, 512);

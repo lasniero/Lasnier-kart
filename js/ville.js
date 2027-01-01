@@ -14,7 +14,12 @@ const Ville = (() => {
   const ch = new Chantier();
   const P = (s, lat, y = 0) => { const p = Trajet.point(s, lat); return [p.x, y, p.z]; };
   const MATS = ["mur", "pierre", "uni", "deco", "ens", "grille", "photo", "murO", "uni~", "deco~", "grille~"]; // murO : sans ombre; les « ~ » : les petits détails, cachés passé 150 m
-  const atelier = (s) => { const a = {}; for (const m of MATS) a[m] = ch.f(m, s); return a; };
+  const finitions = {mur:"briqueFine", murO:"briqueFineO", pierre:"pierreFine", grille:"ferFin", "grille~":"ferFin~"};
+  const atelier = (s, detail = false) => {
+    const a = {detail};
+    for (const m of MATS) a[m] = ch.f(detail && finitions[m] || m, s);
+    return a;
+  };
   const dans = (A, x, y, z, ry, fn) => { for (const m of MATS) A[m].empile(x, y, z, ry); fn(); for (const m of MATS) A[m].depile(); };
   // Pose un objet sur le boulevard, face à la rue (z local = vers le centre).
   const versMonde = (sc, lc, x, z) => { const sg = lc > 0 ? -1 : 1; return [sc + sg * x, lc + sg * z]; }; // (le repère d'auBord, sans tourne)
@@ -527,10 +532,10 @@ const Ville = (() => {
   // ================================================================= FAÇADES RELEVÉES UNE PAR UNE (js/facades.js)
   // Chaque porte, fenêtre, vitrine pis enseigne à sa vraie place, avec ce qu'il y a pour vrai dans les vitres.
   const POL = "Arial, Helvetica, sans-serif";
-  function vitreUV(contenu, w, h) {
+  function vitreUV(contenu, w, h, detail) {
     const perso = contenu.includes("aff:"), q = (v, m) => Math.max(16, Math.round(v / m) * m);
     const W = perso ? borne(Math.round(w * 60), 32, 720) : Math.min(224, q(w * 40, 16)), Hh = perso ? borne(Math.round(h * 60), 32, 448) : Math.min(192, q(h * 40, 16)); // une vitre simple (noire, voile, store) a pas besoin de plus : ça laisse la place aux dessins
-    return Enseignes.unique("v|" + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu));
+    return Enseignes.unique((detail ? "verre|" : "v|") + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu, detail));
   }
   // Le mur avec des trous (au ras du sol) là où les portes sont reculées.
   function murTrous(A, L, H, c, mat, e, trous) {
@@ -612,7 +617,7 @@ const Ville = (() => {
     },
     vit1(A, L, [, a, z, y0, y1, contenu, cadre, o = {}]) {
       const u = A.uni, X0 = a * L, X1 = z * L, cad = teinte(cadre || "#3b3f44"), ep = o.ep || .07, m = [0, ...(o.meneaux || []), 1];
-      for (let i = 0; i < m.length - 1; i++) { const p = X0 + (X1 - X0) * m[i], q = X0 + (X1 - X0) * m[i + 1]; A.ens.panneau(p, y0, .075, q - p, y1 - y0, BLANC, vitreUV((o.vitres && o.vitres[i]) || contenu, q - p, y1 - y0)); }
+      for (let i = 0; i < m.length - 1; i++) { const p = X0 + (X1 - X0) * m[i], q = X0 + (X1 - X0) * m[i + 1]; A.ens.panneau(p, y0, .075, q - p, y1 - y0, BLANC, vitreUV((o.vitres && o.vitres[i]) || contenu, q - p, y1 - y0, A.detail)); }
       cadreBoites(u, X0, y0, X1, y1, ep, 0, .14, cad);
       for (const f of o.meneaux || []) { const x = X0 + (X1 - X0) * f; u.boite(x - ep / 2, y0, 0, x + ep / 2, y1, .14, cad); }
       for (const y of [].concat(o.traverse || [])) u.boite(X0, y - ep / 2, 0, X1, y + ep / 2, .14, cad);
@@ -621,7 +626,7 @@ const Ville = (() => {
     fen(A, L, e, c, t) { const o = e[8] || {}; if (!o.z) return ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].empile(0, 0, o.z, 0); ELEMENTS.fen1(A, L, e, c, t); for (const m of ["ens", "uni"]) A[m].depile(); },
     fen1(A, L, [, a, z, y0, y1, sorte, cadre, contenu, o = {}], c, t) {
       const u = A.uni, X0 = a * L, X1 = z * L, w = X1 - X0, h = y1 - y0, cad = teinte(cadre || "#ffffff"), ep = o.ep || .06, cx = (X0 + X1) / 2;
-      A.ens.panneau(X0, y0, .05, w, h, BLANC, vitreUV(contenu || "noir", w, h));
+      A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail));
       cadreBoites(u, X0, y0, X1, y1, ep, 0, .11, cad);
       if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
       if (sorte === "coul" || sorte === "batt" || sorte === "croisee") u.boite(cx - .03, y0, .02, cx + .03, y1, .1, cad);
@@ -638,8 +643,8 @@ const Ville = (() => {
       for (let i = 0; i < k; i++) u.boite(X0 - .14, 0, -r, X1 + .14, HT + (i + 1) * .17, (k - i) * .3 - .02, teinte(o.marche || "#bdb8b0"), { haut: mele(teinte(o.marche || "#bdb8b0"), BLANC, .2) });
       const feuille = (x0, x1, i = 0) => { // i : le battant (une porte double peut avoir un contenu différent dans chaque vitre)
         const ww = x1 - x0, ct = [].concat(o.contenu || "noir")[i] || "noir";
-        if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(ct, ww - .14, h - .17)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
-        else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(ct, ww - .2, h * .44)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
+        if (sorte === "verre") { A.ens.panneau(x0 + .07, yb + .1, zz + .01, ww - .14, h - .17, BLANC, vitreUV(ct, ww - .14, h - .17, A.detail)); cadreBoites(u, x0 + .07, yb + .1, x1 - .07, yb + h - .07, .07, zz - .02, zz + .05, cad); u.boite(x0 + ww * .5 - .02, yb + .95, zz + .05, x0 + ww * .5 + .02, yb + 1.15, zz + .09, teinte("#c8ccd0")); u.boite(x0 + .07, yb + .02, zz - .02, x1 - .07, yb + .1, zz + .05, cad); }
+        else if (sorte === "vitree") { u.boite(x0, yb, zz - .02, x1, yb + h * .48, zz + .03, col); A.ens.panneau(x0 + .1, yb + h * .5, zz + .04, ww - .2, h * .44, BLANC, vitreUV(ct, ww - .2, h * .44, A.detail)); cadreBoites(u, x0 + .1, yb + h * .5, x1 - .1, yb + h * .94, .06, zz - .02, zz + .06, col); }
         else if (sorte === "garage") { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .02, col); for (let y = yb + .3; y < yb + h; y += .3) u.boite(x0, y - .02, zz + .02, x1, y, zz + .035, fonce(col, .8)); }
         else { u.boite(x0, yb, zz - .02, x1, yb + h, zz + .03, col); for (const [p, q] of [[.12, .45], [.55, .9]]) u.boite(x0 + .1, yb + h * p, zz + .03, x1 - .1, yb + h * q, zz + .05, fonce(col, .88)); if (o.hublot === "arc" || o.hublot === "ovale") {
             const arc = o.hublot === "arc", cx = x0 + ww / 2, cy = yb + h * (arc ? .68 : .71);
@@ -654,7 +659,7 @@ const Ville = (() => {
               u.quad(point(j,0), point(j,.035), point(j+1,.035), point(j+1,0), col);
             }
             if (arc) u.panneau(cx-rx-.035, cy-.035, zz+.066, 2*rx+.07, .035, col);
-          } else if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22)); }
+          } else if (o.hublot) A.ens.panneau(x0 + ww * .25, yb + h * .62, zz + .06, ww * .5, h * .22, BLANC, vitreUV("noir", ww * .5, h * .22, A.detail)); }
         if (sorte !== "verre" && sorte !== "garage") { const p = teinte(o.poignee || "#d8c27a"), xp = x1 - .12; u.boite(xp - .025, yb + 1.0, zz + .04, xp + .025, yb + 1.12, zz + .1, p); }
       };
       if (o.dans) { // une entrée reculée plus large que la porte : la ou les portes à leur place dans le fond, le reste du fond en panneau (pis l'interphone)
@@ -665,7 +670,7 @@ const Ville = (() => {
         for (const [D0, D1] of portes) { feuille(D0, D1); cadreBoites(u, D0, yb, D1, yb + h, .06, zz - .02, zz + .06, cad); }
       } else if (o.double) { feuille(X0, (X0 + X1) / 2, 0); feuille((X0 + X1) / 2, X1, 1); } else feuille(X0, X1);
       if (o.numero) A.ens.panneau(X0 + w/2 - .21, yb + h + .05, zz + .16, .42, .15, BLANC, uvNumero(o.numero));
-      if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
+      if (im) { A.ens.panneau(X0 + .06, yb + h + .05, zz + .01, w - .12, im - .1, BLANC, vitreUV(o.contImposte || "noir", w - .12, im - .1, A.detail)); cadreBoites(u, X0 + .06, yb + h + .05, X1 - .06, yb + h + im - .05, .05, zz - .02, zz + .05, cad); }
       if (!r) cadreBoites(u, X0, yb, X1, yb + h + im, .08, 0, .14, teinte(o.chambranle || o.cadre || "#2e3136"));
       if (o.main != null) { // la main courante noire : un poteau sur la marche du devant, la barre qui rentre jusqu'au cadre de la porte
         const xm = o.main * L, fer = teinte("#1c1d20"), zf = .12;
@@ -1002,9 +1007,10 @@ const Ville = (() => {
     const i0 = b.f.indexOf("M"), i1 = b.f.lastIndexOf("M"); if (i1 > i0) pts.splice(i0 + 1, i1 - i0); return pts;
   }
   function batiments() {
+    const maisonsDetaillees = new Set((NV?.BAT || []).filter(b => b.rue === "Denonville").map(b => b.id));
     const TOUTES = CARTE.batiments.concat(nouvellesBatisses()); prepareVoisins(TOUTES);
     for (const b of TOUTES) {
-      const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.retire ? [...b.f].filter((x, i) => !F0.retire.includes(i)).join("") : F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
+      const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.retire ? [...b.f].filter((x, i) => !F0.retire.includes(i)).join("") : F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s, maisonsDetaillees.has(b.id)), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
       const prochain = b.nv || (b.s > -150 && b.s < 680); // (déc. 2026 : la course passe asteure au nord de Jacques-Hertel)
       const fc2 = F0 && F0.el && !F0.segs && fc.indexOf("M") < 0 ? devantDe(pts, distMonk, "M", fc) : fc; // une façade de Monk que la carte avait pas marquée M
       if (b.x !== "terrasse") for (let k = 0; k < m; k++) if (Math.abs(b.l) < 75 || b.nv) { const p = pts[k], q = pts[(k + 1) % m]; murs.push([p[0], p[1], q[0], q[1]]); }
@@ -2899,12 +2905,15 @@ const Ville = (() => {
       fonte: new THREE.MeshLambertMaterial({ map: Matieres.fonte(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), // les plaques podotactiles
       regards: new THREE.MeshLambertMaterial({ map: Matieres.regards(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), // couvercles d'égout pis grilles
     };
+    mats.briqueFine = mats.briqueFineO = Matieres.parement();
+    mats.pierreFine = Matieres.parement(true);
+    mats.ferFin = mats["ferFin~"] = Matieres.ferronnerie();
     const etapes = [() => sol(scene, mats), marquage, batiments, () => terrain(scene, mats), mobilier, vegetation, () => { nouvellesRues(); monkNord(); briandSud(); arcDeRue(S_ARRIVEE, "ARRIVÉE", "#1f7fe0", "#ffffff"); nomsDeRue(); }];
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
     mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     Object.assign(mats, { murO: mats.mur, "uni~": mats.uni, "deco~": mats.deco, "grille~": mats.grille }); // (les mêmes matières, d'autres seaux)
-    ch.livre(scene, mats, ["mur", "pierre", "uni", "uni~"]);
+    ch.livre(scene, mats, ["mur", "pierre", "uni", "uni~", "briqueFine", "pierreFine"]);
     const arbresLod = [];
     if (ARBRES_REALISTES) { // les carrés d'arbres : de proche pis de loin, chacun ses mailles (cachées au départ : arbresVus choisit)
       const a = Arbres3D.materiaux(), garde = (wx, wz) => { const q = Trajet.projette(wx, wz); return sousRoues(q.s, q.lat).type !== "rue"; };

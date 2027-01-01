@@ -128,12 +128,18 @@ const Jeu = (() => {
     m.addEventListener("pointermove", bouge); for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) m.addEventListener(t, leve);
     for (const t of ["touchstart", "touchmove", "touchend"]) m.addEventListener(t, (e) => { e.preventDefault(); if (t === "touchend") Son.demarre(); }, { passive: false });
     for (const t of ["contextmenu", "gesturestart", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
-    const lache = () => { doigts.clear(); litDoigts(); }; window.addEventListener("blur", lache); document.addEventListener("visibilitychange", () => { lache(); dernier = 0; Son.pause(document.hidden); });
+    const lache = () => { doigts.clear(); litDoigts(); }; window.addEventListener("blur", lache); document.addEventListener("visibilitychange", () => { lache(); dernier = 0; compteur?.pause(); Son.pause(document.hidden); });
     window.addEventListener("resize", () => { taille(); setTimeout(verifieTaille, 300); });
     if (window.ResizeObserver) new ResizeObserver(verifieTaille).observe($("scene"));
     for (const t of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(t, () => { $("b-plein").classList.toggle("dedans", enPlein()); setTimeout(verifieTaille, 100); });
     if (!pleinPossible()) $("b-plein").classList.add("cache");
     const clic = (id, f) => $(id).addEventListener("click", (e) => { e.preventDefault(); Son.demarre(); f(); });
+    const fps=$("b-fps");
+    fps?.addEventListener("click", () => {
+      suiviFPS=!suiviFPS;
+      fps.setAttribute("aria-pressed",String(suiviFPS));
+      fps.textContent=suiviFPS ? "Test FPS ✓" : "Test FPS";
+    });
     clic("b-passer", finSurvol);
     clic("b-partir", depart); clic("b-encore", depart); clic("b-recommence", depart); clic("b-rouler", () => { montre("fin", false); montre("manettes", true); montre("hud", true); $("hud").classList.add("libre"); etat = "libre"; confettis.arrete(); placeBoutons(); });
     clic("b-son", () => { Son.silence(!Son.muet); sonVu(); }); sonVu();
@@ -148,6 +154,12 @@ const Jeu = (() => {
     debutSurvol(); // le survol de la piste, pis le décompte après (ou tout de suite si on passe)
   }
   function arrivee() {
+    if ($("bilan-fps")) {
+      $("bilan-fps").hidden=!compteur;
+      $("bilan-fps").textContent=compteur?.bilan() || "";
+    }
+    if ($("fps")) $("fps").hidden=true;
+    compteur=null;
     etat = "fini"; finDepuis = 0; klaxons = 0; ecrisChrono(); Son.joue("bravo"); Son.musique(false); confettis.lance(kart.x, kart.z); montre("manettes", false); doigts.clear(); litDoigts();
     const neuf = !record || chrono < record; if (neuf) { record = chrono; try { localStorage.setItem("monk-record", String(chrono)); } catch (e) { /* pas grave */ } }
     rang = 1 + arrives.length; const fille = choix === "eve"; // au féminin quand c'est Eve
@@ -225,6 +237,8 @@ const Jeu = (() => {
   function finSurvol() {
     if (etat !== "survol") return;
     Son.survol(false); montre("survol", false);
+    compteur=suiviFPS ? compteurFPS() : null;
+    if ($("fps")) { $("fps").hidden=!compteur; $("fps").textContent=""; }
     etat = "compte"; compte = DECOMPTE; reste = 9; feux.depart(false); Son.depart(); montre("hud", true); montre("manettes", true); placeBoutons(); ecrisChrono();
   }
   const adoucis = (t) => t * t * (3 - 2 * t);
@@ -424,8 +438,34 @@ const Jeu = (() => {
     for (const c of coureurs) c.pastille.style.left = borne((c.d / Parcours.total) * 100, 0, 100).toFixed(2) + "%";
     Son.moteur(borne(Math.abs(kart.avance) / REGL.vmax, 0, 1), cmd.gaz && etat !== "titre" && etat !== "survol", Math.abs(kart.glisse) / 8, etat !== "titre" && (etat !== "survol" || survolT > SURVOL_FIN - 2.2)); Son.maj();
   }
+  // Un intervalle par image affichée, pas par pas physique ni par tour de simulation.
+  function compteurFPS() {
+    let t0=null, ms=0, n=0, fenetre=0, images=0, bas=Infinity, pire=0, taille="";
+    return {
+      pause() { t0=null; },
+      image(t, resolution) {
+        if (t0===null) { t0=t; return; }
+        const dt=t-t0; t0=t;
+        if (dt<=0) return;
+        n++; images++; ms+=dt; fenetre+=dt; pire=Math.max(pire,dt);
+        if (fenetre < 999.99) return;
+        const fps=1000*images/fenetre;
+        bas=Math.min(bas,fps); images=fenetre=0; taille=resolution();
+        return Math.round(fps)+" FPS · "+taille+"\nMoy. "+Math.round(n*1000/ms)+" · Bas "+Math.round(bas);
+      },
+      bilan() {
+        if (!n) return "";
+        return (1000*n/ms).toFixed(1)+" FPS de moyenne"+(taille ? " · Min. sur 1 s "+bas.toFixed(1)+" FPS · "+taille : "")+" · Pire image "+Math.round(pire)+" ms";
+      }
+    };
+  }
+  let suiviFPS=false, compteur=null;
   function boucle(t) {
     if (test) return; requestAnimationFrame(boucle); if (document.hidden) { dernier = 0; return; }
+    if (compteur && etat==="course") {
+      const texte=compteur.image(t,()=>rendu.domElement.width+"×"+rendu.domElement.height);
+      if (texte) $("fps").textContent=texte;
+    }
     const dt = dernier ? (t - dernier) / 1000 : 1 / 60; dernier = t; verifieTaille(); fluidite(dt); let r = Math.min(.08, dt); accumule += r; while (accumule >= PAS) { pas(PAS); accumule -= PAS; } dessine(r);
   }
   let accumule = 0;
