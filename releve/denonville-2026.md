@@ -134,6 +134,9 @@ Repères : la bâtisse longue des années 60 (k4N, 11,7 m = 1332108228) pis le t
 - 1248459723 (k9N à g.) : brique rouge, escalier d'alu blanc, balcon blanc.
 - 1248459726 (k9N) : brique brun-rouge 2 étages, escalier de fer noir droit au bout est (monte vers l'ouest), balcon de fer noir au
   2e sous un long auvent de tôle blanche, galerie à garde noir au rez, porte blanche, fenêtres blanches.
+- Correction du 1er janvier 2027 selon Éric, face au parc sur Denonville. Pour les deux volées obliques de k9N
+  (723 et 726), la descente se termine face au trottoir. Cette observation prime sur la mention « droit » ci-dessus.
+  Quart tournant estimé, même profondeur au sol, pied du 726 décalé de 20 cm vers l’intérieur du lot. Forme exacte du virage à confirmer.
 - 1248459727 (k9N) : brique rouge en haut, pierre de taille gris-beige au rez, auvents de tôle ondulée blanche (fenêtres pis
   balcon), balcon de fer noir au 2e, grande fenêtre coulissante blanche, porte blanche « 2163 », galerie pis clôture d'alu blanches.
 - 1248459730 (k10N) : brique jaune-beige 2 étages haute, auvent de tôle en haut, balcon d'alu blanc au 2e (poteaux, auvent de tôle

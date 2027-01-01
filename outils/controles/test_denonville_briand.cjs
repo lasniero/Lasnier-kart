@@ -26,9 +26,9 @@ let fenetres = 0, quarts = 0;
 // Inventaire de travail distinct des données du jeu. Un ajout exige une
 // vérification de la vue de cette adresse avant de faire évoluer la liste.
 const inventaire = {
-  droit: [1248459622,1248459717,1248459723,1248459726,1248459856,1248459857,1248459859,1248459862,1248473283,
+  droit: [1248459622,1248459717,1248459856,1248459857,1248459859,1248459862,1248473283,
     1332108217,1332108218,1332108219,1332108220,1332108222],
-  quart: [1248459697,1248459698,1248459718,1248459730,1248459733,1248459736,1248459748,1248459854,
+  quart: [1248459697,1248459698,1248459718,1248459723,1248459726,1248459730,1248459733,1248459736,1248459748,1248459854,
     1248459855,1248459860,1248459861,1248459863,1332108224,1332108225],
   colimacon: [1248459701,1248600602],
   perron: [1248384006,1248384007,1248459622,1248459697,1248459702,1248459727,1248459730,1248459736,
@@ -51,6 +51,24 @@ function verifierCour(b, pieces, recul) {
       assert.ok(!["escalier","volee"].includes(e[0]), b.id+" volée non répertoriée");
       const debut = [A.uni.P.length,A.grille.P.length];
       Ville.ELEMENTS[e[0]](A,L,e);
+      if (e[0] === "quart" && [1248459723,1248459726].includes(b.id)) {
+        const t = e[1], pied = t.point(t.longueur,0,0);
+        const [x,z] = b.id === 1248459723 ? [.30*L,3.206] : [.96*L-.20,3.106];
+        assert.ok(Math.hypot(pied[0]-x,pied[2]-z)<.01, "Pied déplacé "+b.id);
+        // Les deux dernières marches rendues doivent faire face au trottoir de k9N.
+        const [a,c] = NOUV.trotN, dx=c[0]-a[0], dz=c[1]-a[1];
+        const P=A.uni.P, plats=[];
+        for(let j=debut[0];j<P.length;j+=36) {
+          if(P[j+1]===P[j+4] && P[j+1]===P[j+7] && P[j+1]===P[j+10] && P[j+1]<.65) plats.push(j);
+        }
+        assert.equal(plats.length,2);
+        for(const j of plats) {
+          const u=P[j+3]-P[j], v=P[j+5]-P[j+2];
+          assert.ok(Math.abs(Math.hypot(u,v)-t.largeur)<.001);
+          const angle=Math.asin(Math.abs(u*dz-v*dx)/Math.hypot(u,v)/Math.hypot(dx,dz))*180/Math.PI;
+          assert.ok(angle<1, b.id+" marche de travers "+angle);
+        }
+      }
       for (const [k,f] of [A.uni,A.grille].entries()) for (let j=debut[k]; j<f.P.length; j+=3) {
         const x=f.P[j], z=f.P[j+2];
         const i = ligne.findIndex((p,n) => n > 0 && x <= p[0]);
