@@ -1,0 +1,2 @@
+- Un graffiti, tu demandes à Éric avant de le mettre. S’il dit oui, c’est la même règle que les murales.
+- **Portes pis commerces :** jamais inventés. On vérifie chaque côté de chaque bâtisse dans la photo la plus récente. Une affiche collée dans une vitrine change pas le commerce.

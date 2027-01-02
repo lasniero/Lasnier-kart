@@ -1,0 +1,2 @@
+- **Pas de trou dans les bâtisses :** une entrée reculée a toujours un fond (mur ou porte); on voit jamais au travers d’une bâtisse.
+- **Entrées reculées :** creusées dans le mur, à la profondeur des photos.

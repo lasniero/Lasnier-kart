@@ -1,0 +1,2 @@
+- Les arbres plantés récemment sont là, jeunes sur leurs tuteurs, même si Street View les a pas encore.
+- Un arbre qu’on voit sur les images mais qui est pas dans l’inventaire (un arbre privé, par exemple), tu le mets à peu près comme sur la photo.

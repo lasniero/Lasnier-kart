@@ -1,0 +1,2 @@
+- Les arbres publics viennent de l’inventaire des arbres de la Ville de Montréal : la vraie place, la vraie sorte pis la grosseur du tronc.
+- La vraie grandeur : la grosseur du tronc mesurée par la Ville, plus la pousse depuis la mesure. Ensuite, la hauteur pis la largeur du feuillage sont calculées avec des courbes de croissance d’arbres de ville. Si une photo dit autre chose, c’est la photo qui gagne.

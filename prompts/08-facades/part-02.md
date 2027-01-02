@@ -1,0 +1,2 @@
+- Préserver les mesures de Google Maps, les ouvertures, les accès, les collisions et les espèces d’arbres. La première application aux maisons existantes se limite à Denonville. Ne pas modifier rétroactivement les autres rues sans demande.
+- Partager les textures et les matériaux entre les maisons. Comparer avant et après au même endroit, sous le même angle et au même niveau de résolution. Vérifier les façades en mouvement et les rues hors périmètre.

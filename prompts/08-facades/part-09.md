@@ -1,0 +1,2 @@
+- Les vitrines se voient pour vrai : rien de la façade, comme une bande de pierre ou un auvent, passe devant les vitres par erreur.
+- Une murale, tu la mets telle quelle, reconnaissable, à partir d’une photo d’Éric prise de face. Tu la redessines jamais toi-même. À chaque murale, tu le dis à Éric dans ta réponse, pis tu l’ajoutes à la liste des photos à prendre. En attendant la photo, tu laisses le mur nu.

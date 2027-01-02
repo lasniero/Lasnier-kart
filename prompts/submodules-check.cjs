@@ -1,0 +1,1 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');const path=require('node:path');const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');for(const [parent,parts] of Object.entries(require('./submodules.json')))assert.equal(parts.map(read).join(''),read(parent));console.log('Sous-modules identiques aux parents');

@@ -1,0 +1,2 @@
+- **Qualité des arbres :** tous les arbres pis les buissons au complet, de proche comme de loin; seulement le milieu du parc Garneau peut être plus léger. On vérifie avec des captures du jeu avant pis après, à la même place.
+- **Troncs :** chaque tronc est au complet, du sol jusqu’aux branches, pis aucun tronc est pareil à un autre.

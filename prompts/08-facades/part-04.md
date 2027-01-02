@@ -1,0 +1,2 @@
+- Les portes pis les fenêtres ont la bonne grandeur, la bonne place, le bon nombre, le bon type (guillotine, coulissante, fixe, porte vitrée, porte pleine) pis la bonne couleur de cadre.
+- Une entrée reculée, tu la recules, de la vraie profondeur. Tu regardes l’image en biais pour voir la profondeur. Attention : une porte juste ouverte sur une image peut avoir l’air reculée.

@@ -1,0 +1,4 @@
+- Viser au minimum 60 images par seconde en course sur iPhone et Android (environ 16,7 ms par image). Tester depuis l’icône, sur plusieurs passages incluant le secteur le plus chargé. Consigner appareil, version, résolution, moyenne, plus basse cadence sur une seconde et durée de la pire image. Ne pas conclure à partir de la moyenne seule. Signaler les baisses et optimiser les effets avant de réduire la fidélité architecturale. Tant que la mesure sur appareil manque, indiquer « à confirmer sur téléphone ».
+
+
+- Pour chaque bâtisse, tu prends ses images Street View (ou les photos d’Éric quand y en a) pis tu la codes : tu places chaque morceau en mètres le long de la façade (portes, fenêtres, vitrines, enseignes, balcons, auvents, escaliers, marches, rampes). Utilise la largeur de référence de Google Maps quand elle est disponible et applique la règle de priorité des sources.

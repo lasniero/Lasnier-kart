@@ -1,0 +1,2 @@
+- Ce qu’on voit en dedans à travers les vitrines (tables, chaises, comptoirs, monde assis), tu le fais seulement si ça se voit sur les images.
+- Jamais de remplissage : pas de chat, de climatiseur, de boîtes, de mannequins ni de rideaux inventés.

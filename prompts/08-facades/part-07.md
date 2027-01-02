@@ -1,0 +1,2 @@
+- Tu vérifies chaque entrée une par une, les marches avec.
+- Les vitrines montrent tout ce qu’y a pour vrai, au complet, avec les vrais noms : affiches, dessins, lettrage, collants, heures d’ouverture, numéros, stores, rideaux. Les logos, les affiches pis le lettrage d’une marque suivent la même règle que les enseignes. S’il y a rien, c’est juste la vitre foncée dans son cadre.

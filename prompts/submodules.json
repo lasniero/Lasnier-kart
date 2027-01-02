@@ -1,0 +1,26 @@
+{
+  "prompts/08-facades.md": [
+    "prompts/08-facades/part-01.md",
+    "prompts/08-facades/part-02.md",
+    "prompts/08-facades/part-03.md",
+    "prompts/08-facades/part-04.md",
+    "prompts/08-facades/part-05.md",
+    "prompts/08-facades/part-06.md",
+    "prompts/08-facades/part-07.md",
+    "prompts/08-facades/part-08.md",
+    "prompts/08-facades/part-09.md",
+    "prompts/08-facades/part-10.md",
+    "prompts/08-facades/part-11.md"
+  ],
+  "prompts/12-arbres.md": [
+    "prompts/12-arbres/part-01.md",
+    "prompts/12-arbres/part-02.md",
+    "prompts/12-arbres/part-03.md",
+    "prompts/12-arbres/part-04.md",
+    "prompts/12-arbres/part-05.md",
+    "prompts/12-arbres/part-06.md",
+    "prompts/12-arbres/part-07.md",
+    "prompts/12-arbres/part-08.md",
+    "prompts/12-arbres/part-09.md"
+  ]
+}

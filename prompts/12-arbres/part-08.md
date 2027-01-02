@@ -1,0 +1,2 @@
+- Les carrés d’arbre sont les vrais, comme sur les images : la vraie place, la grandeur, la forme, la bordure (granit, béton, petite clôture) pis ce qu’y a dedans (terre, paillis, plantes, gazon, grille). Y sont sur le trottoir, jamais dans la rue.
+- Les jeunes arbres ont leurs tuteurs, si c’est de même sur les images.

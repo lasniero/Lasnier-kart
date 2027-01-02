@@ -1,0 +1,2 @@
+- Les buissons, les haies, les plates-bandes, les bacs à fleurs pis le gazon : comme sur Street View, à leur vraie place, pas génériques, pas tous pareils.
+- **Plantes :** jardinières, plates-bandes, buissons pis bacs sont réalistes, avec de vraies feuilles comme les arbres. Jamais de boules ni de cônes.

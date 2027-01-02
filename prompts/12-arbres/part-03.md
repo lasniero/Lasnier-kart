@@ -1,0 +1,2 @@
+- Chaque sorte a son allure : la forme, la couleur pis le genre de feuilles. Un modèle par sorte, que tu changes un peu pour chaque arbre, pour pas alourdir le jeu.
+- Les arbres sont réalistes, reconnaissables pour vrai : la vraie forme de la sorte, ses vraies feuilles pis son écorce. Pas le style cartoon du reste du jeu. L’arbre est toujours au complet, de proche comme de loin (voir Qualité des arbres).

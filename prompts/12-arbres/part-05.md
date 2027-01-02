@@ -1,0 +1,2 @@
+- **Arbres de rue.** Vérifier sur les vues de rue si le tronc est dans une fosse du trottoir côté chaussée, dans une bande plantée ou dans une cour. Ne jamais déplacer automatiquement un arbre vers le gazon. Conserver son alignement et vérifier chaque pied, son obstacle et le passage piéton. Contrôler le tronc sur 360° et le feuillage sous plusieurs angles. Documenter toute position approximative.
+- **Buissons pis plantes :** toujours réalistes pis touffus comme les feuilles d’arbres, jamais des boules vertes de cartoon (jardinières, bacs pis haies itou).

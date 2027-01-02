@@ -1,0 +1,2 @@
+- Les marches ont le vrai nombre pis la vraie hauteur, avec les perrons, les paliers, les rampes d’accès, les mains courantes pis les garde-corps.
+- Une entrée qui descend sous le trottoir, tu fais la descente.
