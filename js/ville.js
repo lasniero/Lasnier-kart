@@ -543,6 +543,18 @@ const Ville = (() => {
       reflet.addColorStop(.63,"rgba(82,122,161,.24)");
       reflet.addColorStop(1,"rgba(18,31,47,.32)");
       g.fillStyle=reflet; g.fillRect(0,0,W,Hh);
+      // Reflet diffus de la canopée peint dans la vitre existante. Garder les
+      // stores et les voiles lisibles sans ajouter de cases à l’atlas.
+      const R=hasard(83*W+17*Hh+contenu.length);
+      g.save();
+      g.globalAlpha=contenu==="noir" ? .31 : .14;
+      g.fillStyle="#acd5f5";g.fillRect(0,0,W,Hh*.45);
+      for(let i=0;i<120;i++){
+        const x=R()*W,y=Hh*(.28+.16*Math.sin(x/W*3.5)+R()*.36);
+        g.fillStyle=i%5===0?"#838f62":"#142e32";
+        g.beginPath();g.arc(x,y,(.018+R()*.071)*W,0,TAU);g.fill();
+      }
+      g.restore();
       g.strokeStyle="rgba(9,22,34,.6)"; g.lineWidth=3; g.strokeRect(0,0,W,Hh);
     });
     return Enseignes.unique((detail ? "verre|" : "v|") + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu, detail));
@@ -3114,9 +3126,11 @@ const Ville = (() => {
       precedent=t;
       dome.material.color.setRGB(1-.45*t,1-.22*t,1);
       soleil.color.setHex(0xfff2d6); soleil.color.g-=.04*t; soleil.color.b-=.06*t;
-      soleil.intensity=.6+.23*t;
-      ambiance.intensity=.74-.055*t;
-      ambiance.groundColor.setHex(0xb9a6d0); ambiance.groundColor.r+=.06*t; ambiance.groundColor.g+=.067*t; ambiance.groundColor.b-=.03*t;
+      // Filtre PCF de largeur variable. Même carte d'ombres, même résolution.
+      soleil.shadow.radius=1+.42*t;
+      soleil.intensity=.6+.245*t;
+      ambiance.intensity=.74+.025*t;
+      ambiance.groundColor.setHex(0xb9a6d0); ambiance.groundColor.r+=.115*t; ambiance.groundColor.g+=.112*t; ambiance.groundColor.b-=.022*t;
     }
     return { dome, nuages, eclairageDen };
   }
@@ -3137,6 +3151,7 @@ const Ville = (() => {
       trottoir: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(), vertexColors: true }),
       pave: new THREE.MeshLambertMaterial({ map: Matieres.pave(), vertexColors: true }),
       dalles: new THREE.MeshLambertMaterial({ map: Matieres.dalles(), vertexColors: true }),
+      pelouseDen: new THREE.MeshLambertMaterial({map: Matieres.pelouseDen(), vertexColors:true}),
       gazon: new THREE.MeshLambertMaterial({ map: Matieres.gazon(), vertexColors: true }),
       marque: new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
       fonte: new THREE.MeshLambertMaterial({ map: Matieres.fonte(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), // les plaques podotactiles
@@ -3351,9 +3366,9 @@ const Ville = (() => {
         faceB([xa,bord(xa)],[xb,bord(xb)],-.05,HT-.055);
       }
       // les cours : 9 m de gazon en arrière des trottoirs (les bâtisses sont posées dessus); le long du parc, jusqu'au bord du parc
-      q4("gazon", [xa, zN(xa) - TR - 9], [xb, zN(xb) - TR - 9], [xb, zN(xb) - TR], [xa, zN(xa) - TR], HT + .012, cGaz, 5);
+      q4("pelouseDen", [xa, zN(xa) - TR - 9], [xb, zN(xb) - TR - 9], [xb, zN(xb) - TR], [xa, zN(xa) - TR], HT + .012, teinte("#728a47"), 3.2);
       const parc = xa >= 124.5 - .01 && xb <= 183.3 + .01, fond = (x) => parc ? zDe(PARC_N, x) : zS(x) + TR + 9;
-      q4("gazon", [xa, zS(xa) + TR], [xb, zS(xb) + TR], [xb, fond(xb)], [xa, fond(xa)], HT + .012, cGaz, 5);
+      q4("pelouseDen", [xa, zS(xa) + TR], [xb, zS(xb) + TR], [xb, fond(xb)], [xa, fond(xa)], HT + .012, teinte("#728a47"), 3.2);
     }
     // Découpage vertical des coins, y compris les arcs concaves. Même contour pour les roues.
     for (const pg of coinsDen) {
@@ -3617,7 +3632,7 @@ const Ville = (() => {
         u.empile(x,HT,z,cap);
         carreArbre(u,hasard(id),1.1,1.6,null,false);
         // Texture de sol dans la fosse, sans déplacement des arbres du registre.
-        const terre=ch.f("gazon",sDe(x,z));
+        const terre=ch.f("pelouseDen",sDe(x,z));
         terre.empile(x,HT,z,cap);
         const pied=Math.min(.42,dhp/200+.05), brin=hasard(id+723);
         // Ombre de contact et transition terre-herbe. 35 sommets partagés par fosse.

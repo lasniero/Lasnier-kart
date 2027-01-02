@@ -270,3 +270,16 @@ Quatre vues WebGL sans voitures ni interface, secteur isolé, ciel du jeu, 440 �
 | Vers Briand | 92,1.48,-376.4 → 65,2,-379.8 | 282896 | 289880 |
 
 Les tests contrôlent le fondu aux intersections et la géométrie. Les quatre vues ne couvrent pas chaque arbre. Validation artistique, contrôle individuel des autres espèces et FPS en course sur téléphone restent ouverts.
+
+### Relief, lumière et végétation — comparaison avec b25e94b
+
+Même secteur WebGL et mêmes quatre caméras que ci-dessus. Trois rendus par vue, sans véhicules ni interface. Ancienne version, nouveaux matériaux et végétation sous la lumière précédente, puis rendu avec filtre PCF de rayon 1,42 et éclairage ambiant rééquilibré. Les joints et biseaux de la brique et les reflets de canopée sont simulés dans les textures. Le gazon utilise une texture partagée. Les petites touffes croisées réutilisent les points d’attache des rameaux. Aucun déplacement de plantation ni de bâtiment.
+
+| Vue | Triangles avant → après | Appels de dessin avant → après |
+|---|---:|---:|
+| 2205 | 289740 → 296872 | 43 → 44 |
+| Fourche | 289144 → 296276 | 38 → 39 |
+| 2255 et 2261 | 240074 → 243430 | 35 → 36 |
+| Vers Briand | 289880 → 297012 | 46 → 47 |
+
+Tests du retour aux couleurs, intensités et ombres d’origine hors du secteur. Rendu local, hors validation artistique et mesure des FPS en course sur téléphone. Ne pas étendre aux autres rues à ce stade.

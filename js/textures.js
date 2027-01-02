@@ -62,9 +62,15 @@ const Matieres = {
           + Math.sin(v*1.9+relief*9+u*.13)*4 + ombre;
         const k = 4*(512*y+x);
         if(den){
-          const patine=brut-8+50*(relief-.5)+36*grain+ombre*.65;
+          // Biseau clair en haut à gauche, creux sous la brique et variation de cuisson.
+          const chanfrein=Math.max(0,1-Math.abs(bord-2.25)/1.45);
+          const haut=v<hauteur/2 && v<Math.min(u,largeur-u);
+          const flanc=u<largeur/2 && u<Math.min(v,hauteur-v);
+          const patine=brut-11+57*(relief-.5)+45*grain+chanfrein*(haut?54:flanc?32:-58);
           pixels[k]=patine+chaud*27; pixels[k+1]=patine-5; pixels[k+2]=patine-chaud*16;
-          pixels[k+3]=255-joint*238;
+          // Conserver de la couleur dans les joints. Un canal alpha
+          // quasi transparent ferait perdre les détails de couleur à la prémultiplication.
+          pixels[k+3]=255-joint*(190+42*grain);
           continue;
         }
         pixels[k]=brut+chaud*6; pixels[k+1]=brut-3; pixels[k+2]=brut-chaud*11;
@@ -73,6 +79,19 @@ const Matieres = {
     }
     g.putImageData(image,0,0);
     const m = new THREE.MeshLambertMaterial({map:textureDe(c,true),vertexColors:true});
+    if(den){
+      // Pas de passe de relief supplémentaire. Une lecture de texture suffit.
+      m.onBeforeCompile = shader => {
+        shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
+          #include <color_fragment>
+          float mortier = clamp((1.0-diffuseColor.a)*1.27,0.0,1.0);
+          vec3 joint = vec3(.72,.665,.575) * (.66+.42*texelColor.g);
+          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.19,1.12,1.08),joint,mortier);
+          diffuseColor.a=1.0;
+        `);
+      };
+      return m;
+    }
     m.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
         #include <color_fragment>
@@ -215,6 +234,24 @@ const Matieres = {
     for (let x = 290; x < 484; x += 17) { g.fillStyle = "#86827f"; g.fillRect(x, 24, 9, 208); g.fillStyle = "rgba(255,255,255,.15)"; g.fillRect(x, 24, 3, 208); }
     for (const y of [84, 168]) { g.fillStyle = "#77736f"; g.fillRect(282, y, 206, 10); }
     return textureDe(c, false, 8);
+  },
+  pelouseDen() {
+    // Texture périodique commune aux cours et aux fosses, sans géométrie par brin.
+    const [c,g]=toile(512,512), R=hasard(2255), im=g.createImageData(512,512);
+    for(let y=0;y<512;y++) for(let x=0;x<512;x++){
+      const a=x*TAU/512, b=y*TAU/512, i=(y*512+x)*4;
+      const parcelle=Math.sin(3*a+Math.sin(5*b))+Math.cos(4*b+2*Math.sin(2*a))+.7*Math.sin(11*b-6*a);
+      const v=170+16*parcelle+88*(R()-.5);
+      im.data[i]=v+7*parcelle; im.data[i+1]=v+13; im.data[i+2]=v-22; im.data[i+3]=255;
+    }
+    g.putImageData(im,0,0);
+    for(let i=0;i<17000;i++){
+      const x=R()*512,y=R()*512;
+      g.strokeStyle=R()<.5?"rgba(255,247,184,.53)":"rgba(46,68,37,.48)";
+      g.lineWidth=.6+R()*1.15;g.beginPath();g.moveTo(x,y);
+      g.lineTo(x+R()*4-2,y-1-R()*5);g.stroke();
+    }
+    return textureDe(c,true);
   },
   gazon() {                // carreau de 5 m : des brins de vert plus pâle pis plus foncé, sans taches blanches (réaliste, déc. 2026)
     const [c, g] = toile(256, 256), R = hasard(11);

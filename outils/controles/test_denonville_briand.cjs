@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { poidsDen, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { ciel, poidsDen, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -247,6 +247,22 @@ for(const x of [-46.5,216]){
   const milieu=Ville.poidsDen(x-Math.sign(x)*4.5,centre);
   assert.ok(milieu>.49 && milieu<.51);
 }
+const renduDen=Ville.ciel(new THREE.Scene());
+const soleilDen={color:new THREE.Color(0xfff2d6),shadow:{radius:1},intensity:.6};
+const cielDen={groundColor:new THREE.Color(0xb9a6d0),intensity:.74};
+const eclaire=x=>renduDen.eclairageDen({x,z:(Ville.bordN(x)+Ville.bordS(x))/2},soleilDen,cielDen);
+eclaire(92);
+assert.ok(soleilDen.shadow.radius>1 && soleilDen.shadow.radius<1.6);
+const rayonDen=soleilDen.shadow.radius;
+eclaire(-42);
+assert.ok(soleilDen.shadow.radius>1 && soleilDen.shadow.radius<rayonDen);
+eclaire(-54);
+assert.equal(soleilDen.shadow.radius,1);
+assert.equal(soleilDen.intensity,.6);
+assert.equal(cielDen.intensity,.74);
+assert.deepEqual(cielDen.groundColor,new THREE.Color(0xb9a6d0));
+assert.deepEqual(soleilDen.color,new THREE.Color(0xfff2d6));
+assert.ok([...Ville.ch.forges].some(([nom,f])=>nom.startsWith("pelouseDen|") && f.I.length));
 const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel && NOUV.arbresRue.some(([x])=>x===t.x));
 assert.equal(alignement.length,38);
 assert.ok(alignement.every(t=>t.den));

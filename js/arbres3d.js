@@ -536,6 +536,16 @@ const Arbres3D = (() => {
     const cartes = A.cartes.map((c) => ({ c, r: [R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R(), R()] })); // les mêmes touffes de proche pis de loin
     const taillees = garde ? cartes.filter(({ c }) => { const w = P(c.p); return w[1] - y > 4.2 || garde(w[0], w[2]); }) : cartes;
     touffes(ff, A, S, P, D, taillees, nuance, false);
+    if(den){
+      // Rameaux croisés plus petits sur un point d’attache sur huit.
+      // Aucun tirage global ni changement des positions de plantation.
+      const croisees=[];
+      for(let i=2;i<taillees.length;i+=8){
+        const {c,r}=taillees[i];
+        if(!c.gros) croisees.push({c,r:r.slice(5).concat(r.slice(0,5))});
+      }
+      touffes(ff,A,S,P,D,croisees,nuance,false,.72);
+    }
     if (loin) touffes(loin.ff, A, S, P, D, taillees, nuance, true);
   }
   // le bois : des tubes qui s'amincissent, l'écorce enroulée (u autour, v le long). De loin, le même bois que de proche : le tronc pis
@@ -588,12 +598,12 @@ const Arbres3D = (() => {
   // les touffes : une carte par touffe, le rameau de la tuile collé sur la branche, la face vers le dehors pis vers le haut.
   // De loin : deux touffes sur trois (pis toutes celles du cœur), 1,22 fois plus grandes : la même silhouette, la même couleur, presque
   // aussi pleine que de proche (déc. 2026, Éric : « tous les arbres en très belle qualité »).
-  function touffes(ff, A, S, P, D, cartes, nuance, loin) {
+  function touffes(ff, A, S, P, D, cartes, nuance, loin, echelle=1) {
     const t0 = S.f * 4, sz = A.s;
     cartes.forEach(({ c, r }, i) => {
       if (loin && !c.gros && i % 3 === 2) return;
       const k = t0 + ((r[0] * 4) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS, e = 1 / COLS;
-      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (A.den ? (c.gros ? Math.min(.81,c.gros*.48) : sz*(.68+.28*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
+      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = echelle * (A.den ? (c.gros ? Math.min(.73,c.gros*.43) : sz*(.61+.29*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
       const b0 = ad(c.p, haut, -s * .12), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
       // la lumière : comme un volume (le dehors de la couronne au soleil, le dedans pis le dessous dans l'ombre)
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
@@ -617,11 +627,13 @@ const Arbres3D = (() => {
         if(A.den){
           const pointe=j>=2?1:0, ciel=borne(.48*n[0]+.79*n[1]-.38*n[2],0,1);
           const clair=borne(.32*tH+.31*prof+.21*ciel+.16*pointe,0,1);
-          const reflet=.08+clair*clair*(.72+.45*r[8]);
+          // Contre-jour aux extrémités, verts plus froids au cœur de la couronne.
+          const transmission=pointe*(.28+.72*prof)*(.23+.77*ciel);
+          const reflet=.05+clair*clair*(.6+.38*r[8])+.42*transmission;
           // Préserver les verts sur les jeunes pousses, même à contre-jour.
-          const filtre=(.66+.41*r[6])*(A.hb+A.hc<4 ? .67 : 1);
+          const filtre=(.59+.50*r[6]+.12*transmission)*(A.hb+A.hc<4 ? .51 : .92);
           col=col.map(v=>v*filtre);
-          col=[col[0]*(1.01+reflet*.51)+.085*reflet,col[1]*(1.07+.21*reflet)+.055*reflet,col[2]*(1.10-.12*clair)];
+          col=[col[0]*(1.01+reflet*.51)+.085*reflet,col[1]*(1.07+.21*reflet)+.055*reflet,col[2]*(1.24-.29*clair)];
         }
         ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);
       });
