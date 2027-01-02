@@ -13,3 +13,4 @@ jobs:
       - run: node prompts/audit.cjs
       - run: node prompts/rule-check.cjs
       - run: node prompts/dashboard.cjs
+      - run: node prompts/submodules-check.cjs
