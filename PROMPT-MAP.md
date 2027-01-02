@@ -49,3 +49,5 @@ L’archive `prompts/original.md` est réservée à l’audit, pas à la lecture
 
 ## Sécurité de sélection
 Lire [le protocole obligatoire](prompts/protocole.md). Utiliser `node prompts/select.cjs` avec toutes les catégories applicables; en cas de doute, sans argument. Les dépendances du sélecteur complètent les règles ci-dessus, sans les réduire.
+
+Consulter [le suivi qualité](prompts/qualite.md) et vérifier les chemins modifiés avec `node prompts/guard.cjs <fichiers>` avant publication.
