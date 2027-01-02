@@ -283,3 +283,14 @@ Même secteur WebGL et mêmes quatre caméras que ci-dessus. Trois rendus par vu
 | Vers Briand | 289880 → 297012 | 46 → 47 |
 
 Tests du retour aux couleurs, intensités et ombres d’origine hors du secteur. Rendu local, hors validation artistique et mesure des FPS en course sur téléphone. Ne pas étendre aux autres rues à ce stade.
+
+### Matières et atmosphère — référence artistique 2
+
+Comparaison avec d38af9c sur le secteur isolé sans voitures. Les quatre caméras précédentes sont conservées, avec une cinquième vue d’ensemble (96.3,1.48,-378.9 → 83.9,8.2,-382.9, champ vertical de 86°). La comparaison artistique prend la vue 2205 à 76° sans arbre au premier plan, avec une couronne partiellement hors champ. L’illustration 2 sert à comparer les matières et l’ambiance. Elle ne justifie aucun déplacement de tronc ou de façade.
+
+- Brique PBR non métallique, rugosité 0,89 et carte de normales dérivée du mortier. Assombrissement de contact précalculé sous les dalles des balcons. La lumière indirecte demeure approximative.
+- Reflet selon la caméra sur une projection simplifiée des volumes et arbres du secteur. Les intérieurs restent dessinés dans les vitrages. Les véhicules en mouvement ne sont pas réfléchis.
+- Écorce et branches, feuillage, brins des fosses, granulat d’asphalte, microfissures décoratives, bordures et voile nuageux procédural. Les fissures ne constituent pas un relevé des défauts de chaussée.
+- Les cinq vues 440 × 760 passent de 36–47 à 37–48 appels de dessin. 8 814 triangles de moins par vue avec le changement de ciel. Cette différence ne mesure ni la charge des nouveaux matériaux ni les FPS du téléphone.
+
+La validation artistique, la vérification des autres arbres et les FPS en course sur téléphone restent à faire. Ne pas étendre ce rendu aux autres rues.

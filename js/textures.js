@@ -78,20 +78,36 @@ const Matieres = {
       }
     }
     g.putImageData(image,0,0);
-    const m = new THREE.MeshLambertMaterial({map:textureDe(c,true),vertexColors:true});
+    const map=textureDe(c,true);
     if(den){
-      // Pas de passe de relief supplémentaire. Une lecture de texture suffit.
+      // Dériver la normale des joints une seule fois, avec raccord aux quatre bords.
+      const [cn,gn]=toile(512,512), relief=gn.createImageData(512,512);
+      const niveau=(x,y)=>{
+        const k=4*((x&511)+512*(y&511));
+        return pixels[k+3]*.0022+pixels[k+1]*.0008;
+      };
+      for(let y=0;y<512;y++) for(let x=0;x<512;x++){
+        const i=4*(x+512*y);
+        const a=niveau(x-1,y)-niveau(x+1,y), b=niveau(x,y+1)-niveau(x,y-1);
+        const r=127/Math.hypot(a,b,1);
+        relief.data[i]=128+a*r; relief.data[i+1]=128+b*r;
+        relief.data[i+2]=128+r; relief.data[i+3]=255;
+      }
+      gn.putImageData(relief,0,0);
+      const m=new THREE.MeshStandardMaterial({map,vertexColors:true,metalness:0,roughness:.89});
+      m.normalMap=textureDe(cn,true);
       m.onBeforeCompile = shader => {
         shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
           #include <color_fragment>
           float mortier = clamp((1.0-diffuseColor.a)*1.27,0.0,1.0);
           vec3 joint = vec3(.72,.665,.575) * (.66+.42*texelColor.g);
-          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.19,1.12,1.08),joint,mortier);
+          diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.18,1.10,1.06),joint,mortier);
           diffuseColor.a=1.0;
         `);
       };
       return m;
     }
+    const m=new THREE.MeshLambertMaterial({map,vertexColors:true});
     m.onBeforeCompile = shader => {
       shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `
         #include <color_fragment>
@@ -146,6 +162,23 @@ const Matieres = {
     }
     return textureDe(c, true);
   },
+  chausseeDen(){
+    const [c,g]=toile(512,512),R=hasard(8821), im=g.createImageData(512,512);
+    for(let j=0;j<512;j++) for(let i=0;i<512;i++){
+      const x=i*TAU/512,y=j*TAU/512,k=(j*512+i)*4;
+      const v=216+72*(R()-.5)+7*Math.sin(2*x+3*y)+4*Math.cos(13*y+Math.sin(x)*2)+5*Math.sin(4*x-8*y);
+      im.data[k]=v;im.data[k+1]=v;im.data[k+2]=v+3;im.data[k+3]=255;
+    }
+    g.putImageData(im,0,0);
+    // Fissures capillaires de matériau, sans effet sur la conduite.
+    for(let i=0;i<12;i++){
+      let x=R()*512,y=R()*512, a=R()*TAU;
+      g.beginPath();g.moveTo(x,y);
+      for(let j=0;j<15;j++){a+=R()-.5;x+=Math.sin(a)*3+R()*3-1.5;y+=Math.cos(a)*3+R()*3-1.5;g.lineTo(x,y);}
+      g.strokeStyle="rgba(54,44,38,.30)";g.lineWidth=.7+R();g.stroke();
+    }
+    return new THREE.MeshLambertMaterial({map:textureDe(c,true,8),vertexColors:true});
+  },
   asphalte() {             // carreau de 8 m : le grain fin de l'asphalte, sans taches (elles se répétaient en carreaux; réaliste, déc. 2026)
     const [c, g] = toile(512, 512), R = hasard(3);
     g.fillStyle = "#e9e9ea"; g.fillRect(0, 0, 512, 512);
@@ -157,6 +190,14 @@ const Matieres = {
     g.fillStyle = "#f2f1ee"; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 2200; i++) { g.fillStyle = R() < .5 ? `rgba(255,255,255,${(.1 + R() * .2).toFixed(2)})` : `rgba(60,58,55,${(.04 + R() * .08).toFixed(2)})`; g.fillRect(R() * 256, R() * 256, 1 + R(), 1 + R()); }
     if (fin) {
+      // Ombre de contact au joint et usure de surface près des bords.
+      for(let i=0;i<2;i++){
+        const y=128*i;
+        const degrad=g.createLinearGradient(0,y,0,y+128);
+        degrad.addColorStop(0,"rgba(75,54,41,.29)");degrad.addColorStop(.06,"rgba(90,66,43,.03)");
+        degrad.addColorStop(.88,"rgba(95,71,65,0)");degrad.addColorStop(1,"rgba(94,72,58,.19)");
+        g.fillStyle=degrad;g.fillRect(0,y,256,128);
+      }
       // Une texture répétée pour toute la rue, avec grain, joints et bordure biseautée.
       for (let i=0;i<8500;i++) {
         g.fillStyle=R()<.5?"rgba(90,75,62,.09)":"rgba(255,255,255,.26)";

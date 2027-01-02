@@ -547,7 +547,7 @@ const Ville = (() => {
       // stores et les voiles lisibles sans ajouter de cases à l’atlas.
       const R=hasard(83*W+17*Hh+contenu.length);
       g.save();
-      g.globalAlpha=contenu==="noir" ? .31 : .14;
+      g.globalAlpha=contenu==="noir" ? .09 : .045;
       g.fillStyle="#acd5f5";g.fillRect(0,0,W,Hh*.45);
       for(let i=0;i<120;i++){
         const x=R()*W,y=Hh*(.28+.16*Math.sin(x/W*3.5)+R()*.36);
@@ -560,22 +560,35 @@ const Ville = (() => {
     return Enseignes.unique((detail ? "verre|" : "v|") + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu, detail));
   }
   // Le mur avec des trous (au ras du sol) là où les portes sont reculées.
-  function murTrous(A, L, H, c, mat, e, trous) {
-    const b = fonce(c, .82), d = (L * 13.7) % 1, col = (y) => {
+  function murTrous(A, L, H, c, mat, e, trous, balcons=[]) {
+    // Occultation ambiante précalculée au niveau des dalles relevées.
+    const niveaux=[.69,H-.29], limites=[0,L];
+    for(const [,g,d,y,prof] of balcons){
+      niveaux.push(y-Math.min(1,prof*.7),y-.13,y+.07);
+      limites.push(g*L-.24,g*L,d*L,d*L+.24);
+    }
+    niveaux.sort((a,b)=>a-b);
+    const b = fonce(c, .82), d = (L * 13.7) % 1, col = (y,x) => {
       const base=mele(b,c,(y+.05)/(H+.05));
       if(!A.den) return base;
       const rebond=1.18-.54*Math.max(0,1-(y+.05)/.74)-.42*Math.max(0,1-(H-y)/.29);
-      return fonce(base,rebond);
+      let ombre=1;
+      for(const [,g,d,h,prof] of balcons){
+        const dx=Math.max(g*L-x,x-d*L,0);
+        const dy=y>h-.13 ? (y-h+.13)/.2 : (h-.13-y)/Math.max(.1,Math.min(1,prof*.7)-.13);
+        ombre=Math.min(ombre,.54+.46*borne(Math.max(dx/.24,dy),0,1));
+      }
+      return fonce(base,rebond*ombre);
     }, M = A[mat];
-    const bandeMur = (xa, xb, ya, yb) => { if (xb - xa < 1e-3 || yb - ya < 1e-3) return; M.quad([xa, ya, 0], [xb, ya, 0], [xb, yb, 0], [xa, yb, 0], [col(ya), col(ya), col(yb), col(yb)], [d + xa / e, (ya + .05) / e, d + xb / e, (yb + .05) / e]); };
+    const bandeMur = (xa, xb, ya, yb) => { if (xb - xa < 1e-3 || yb - ya < 1e-3) return; M.quad([xa, ya, 0], [xb, ya, 0], [xb, yb, 0], [xa, yb, 0], [col(ya,xa), col(ya,xb), col(yb,xb), col(yb,xa)], [d + xa / e, (ya + .05) / e, d + xb / e, (yb + .05) / e]); };
     const q=(xa,xb,ya,yb)=>{
-      if(A.den) for(const coupe of [.69,H-.29]){
+      if(A.den) for(const coupe of niveaux){
         if(ya<coupe && coupe<yb){ bandeMur(xa,xb,ya,coupe); ya=coupe; }
       }
       bandeMur(xa,xb,ya,yb);
     };
     // Décomposer aussi en hauteur pour deux niches superposées (Monk).
-    const xs=[...new Set([0,L,...trous.flatMap(([a,b])=>[a,b])])].sort((a,b)=>a-b);
+    const xs=[...new Set([...limites.filter(x=>x>=0&&x<=L),...trous.flatMap(([a,b])=>[a,b])])].sort((a,b)=>a-b);
     for(let i=1;i<xs.length;i++){
       const a=xs[i-1],b=xs[i];
       let y=-.05;
@@ -707,7 +720,10 @@ const Ville = (() => {
         u.quad([X0,y0,0],[X1,y0,0],[X1,y0,-r],[X0,y0,-r],cad);
         u.empile(0,0,-r,0); A.ens.empile(0,0,-r,0);
       }
-      A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail, A.den));
+      const verre=A.refletDen || A.ens;
+      // Même repère que le cadre, y compris les niches et baies en retrait.
+      if(A.refletDen) verre.M=A.ens.M;
+      verre.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail, A.den));
       cadreBoites(u, X0, y0, X1, y1, ep, 0, A.baiesDen ? .16 : .11, cad);
       if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
       if (sorte === "coul" || sorte === "batt" || sorte === "croisee") u.boite(cx - .03, y0, .02, cx + .03, y1, .1, cad);
@@ -1038,7 +1054,7 @@ const Ville = (() => {
     A.baiesDen=A.den && !F.el.some(e=>e[0]==="clin" || e[0]==="bande" || e[0]==="arc");
     if(A.baiesDen) for(const [type,a,b,bas,haut] of F.el)
       if(type==="fen") trous.push([a*L,b*L,haut,bas]);
-    murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous);
+    murTrous(A, L, H, c, mat, mat === "pierre" ? 4 : 2.4, trous, A.den ? F.el.filter(e=>e[0]==="balcon" && e[4]>0) : []);
     const t = teinte(F.t || b.t || "#e2ddd4");
     const ouv = F.el.filter((e) => (e[0] === "vit" && !(e[7] && e[7].recul)) || e[0] === "fen" || (e[0] === "porte" && !(e[5] && e[5].recul))).map((e) => e[0] === "porte" // [x0, x1, bas, haut] de chaque ouverture (pour les bandes trouées)
       ? [e[1] * L, e[2] * L, -1, (e[5] && e[5].y != null ? e[5].y : HT + ((e[5] && e[5].marches) || 0) * .17) + e[3] + ((e[5] && e[5].imposte) || 0)] : [e[1] * L, e[2] * L, e[3], e[4]]);
@@ -1107,7 +1123,7 @@ const Ville = (() => {
     for (const b of TOUTES) {
       const F0 = FACADES[b.id], pts = aplatie(F0, b), fc = F0 && F0.retire ? [...b.f].filter((x, i) => !F0.retire.includes(i)).join("") : F0 && F0.aplatir ? b.f.slice(0, b.f.indexOf("M") + 1) + b.f.slice(b.f.lastIndexOf("M") + 1) : b.f, R = hasard(b.id), n = F0 && F0.n != null ? F0.n : b.n, H = F0 && F0.H ? F0.H : b.x === "eglise" ? 15 : n < 1 ? 2.7 : 3.9 + (n - 1) * 3.12 + .6, A = atelier(b.s, maisonsDetaillees.has(b.id)), c = teinte((F0 && F0.mur) || b.c), m = pts.length;
       A.den = denonville.has(b.id);
-      if(A.den) A.mur=ch.f("briqueDen",b.s);
+      if(A.den){ A.mur=ch.f("briqueDen",b.s); A.refletDen=ch.f("verreDen",b.s); }
       const prochain = b.nv || (b.s > -150 && b.s < 680); // (déc. 2026 : la course passe asteure au nord de Jacques-Hertel)
       const fc2 = F0 && F0.el && !F0.segs && fc.indexOf("M") < 0 ? devantDe(pts, distMonk, "M", fc) : fc; // une façade de Monk que la carte avait pas marquée M
       if (b.x !== "terrasse") for (let k = 0; k < m; k++) if (Math.abs(b.l) < 75 || b.nv) { const p = pts[k], q = pts[(k + 1) % m]; murs.push([p[0], p[1], q[0], q[1]]); }
@@ -3115,6 +3131,34 @@ const Ville = (() => {
     for (let i = 0; i < 70; i++) { const a = R() * TAU, r = 480 + R() * 60, w = 12 + R() * 22, h = 10 + R() * 18, c = mele(teinte(["#f2b9a6", "#f7d9a8", "#c9d6ee", "#e8b4c0"][i % 4]), teinte("#d8f3ff"), .45); g.empile(cx + Math.cos(a) * r, 0, cz + Math.sin(a) * r, -a); g.boite(-w / 2, -4, -8, w / 2, h, 8, fonce(c, .95), { haut: c }); g.depile(); }
     { const c = teinte("#8fd0b4"), h = teinte("#79c4a6"); g.empile(cx - 150, -6, cz - 600, 0); g.boule(0, 0, 0, 230, 96, 60, c, h, 22, 10); g.boule(170, 0, 20, 150, 66, 50, c, h, 18, 9); g.boite(-1.1, 84, -1, 1.1, 112, 1, teinte("#ffffff")); g.boite(-6, 101, -1, 6, 103.4, 1, teinte("#ffffff")); g.depile(); }
     const loin = new THREE.Mesh(g.geometrie(false), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); loin.renderOrder = -5; scene.add(loin);
+    // Voile d’altitude. Bruit périodique étiré, calculé une fois au premier rendu.
+    const force={value:0};
+    dome.material.onBeforeCompile=sh=>{
+      const [c,g]=toile(512,256), im=g.createImageData(512,256), R=hasard(931);
+      const bruit=Float32Array.from({length:65536},()=>R());
+      const nv=(x,y,n)=>{
+        const i=Math.floor(x),j=Math.floor(y),a=adouci(x-i),b=adouci(y-j);
+        const h=(p,q)=>bruit[(p&(n-1))+256*(q&255)];
+        return (1-b)*((1-a)*h(i,j)+a*h(i+1,j))+b*((1-a)*h(i,j+1)+a*h(i+1,j+1));
+      };
+      for(let y=0;y<256;y++)for(let x=0;x<512;x++){
+        const k=4*(x+y*512),u=x/512,v=y/256+.061*Math.sin(TAU*u*2);
+        let f=0;
+        for(let n=4,w=.48;n<=128;n*=2,w*=.55)f+=w*nv(u*n,v*n*2,n);
+        im.data[k]=im.data[k+1]=im.data[k+2]=255*borne((f-.43)*2.2,0,1);im.data[k+3]=255;
+      }
+      g.putImageData(im,0,0);
+      sh.uniforms.voile={value:textureDe(c,true)};sh.uniforms.forceDen=force;
+      sh.vertexShader='varying vec3 axeDen;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n axeDen=position;');
+      sh.fragmentShader='uniform sampler2D voile; uniform float forceDen; varying vec3 axeDen;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        if(forceDen>0.0){
+          vec3 d=normalize(axeDen);
+          vec2 uvC=vec2(d.x*.34+d.z*.18,d.y*.74+d.z*.073);
+          float brume=texture2D(voile,uvC).r;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.963,1.),forceDen*(.52*brume+.24*exp(-max(0.,d.y)*7.)));
+        }`);
+    };
     // nuages dodus
     const nu = new Forge(), bas = teinte("#cfe6fa");
     for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + R() * .3, r = 300 + R() * 260, y = 105 + R() * 110, s = 9 + R() * 11; nu.empile(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, -a + Math.PI / 2); const k = 4 + ((R() * 3) | 0); for (let j = 0; j < k; j++) { const t = j / (k - 1) - .5, z = s * (1.15 - Math.abs(t) * 1.1) * (.85 + R() * .3); nu.boule(t * s * 4.4, z * .35, (R() - .5) * s * .6, z, z * .78, z * .8, bas, BLANC, 10, 7); } nu.depile(); }
@@ -3124,6 +3168,11 @@ const Ville = (() => {
       const t=poidsDen(position.x,position.z);
       if(t===precedent) return;
       precedent=t;
+      force.value=t;
+      nuages.material.transparent=t>0;
+      nuages.material.depthWrite=t===0;
+      nuages.material.opacity=1-t;
+      nuages.visible=t<1;
       dome.material.color.setRGB(1-.45*t,1-.22*t,1);
       soleil.color.setHex(0xfff2d6); soleil.color.g-=.04*t; soleil.color.b-=.06*t;
       // Filtre PCF de largeur variable. Même carte d'ombres, même résolution.
@@ -3135,6 +3184,44 @@ const Ville = (() => {
     return { dome, nuages, eclairageDen };
   }
 
+  // Panorama simplifié à partir des positions de rue. Le reflet se déplace avec
+  // la caméra sans rendre une seconde fois la ville dans chaque fenêtre.
+  function verreDen(atlas){
+    const [c,g]=toile(2048,256), R=hasard(2205);
+    const ciel=g.createLinearGradient(0,0,0,256);
+    ciel.addColorStop(0,"#4776ae");ciel.addColorStop(.69,"#b9d8eb");ciel.addColorStop(1,"#697481");
+    g.fillStyle=ciel;g.fillRect(0,0,2048,256);
+    for(const b of NV?.BAT || []) if(b.rue==="Denonville"){
+      const xs=b.pts.map(p=>p[0]), x=Math.min(...xs), h=(FACADES[b.id]?.H || (FACADES[b.id]?.n || 2)*3.2)*8;
+      g.fillStyle="#453f3e";g.fillRect((x+60)*7,226-h,(Math.max(...xs)-x)*7,h);
+    }
+    for(const [x,,id,,,d] of NV?.arbresRue || []){
+      if(!id)continue;
+      const h=Math.min(150,16+d*2.35),cx=(x+60)*7;
+      g.fillStyle="#423c32";g.fillRect(cx-d*.035,226-h,d*.07,h);
+      for(let i=0;i<120;i++){
+        const a=R()*TAU,r=Math.sqrt(R())*.35*h;
+        g.fillStyle=i%4?"#294735":"#557442";g.beginPath();
+        g.arc(cx+r*Math.cos(a),226-h*.72+r*Math.sin(a),h*(.02+.067*R()),0,TAU);g.fill();
+      }
+    }
+    const panorama=textureDe(c,false),m=new THREE.MeshBasicMaterial({map:atlas});
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.panoramaDen={value:panorama};
+      sh.vertexShader="varying vec3 xyzDen, nDen;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n xyzDen=position; nDen=normal;");
+      sh.fragmentShader="uniform sampler2D panoramaDen; varying vec3 xyzDen, nDen;\n"+sh.fragmentShader.replace("#include <color_fragment>",`
+        #include <color_fragment>
+        vec3 vue=normalize(xyzDen-cameraPosition);
+        vec3 rayon=reflect(vue,normalize(nDen));
+        float ras=1.0-abs(dot(vue,normalize(nDen)));
+        vec3 p=xyzDen+rayon*(14.0/max(.42,abs(rayon.z)));
+        vec2 q=clamp(vec2((p.x+60.)*7./2048.,.117+p.y/32.),.001,.999);
+        vec3 reflet=texture2D(panoramaDen,q).rgb;
+        diffuseColor.rgb=mix(diffuseColor.rgb*.72,reflet,.20+.43*ras*ras);
+      `);
+    };
+    return m;
+  }
   // ================================================================= ASSEMBLAGE
   function batir(scene, progres) {
     Enseignes.init();
@@ -3145,6 +3232,7 @@ const Ville = (() => {
       uni: new THREE.MeshLambertMaterial({ vertexColors: true }),
       deco: new THREE.MeshLambertMaterial({ map: atlasDeco(), vertexColors: true }),
       grille: new THREE.MeshLambertMaterial({ map: Matieres.grille(), vertexColors: true, alphaTest: .45, side: THREE.DoubleSide }),
+      chausseeDen: Matieres.chausseeDen(),
       route: new THREE.MeshLambertMaterial({ map: Matieres.asphalte(), vertexColors: true }),
       verreAbri: new THREE.MeshBasicMaterial({color:0x9ac6d0,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide}),
       betonDen: new THREE.MeshLambertMaterial({ map: Matieres.trottoir(true), vertexColors: true }),
@@ -3165,6 +3253,7 @@ const Ville = (() => {
     etapes.forEach((e, i) => { e(); progres && progres((i + 1) / etapes.length); });
     mats.panneauxMonk = new THREE.MeshLambertMaterial({ map: atlasMonk.texture(), vertexColors:true });
     mats.ens = new THREE.MeshLambertMaterial({ map: Enseignes.texture(), vertexColors: true, alphaTest: .5 });
+    mats.verreDen=verreDen(mats.ens.map);
     mats.photo = new THREE.MeshLambertMaterial({ map: Photos.texture(), vertexColors: true }); // les vraies photos (facades.js)
     Object.assign(mats, { murO: mats.mur, "uni~": mats.uni, "deco~": mats.deco, "grille~": mats.grille }); // (les mêmes matières, d'autres seaux)
     ch.livre(scene, mats, ["mur", "pierre", "uni", "uni~", "briqueFine", "briqueDen", "pierreFine"]);
@@ -3338,16 +3427,16 @@ const Ville = (() => {
     const xs = [-46.5]; for (let x = -40; x < X1; x += 8) xs.push(x); xs.push(...[...NV.trotN,...NV.trotS].map(p=>p[0]).filter(x=>x>-46.5 && x<216), 45.4, 50.1, 124.5, 126.1, 133.6, 178.6, 183.3, 192.6, X1); xs.sort((a, b) => a - b);
     const x0 = xs[0];
     // L’asphalte passe sous les raccords pour éviter une bande de gazon entre deux bordures.
-    q4("route", [xBordB(courN(x0)), courN(x0)], [x0, courN(x0)], [x0, courS(x0)], [xBordB(courS(x0)), courS(x0)], -.01, cRue, 8);
-    q4("route", [216,courN(216)], [X1,courN(X1)], [X1,courS(X1)], [216,courS(216)], -.014,cRue,8);
+    q4("chausseeDen", [xBordB(courN(x0)), courN(x0)], [x0, courN(x0)], [x0, courS(x0)], [xBordB(courS(x0)), courS(x0)], -.01, cRue, 8);
+    q4("chausseeDen", [216,courN(216)], [X1,courN(X1)], [X1,courS(X1)], [216,courS(216)], -.014,cRue,8);
     const [E, W] = NV.dosDane;
     for (let i = 0; i < xs.length - 1; i++) {
       const xa = xs[i], xb = xs[i + 1];
       if (xa >= W[0] - .01 && xb <= E[0] + .01) { // le dos d'âne : des bandes qui montent pis redescendent, l'asphalte un brin plus foncé
         const n = 8; for (let k = 0; k < n; k++) { const a = xa + ((xb - xa) * k) / n, b = xa + ((xb - xa) * (k + 1)) / n, za = (x) => bordN(x), zb = (x) => bordS(x);
-          const f = ch.f("route", sDe(a, za(a))), p = (x, z) => [x, bosseDen(x, z) - .01, z];
+          const f = ch.f("chausseeDen", sDe(a, za(a))), p = (x, z) => [x, bosseDen(x, z) - .01, z];
           aPlat(f, p(a, za(a)), p(b, za(b)), p(b, zb(b)), p(a, zb(a)), fonce(cRue, .93), [a / 8, za(a) / 8, b / 8, zb(b) / 8]); }
-      } else q4("route", [xa, bordN(xa)], [xb, bordN(xb)], [xb, bordS(xb)], [xa, bordS(xa)], -.01, cRue, 8);
+      } else q4("chausseeDen", [xa, bordN(xa)], [xb, bordN(xb)], [xb, bordS(xb)], [xa, bordS(xa)], -.01, cRue, 8);
       // les trottoirs pis leurs bordures
       if (xb <= 216) for (const [lo,hi,bord] of [[courN,bordN,bordN],[bordS,courS,bordS]]) {
         const pt = (x,f) => [x,HT+.002,f(x)];
@@ -3359,7 +3448,8 @@ const Ville = (() => {
           const a=sens>0?xa:xb,b=sens>0?xb:xa;
           f.quad(sommet(a,y0,d0),sommet(b,y0,d0),sommet(b,y1,d1),sommet(a,y1,d1),col);
         };
-        rub(HT-.055,0,HT+.006,.035,teinte("#b9aa93"));
+        const usure=x=>fonce(teinte("#b9aa93"),.84+.14*Math.sin(x*1.27));
+        rub(HT-.055,0,HT+.006,.035,[usure(xa),usure(xb),teinte("#c5bba5"),teinte("#c5bba5")]);
         rub(HT+.006,.035,HT+.006,.173,teinte("#dfd3be"));
         rub(HT+.006,.173,HT+.006,.19,teinte("#726956"));
         rub(-.005,-.19,-.005,0,[cRue,cRue,fonce(cRue,.44),fonce(cRue,.44)]);
@@ -3651,13 +3741,14 @@ const Ville = (() => {
         for(let j=0;j<56;j++){
           const a=brin()-.5,b=(brin()-.5)*1.5;
           if(Math.hypot(a,b)<pied) continue;
-          const h=.045+.055*brin(), v=.006+.009*brin();
+          const h=.06+.08*brin(), v=.007+.009*brin();
           const c=mele(teinte("#5e7e29"),teinte("#bcc957"),brin());
           for(const sens of [-1,1]){
             const k=u.s(a-v,.022,b+sens*v,0,1,0,fonce(c,.51));
             u.s(a+.03*sens,h,b,0,1,0,c);
             u.s(a+v,.022,b-sens*v,0,1,0,fonce(c,.51));
-            u.I.push(k,k+1,k+2);
+            if(sens<0) u.I.push(k,k+1,k+2);
+            else u.I.push(k,k+2,k+1);
           }
         }
         u.depile();

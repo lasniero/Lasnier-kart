@@ -291,8 +291,11 @@ const Arbres3D = (() => {
       const fil=a+.031*Math.sin(3*b+5*a)+.012*Math.sin(9*b+11*a)+.004*Math.sin(29*b+7*a);
       const large=Math.sin(22*fil+.7*Math.cos(5*b+6*a)), fin=Math.sin(58*fil+Math.sin(7*b+9*a));
       const creux=Math.max(0,large*.79+fin*.28+.14*Math.sin(8*b+3*a));
-      const plaque=Math.sin(83*fil+17*b+2*Math.sin(19*b+6*a));
-      const l=89+17*Math.cos(22*fil)+20*Math.cos(58*fil)-71*creux**3+64*(grain()-.5)+13*plaque;
+      const noeud=Math.hypot(17*Math.sin((a-2.3)*.5),9*Math.sin((b-3.7)*.5));
+      const plaque=Math.sin(83*fil+17*b+2*Math.sin(19*b+6*a))+
+        2.8*Math.cos(14*noeud)*Math.exp(-noeud*1.6);
+      const ecaille=Math.sin(93*fil+35*b+2.2*Math.cos(45*fil-7*b));
+      const l=87+15*Math.cos(22*fil)+18*Math.cos(58*fil)-72*creux**3+78*(grain()-.5)+15*plaque+14*ecaille;
       const i=4*(y*w+x);
       pixels.data[i]=l*1.08; pixels.data[i+1]=l; pixels.data[i+2]=l*.93; pixels.data[i+3]=255;
     }
@@ -504,10 +507,11 @@ const Arbres3D = (() => {
     // Même flexion au raccord des branches et aux feuilles, sans déplacer le pied.
     const amplitude=naturel ? Math.min(.32,d*.007)*Math.sin(rot*3.1) : 0;
     A.den=den;
-    const devers=den && d>=23 ? Math.min(.29,d*.006) : 0;
+    const devers=den && d>=23 ? Math.min(.39,d*.009) : 0;
     const P = (p) => {
       const t=Math.min(1,Math.max(0,p[1]/Math.max(3,h*.47)));
-      const dx=p[0]+amplitude*t*(1.15+.55*Math.sin(4.8*t))+devers*Math.sin(5.6*t)*t;
+      const ondulation=devers*Math.sin(4.5*p[1]/h+rot)*Math.sin(Math.PI*t);
+      const dx=p[0]+ondulation+amplitude*t*(1.15+.55*Math.sin(4.8*t))+devers*Math.sin(5.6*t)*t;
       return [x+dx*cs+p[2]*sn,y+p[1],z-dx*sn+p[2]*cs];
     }, D = (v) => [v[0] * cs + v[2] * sn, v[1], -v[0] * sn + v[2] * cs];
     // chaque arbre a sa nuance (deux frênes côte à côte sont jamais tout à fait pareils)
@@ -583,7 +587,10 @@ const Arbres3D = (() => {
           }
           if(A.den) {
             const soleil=.483*nx+.79*ny-.378*nz;
-            lumiere*=(1.03+.25*soleil+.09*Math.sin(9*a+.7*p[1]+A.phase));
+            const nervure=Math.sin(a*7+A.phase+Math.sin(2*p[1])*.38);
+            const collet=Math.exp(-p[1]*2.7);
+            if(!b.niv) rayon*=1+.039*nervure+.045*collet*Math.sin(8*a);
+            lumiere*=(.98+.29*soleil+.115*nervure)*(1-.36*collet);
           }
           const w = P([p[0] + nx * rayon, p[1] + ny * rayon, p[2] + nz * rayon]), n = D([nx, ny, nz]);
           fb.s(w[0], w[1], w[2], n[0], n[1], n[2], A.den ? [lumiere*1.17,lumiere*1.04,lumiere*.88] : [lumiere, lumiere, lumiere],
@@ -603,7 +610,7 @@ const Arbres3D = (() => {
     cartes.forEach(({ c, r }, i) => {
       if (loin && !c.gros && i % 3 === 2) return;
       const k = t0 + ((r[0] * 4) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS, e = 1 / COLS;
-      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = echelle * (A.den ? (c.gros ? Math.min(.73,c.gros*.43) : sz*(.61+.29*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
+      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = echelle * (A.den ? (c.gros ? Math.min(.73,c.gros*.42) : sz*(.585+.30*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
       const b0 = ad(c.p, haut, -s * .12), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
       // la lumière : comme un volume (le dehors de la couronne au soleil, le dedans pis le dessous dans l'ombre)
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
@@ -631,7 +638,8 @@ const Arbres3D = (() => {
           const transmission=pointe*(.28+.72*prof)*(.23+.77*ciel);
           const reflet=.05+clair*clair*(.6+.38*r[8])+.42*transmission;
           // Préserver les verts sur les jeunes pousses, même à contre-jour.
-          const filtre=(.59+.50*r[6]+.12*transmission)*(A.hb+A.hc<4 ? .51 : .92);
+          const tache=.83+.17*Math.sin(c.p[0]*2.1+c.p[2]*3.7+c.p[1]*1.32);
+          const filtre=(.58+.56*r[6]+.17*transmission)*(A.hb+A.hc<4 ? .50 : .94)*tache;
           col=col.map(v=>v*filtre);
           col=[col[0]*(1.01+reflet*.51)+.085*reflet,col[1]*(1.07+.21*reflet)+.055*reflet,col[2]*(1.24-.29*clair)];
         }
