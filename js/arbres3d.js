@@ -291,7 +291,8 @@ const Arbres3D = (() => {
       const fil=a+.031*Math.sin(3*b+5*a)+.012*Math.sin(9*b+11*a)+.004*Math.sin(29*b+7*a);
       const large=Math.sin(22*fil+.7*Math.cos(5*b+6*a)), fin=Math.sin(58*fil+Math.sin(7*b+9*a));
       const creux=Math.max(0,large*.79+fin*.28+.14*Math.sin(8*b+3*a));
-      const l=96+12*Math.cos(22*fil)+15*Math.cos(58*fil)-65*creux**3+43*(grain()-.5);
+      const plaque=Math.sin(83*fil+17*b+2*Math.sin(19*b+6*a));
+      const l=89+17*Math.cos(22*fil)+20*Math.cos(58*fil)-71*creux**3+64*(grain()-.5)+13*plaque;
       const i=4*(y*w+x);
       pixels.data[i]=l*1.08; pixels.data[i+1]=l; pixels.data[i+2]=l*.93; pixels.data[i+3]=255;
     }
@@ -443,6 +444,13 @@ const Arbres3D = (() => {
       branche(origine, dir, L, rb, 1, opp);
     }
     if (S.fleche) { const top = tPts[tPts.length - 1]; branche(top, [0, 1, 0], Math.max(.5, H - top[1]), tRad[tRad.length - 1], 1, opp); } // la flèche
+    // Prolonger le dernier anneau jusque dans la première charpentière.
+    // La section se resserre dans le bois au lieu de finir à plat à la fourche.
+    if(adulte && !S.fleche && bois[1]?.pts[0]===tPts[tPts.length-1]){
+      const suite=bois[1];
+      tPts.push(suite.pts[1]);
+      tRad.push(suite.rad[1]*.72);
+    }
     // les touffes, le long des rameaux pis des bouts de branches, proportionnelles à la longueur
     const cartes = [], s = S.carte * (H<4?.65:1.4) * borne(Math.sqrt(H / 10), .7, 1.15), aire = Math.PI * cd * hc * .82, N = Math.round(aire / (s * s) * S.dens * 5.2);
     let Ltot = 0; const segs = [];
@@ -453,10 +461,10 @@ const Arbres3D = (() => {
       const [a, b] = segs[lo], t = R(), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], db = nrm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
       const out = nrm([p[0] - ctr[0], (p[1] - ctr[1]) * .6, p[2] - ctr[2]]);
       const off = ad(nrm([R() - .5, R() - .5, R() - .5]), out, .7);
-      cartes.push({ p: ad(p, nrm(off), s * .18 * R()), db, out });
+      cartes.push({ p: ad(p, nrm(off), s * (den ? .045 : .18) * R()), db, out });
     }
     // pis des touffes partout dans le tiers du dehors de la couronne, pour que la silhouette soit pleine (comme un vrai arbre vu de la rue)
-    const Ns = Math.round(N * .22);
+    const debutLibre=cartes.length, Ns = Math.round(N * .22);
     for (let k = 0; k < Ns; k++) {
       const t = Math.pow(R(), .85), y = hb + hc * t, a = R() * TAU, rm = Wd * env(t, a), rr = rm * (.5 + .36 * Math.sqrt(R()));
       if (rm < .2) continue; const p = [Math.cos(a) * rr, y, Math.sin(a) * rr], out = nrm([p[0], (p[1] - ctr[1]) * .6, p[2]]);
@@ -467,6 +475,20 @@ const Arbres3D = (() => {
       const t = .12 + .76 * R(), y = hb + hc * t, a = R() * TAU, rm = Wd * env(t, a), rr = rm * (.2 + .5 * R());
       if (rm < .3) continue; const p = [Math.cos(a) * rr, y, Math.sin(a) * rr], out = nrm([p[0], (p[1] - ctr[1]) * .6, p[2]]);
       coeur.push({ p, db: nrm(ad(out, [0, 1, 0], .8)), out, gros: borne(rm * .55, 1.2, 2.8) });
+    }
+    // Les touffes de remplissage restent sur les rameaux. Conserver les tirages
+    // et le nombre de cartes pour garder la même silhouette entre deux chargements.
+    if (den && segs.length) {
+      const fixe = (c,i) => {
+        const [a,b]=segs[Math.floor(((i*.754877666+.13)%1)*segs.length)];
+        const t=.18+.68*((i*.618034)%1);
+        const ancre=a.map((x,j)=>x+t*(b[j]-x));
+        c.p=ancre.map((x,j)=>x+(c.p[j]-x)*(H<4 ? .24 : .045));
+        c.db=nrm(b.map((x,j)=>x-a[j]));
+        c.out=nrm([c.p[0],(c.p[1]-ctr[1])*.6,c.p[2]]);
+      };
+      for(let i=debutLibre;i<cartes.length;i++) fixe(cartes[i],i);
+      coeur.forEach(fixe);
     }
     return { bois, cartes: cartes.concat(coeur), s, hb, hc, Wd, env };
   }
@@ -551,7 +573,7 @@ const Arbres3D = (() => {
           }
           if(A.den) {
             const soleil=.483*nx+.79*ny-.378*nz;
-            lumiere*=(1.09+.17*soleil+.09*Math.sin(9*a+.7*p[1]+A.phase));
+            lumiere*=(1.03+.25*soleil+.09*Math.sin(9*a+.7*p[1]+A.phase));
           }
           const w = P([p[0] + nx * rayon, p[1] + ny * rayon, p[2] + nz * rayon]), n = D([nx, ny, nz]);
           fb.s(w[0], w[1], w[2], n[0], n[1], n[2], A.den ? [lumiere*1.17,lumiere*1.04,lumiere*.88] : [lumiere, lumiere, lumiere],
@@ -571,7 +593,7 @@ const Arbres3D = (() => {
     cartes.forEach(({ c, r }, i) => {
       if (loin && !c.gros && i % 3 === 2) return;
       const k = t0 + ((r[0] * 4) | 0), tu = (k % COLS) / COLS, tv = 1 - (((k / COLS) | 0) + 1) / COLS, e = 1 / COLS;
-      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (A.den ? (c.gros ? Math.min(1.18,c.gros*.73) : sz*(.71+.24*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
+      const haut = nrm(ad(ad(fois(c.db, .55), c.out, .75), [r[1] - .5, r[2] * .5, r[3] - .5], .5)), larg = nrm(crx(haut, nrm([r[4] - .5, r[5] - .3, r[6] - .5]))), s = (A.den ? (c.gros ? Math.min(.81,c.gros*.48) : sz*(.68+.28*r[10])) : c.gros || sz) * (.82 + r[7] * .36) * (loin && !c.gros ? 1.22 : 1);
       const b0 = ad(c.p, haut, -s * .12), coins = [ad(b0, larg, -s / 2), ad(b0, larg, s / 2), ad(ad(b0, larg, s / 2), haut, s), ad(ad(b0, larg, -s / 2), haut, s)];
       // la lumière : comme un volume (le dehors de la couronne au soleil, le dedans pis le dessous dans l'ombre)
       const tH = borne((c.p[1] - A.hb) / A.hc, 0, 1), rm = Math.max(.3, A.Wd * A.env(tH, Math.atan2(c.p[2], c.p[0]))), prof = borne(Math.hypot(c.p[0], c.p[2]) / rm, 0, 1.1);
@@ -595,8 +617,11 @@ const Arbres3D = (() => {
         if(A.den){
           const pointe=j>=2?1:0, ciel=borne(.48*n[0]+.79*n[1]-.38*n[2],0,1);
           const clair=borne(.32*tH+.31*prof+.21*ciel+.16*pointe,0,1);
-          const reflet=.17+clair*clair*(.84+.51*r[8]);
-          col=[col[0]*(1.03+reflet*.56)+.085*reflet,col[1]*(1.04+.27*reflet)+.055*reflet,col[2]*(1.03-.19*clair)];
+          const reflet=.08+clair*clair*(.72+.45*r[8]);
+          // Préserver les verts sur les jeunes pousses, même à contre-jour.
+          const filtre=(.66+.41*r[6])*(A.hb+A.hc<4 ? .67 : 1);
+          col=col.map(v=>v*filtre);
+          col=[col[0]*(1.01+reflet*.51)+.085*reflet,col[1]*(1.07+.21*reflet)+.055*reflet,col[2]*(1.10-.12*clair)];
         }
         ff.s(w[0],w[1],w[2],n[0],n[1],n[2],col,uv[j][0],uv[j][1]);
       });

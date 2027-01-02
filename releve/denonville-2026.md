@@ -255,3 +255,18 @@ Comparaison locale avec 0c63320, Three.js en WebGL, secteur isolé sans voitures
 | Rue | 92,2.3,-376.4 → 65,2,-379.8 | 276138 | 282542 |
 
 Restent à vérifier en course sur téléphone la fluidité, les transitions des arbres et la fidélité visuelle. L’écorce gagne en relief mais les feuilles et les façades restent plus simples que sur la référence artistique.
+
+### Lumière et végétation — comparaison avec 48126c6
+
+Denonville uniquement. Les groupes de feuilles sont rapprochés des rameaux, la fourche des arbres adultes est prolongée, la teinte de l’écorce et les ombres au pied du tronc sont nuancées. Les reflets, la brique et les brins d’herbe sont des choix visuels inspirés de la photo 2. Les positions, le registre, les ouvertures et les collisions sont conservés.
+
+Quatre vues WebGL sans voitures ni interface, secteur isolé, ciel du jeu, 440 × 760 et champ vertical de 76°. Comparaison à lumière constante puis avec la lumière locale, à direction du soleil et cadrage fixes. La passe visible conserve respectivement 43, 38, 35 et 46 appels de dessin.
+
+| Vue | Caméra → cible | Triangles avant | Après |
+|---|---|---:|---:|
+| 2205 | 95.7,1.48,-377.6 → 83.9,6.45,-382.9 | 282756 | 289740 |
+| Fourche | 88.4,1.7,-379.8 → 83.9,3.05,-383.1 | 282160 | 289144 |
+| 2255 et 2261 | 29,1.48,-379.7 → 18,2.8,-389.4 | 233290 | 240074 |
+| Vers Briand | 92,1.48,-376.4 → 65,2,-379.8 | 282896 | 289880 |
+
+Les tests contrôlent le fondu aux intersections et la géométrie. Les quatre vues ne couvrent pas chaque arbre. Validation artistique, contrôle individuel des autres espèces et FPS en course sur téléphone restent ouverts.

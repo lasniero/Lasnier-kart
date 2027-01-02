@@ -5,7 +5,7 @@ const Jeu = (() => {
   const $ = (id) => document.getElementById(id), montre = (id, v) => $(id).classList.toggle("cache", !v);
   let PAS = 1 / 90;
   const cmd = { gaz: false, frein: false, gauche: false, droite: false }, vide = { gaz: false, frein: false, gauche: false, droite: false };
-  let rendu, scene, camera, soleil, ville, kart, bus, pompier, pietons, cones, bouffees, confettis, mangeux, vieux;
+  let rendu, scene, camera, soleil, ambiance, ville, kart, bus, pompier, pietons, cones, bouffees, confettis, mangeux, vieux;
   let feux, trafic, travers, ruelle, police, autoArret, velos, coureurs = [], progK = Parcours.nouveau(), arrives = [], rang = 1, rangVu = 0, tete = { i: 0, s: 0, v: 0 };
   // le décompte : la toune de départ (2 s), pis 3, 2, 1 (une seconde chaque), pis GO! (Son.depart joue pareil)
   const DECOMPTE = 5;
@@ -22,7 +22,7 @@ const Jeu = (() => {
     envPolice(rendu); // ce qui se reflète dans la peinture des chars pis de la police (fait une fois)
     rendu.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); erreur("L'affichage 3D a planté. Recharge la page, ça va r'partir."); });
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd3f0ff, 130, 500); camera = new THREE.PerspectiveCamera(60, 1, .12, 1400);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74)); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(soleil, soleil.target);
+    ambiance = new THREE.HemisphereLight(0xffffff, 0xb9a6d0, .74); scene.add(ambiance); soleil = new THREE.DirectionalLight(0xfff2d6, .6); soleil.castShadow = true; scene.add(soleil, soleil.target);
     Object.assign(soleil.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 300 }); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0006; soleil.shadow.normalBias = .05;
     ville = Ville.batir(scene, (p) => progres(.1 + p * .7));
     Obstacles.charge(Ville.murs, Ville.ronds);
@@ -427,6 +427,7 @@ const Jeu = (() => {
     if (Math.abs(camera.fov - fov) > .02) { camera.fov = fov; camera.updateProjectionMatrix(); }
     ville.dome.position.set(cz.x, 0, cz.z); ville.nuages.position.x = Math.sin(temps * .008) * 26;
     // le soleil suit, calé sur la grille de l'ombre pour pas que ça scintille
+    ville.eclairageDen(cz, soleil, ambiance);
     soleilSuit();
   }
   // la caméra de course (en arrière de la monture); pendant le décompte, elle part d'en avant du kart pis passe en arrière

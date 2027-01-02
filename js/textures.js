@@ -62,9 +62,9 @@ const Matieres = {
           + Math.sin(v*1.9+relief*9+u*.13)*4 + ombre;
         const k = 4*(512*y+x);
         if(den){
-          const patine=brut-12+30*(relief-.5)+24*grain+ombre*.44;
-          pixels[k]=patine+chaud*22; pixels[k+1]=patine-5; pixels[k+2]=patine-chaud*16;
-          pixels[k+3]=255-joint*205;
+          const patine=brut-8+50*(relief-.5)+36*grain+ombre*.65;
+          pixels[k]=patine+chaud*27; pixels[k+1]=patine-5; pixels[k+2]=patine-chaud*16;
+          pixels[k+3]=255-joint*238;
           continue;
         }
         pixels[k]=brut+chaud*6; pixels[k+1]=brut-3; pixels[k+2]=brut-chaud*11;

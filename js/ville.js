@@ -532,15 +532,36 @@ const Ville = (() => {
   // ================================================================= FAÇADES RELEVÉES UNE PAR UNE (js/facades.js)
   // Chaque porte, fenêtre, vitrine pis enseigne à sa vraie place, avec ce qu'il y a pour vrai dans les vitres.
   const POL = "Arial, Helvetica, sans-serif";
-  function vitreUV(contenu, w, h, detail) {
+  function vitreUV(contenu, w, h, detail, den=false) {
     const perso = contenu.includes("aff:"), q = (v, m) => Math.max(16, Math.round(v / m) * m);
     const W = perso ? borne(Math.round(w * 60), 32, 720) : Math.min(224, q(w * 40, 16)), Hh = perso ? borne(Math.round(h * 60), 32, 448) : Math.min(192, q(h * 40, 16)); // une vitre simple (noire, voile, store) a pas besoin de plus : ça laisse la place aux dessins
+    if(den && !perso) return Enseignes.unique("refletDen|"+contenu+"|"+W+"|"+Hh,W,Hh,g=>{
+      Vitres.dessine(g,W,Hh,contenu,detail);
+      const reflet=g.createLinearGradient(0,0,W*.12,Hh);
+      reflet.addColorStop(0,"rgba(11,23,39,.58)");
+      reflet.addColorStop(.15,"rgba(128,188,229,.48)");
+      reflet.addColorStop(.63,"rgba(82,122,161,.24)");
+      reflet.addColorStop(1,"rgba(18,31,47,.32)");
+      g.fillStyle=reflet; g.fillRect(0,0,W,Hh);
+      g.strokeStyle="rgba(9,22,34,.6)"; g.lineWidth=3; g.strokeRect(0,0,W,Hh);
+    });
     return Enseignes.unique((detail ? "verre|" : "v|") + contenu + "|" + W + "|" + Hh, W, Hh, (g) => Vitres.dessine(g, W, Hh, contenu, detail));
   }
   // Le mur avec des trous (au ras du sol) là où les portes sont reculées.
   function murTrous(A, L, H, c, mat, e, trous) {
-    const b = fonce(c, .82), d = (L * 13.7) % 1, col = (y) => mele(b, c, (y + .05) / (H + .05)), M = A[mat];
-    const q = (xa, xb, ya, yb) => { if (xb - xa < 1e-3 || yb - ya < 1e-3) return; M.quad([xa, ya, 0], [xb, ya, 0], [xb, yb, 0], [xa, yb, 0], [col(ya), col(ya), col(yb), col(yb)], [d + xa / e, (ya + .05) / e, d + xb / e, (yb + .05) / e]); };
+    const b = fonce(c, .82), d = (L * 13.7) % 1, col = (y) => {
+      const base=mele(b,c,(y+.05)/(H+.05));
+      if(!A.den) return base;
+      const rebond=1.18-.54*Math.max(0,1-(y+.05)/.74)-.42*Math.max(0,1-(H-y)/.29);
+      return fonce(base,rebond);
+    }, M = A[mat];
+    const bandeMur = (xa, xb, ya, yb) => { if (xb - xa < 1e-3 || yb - ya < 1e-3) return; M.quad([xa, ya, 0], [xb, ya, 0], [xb, yb, 0], [xa, yb, 0], [col(ya), col(ya), col(yb), col(yb)], [d + xa / e, (ya + .05) / e, d + xb / e, (yb + .05) / e]); };
+    const q=(xa,xb,ya,yb)=>{
+      if(A.den) for(const coupe of [.69,H-.29]){
+        if(ya<coupe && coupe<yb){ bandeMur(xa,xb,ya,coupe); ya=coupe; }
+      }
+      bandeMur(xa,xb,ya,yb);
+    };
     // Décomposer aussi en hauteur pour deux niches superposées (Monk).
     const xs=[...new Set([0,L,...trous.flatMap(([a,b])=>[a,b])])].sort((a,b)=>a-b);
     for(let i=1;i<xs.length;i++){
@@ -674,7 +695,7 @@ const Ville = (() => {
         u.quad([X0,y0,0],[X1,y0,0],[X1,y0,-r],[X0,y0,-r],cad);
         u.empile(0,0,-r,0); A.ens.empile(0,0,-r,0);
       }
-      A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail));
+      A.ens.panneau(X0, y0, A.detail ? .017 : .05, w, h, BLANC, vitreUV(contenu || "noir", w, h, A.detail, A.den));
       cadreBoites(u, X0, y0, X1, y1, ep, 0, A.baiesDen ? .16 : .11, cad);
       if (sorte === "guil" || sorte === "croisee") u.boite(X0, y0 + h * (o.milieu || .5) - .035, .02, X1, y0 + h * (o.milieu || .5) + .035, .1, cad);
       if (sorte === "coul" || sorte === "batt" || sorte === "croisee") u.boite(cx - .03, y0, .02, cx + .03, y1, .1, cad);
@@ -3063,6 +3084,12 @@ const Ville = (() => {
   }
 
   // ================================================================= CIEL ET LOINTAIN
+  // Fondu à l’intérieur des extrémités et des cours du tronçon témoin.
+  function poidsDen(x,z) {
+    if(!NV || x<=-46.5 || x>=216) return 0;
+    const marge=Math.min(x+46.5,216-x,z-courN(x)+8,courS(x)+8-z);
+    return adouci(borne(marge/9,0,1));
+  }
   function ciel(scene) {
     const f = new Forge(), hz = teinte("#d8f3ff"), mi = teinte("#7fd0ff"), zn = teinte("#2f9df0"), n = 24, m = 14;
     for (let j = 0; j <= m; j++) { const a = -0.25 + ((Math.PI / 2 + .25) * j) / m, y = Math.sin(a), k = Math.cos(a), c = y < 0 ? hz : y < .3 ? mele(hz, mi, adouci(y / .3)) : mele(mi, zn, adouci((y - .3) / .7)); for (let i = 0; i <= n; i++) { const b = (i / n) * TAU; f.s(k * Math.cos(b) * 900, y * 900, k * Math.sin(b) * 900, 0, 1, 0, c); } }
@@ -3080,7 +3107,18 @@ const Ville = (() => {
     const nu = new Forge(), bas = teinte("#cfe6fa");
     for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + R() * .3, r = 300 + R() * 260, y = 105 + R() * 110, s = 9 + R() * 11; nu.empile(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, -a + Math.PI / 2); const k = 4 + ((R() * 3) | 0); for (let j = 0; j < k; j++) { const t = j / (k - 1) - .5, z = s * (1.15 - Math.abs(t) * 1.1) * (.85 + R() * .3); nu.boule(t * s * 4.4, z * .35, (R() - .5) * s * .6, z, z * .78, z * .8, bas, BLANC, 10, 7); } nu.depile(); }
     const nuages = new THREE.Mesh(nu.geometrie(false), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); nuages.renderOrder = -4; scene.add(nuages);
-    return { dome, nuages };
+    let precedent=0;
+    function eclairageDen(position, soleil, ambiance) {
+      const t=poidsDen(position.x,position.z);
+      if(t===precedent) return;
+      precedent=t;
+      dome.material.color.setRGB(1-.45*t,1-.22*t,1);
+      soleil.color.setHex(0xfff2d6); soleil.color.g-=.04*t; soleil.color.b-=.06*t;
+      soleil.intensity=.6+.23*t;
+      ambiance.intensity=.74-.055*t;
+      ambiance.groundColor.setHex(0xb9a6d0); ambiance.groundColor.r+=.06*t; ambiance.groundColor.g+=.067*t; ambiance.groundColor.b-=.03*t;
+    }
+    return { dome, nuages, eclairageDen };
   }
 
   // ================================================================= ASSEMBLAGE
@@ -3581,9 +3619,32 @@ const Ville = (() => {
         // Texture de sol dans la fosse, sans déplacement des arbres du registre.
         const terre=ch.f("gazon",sDe(x,z));
         terre.empile(x,HT,z,cap);
-        terre.quad([-.54,.023,.79],[.54,.023,.79],[.54,.023,-.79],[-.54,.023,-.79],
-          [teinte("#584337"),teinte("#597332"),teinte("#493326"),teinte("#607534")],[0,0,.56,.81]);
+        const pied=Math.min(.42,dhp/200+.05), brin=hasard(id+723);
+        // Ombre de contact et transition terre-herbe. 35 sommets partagés par fosse.
+        const origine=terre.P.length/3;
+        for(let j=0;j<=6;j++) for(let i=0;i<=4;i++){
+          const a=(i-2)*.27, b=(3-j)*.79/3;
+          const t=adouci(borne((Math.hypot(a,b)-pied*.81)/.30,0,1));
+          const herbe=mele(teinte("#486220"),teinte("#92a445"),brin());
+          const c=mele(teinte("#473324"),herbe,t);
+          terre.s(a,.023,b,0,1,0,c,i*.23,j*.25);
+          const k=origine+i+5*j;
+          if(i<4 && j<6) terre.I.push(k,k+1,k+5,k+1,k+6,k+5);
+        }
         terre.depile();
+        // Brins courts dans les limites du carré, teintes calculées au chargement.
+        for(let j=0;j<56;j++){
+          const a=brin()-.5,b=(brin()-.5)*1.5;
+          if(Math.hypot(a,b)<pied) continue;
+          const h=.045+.055*brin(), v=.006+.009*brin();
+          const c=mele(teinte("#5e7e29"),teinte("#bcc957"),brin());
+          for(const sens of [-1,1]){
+            const k=u.s(a-v,.022,b+sens*v,0,1,0,fonce(c,.51));
+            u.s(a+.03*sens,h,b,0,1,0,c);
+            u.s(a+v,.022,b-sens*v,0,1,0,fonce(c,.51));
+            u.I.push(k,k+1,k+2);
+          }
+        }
         u.depile();
       }
       const d=dhp+(2026-mesure)*(dhp<15 ? .65 : .35);

@@ -8,7 +8,7 @@ function charger(fichier, adapter = s => s) {
 charger("outils/banc/three-maquette.js", s => s + "\nglobalThis.THREE = window.THREE");
 for (const nom of ["carte","nouvelles","arbres","outils","textures","arbres3d","facades"]) charger("js/" + nom + ".js");
 // Exposer les fonctions internes dans le banc seulement.
-charger("js/ville.js", s => s.replace("return { batir, murs,", "return { dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
+charger("js/ville.js", s => s.replace("return { batir, murs,", "return { poidsDen, dPl, cellules, zDe, courN, courS, bordN, bordS, FACE, atelier, ELEMENTS, nouvellesRues, batiments, ch, accesGaleries, reculCour, nouvellesBatisses, batir, murs,"));
 charger("js/autos.js");
 charger("js/course.js");
 vm.runInContext(`
@@ -234,6 +234,19 @@ for(const p of haie){
 }
 assert.ok(Ville.murs.some(([x,z,u,v])=>x< -51 && u< -51 && Math.abs(z-v)>13 && Math.max(z,v)< -395),"Collision de clôture sur Briand");
 console.log("Haie du 2309, deux côtés, passages libres et collision latérale");
+// L’éclairage doit revenir à celui du reste de la ville avant les intersections.
+for (const x of [0,29,92,145,195]) {
+  const centre=(Ville.bordN(x)+Ville.bordS(x))/2;
+  assert.equal(Ville.poidsDen(x,centre),1);
+  assert.equal(Ville.poidsDen(x,centre+24),0);
+  assert.equal(Ville.poidsDen(x,centre-24),0);
+}
+for(const x of [-46.5,216]){
+  const centre=(Ville.bordN(x)+Ville.bordS(x))/2;
+  assert.equal(Ville.poidsDen(x,centre),0);
+  const milieu=Ville.poidsDen(x-Math.sign(x)*4.5,centre);
+  assert.ok(milieu>.49 && milieu<.51);
+}
 const alignement = [...Ville.cellules.values()].flatMap(c=>c.arbres).filter(t=>t.naturel && NOUV.arbresRue.some(([x])=>x===t.x));
 assert.equal(alignement.length,38);
 assert.ok(alignement.every(t=>t.den));
@@ -242,7 +255,11 @@ const mature=alignement.find(t=>t.x===NOUV.arbresRue.find(r=>r[2]===64593)[0]);
 assert.equal(mature.nom,"norvege");
 const boisDen=new Forge(), feuillesDen=new Forge(), rngDen=hasard(mature.graine);
 Arbres3D.arbre(boisDen,feuillesDen,0,0,0,rngDen()*TAU,mature.nom,mature.h,mature.cd,mature.d,mature.cr,rngDen,null,null,true,mature.den);
-for(const f of [boisDen,feuillesDen]) assert.ok(f.P.length>0 && f.P.every(Number.isFinite));
+for(const f of [boisDen,feuillesDen]){
+  assert.ok(f.P.length>0);
+  for(const valeurs of [f.P,f.N,f.C,f.U]) assert.ok(valeurs.every(Number.isFinite));
+  assert.ok(f.I.every(i=>i>=0 && i*3<f.P.length));
+}
 assert.ok(boisDen.P.some((v,i)=>i%3===1 && v>4));
 const baieDen=Ville.atelier(-10,true);
 baieDen.baiesDen=true;
