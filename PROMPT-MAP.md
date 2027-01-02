@@ -46,3 +46,6 @@ Lire systématiquement les modules 02, 21 et 22. Pour toute modification de la m
 - [28 Fidélité obligatoire des façades et des arbres](prompts/28-fidelite.md)
 
 L’archive `prompts/original.md` est réservée à l’audit, pas à la lecture courante. Les renvois aux anciens titres désignent les modules de même titre. En cas de contradiction substantielle, demander à Éric avant de modifier.
+
+## Sécurité de sélection
+Lire [le protocole obligatoire](prompts/protocole.md). Utiliser `node prompts/select.cjs` avec toutes les catégories applicables; en cas de doute, sans argument. Les dépendances du sélecteur complètent les règles ci-dessus, sans les réduire.

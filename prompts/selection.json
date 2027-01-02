@@ -1,0 +1,160 @@
+{
+  "paths": [
+    "prompts/01-objet.md",
+    "prompts/02-regle-or.md",
+    "prompts/03-sources.md",
+    "prompts/04-voirie.md",
+    "prompts/05-peinture.md",
+    "prompts/06-craques.md",
+    "prompts/07-batisses.md",
+    "prompts/08-facades.md",
+    "prompts/09-standards.md",
+    "prompts/10-methode.md",
+    "prompts/11-enseignes.md",
+    "prompts/12-arbres.md",
+    "prompts/13-mobilier.md",
+    "prompts/14-collisions.md",
+    "prompts/15-course.md",
+    "prompts/16-technique.md",
+    "prompts/17-legal.md",
+    "prompts/18-verification.md",
+    "prompts/19-fps.md",
+    "prompts/20-controle.md",
+    "prompts/21-regression.md",
+    "prompts/22-travail.md",
+    "prompts/23-exemples.md",
+    "prompts/24-parcs.md",
+    "prompts/25-stationnement.md",
+    "prompts/26-signalisation.md",
+    "prompts/27-escaliers.md",
+    "prompts/28-fidelite.md"
+  ],
+  "matrix": {
+    "architecture": [
+      3,
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      16,
+      19,
+      27,
+      28
+    ],
+    "arbres": [
+      3,
+      12,
+      16,
+      19,
+      24,
+      28
+    ],
+    "voirie": [
+      3,
+      4,
+      5,
+      6,
+      13,
+      14,
+      15,
+      16,
+      19,
+      25,
+      26
+    ],
+    "graphisme": [
+      3,
+      8,
+      12,
+      16,
+      19,
+      28
+    ],
+    "mobilier": [
+      3,
+      11,
+      13,
+      14,
+      17,
+      24,
+      25,
+      26
+    ],
+    "escalier": [
+      3,
+      7,
+      8,
+      9,
+      10,
+      14,
+      16,
+      19,
+      27,
+      28
+    ],
+    "trafic": [
+      14,
+      15,
+      16,
+      19
+    ],
+    "legal": [
+      17
+    ],
+    "documentation": [
+      1
+    ],
+    "controle": [
+      18,
+      20,
+      21
+    ],
+    "performance": [
+      16,
+      19
+    ],
+    "parcs": [
+      3,
+      12,
+      13,
+      24
+    ],
+    "exemples": [
+      23
+    ]
+  },
+  "deps": {
+    "7": [
+      8,
+      9,
+      10,
+      28
+    ],
+    "8": [
+      27,
+      28
+    ],
+    "12": [
+      28
+    ],
+    "19": [
+      16
+    ],
+    "25": [
+      26
+    ],
+    "27": [
+      14,
+      28
+    ]
+  },
+  "base": [
+    2,
+    18,
+    20,
+    21,
+    22
+  ]
+}
