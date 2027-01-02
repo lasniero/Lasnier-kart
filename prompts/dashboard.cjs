@@ -1,0 +1,1 @@
+const q=require('./quality.json');const rules=require('./rules.json');console.log(JSON.stringify({rules:rules.length,references:q.references.length,reviews:q.reviews.length,measurements:q.measurements,errors:q.errors},null,2));

@@ -2,6 +2,32 @@
   "references": [],
   "reviews": [],
   "measurements": [],
-  "errors": [],
-  "ruleIds": []
+  "errors": [
+    {
+      "id": "E01",
+      "issue": "Troncs demi-cylindre",
+      "test": "Vue tous angles"
+    },
+    {
+      "id": "E02",
+      "issue": "Arbres sur trottoirs",
+      "test": "Coordonnées réelles"
+    },
+    {
+      "id": "E03",
+      "issue": "Entrées non renfoncées",
+      "test": "Profondeur photo"
+    },
+    {
+      "id": "E04",
+      "issue": "Escaliers",
+      "test": "Marches, paliers, rotation"
+    },
+    {
+      "id": "E05",
+      "issue": "Façades",
+      "test": "Comparaison références"
+    }
+  ],
+  "ruleIds": "rules.json"
 }
