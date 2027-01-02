@@ -1,0 +1,33 @@
+name: Lasnier Kart Unity WebGL
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Tester hors ligne, lire Unity ou demander une compilation qui consomme des minutes"
+        type: choice
+        required: true
+        default: tester
+        options: [tester, verifier, compiler]
+permissions:
+  contents: read
+concurrency:
+  group: unity-webgl
+  cancel-in-progress: false
+jobs:
+  controle:
+    if: github.repository == 'lasniero/Lasnier-kart' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node outils/unity/parcours.cjs --check
+      - run: python3 outils/unity/test_uba.py
+      - name: Accès au service Unity sur demande
+        if: inputs.operation == 'verifier' || inputs.operation == 'compiler'
+        env:
+          UNITY_KEY_ID: ${{ secrets.UNITY_KEY_ID }}
+          UNITY_SECRET_KEY: ${{ secrets.UNITY_SECRET_KEY }}
+          OPERATION: ${{ inputs.operation }}
+        run: python3 outils/unity/uba.py "$OPERATION"

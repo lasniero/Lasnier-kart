@@ -1,1 +1,10 @@
 __pycache__/
+/Library/
+/Logs/
+/Temp/
+/obj/
+/UserSettings/
+/Builds/
+/MemoryCaptures/
+/*.csproj
+/*.sln
